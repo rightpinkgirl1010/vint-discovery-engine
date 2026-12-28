@@ -17,20 +17,14 @@ import requests
 
 
 def _get_retry(url, **kwargs):
-    """Retry transient public-archive failures without hiding the final response."""
+    """Make one short, bounded public-archive request; the next scheduled run can retry."""
     last = None
-    for attempt in range(1):
-        try:
-            response = requests.get(url, **kwargs)
-            if response.status_code not in (429, 500, 502, 503, 504):
-                response.raise_for_status()
-                return response
-            last = requests.HTTPError(f"HTTP {response.status_code} from {url}", response=response)
-        except requests.RequestException as exc:
-            last = exc
-        if attempt < 1:
-            time.sleep(1)
-    raise last
+    try:
+        response = requests.get(url, **kwargs)
+        response.raise_for_status()
+        return response
+    except requests.RequestException as exc:
+        raise RuntimeError(f"Archive request skipped after one {TIMEOUT}s attempt: {exc}") from exc
 
 START = (dt.date.today() - dt.timedelta(days=365 * 5)).strftime("%Y%m%d")
 END = dt.date.today().strftime("%Y%m%d")
