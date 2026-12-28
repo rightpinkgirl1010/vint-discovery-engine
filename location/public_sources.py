@@ -20,9 +20,28 @@ OUT = pathlib.Path("data/public_sources.json")
 
 
 def _get(url, params=None):
-    response = requests.get(url, params=params, headers=HEADERS, timeout=TIMEOUT)
-    response.raise_for_status()
-    return response.json()
+    """Fetch JSON from public endpoints with short retries and useful diagnostics."""
+    last = None
+    for attempt in range(3):
+        try:
+            response = requests.get(url, params=params, headers=HEADERS, timeout=TIMEOUT)
+            if response.status_code in (429, 500, 502, 503, 504):
+                last = RuntimeError(f"HTTP {response.status_code} from {url}")
+            else:
+                response.raise_for_status()
+                try:
+                    return response.json()
+                except ValueError as exc:
+                    excerpt = " ".join((response.text or "").split())[:180]
+                    raise RuntimeError(
+                        f"Non-JSON response from {url} (HTTP {response.status_code}): {excerpt or 'empty response'}"
+                    ) from exc
+        except requests.RequestException as exc:
+            last = exc
+        if attempt < 2:
+            import time
+            time.sleep(2 ** attempt)
+    raise RuntimeError(f"Public data request failed after retries: {last}")
 
 
 def _parcel_summary(service_url, name, layer_id=None):
