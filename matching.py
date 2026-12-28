@@ -42,7 +42,7 @@ def item_type(record):
         ("sweater", r"\b(sweater|jumper|knitwear|grandpa sweater)\b"),
         ("hoodie", r"\b(hoodie|sweatshirt)\b"),
         ("shirt", r"\b(t shirt|tee|shirt|blouse|top)\b"),
-        ("pants", r"\b(pants|trousers|jeans|denim|slacks)\b"),
+        ("pants", r"\b(pants|trousers|jeans|denim|slacks)\b|bottom bitches"),
         ("skirt", r"\b(skirt)\b"),
         ("dress", r"\b(dress|gown)\b"),
     ]
