@@ -8,6 +8,7 @@ from matching import rank_pin_matches
 from pinterest.api import load_board_pins
 from location.sales import enrich_sale_events
 from historical_sales import collect_historical_sales
+from location.public_sources import collect_public_sources
 
 FEEDS = ["https://www.pinterest.com/rightpinkgirl10/outfits.rss"]
 QUERIES = [
@@ -317,6 +318,17 @@ try:
 except Exception as exc:
     print("::warning::Historical archive cache could not be updated:", str(exc)[:180])
 sale_events = enrich_sale_events(sale_candidates + historical_events)
+# Free local/state parcel summaries, historic newspaper discoveries, and NWS forecast.
+# Each provider fails independently; prior data is retained when a request fails.
+try:
+    public_data, public_status = collect_public_sources()
+    sources.extend(public_status)
+except Exception as exc:
+    print("::warning::Public-data integrations unavailable:", str(exc)[:180])
+    public_data = None
+    sources.append({"name": "Free public-data integrations", "status": "unavailable",
+                    "count": 0, "message": str(exc)[:180], "checked": NOW})
+
 # Census housing context is collected independently of sale listings and never waits for a sale pin.
 try:
     from location.property_context import collect_property_context
