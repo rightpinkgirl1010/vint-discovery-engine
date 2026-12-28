@@ -50,7 +50,7 @@ function inRange(x,from,to){const a=startDate(x),b=endDate(x)||a;if(!a)return fa
 function render(){
  markers.clearLayers();const radius=Number($('radius').value),filter=$('kind').value,from=new Date($('dateFrom').value+'T00:00:00'),to=new Date($('dateTo').value+'T00:00:00');
  if(Number.isNaN(from.getTime())||Number.isNaN(to.getTime())||from>to){$('mapStatus').textContent='Choose a valid date range (From must be on or before Through).';return;}
- const inDate=events.filter(x=>inRange(x,from,to)),selected=inDate.filter(x=>(x.within_search_radius!==false)&&(!filter||filter==='all'||kind(x)===filter)&&Number.isFinite(Number(x.latitude))&&Number.isFinite(Number(x.longitude))&&miles(center,{latitude:Number(x.latitude),longitude:Number(x.longitude)})<=radius);
+ const inDate=events.filter(x=>inRange(x,from,to)),selected=inDate.filter(x=>(x.within_search_radius!==false)&&(!filter||filter==='all'||kind(x)===filter)&&x.latitude!==null&&x.longitude!==null&&x.latitude!==''&&x.longitude!==''&&Number.isFinite(Number(x.latitude))&&Number.isFinite(Number(x.longitude))&&miles(center,{latitude:Number(x.latitude),longitude:Number(x.longitude)})<=radius);
  selected.forEach(x=>{
   const st=status(x),approx=x.map_precision==='neighborhood'||x.geocode_status==='neighborhood_approximate',lat=Number(x.latitude),lon=Number(x.longitude);
   const marker=approx?L.marker([lat,lon],{icon:L.divIcon({className:'',html:'<span class="bullseye" style="border-color:'+color[st]+';box-shadow:0 0 0 4px '+color[st]+'33" aria-label="Approximate '+st+' location"></span>',iconSize:[24,24],iconAnchor:[12,12]})}):L.circleMarker([lat,lon],{radius:8,color:'#fffdf8',weight:2,fillColor:color[st],fillOpacity:.95});
