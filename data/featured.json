@@ -592,88 +592,1846 @@
   ],
   "searches": [
     {
-      "name": "eBay",
-      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage+clothing+lot+y2k+graphic+tee"
+      "name": "eBay · FUBU jackets",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=FUBU%20jackets"
     },
     {
-      "name": "Poshmark",
-      "url": "https://poshmark.com/search?query=vintage%20y2k%20clothing%20bundle"
+      "name": "Poshmark · FUBU jackets",
+      "url": "https://poshmark.com/search?query=FUBU%20jackets"
     },
     {
-      "name": "Mercari",
-      "url": "https://www.mercari.com/search/?keyword=vintage%20y2k%20clothing%20lot"
+      "name": "Mercari · FUBU jackets",
+      "url": "https://www.mercari.com/search/?keyword=FUBU%20jackets"
     },
     {
-      "name": "Depop",
-      "url": "https://www.depop.com/search/?q=vintage%20y2k%20clothing%20bundle"
+      "name": "Depop · FUBU jackets",
+      "url": "https://www.depop.com/search/?q=FUBU%20jackets"
     },
     {
-      "name": "Vinted",
-      "url": "https://www.vinted.com/catalog?search_text=vintage%20y2k%20clothing%20lot"
+      "name": "Vinted · FUBU jackets",
+      "url": "https://www.vinted.com/catalog?search_text=FUBU%20jackets"
     },
     {
-      "name": "Etsy",
-      "url": "https://www.etsy.com/search?q=preloved+vintage+y2k+clothing+bundle"
+      "name": "eBay · FUBU shirts",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=FUBU%20shirts"
     },
     {
-      "name": "Grailed",
-      "url": "https://www.grailed.com/shop?query=vintage%20y2k%20streetwear"
+      "name": "Poshmark · FUBU shirts",
+      "url": "https://poshmark.com/search?query=FUBU%20shirts"
     },
     {
-      "name": "Vestiaire Collective",
-      "url": "https://www.vestiairecollective.com/search/?q=vintage%20leather%20handbag"
+      "name": "Mercari · FUBU shirts",
+      "url": "https://www.mercari.com/search/?keyword=FUBU%20shirts"
     },
     {
-      "name": "Depop · FUBU vintage",
-      "url": "https://www.depop.com/search/?q=FUBU%20vintage%20graphic%20tee"
+      "name": "Depop · FUBU shirts",
+      "url": "https://www.depop.com/search/?q=FUBU%20shirts"
+    },
+    {
+      "name": "Vinted · FUBU shirts",
+      "url": "https://www.vinted.com/catalog?search_text=FUBU%20shirts"
+    },
+    {
+      "name": "eBay · FUBU jeans",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=FUBU%20jeans"
+    },
+    {
+      "name": "Poshmark · FUBU jeans",
+      "url": "https://poshmark.com/search?query=FUBU%20jeans"
+    },
+    {
+      "name": "Mercari · FUBU jeans",
+      "url": "https://www.mercari.com/search/?keyword=FUBU%20jeans"
+    },
+    {
+      "name": "Depop · FUBU jeans",
+      "url": "https://www.depop.com/search/?q=FUBU%20jeans"
+    },
+    {
+      "name": "Vinted · FUBU jeans",
+      "url": "https://www.vinted.com/catalog?search_text=FUBU%20jeans"
+    },
+    {
+      "name": "eBay · Phat Farm denim",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=Phat%20Farm%20denim"
+    },
+    {
+      "name": "Poshmark · Phat Farm denim",
+      "url": "https://poshmark.com/search?query=Phat%20Farm%20denim"
+    },
+    {
+      "name": "Mercari · Phat Farm denim",
+      "url": "https://www.mercari.com/search/?keyword=Phat%20Farm%20denim"
     },
     {
       "name": "Depop · Phat Farm denim",
-      "url": "https://www.depop.com/search/?q=Phat%20Farm%20baggy%20jeans"
+      "url": "https://www.depop.com/search/?q=Phat%20Farm%20denim"
+    },
+    {
+      "name": "Vinted · Phat Farm denim",
+      "url": "https://www.vinted.com/catalog?search_text=Phat%20Farm%20denim"
+    },
+    {
+      "name": "eBay · Phat Farm jackets",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=Phat%20Farm%20jackets"
+    },
+    {
+      "name": "Poshmark · Phat Farm jackets",
+      "url": "https://poshmark.com/search?query=Phat%20Farm%20jackets"
+    },
+    {
+      "name": "Mercari · Phat Farm jackets",
+      "url": "https://www.mercari.com/search/?keyword=Phat%20Farm%20jackets"
+    },
+    {
+      "name": "Depop · Phat Farm jackets",
+      "url": "https://www.depop.com/search/?q=Phat%20Farm%20jackets"
+    },
+    {
+      "name": "Vinted · Phat Farm jackets",
+      "url": "https://www.vinted.com/catalog?search_text=Phat%20Farm%20jackets"
+    },
+    {
+      "name": "eBay · Phat Farm shirts",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=Phat%20Farm%20shirts"
+    },
+    {
+      "name": "Poshmark · Phat Farm shirts",
+      "url": "https://poshmark.com/search?query=Phat%20Farm%20shirts"
+    },
+    {
+      "name": "Mercari · Phat Farm shirts",
+      "url": "https://www.mercari.com/search/?keyword=Phat%20Farm%20shirts"
+    },
+    {
+      "name": "Depop · Phat Farm shirts",
+      "url": "https://www.depop.com/search/?q=Phat%20Farm%20shirts"
+    },
+    {
+      "name": "Vinted · Phat Farm shirts",
+      "url": "https://www.vinted.com/catalog?search_text=Phat%20Farm%20shirts"
+    },
+    {
+      "name": "eBay · Rocawear jackets",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=Rocawear%20jackets"
+    },
+    {
+      "name": "Poshmark · Rocawear jackets",
+      "url": "https://poshmark.com/search?query=Rocawear%20jackets"
+    },
+    {
+      "name": "Mercari · Rocawear jackets",
+      "url": "https://www.mercari.com/search/?keyword=Rocawear%20jackets"
     },
     {
       "name": "Depop · Rocawear jackets",
-      "url": "https://www.depop.com/search/?q=Rocawear%20vintage%20jacket"
+      "url": "https://www.depop.com/search/?q=Rocawear%20jackets"
     },
     {
-      "name": "Depop · Akademiks",
-      "url": "https://www.depop.com/search/?q=Akademiks%20vintage%20jeans"
+      "name": "Vinted · Rocawear jackets",
+      "url": "https://www.vinted.com/catalog?search_text=Rocawear%20jackets"
     },
     {
-      "name": "Depop · Wu Wear",
-      "url": "https://www.depop.com/search/?q=Wu%20Wear%20Wu%20Tang%20vintage"
+      "name": "eBay · Rocawear jeans",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=Rocawear%20jeans"
     },
     {
-      "name": "Etsy · Vintage Coach",
-      "url": "https://www.etsy.com/search?q=vintage%20Coach%20leather%20bag"
+      "name": "Poshmark · Rocawear jeans",
+      "url": "https://poshmark.com/search?query=Rocawear%20jeans"
     },
     {
-      "name": "Etsy · Dooney & Bourke",
-      "url": "https://www.etsy.com/search?q=vintage%20Dooney%20Bourke%20leather%20purse"
+      "name": "Mercari · Rocawear jeans",
+      "url": "https://www.mercari.com/search/?keyword=Rocawear%20jeans"
     },
     {
-      "name": "Etsy · Etienne Aigner",
-      "url": "https://www.etsy.com/search?q=vintage%20Etienne%20Aigner%20purse"
+      "name": "Depop · Rocawear jeans",
+      "url": "https://www.depop.com/search/?q=Rocawear%20jeans"
     },
     {
-      "name": "Etsy · Brighton bags",
-      "url": "https://www.etsy.com/search?q=vintage%20Brighton%20leather%20purse"
+      "name": "Vinted · Rocawear jeans",
+      "url": "https://www.vinted.com/catalog?search_text=Rocawear%20jeans"
     },
     {
-      "name": "Poshmark · Leather boots size 10",
-      "url": "https://poshmark.com/search?query=vintage%20leather%20boots%20size%2010"
+      "name": "eBay · Rocawear shirts",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=Rocawear%20shirts"
     },
     {
-      "name": "eBay · Shoes sizes 11–12",
-      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage+shoes+size+11+12"
+      "name": "Poshmark · Rocawear shirts",
+      "url": "https://poshmark.com/search?query=Rocawear%20shirts"
     },
     {
-      "name": "Mercari · 90s graphic tee lots",
-      "url": "https://www.mercari.com/search/?keyword=90s%20graphic%20tee%20lot"
+      "name": "Mercari · Rocawear shirts",
+      "url": "https://www.mercari.com/search/?keyword=Rocawear%20shirts"
     },
     {
-      "name": "Vinted · Y2K clothing bundles",
-      "url": "https://www.vinted.com/catalog?search_text=Y2K%20clothing%20bundle"
+      "name": "Depop · Rocawear shirts",
+      "url": "https://www.depop.com/search/?q=Rocawear%20shirts"
+    },
+    {
+      "name": "Vinted · Rocawear shirts",
+      "url": "https://www.vinted.com/catalog?search_text=Rocawear%20shirts"
+    },
+    {
+      "name": "eBay · Akademiks shirts",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=Akademiks%20shirts"
+    },
+    {
+      "name": "Poshmark · Akademiks shirts",
+      "url": "https://poshmark.com/search?query=Akademiks%20shirts"
+    },
+    {
+      "name": "Mercari · Akademiks shirts",
+      "url": "https://www.mercari.com/search/?keyword=Akademiks%20shirts"
+    },
+    {
+      "name": "Depop · Akademiks shirts",
+      "url": "https://www.depop.com/search/?q=Akademiks%20shirts"
+    },
+    {
+      "name": "Vinted · Akademiks shirts",
+      "url": "https://www.vinted.com/catalog?search_text=Akademiks%20shirts"
+    },
+    {
+      "name": "eBay · Akademiks jeans",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=Akademiks%20jeans"
+    },
+    {
+      "name": "Poshmark · Akademiks jeans",
+      "url": "https://poshmark.com/search?query=Akademiks%20jeans"
+    },
+    {
+      "name": "Mercari · Akademiks jeans",
+      "url": "https://www.mercari.com/search/?keyword=Akademiks%20jeans"
+    },
+    {
+      "name": "Depop · Akademiks jeans",
+      "url": "https://www.depop.com/search/?q=Akademiks%20jeans"
+    },
+    {
+      "name": "Vinted · Akademiks jeans",
+      "url": "https://www.vinted.com/catalog?search_text=Akademiks%20jeans"
+    },
+    {
+      "name": "eBay · Wu Wear tees",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=Wu%20Wear%20tees"
+    },
+    {
+      "name": "Poshmark · Wu Wear tees",
+      "url": "https://poshmark.com/search?query=Wu%20Wear%20tees"
+    },
+    {
+      "name": "Mercari · Wu Wear tees",
+      "url": "https://www.mercari.com/search/?keyword=Wu%20Wear%20tees"
+    },
+    {
+      "name": "Depop · Wu Wear tees",
+      "url": "https://www.depop.com/search/?q=Wu%20Wear%20tees"
+    },
+    {
+      "name": "Vinted · Wu Wear tees",
+      "url": "https://www.vinted.com/catalog?search_text=Wu%20Wear%20tees"
+    },
+    {
+      "name": "eBay · 90s graphic tees",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=90s%20graphic%20tees"
+    },
+    {
+      "name": "Poshmark · 90s graphic tees",
+      "url": "https://poshmark.com/search?query=90s%20graphic%20tees"
+    },
+    {
+      "name": "Mercari · 90s graphic tees",
+      "url": "https://www.mercari.com/search/?keyword=90s%20graphic%20tees"
+    },
+    {
+      "name": "Depop · 90s graphic tees",
+      "url": "https://www.depop.com/search/?q=90s%20graphic%20tees"
+    },
+    {
+      "name": "Vinted · 90s graphic tees",
+      "url": "https://www.vinted.com/catalog?search_text=90s%20graphic%20tees"
+    },
+    {
+      "name": "eBay · vintage band tees",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage%20band%20tees"
+    },
+    {
+      "name": "Poshmark · vintage band tees",
+      "url": "https://poshmark.com/search?query=vintage%20band%20tees"
+    },
+    {
+      "name": "Mercari · vintage band tees",
+      "url": "https://www.mercari.com/search/?keyword=vintage%20band%20tees"
+    },
+    {
+      "name": "Depop · vintage band tees",
+      "url": "https://www.depop.com/search/?q=vintage%20band%20tees"
+    },
+    {
+      "name": "Vinted · vintage band tees",
+      "url": "https://www.vinted.com/catalog?search_text=vintage%20band%20tees"
+    },
+    {
+      "name": "eBay · Y2K baggy jeans",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=Y2K%20baggy%20jeans"
+    },
+    {
+      "name": "Poshmark · Y2K baggy jeans",
+      "url": "https://poshmark.com/search?query=Y2K%20baggy%20jeans"
+    },
+    {
+      "name": "Mercari · Y2K baggy jeans",
+      "url": "https://www.mercari.com/search/?keyword=Y2K%20baggy%20jeans"
+    },
+    {
+      "name": "Depop · Y2K baggy jeans",
+      "url": "https://www.depop.com/search/?q=Y2K%20baggy%20jeans"
+    },
+    {
+      "name": "Vinted · Y2K baggy jeans",
+      "url": "https://www.vinted.com/catalog?search_text=Y2K%20baggy%20jeans"
+    },
+    {
+      "name": "eBay · Y2K cargo pants",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=Y2K%20cargo%20pants"
+    },
+    {
+      "name": "Poshmark · Y2K cargo pants",
+      "url": "https://poshmark.com/search?query=Y2K%20cargo%20pants"
+    },
+    {
+      "name": "Mercari · Y2K cargo pants",
+      "url": "https://www.mercari.com/search/?keyword=Y2K%20cargo%20pants"
+    },
+    {
+      "name": "Depop · Y2K cargo pants",
+      "url": "https://www.depop.com/search/?q=Y2K%20cargo%20pants"
+    },
+    {
+      "name": "Vinted · Y2K cargo pants",
+      "url": "https://www.vinted.com/catalog?search_text=Y2K%20cargo%20pants"
+    },
+    {
+      "name": "eBay · vintage windbreakers",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage%20windbreakers"
+    },
+    {
+      "name": "Poshmark · vintage windbreakers",
+      "url": "https://poshmark.com/search?query=vintage%20windbreakers"
+    },
+    {
+      "name": "Mercari · vintage windbreakers",
+      "url": "https://www.mercari.com/search/?keyword=vintage%20windbreakers"
+    },
+    {
+      "name": "Depop · vintage windbreakers",
+      "url": "https://www.depop.com/search/?q=vintage%20windbreakers"
+    },
+    {
+      "name": "Vinted · vintage windbreakers",
+      "url": "https://www.vinted.com/catalog?search_text=vintage%20windbreakers"
+    },
+    {
+      "name": "eBay · varsity jackets",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=varsity%20jackets"
+    },
+    {
+      "name": "Poshmark · varsity jackets",
+      "url": "https://poshmark.com/search?query=varsity%20jackets"
+    },
+    {
+      "name": "Mercari · varsity jackets",
+      "url": "https://www.mercari.com/search/?keyword=varsity%20jackets"
+    },
+    {
+      "name": "Depop · varsity jackets",
+      "url": "https://www.depop.com/search/?q=varsity%20jackets"
+    },
+    {
+      "name": "Vinted · varsity jackets",
+      "url": "https://www.vinted.com/catalog?search_text=varsity%20jackets"
+    },
+    {
+      "name": "eBay · vintage Coach bags",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage%20Coach%20bags"
+    },
+    {
+      "name": "Poshmark · vintage Coach bags",
+      "url": "https://poshmark.com/search?query=vintage%20Coach%20bags"
+    },
+    {
+      "name": "Mercari · vintage Coach bags",
+      "url": "https://www.mercari.com/search/?keyword=vintage%20Coach%20bags"
+    },
+    {
+      "name": "Depop · vintage Coach bags",
+      "url": "https://www.depop.com/search/?q=vintage%20Coach%20bags"
+    },
+    {
+      "name": "Vinted · vintage Coach bags",
+      "url": "https://www.vinted.com/catalog?search_text=vintage%20Coach%20bags"
+    },
+    {
+      "name": "eBay · Dooney Bourke bags",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=Dooney%20Bourke%20bags"
+    },
+    {
+      "name": "Poshmark · Dooney Bourke bags",
+      "url": "https://poshmark.com/search?query=Dooney%20Bourke%20bags"
+    },
+    {
+      "name": "Mercari · Dooney Bourke bags",
+      "url": "https://www.mercari.com/search/?keyword=Dooney%20Bourke%20bags"
+    },
+    {
+      "name": "Depop · Dooney Bourke bags",
+      "url": "https://www.depop.com/search/?q=Dooney%20Bourke%20bags"
+    },
+    {
+      "name": "Vinted · Dooney Bourke bags",
+      "url": "https://www.vinted.com/catalog?search_text=Dooney%20Bourke%20bags"
+    },
+    {
+      "name": "eBay · Etienne Aigner purses",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=Etienne%20Aigner%20purses"
+    },
+    {
+      "name": "Poshmark · Etienne Aigner purses",
+      "url": "https://poshmark.com/search?query=Etienne%20Aigner%20purses"
+    },
+    {
+      "name": "Mercari · Etienne Aigner purses",
+      "url": "https://www.mercari.com/search/?keyword=Etienne%20Aigner%20purses"
+    },
+    {
+      "name": "Depop · Etienne Aigner purses",
+      "url": "https://www.depop.com/search/?q=Etienne%20Aigner%20purses"
+    },
+    {
+      "name": "Vinted · Etienne Aigner purses",
+      "url": "https://www.vinted.com/catalog?search_text=Etienne%20Aigner%20purses"
+    },
+    {
+      "name": "eBay · Brighton handbags",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=Brighton%20handbags"
+    },
+    {
+      "name": "Poshmark · Brighton handbags",
+      "url": "https://poshmark.com/search?query=Brighton%20handbags"
+    },
+    {
+      "name": "Mercari · Brighton handbags",
+      "url": "https://www.mercari.com/search/?keyword=Brighton%20handbags"
+    },
+    {
+      "name": "Depop · Brighton handbags",
+      "url": "https://www.depop.com/search/?q=Brighton%20handbags"
+    },
+    {
+      "name": "Vinted · Brighton handbags",
+      "url": "https://www.vinted.com/catalog?search_text=Brighton%20handbags"
+    },
+    {
+      "name": "eBay · vintage leather purses",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage%20leather%20purses"
+    },
+    {
+      "name": "Poshmark · vintage leather purses",
+      "url": "https://poshmark.com/search?query=vintage%20leather%20purses"
+    },
+    {
+      "name": "Mercari · vintage leather purses",
+      "url": "https://www.mercari.com/search/?keyword=vintage%20leather%20purses"
+    },
+    {
+      "name": "Depop · vintage leather purses",
+      "url": "https://www.depop.com/search/?q=vintage%20leather%20purses"
+    },
+    {
+      "name": "Vinted · vintage leather purses",
+      "url": "https://www.vinted.com/catalog?search_text=vintage%20leather%20purses"
+    },
+    {
+      "name": "eBay · leather shoulder bags",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=leather%20shoulder%20bags"
+    },
+    {
+      "name": "Poshmark · leather shoulder bags",
+      "url": "https://poshmark.com/search?query=leather%20shoulder%20bags"
+    },
+    {
+      "name": "Mercari · leather shoulder bags",
+      "url": "https://www.mercari.com/search/?keyword=leather%20shoulder%20bags"
+    },
+    {
+      "name": "Depop · leather shoulder bags",
+      "url": "https://www.depop.com/search/?q=leather%20shoulder%20bags"
+    },
+    {
+      "name": "Vinted · leather shoulder bags",
+      "url": "https://www.vinted.com/catalog?search_text=leather%20shoulder%20bags"
+    },
+    {
+      "name": "eBay · vintage pocketbooks",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage%20pocketbooks"
+    },
+    {
+      "name": "Poshmark · vintage pocketbooks",
+      "url": "https://poshmark.com/search?query=vintage%20pocketbooks"
+    },
+    {
+      "name": "Mercari · vintage pocketbooks",
+      "url": "https://www.mercari.com/search/?keyword=vintage%20pocketbooks"
+    },
+    {
+      "name": "Depop · vintage pocketbooks",
+      "url": "https://www.depop.com/search/?q=vintage%20pocketbooks"
+    },
+    {
+      "name": "Vinted · vintage pocketbooks",
+      "url": "https://www.vinted.com/catalog?search_text=vintage%20pocketbooks"
+    },
+    {
+      "name": "eBay · tapestry handbags",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=tapestry%20handbags"
+    },
+    {
+      "name": "Poshmark · tapestry handbags",
+      "url": "https://poshmark.com/search?query=tapestry%20handbags"
+    },
+    {
+      "name": "Mercari · tapestry handbags",
+      "url": "https://www.mercari.com/search/?keyword=tapestry%20handbags"
+    },
+    {
+      "name": "Depop · tapestry handbags",
+      "url": "https://www.depop.com/search/?q=tapestry%20handbags"
+    },
+    {
+      "name": "Vinted · tapestry handbags",
+      "url": "https://www.vinted.com/catalog?search_text=tapestry%20handbags"
+    },
+    {
+      "name": "eBay · 90s mini backpacks",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=90s%20mini%20backpacks"
+    },
+    {
+      "name": "Poshmark · 90s mini backpacks",
+      "url": "https://poshmark.com/search?query=90s%20mini%20backpacks"
+    },
+    {
+      "name": "Mercari · 90s mini backpacks",
+      "url": "https://www.mercari.com/search/?keyword=90s%20mini%20backpacks"
+    },
+    {
+      "name": "Depop · 90s mini backpacks",
+      "url": "https://www.depop.com/search/?q=90s%20mini%20backpacks"
+    },
+    {
+      "name": "Vinted · 90s mini backpacks",
+      "url": "https://www.vinted.com/catalog?search_text=90s%20mini%20backpacks"
+    },
+    {
+      "name": "eBay · vintage messenger bags",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage%20messenger%20bags"
+    },
+    {
+      "name": "Poshmark · vintage messenger bags",
+      "url": "https://poshmark.com/search?query=vintage%20messenger%20bags"
+    },
+    {
+      "name": "Mercari · vintage messenger bags",
+      "url": "https://www.mercari.com/search/?keyword=vintage%20messenger%20bags"
+    },
+    {
+      "name": "Depop · vintage messenger bags",
+      "url": "https://www.depop.com/search/?q=vintage%20messenger%20bags"
+    },
+    {
+      "name": "Vinted · vintage messenger bags",
+      "url": "https://www.vinted.com/catalog?search_text=vintage%20messenger%20bags"
+    },
+    {
+      "name": "eBay · leather boots size 10",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=leather%20boots%20size%2010"
+    },
+    {
+      "name": "Poshmark · leather boots size 10",
+      "url": "https://poshmark.com/search?query=leather%20boots%20size%2010"
+    },
+    {
+      "name": "Mercari · leather boots size 10",
+      "url": "https://www.mercari.com/search/?keyword=leather%20boots%20size%2010"
+    },
+    {
+      "name": "Depop · leather boots size 10",
+      "url": "https://www.depop.com/search/?q=leather%20boots%20size%2010"
+    },
+    {
+      "name": "Vinted · leather boots size 10",
+      "url": "https://www.vinted.com/catalog?search_text=leather%20boots%20size%2010"
+    },
+    {
+      "name": "eBay · vintage boots size 10",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage%20boots%20size%2010"
+    },
+    {
+      "name": "Poshmark · vintage boots size 10",
+      "url": "https://poshmark.com/search?query=vintage%20boots%20size%2010"
+    },
+    {
+      "name": "Mercari · vintage boots size 10",
+      "url": "https://www.mercari.com/search/?keyword=vintage%20boots%20size%2010"
+    },
+    {
+      "name": "Depop · vintage boots size 10",
+      "url": "https://www.depop.com/search/?q=vintage%20boots%20size%2010"
+    },
+    {
+      "name": "Vinted · vintage boots size 10",
+      "url": "https://www.vinted.com/catalog?search_text=vintage%20boots%20size%2010"
+    },
+    {
+      "name": "eBay · women shoes size 11",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=women%20shoes%20size%2011"
+    },
+    {
+      "name": "Poshmark · women shoes size 11",
+      "url": "https://poshmark.com/search?query=women%20shoes%20size%2011"
+    },
+    {
+      "name": "Mercari · women shoes size 11",
+      "url": "https://www.mercari.com/search/?keyword=women%20shoes%20size%2011"
+    },
+    {
+      "name": "Depop · women shoes size 11",
+      "url": "https://www.depop.com/search/?q=women%20shoes%20size%2011"
+    },
+    {
+      "name": "Vinted · women shoes size 11",
+      "url": "https://www.vinted.com/catalog?search_text=women%20shoes%20size%2011"
+    },
+    {
+      "name": "eBay · women shoes size 12",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=women%20shoes%20size%2012"
+    },
+    {
+      "name": "Poshmark · women shoes size 12",
+      "url": "https://poshmark.com/search?query=women%20shoes%20size%2012"
+    },
+    {
+      "name": "Mercari · women shoes size 12",
+      "url": "https://www.mercari.com/search/?keyword=women%20shoes%20size%2012"
+    },
+    {
+      "name": "Depop · women shoes size 12",
+      "url": "https://www.depop.com/search/?q=women%20shoes%20size%2012"
+    },
+    {
+      "name": "Vinted · women shoes size 12",
+      "url": "https://www.vinted.com/catalog?search_text=women%20shoes%20size%2012"
+    },
+    {
+      "name": "eBay · platform sneakers",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=platform%20sneakers"
+    },
+    {
+      "name": "Poshmark · platform sneakers",
+      "url": "https://poshmark.com/search?query=platform%20sneakers"
+    },
+    {
+      "name": "Mercari · platform sneakers",
+      "url": "https://www.mercari.com/search/?keyword=platform%20sneakers"
+    },
+    {
+      "name": "Depop · platform sneakers",
+      "url": "https://www.depop.com/search/?q=platform%20sneakers"
+    },
+    {
+      "name": "Vinted · platform sneakers",
+      "url": "https://www.vinted.com/catalog?search_text=platform%20sneakers"
+    },
+    {
+      "name": "eBay · chunky sneakers",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=chunky%20sneakers"
+    },
+    {
+      "name": "Poshmark · chunky sneakers",
+      "url": "https://poshmark.com/search?query=chunky%20sneakers"
+    },
+    {
+      "name": "Mercari · chunky sneakers",
+      "url": "https://www.mercari.com/search/?keyword=chunky%20sneakers"
+    },
+    {
+      "name": "Depop · chunky sneakers",
+      "url": "https://www.depop.com/search/?q=chunky%20sneakers"
+    },
+    {
+      "name": "Vinted · chunky sneakers",
+      "url": "https://www.vinted.com/catalog?search_text=chunky%20sneakers"
+    },
+    {
+      "name": "eBay · vintage Mary Jane shoes",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage%20Mary%20Jane%20shoes"
+    },
+    {
+      "name": "Poshmark · vintage Mary Jane shoes",
+      "url": "https://poshmark.com/search?query=vintage%20Mary%20Jane%20shoes"
+    },
+    {
+      "name": "Mercari · vintage Mary Jane shoes",
+      "url": "https://www.mercari.com/search/?keyword=vintage%20Mary%20Jane%20shoes"
+    },
+    {
+      "name": "Depop · vintage Mary Jane shoes",
+      "url": "https://www.depop.com/search/?q=vintage%20Mary%20Jane%20shoes"
+    },
+    {
+      "name": "Vinted · vintage Mary Jane shoes",
+      "url": "https://www.vinted.com/catalog?search_text=vintage%20Mary%20Jane%20shoes"
+    },
+    {
+      "name": "eBay · retro athletic shoes",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=retro%20athletic%20shoes"
+    },
+    {
+      "name": "Poshmark · retro athletic shoes",
+      "url": "https://poshmark.com/search?query=retro%20athletic%20shoes"
+    },
+    {
+      "name": "Mercari · retro athletic shoes",
+      "url": "https://www.mercari.com/search/?keyword=retro%20athletic%20shoes"
+    },
+    {
+      "name": "Depop · retro athletic shoes",
+      "url": "https://www.depop.com/search/?q=retro%20athletic%20shoes"
+    },
+    {
+      "name": "Vinted · retro athletic shoes",
+      "url": "https://www.vinted.com/catalog?search_text=retro%20athletic%20shoes"
+    },
+    {
+      "name": "eBay · vintage heels",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage%20heels"
+    },
+    {
+      "name": "Poshmark · vintage heels",
+      "url": "https://poshmark.com/search?query=vintage%20heels"
+    },
+    {
+      "name": "Mercari · vintage heels",
+      "url": "https://www.mercari.com/search/?keyword=vintage%20heels"
+    },
+    {
+      "name": "Depop · vintage heels",
+      "url": "https://www.depop.com/search/?q=vintage%20heels"
+    },
+    {
+      "name": "Vinted · vintage heels",
+      "url": "https://www.vinted.com/catalog?search_text=vintage%20heels"
+    },
+    {
+      "name": "eBay · wide calf boots",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=wide%20calf%20boots"
+    },
+    {
+      "name": "Poshmark · wide calf boots",
+      "url": "https://poshmark.com/search?query=wide%20calf%20boots"
+    },
+    {
+      "name": "Mercari · wide calf boots",
+      "url": "https://www.mercari.com/search/?keyword=wide%20calf%20boots"
+    },
+    {
+      "name": "Depop · wide calf boots",
+      "url": "https://www.depop.com/search/?q=wide%20calf%20boots"
+    },
+    {
+      "name": "Vinted · wide calf boots",
+      "url": "https://www.vinted.com/catalog?search_text=wide%20calf%20boots"
+    },
+    {
+      "name": "eBay · vintage sportswear",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage%20sportswear"
+    },
+    {
+      "name": "Poshmark · vintage sportswear",
+      "url": "https://poshmark.com/search?query=vintage%20sportswear"
+    },
+    {
+      "name": "Mercari · vintage sportswear",
+      "url": "https://www.mercari.com/search/?keyword=vintage%20sportswear"
+    },
+    {
+      "name": "Depop · vintage sportswear",
+      "url": "https://www.depop.com/search/?q=vintage%20sportswear"
+    },
+    {
+      "name": "Vinted · vintage sportswear",
+      "url": "https://www.vinted.com/catalog?search_text=vintage%20sportswear"
+    },
+    {
+      "name": "eBay · 90s tracksuits",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=90s%20tracksuits"
+    },
+    {
+      "name": "Poshmark · 90s tracksuits",
+      "url": "https://poshmark.com/search?query=90s%20tracksuits"
+    },
+    {
+      "name": "Mercari · 90s tracksuits",
+      "url": "https://www.mercari.com/search/?keyword=90s%20tracksuits"
+    },
+    {
+      "name": "Depop · 90s tracksuits",
+      "url": "https://www.depop.com/search/?q=90s%20tracksuits"
+    },
+    {
+      "name": "Vinted · 90s tracksuits",
+      "url": "https://www.vinted.com/catalog?search_text=90s%20tracksuits"
+    },
+    {
+      "name": "eBay · Y2K track jackets",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=Y2K%20track%20jackets"
+    },
+    {
+      "name": "Poshmark · Y2K track jackets",
+      "url": "https://poshmark.com/search?query=Y2K%20track%20jackets"
+    },
+    {
+      "name": "Mercari · Y2K track jackets",
+      "url": "https://www.mercari.com/search/?keyword=Y2K%20track%20jackets"
+    },
+    {
+      "name": "Depop · Y2K track jackets",
+      "url": "https://www.depop.com/search/?q=Y2K%20track%20jackets"
+    },
+    {
+      "name": "Vinted · Y2K track jackets",
+      "url": "https://www.vinted.com/catalog?search_text=Y2K%20track%20jackets"
+    },
+    {
+      "name": "eBay · vintage leather jackets",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage%20leather%20jackets"
+    },
+    {
+      "name": "Poshmark · vintage leather jackets",
+      "url": "https://poshmark.com/search?query=vintage%20leather%20jackets"
+    },
+    {
+      "name": "Mercari · vintage leather jackets",
+      "url": "https://www.mercari.com/search/?keyword=vintage%20leather%20jackets"
+    },
+    {
+      "name": "Depop · vintage leather jackets",
+      "url": "https://www.depop.com/search/?q=vintage%20leather%20jackets"
+    },
+    {
+      "name": "Vinted · vintage leather jackets",
+      "url": "https://www.vinted.com/catalog?search_text=vintage%20leather%20jackets"
+    },
+    {
+      "name": "eBay · denim jackets",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=denim%20jackets"
+    },
+    {
+      "name": "Poshmark · denim jackets",
+      "url": "https://poshmark.com/search?query=denim%20jackets"
+    },
+    {
+      "name": "Mercari · denim jackets",
+      "url": "https://www.mercari.com/search/?keyword=denim%20jackets"
+    },
+    {
+      "name": "Depop · denim jackets",
+      "url": "https://www.depop.com/search/?q=denim%20jackets"
+    },
+    {
+      "name": "Vinted · denim jackets",
+      "url": "https://www.vinted.com/catalog?search_text=denim%20jackets"
+    },
+    {
+      "name": "eBay · vintage sweaters",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage%20sweaters"
+    },
+    {
+      "name": "Poshmark · vintage sweaters",
+      "url": "https://poshmark.com/search?query=vintage%20sweaters"
+    },
+    {
+      "name": "Mercari · vintage sweaters",
+      "url": "https://www.mercari.com/search/?keyword=vintage%20sweaters"
+    },
+    {
+      "name": "Depop · vintage sweaters",
+      "url": "https://www.depop.com/search/?q=vintage%20sweaters"
+    },
+    {
+      "name": "Vinted · vintage sweaters",
+      "url": "https://www.vinted.com/catalog?search_text=vintage%20sweaters"
+    },
+    {
+      "name": "eBay · graphic sweatshirts",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=graphic%20sweatshirts"
+    },
+    {
+      "name": "Poshmark · graphic sweatshirts",
+      "url": "https://poshmark.com/search?query=graphic%20sweatshirts"
+    },
+    {
+      "name": "Mercari · graphic sweatshirts",
+      "url": "https://www.mercari.com/search/?keyword=graphic%20sweatshirts"
+    },
+    {
+      "name": "Depop · graphic sweatshirts",
+      "url": "https://www.depop.com/search/?q=graphic%20sweatshirts"
+    },
+    {
+      "name": "Vinted · graphic sweatshirts",
+      "url": "https://www.vinted.com/catalog?search_text=graphic%20sweatshirts"
+    },
+    {
+      "name": "eBay · vintage jerseys",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage%20jerseys"
+    },
+    {
+      "name": "Poshmark · vintage jerseys",
+      "url": "https://poshmark.com/search?query=vintage%20jerseys"
+    },
+    {
+      "name": "Mercari · vintage jerseys",
+      "url": "https://www.mercari.com/search/?keyword=vintage%20jerseys"
+    },
+    {
+      "name": "Depop · vintage jerseys",
+      "url": "https://www.depop.com/search/?q=vintage%20jerseys"
+    },
+    {
+      "name": "Vinted · vintage jerseys",
+      "url": "https://www.vinted.com/catalog?search_text=vintage%20jerseys"
+    },
+    {
+      "name": "eBay · college sweatshirts",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=college%20sweatshirts"
+    },
+    {
+      "name": "Poshmark · college sweatshirts",
+      "url": "https://poshmark.com/search?query=college%20sweatshirts"
+    },
+    {
+      "name": "Mercari · college sweatshirts",
+      "url": "https://www.mercari.com/search/?keyword=college%20sweatshirts"
+    },
+    {
+      "name": "Depop · college sweatshirts",
+      "url": "https://www.depop.com/search/?q=college%20sweatshirts"
+    },
+    {
+      "name": "Vinted · college sweatshirts",
+      "url": "https://www.vinted.com/catalog?search_text=college%20sweatshirts"
+    },
+    {
+      "name": "eBay · vintage skirts",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage%20skirts"
+    },
+    {
+      "name": "Poshmark · vintage skirts",
+      "url": "https://poshmark.com/search?query=vintage%20skirts"
+    },
+    {
+      "name": "Mercari · vintage skirts",
+      "url": "https://www.mercari.com/search/?keyword=vintage%20skirts"
+    },
+    {
+      "name": "Depop · vintage skirts",
+      "url": "https://www.depop.com/search/?q=vintage%20skirts"
+    },
+    {
+      "name": "Vinted · vintage skirts",
+      "url": "https://www.vinted.com/catalog?search_text=vintage%20skirts"
+    },
+    {
+      "name": "eBay · Y2K dresses",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=Y2K%20dresses"
+    },
+    {
+      "name": "Poshmark · Y2K dresses",
+      "url": "https://poshmark.com/search?query=Y2K%20dresses"
+    },
+    {
+      "name": "Mercari · Y2K dresses",
+      "url": "https://www.mercari.com/search/?keyword=Y2K%20dresses"
+    },
+    {
+      "name": "Depop · Y2K dresses",
+      "url": "https://www.depop.com/search/?q=Y2K%20dresses"
+    },
+    {
+      "name": "Vinted · Y2K dresses",
+      "url": "https://www.vinted.com/catalog?search_text=Y2K%20dresses"
+    },
+    {
+      "name": "eBay · vintage maxi dresses",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage%20maxi%20dresses"
+    },
+    {
+      "name": "Poshmark · vintage maxi dresses",
+      "url": "https://poshmark.com/search?query=vintage%20maxi%20dresses"
+    },
+    {
+      "name": "Mercari · vintage maxi dresses",
+      "url": "https://www.mercari.com/search/?keyword=vintage%20maxi%20dresses"
+    },
+    {
+      "name": "Depop · vintage maxi dresses",
+      "url": "https://www.depop.com/search/?q=vintage%20maxi%20dresses"
+    },
+    {
+      "name": "Vinted · vintage maxi dresses",
+      "url": "https://www.vinted.com/catalog?search_text=vintage%20maxi%20dresses"
+    },
+    {
+      "name": "eBay · vintage belts",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage%20belts"
+    },
+    {
+      "name": "Poshmark · vintage belts",
+      "url": "https://poshmark.com/search?query=vintage%20belts"
+    },
+    {
+      "name": "Mercari · vintage belts",
+      "url": "https://www.mercari.com/search/?keyword=vintage%20belts"
+    },
+    {
+      "name": "Depop · vintage belts",
+      "url": "https://www.depop.com/search/?q=vintage%20belts"
+    },
+    {
+      "name": "Vinted · vintage belts",
+      "url": "https://www.vinted.com/catalog?search_text=vintage%20belts"
+    },
+    {
+      "name": "eBay · statement buckles",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=statement%20buckles"
+    },
+    {
+      "name": "Poshmark · statement buckles",
+      "url": "https://poshmark.com/search?query=statement%20buckles"
+    },
+    {
+      "name": "Mercari · statement buckles",
+      "url": "https://www.mercari.com/search/?keyword=statement%20buckles"
+    },
+    {
+      "name": "Depop · statement buckles",
+      "url": "https://www.depop.com/search/?q=statement%20buckles"
+    },
+    {
+      "name": "Vinted · statement buckles",
+      "url": "https://www.vinted.com/catalog?search_text=statement%20buckles"
+    },
+    {
+      "name": "eBay · vintage sunglasses",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage%20sunglasses"
+    },
+    {
+      "name": "Poshmark · vintage sunglasses",
+      "url": "https://poshmark.com/search?query=vintage%20sunglasses"
+    },
+    {
+      "name": "Mercari · vintage sunglasses",
+      "url": "https://www.mercari.com/search/?keyword=vintage%20sunglasses"
+    },
+    {
+      "name": "Depop · vintage sunglasses",
+      "url": "https://www.depop.com/search/?q=vintage%20sunglasses"
+    },
+    {
+      "name": "Vinted · vintage sunglasses",
+      "url": "https://www.vinted.com/catalog?search_text=vintage%20sunglasses"
+    },
+    {
+      "name": "eBay · costume jewelry lots",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=costume%20jewelry%20lots"
+    },
+    {
+      "name": "Poshmark · costume jewelry lots",
+      "url": "https://poshmark.com/search?query=costume%20jewelry%20lots"
+    },
+    {
+      "name": "Mercari · costume jewelry lots",
+      "url": "https://www.mercari.com/search/?keyword=costume%20jewelry%20lots"
+    },
+    {
+      "name": "Depop · costume jewelry lots",
+      "url": "https://www.depop.com/search/?q=costume%20jewelry%20lots"
+    },
+    {
+      "name": "Vinted · costume jewelry lots",
+      "url": "https://www.vinted.com/catalog?search_text=costume%20jewelry%20lots"
+    },
+    {
+      "name": "eBay · silver tone jewelry",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=silver%20tone%20jewelry"
+    },
+    {
+      "name": "Poshmark · silver tone jewelry",
+      "url": "https://poshmark.com/search?query=silver%20tone%20jewelry"
+    },
+    {
+      "name": "Mercari · silver tone jewelry",
+      "url": "https://www.mercari.com/search/?keyword=silver%20tone%20jewelry"
+    },
+    {
+      "name": "Depop · silver tone jewelry",
+      "url": "https://www.depop.com/search/?q=silver%20tone%20jewelry"
+    },
+    {
+      "name": "Vinted · silver tone jewelry",
+      "url": "https://www.vinted.com/catalog?search_text=silver%20tone%20jewelry"
+    },
+    {
+      "name": "eBay · vintage brooches",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage%20brooches"
+    },
+    {
+      "name": "Poshmark · vintage brooches",
+      "url": "https://poshmark.com/search?query=vintage%20brooches"
+    },
+    {
+      "name": "Mercari · vintage brooches",
+      "url": "https://www.mercari.com/search/?keyword=vintage%20brooches"
+    },
+    {
+      "name": "Depop · vintage brooches",
+      "url": "https://www.depop.com/search/?q=vintage%20brooches"
+    },
+    {
+      "name": "Vinted · vintage brooches",
+      "url": "https://www.vinted.com/catalog?search_text=vintage%20brooches"
+    },
+    {
+      "name": "eBay · vintage scarves",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage%20scarves"
+    },
+    {
+      "name": "Poshmark · vintage scarves",
+      "url": "https://poshmark.com/search?query=vintage%20scarves"
+    },
+    {
+      "name": "Mercari · vintage scarves",
+      "url": "https://www.mercari.com/search/?keyword=vintage%20scarves"
+    },
+    {
+      "name": "Depop · vintage scarves",
+      "url": "https://www.depop.com/search/?q=vintage%20scarves"
+    },
+    {
+      "name": "Vinted · vintage scarves",
+      "url": "https://www.vinted.com/catalog?search_text=vintage%20scarves"
+    },
+    {
+      "name": "eBay · silk scarves",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=silk%20scarves"
+    },
+    {
+      "name": "Poshmark · silk scarves",
+      "url": "https://poshmark.com/search?query=silk%20scarves"
+    },
+    {
+      "name": "Mercari · silk scarves",
+      "url": "https://www.mercari.com/search/?keyword=silk%20scarves"
+    },
+    {
+      "name": "Depop · silk scarves",
+      "url": "https://www.depop.com/search/?q=silk%20scarves"
+    },
+    {
+      "name": "Vinted · silk scarves",
+      "url": "https://www.vinted.com/catalog?search_text=silk%20scarves"
+    },
+    {
+      "name": "eBay · vintage hats",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage%20hats"
+    },
+    {
+      "name": "Poshmark · vintage hats",
+      "url": "https://poshmark.com/search?query=vintage%20hats"
+    },
+    {
+      "name": "Mercari · vintage hats",
+      "url": "https://www.mercari.com/search/?keyword=vintage%20hats"
+    },
+    {
+      "name": "Depop · vintage hats",
+      "url": "https://www.depop.com/search/?q=vintage%20hats"
+    },
+    {
+      "name": "Vinted · vintage hats",
+      "url": "https://www.vinted.com/catalog?search_text=vintage%20hats"
+    },
+    {
+      "name": "eBay · bucket hats",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=bucket%20hats"
+    },
+    {
+      "name": "Poshmark · bucket hats",
+      "url": "https://poshmark.com/search?query=bucket%20hats"
+    },
+    {
+      "name": "Mercari · bucket hats",
+      "url": "https://www.mercari.com/search/?keyword=bucket%20hats"
+    },
+    {
+      "name": "Depop · bucket hats",
+      "url": "https://www.depop.com/search/?q=bucket%20hats"
+    },
+    {
+      "name": "Vinted · bucket hats",
+      "url": "https://www.vinted.com/catalog?search_text=bucket%20hats"
+    },
+    {
+      "name": "eBay · vintage sunglasses cases",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage%20sunglasses%20cases"
+    },
+    {
+      "name": "Poshmark · vintage sunglasses cases",
+      "url": "https://poshmark.com/search?query=vintage%20sunglasses%20cases"
+    },
+    {
+      "name": "Mercari · vintage sunglasses cases",
+      "url": "https://www.mercari.com/search/?keyword=vintage%20sunglasses%20cases"
+    },
+    {
+      "name": "Depop · vintage sunglasses cases",
+      "url": "https://www.depop.com/search/?q=vintage%20sunglasses%20cases"
+    },
+    {
+      "name": "Vinted · vintage sunglasses cases",
+      "url": "https://www.vinted.com/catalog?search_text=vintage%20sunglasses%20cases"
+    },
+    {
+      "name": "eBay · leather wallets",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=leather%20wallets"
+    },
+    {
+      "name": "Poshmark · leather wallets",
+      "url": "https://poshmark.com/search?query=leather%20wallets"
+    },
+    {
+      "name": "Mercari · leather wallets",
+      "url": "https://www.mercari.com/search/?keyword=leather%20wallets"
+    },
+    {
+      "name": "Depop · leather wallets",
+      "url": "https://www.depop.com/search/?q=leather%20wallets"
+    },
+    {
+      "name": "Vinted · leather wallets",
+      "url": "https://www.vinted.com/catalog?search_text=leather%20wallets"
+    },
+    {
+      "name": "eBay · coin purses",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=coin%20purses"
+    },
+    {
+      "name": "Poshmark · coin purses",
+      "url": "https://poshmark.com/search?query=coin%20purses"
+    },
+    {
+      "name": "Mercari · coin purses",
+      "url": "https://www.mercari.com/search/?keyword=coin%20purses"
+    },
+    {
+      "name": "Depop · coin purses",
+      "url": "https://www.depop.com/search/?q=coin%20purses"
+    },
+    {
+      "name": "Vinted · coin purses",
+      "url": "https://www.vinted.com/catalog?search_text=coin%20purses"
+    },
+    {
+      "name": "eBay · vintage luggage",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage%20luggage"
+    },
+    {
+      "name": "Poshmark · vintage luggage",
+      "url": "https://poshmark.com/search?query=vintage%20luggage"
+    },
+    {
+      "name": "Mercari · vintage luggage",
+      "url": "https://www.mercari.com/search/?keyword=vintage%20luggage"
+    },
+    {
+      "name": "Depop · vintage luggage",
+      "url": "https://www.depop.com/search/?q=vintage%20luggage"
+    },
+    {
+      "name": "Vinted · vintage luggage",
+      "url": "https://www.vinted.com/catalog?search_text=vintage%20luggage"
+    },
+    {
+      "name": "eBay · train cases",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=train%20cases"
+    },
+    {
+      "name": "Poshmark · train cases",
+      "url": "https://poshmark.com/search?query=train%20cases"
+    },
+    {
+      "name": "Mercari · train cases",
+      "url": "https://www.mercari.com/search/?keyword=train%20cases"
+    },
+    {
+      "name": "Depop · train cases",
+      "url": "https://www.depop.com/search/?q=train%20cases"
+    },
+    {
+      "name": "Vinted · train cases",
+      "url": "https://www.vinted.com/catalog?search_text=train%20cases"
+    },
+    {
+      "name": "eBay · vintage home decor",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage%20home%20decor"
+    },
+    {
+      "name": "Poshmark · vintage home decor",
+      "url": "https://poshmark.com/search?query=vintage%20home%20decor"
+    },
+    {
+      "name": "Mercari · vintage home decor",
+      "url": "https://www.mercari.com/search/?keyword=vintage%20home%20decor"
+    },
+    {
+      "name": "Depop · vintage home decor",
+      "url": "https://www.depop.com/search/?q=vintage%20home%20decor"
+    },
+    {
+      "name": "Vinted · vintage home decor",
+      "url": "https://www.vinted.com/catalog?search_text=vintage%20home%20decor"
+    },
+    {
+      "name": "eBay · brass lamps",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=brass%20lamps"
+    },
+    {
+      "name": "Poshmark · brass lamps",
+      "url": "https://poshmark.com/search?query=brass%20lamps"
+    },
+    {
+      "name": "Mercari · brass lamps",
+      "url": "https://www.mercari.com/search/?keyword=brass%20lamps"
+    },
+    {
+      "name": "Depop · brass lamps",
+      "url": "https://www.depop.com/search/?q=brass%20lamps"
+    },
+    {
+      "name": "Vinted · brass lamps",
+      "url": "https://www.vinted.com/catalog?search_text=brass%20lamps"
+    },
+    {
+      "name": "eBay · ceramic vases",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=ceramic%20vases"
+    },
+    {
+      "name": "Poshmark · ceramic vases",
+      "url": "https://poshmark.com/search?query=ceramic%20vases"
+    },
+    {
+      "name": "Mercari · ceramic vases",
+      "url": "https://www.mercari.com/search/?keyword=ceramic%20vases"
+    },
+    {
+      "name": "Depop · ceramic vases",
+      "url": "https://www.depop.com/search/?q=ceramic%20vases"
+    },
+    {
+      "name": "Vinted · ceramic vases",
+      "url": "https://www.vinted.com/catalog?search_text=ceramic%20vases"
+    },
+    {
+      "name": "eBay · vintage rugs",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage%20rugs"
+    },
+    {
+      "name": "Poshmark · vintage rugs",
+      "url": "https://poshmark.com/search?query=vintage%20rugs"
+    },
+    {
+      "name": "Mercari · vintage rugs",
+      "url": "https://www.mercari.com/search/?keyword=vintage%20rugs"
+    },
+    {
+      "name": "Depop · vintage rugs",
+      "url": "https://www.depop.com/search/?q=vintage%20rugs"
+    },
+    {
+      "name": "Vinted · vintage rugs",
+      "url": "https://www.vinted.com/catalog?search_text=vintage%20rugs"
+    },
+    {
+      "name": "eBay · wool blankets",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=wool%20blankets"
+    },
+    {
+      "name": "Poshmark · wool blankets",
+      "url": "https://poshmark.com/search?query=wool%20blankets"
+    },
+    {
+      "name": "Mercari · wool blankets",
+      "url": "https://www.mercari.com/search/?keyword=wool%20blankets"
+    },
+    {
+      "name": "Depop · wool blankets",
+      "url": "https://www.depop.com/search/?q=wool%20blankets"
+    },
+    {
+      "name": "Vinted · wool blankets",
+      "url": "https://www.vinted.com/catalog?search_text=wool%20blankets"
+    },
+    {
+      "name": "eBay · record players",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=record%20players"
+    },
+    {
+      "name": "Poshmark · record players",
+      "url": "https://poshmark.com/search?query=record%20players"
+    },
+    {
+      "name": "Mercari · record players",
+      "url": "https://www.mercari.com/search/?keyword=record%20players"
+    },
+    {
+      "name": "Depop · record players",
+      "url": "https://www.depop.com/search/?q=record%20players"
+    },
+    {
+      "name": "Vinted · record players",
+      "url": "https://www.vinted.com/catalog?search_text=record%20players"
+    },
+    {
+      "name": "eBay · vinyl record lots",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vinyl%20record%20lots"
+    },
+    {
+      "name": "Poshmark · vinyl record lots",
+      "url": "https://poshmark.com/search?query=vinyl%20record%20lots"
+    },
+    {
+      "name": "Mercari · vinyl record lots",
+      "url": "https://www.mercari.com/search/?keyword=vinyl%20record%20lots"
+    },
+    {
+      "name": "Depop · vinyl record lots",
+      "url": "https://www.depop.com/search/?q=vinyl%20record%20lots"
+    },
+    {
+      "name": "Vinted · vinyl record lots",
+      "url": "https://www.vinted.com/catalog?search_text=vinyl%20record%20lots"
+    },
+    {
+      "name": "eBay · film cameras",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=film%20cameras"
+    },
+    {
+      "name": "Poshmark · film cameras",
+      "url": "https://poshmark.com/search?query=film%20cameras"
+    },
+    {
+      "name": "Mercari · film cameras",
+      "url": "https://www.mercari.com/search/?keyword=film%20cameras"
+    },
+    {
+      "name": "Depop · film cameras",
+      "url": "https://www.depop.com/search/?q=film%20cameras"
+    },
+    {
+      "name": "Vinted · film cameras",
+      "url": "https://www.vinted.com/catalog?search_text=film%20cameras"
+    },
+    {
+      "name": "eBay · vintage collectibles",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage%20collectibles"
+    },
+    {
+      "name": "Poshmark · vintage collectibles",
+      "url": "https://poshmark.com/search?query=vintage%20collectibles"
+    },
+    {
+      "name": "Mercari · vintage collectibles",
+      "url": "https://www.mercari.com/search/?keyword=vintage%20collectibles"
+    },
+    {
+      "name": "Depop · vintage collectibles",
+      "url": "https://www.depop.com/search/?q=vintage%20collectibles"
+    },
+    {
+      "name": "Vinted · vintage collectibles",
+      "url": "https://www.vinted.com/catalog?search_text=vintage%20collectibles"
+    },
+    {
+      "name": "eBay · estate jewelry lots",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=estate%20jewelry%20lots"
+    },
+    {
+      "name": "Poshmark · estate jewelry lots",
+      "url": "https://poshmark.com/search?query=estate%20jewelry%20lots"
+    },
+    {
+      "name": "Mercari · estate jewelry lots",
+      "url": "https://www.mercari.com/search/?keyword=estate%20jewelry%20lots"
+    },
+    {
+      "name": "Depop · estate jewelry lots",
+      "url": "https://www.depop.com/search/?q=estate%20jewelry%20lots"
+    },
+    {
+      "name": "Vinted · estate jewelry lots",
+      "url": "https://www.vinted.com/catalog?search_text=estate%20jewelry%20lots"
+    },
+    {
+      "name": "eBay · thrift clothing bundles",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=thrift%20clothing%20bundles"
+    },
+    {
+      "name": "Poshmark · thrift clothing bundles",
+      "url": "https://poshmark.com/search?query=thrift%20clothing%20bundles"
+    },
+    {
+      "name": "Mercari · thrift clothing bundles",
+      "url": "https://www.mercari.com/search/?keyword=thrift%20clothing%20bundles"
+    },
+    {
+      "name": "Depop · thrift clothing bundles",
+      "url": "https://www.depop.com/search/?q=thrift%20clothing%20bundles"
+    },
+    {
+      "name": "Vinted · thrift clothing bundles",
+      "url": "https://www.vinted.com/catalog?search_text=thrift%20clothing%20bundles"
+    },
+    {
+      "name": "eBay · mystery clothing bundles",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=mystery%20clothing%20bundles"
+    },
+    {
+      "name": "Poshmark · mystery clothing bundles",
+      "url": "https://poshmark.com/search?query=mystery%20clothing%20bundles"
+    },
+    {
+      "name": "Mercari · mystery clothing bundles",
+      "url": "https://www.mercari.com/search/?keyword=mystery%20clothing%20bundles"
+    },
+    {
+      "name": "Depop · mystery clothing bundles",
+      "url": "https://www.depop.com/search/?q=mystery%20clothing%20bundles"
+    },
+    {
+      "name": "Vinted · mystery clothing bundles",
+      "url": "https://www.vinted.com/catalog?search_text=mystery%20clothing%20bundles"
+    },
+    {
+      "name": "eBay · 90s clothing lots",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=90s%20clothing%20lots"
+    },
+    {
+      "name": "Poshmark · 90s clothing lots",
+      "url": "https://poshmark.com/search?query=90s%20clothing%20lots"
+    },
+    {
+      "name": "Mercari · 90s clothing lots",
+      "url": "https://www.mercari.com/search/?keyword=90s%20clothing%20lots"
+    },
+    {
+      "name": "Depop · 90s clothing lots",
+      "url": "https://www.depop.com/search/?q=90s%20clothing%20lots"
+    },
+    {
+      "name": "Vinted · 90s clothing lots",
+      "url": "https://www.vinted.com/catalog?search_text=90s%20clothing%20lots"
+    },
+    {
+      "name": "eBay · Y2K clothing lots",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=Y2K%20clothing%20lots"
+    },
+    {
+      "name": "Poshmark · Y2K clothing lots",
+      "url": "https://poshmark.com/search?query=Y2K%20clothing%20lots"
+    },
+    {
+      "name": "Mercari · Y2K clothing lots",
+      "url": "https://www.mercari.com/search/?keyword=Y2K%20clothing%20lots"
+    },
+    {
+      "name": "Depop · Y2K clothing lots",
+      "url": "https://www.depop.com/search/?q=Y2K%20clothing%20lots"
+    },
+    {
+      "name": "Vinted · Y2K clothing lots",
+      "url": "https://www.vinted.com/catalog?search_text=Y2K%20clothing%20lots"
+    },
+    {
+      "name": "eBay · designer shoe lots",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=designer%20shoe%20lots"
+    },
+    {
+      "name": "Poshmark · designer shoe lots",
+      "url": "https://poshmark.com/search?query=designer%20shoe%20lots"
+    },
+    {
+      "name": "Mercari · designer shoe lots",
+      "url": "https://www.mercari.com/search/?keyword=designer%20shoe%20lots"
+    },
+    {
+      "name": "Depop · designer shoe lots",
+      "url": "https://www.depop.com/search/?q=designer%20shoe%20lots"
+    },
+    {
+      "name": "Vinted · designer shoe lots",
+      "url": "https://www.vinted.com/catalog?search_text=designer%20shoe%20lots"
+    },
+    {
+      "name": "eBay · vintage purse lots",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage%20purse%20lots"
+    },
+    {
+      "name": "Poshmark · vintage purse lots",
+      "url": "https://poshmark.com/search?query=vintage%20purse%20lots"
+    },
+    {
+      "name": "Mercari · vintage purse lots",
+      "url": "https://www.mercari.com/search/?keyword=vintage%20purse%20lots"
+    },
+    {
+      "name": "Depop · vintage purse lots",
+      "url": "https://www.depop.com/search/?q=vintage%20purse%20lots"
+    },
+    {
+      "name": "Vinted · vintage purse lots",
+      "url": "https://www.vinted.com/catalog?search_text=vintage%20purse%20lots"
+    },
+    {
+      "name": "eBay · plus size vintage clothing",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=plus%20size%20vintage%20clothing"
+    },
+    {
+      "name": "Poshmark · plus size vintage clothing",
+      "url": "https://poshmark.com/search?query=plus%20size%20vintage%20clothing"
+    },
+    {
+      "name": "Mercari · plus size vintage clothing",
+      "url": "https://www.mercari.com/search/?keyword=plus%20size%20vintage%20clothing"
+    },
+    {
+      "name": "Depop · plus size vintage clothing",
+      "url": "https://www.depop.com/search/?q=plus%20size%20vintage%20clothing"
+    },
+    {
+      "name": "Vinted · plus size vintage clothing",
+      "url": "https://www.vinted.com/catalog?search_text=plus%20size%20vintage%20clothing"
+    },
+    {
+      "name": "eBay · oversized streetwear",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=oversized%20streetwear"
+    },
+    {
+      "name": "Poshmark · oversized streetwear",
+      "url": "https://poshmark.com/search?query=oversized%20streetwear"
+    },
+    {
+      "name": "Mercari · oversized streetwear",
+      "url": "https://www.mercari.com/search/?keyword=oversized%20streetwear"
+    },
+    {
+      "name": "Depop · oversized streetwear",
+      "url": "https://www.depop.com/search/?q=oversized%20streetwear"
+    },
+    {
+      "name": "Vinted · oversized streetwear",
+      "url": "https://www.vinted.com/catalog?search_text=oversized%20streetwear"
+    },
+    {
+      "name": "eBay · women vintage streetwear",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=women%20vintage%20streetwear"
+    },
+    {
+      "name": "Poshmark · women vintage streetwear",
+      "url": "https://poshmark.com/search?query=women%20vintage%20streetwear"
+    },
+    {
+      "name": "Mercari · women vintage streetwear",
+      "url": "https://www.mercari.com/search/?keyword=women%20vintage%20streetwear"
+    },
+    {
+      "name": "Depop · women vintage streetwear",
+      "url": "https://www.depop.com/search/?q=women%20vintage%20streetwear"
+    },
+    {
+      "name": "Vinted · women vintage streetwear",
+      "url": "https://www.vinted.com/catalog?search_text=women%20vintage%20streetwear"
+    },
+    {
+      "name": "eBay · men vintage streetwear",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=men%20vintage%20streetwear"
+    },
+    {
+      "name": "Poshmark · men vintage streetwear",
+      "url": "https://poshmark.com/search?query=men%20vintage%20streetwear"
+    },
+    {
+      "name": "Mercari · men vintage streetwear",
+      "url": "https://www.mercari.com/search/?keyword=men%20vintage%20streetwear"
+    },
+    {
+      "name": "Depop · men vintage streetwear",
+      "url": "https://www.depop.com/search/?q=men%20vintage%20streetwear"
+    },
+    {
+      "name": "Vinted · men vintage streetwear",
+      "url": "https://www.vinted.com/catalog?search_text=men%20vintage%20streetwear"
+    },
+    {
+      "name": "eBay · vintage denim shorts",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage%20denim%20shorts"
+    },
+    {
+      "name": "Poshmark · vintage denim shorts",
+      "url": "https://poshmark.com/search?query=vintage%20denim%20shorts"
+    },
+    {
+      "name": "Mercari · vintage denim shorts",
+      "url": "https://www.mercari.com/search/?keyword=vintage%20denim%20shorts"
+    },
+    {
+      "name": "Depop · vintage denim shorts",
+      "url": "https://www.depop.com/search/?q=vintage%20denim%20shorts"
+    },
+    {
+      "name": "Vinted · vintage denim shorts",
+      "url": "https://www.vinted.com/catalog?search_text=vintage%20denim%20shorts"
+    },
+    {
+      "name": "eBay · cargo skirts",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=cargo%20skirts"
+    },
+    {
+      "name": "Poshmark · cargo skirts",
+      "url": "https://poshmark.com/search?query=cargo%20skirts"
+    },
+    {
+      "name": "Mercari · cargo skirts",
+      "url": "https://www.mercari.com/search/?keyword=cargo%20skirts"
+    },
+    {
+      "name": "Depop · cargo skirts",
+      "url": "https://www.depop.com/search/?q=cargo%20skirts"
+    },
+    {
+      "name": "Vinted · cargo skirts",
+      "url": "https://www.vinted.com/catalog?search_text=cargo%20skirts"
+    },
+    {
+      "name": "eBay · leather mini skirts",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=leather%20mini%20skirts"
+    },
+    {
+      "name": "Poshmark · leather mini skirts",
+      "url": "https://poshmark.com/search?query=leather%20mini%20skirts"
+    },
+    {
+      "name": "Mercari · leather mini skirts",
+      "url": "https://www.mercari.com/search/?keyword=leather%20mini%20skirts"
+    },
+    {
+      "name": "Depop · leather mini skirts",
+      "url": "https://www.depop.com/search/?q=leather%20mini%20skirts"
+    },
+    {
+      "name": "Vinted · leather mini skirts",
+      "url": "https://www.vinted.com/catalog?search_text=leather%20mini%20skirts"
+    },
+    {
+      "name": "eBay · retro sunglasses",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=retro%20sunglasses"
+    },
+    {
+      "name": "Poshmark · retro sunglasses",
+      "url": "https://poshmark.com/search?query=retro%20sunglasses"
+    },
+    {
+      "name": "Mercari · retro sunglasses",
+      "url": "https://www.mercari.com/search/?keyword=retro%20sunglasses"
+    },
+    {
+      "name": "Depop · retro sunglasses",
+      "url": "https://www.depop.com/search/?q=retro%20sunglasses"
+    },
+    {
+      "name": "Vinted · retro sunglasses",
+      "url": "https://www.vinted.com/catalog?search_text=retro%20sunglasses"
+    },
+    {
+      "name": "eBay · vintage leather handbags",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage%20leather%20handbags"
+    },
+    {
+      "name": "Poshmark · vintage leather handbags",
+      "url": "https://poshmark.com/search?query=vintage%20leather%20handbags"
+    },
+    {
+      "name": "Mercari · vintage leather handbags",
+      "url": "https://www.mercari.com/search/?keyword=vintage%20leather%20handbags"
+    },
+    {
+      "name": "Depop · vintage leather handbags",
+      "url": "https://www.depop.com/search/?q=vintage%20leather%20handbags"
+    },
+    {
+      "name": "Vinted · vintage leather handbags",
+      "url": "https://www.vinted.com/catalog?search_text=vintage%20leather%20handbags"
+    },
+    {
+      "name": "eBay · retro sneakers",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=retro%20sneakers"
+    },
+    {
+      "name": "Poshmark · retro sneakers",
+      "url": "https://poshmark.com/search?query=retro%20sneakers"
+    },
+    {
+      "name": "Mercari · retro sneakers",
+      "url": "https://www.mercari.com/search/?keyword=retro%20sneakers"
+    },
+    {
+      "name": "Depop · retro sneakers",
+      "url": "https://www.depop.com/search/?q=retro%20sneakers"
+    },
+    {
+      "name": "Vinted · retro sneakers",
+      "url": "https://www.vinted.com/catalog?search_text=retro%20sneakers"
+    },
+    {
+      "name": "eBay · vintage athletic jackets",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage%20athletic%20jackets"
+    },
+    {
+      "name": "Poshmark · vintage athletic jackets",
+      "url": "https://poshmark.com/search?query=vintage%20athletic%20jackets"
+    },
+    {
+      "name": "Mercari · vintage athletic jackets",
+      "url": "https://www.mercari.com/search/?keyword=vintage%20athletic%20jackets"
+    },
+    {
+      "name": "Depop · vintage athletic jackets",
+      "url": "https://www.depop.com/search/?q=vintage%20athletic%20jackets"
+    },
+    {
+      "name": "Vinted · vintage athletic jackets",
+      "url": "https://www.vinted.com/catalog?search_text=vintage%20athletic%20jackets"
     }
-  ]
+  ],
+  "searches_total": 460,
+  "searches_note": "460 direct search links across eBay, Poshmark, Mercari, Depop and Vinted. These open live marketplace results; they are not 460 scraped listing records."
 }
