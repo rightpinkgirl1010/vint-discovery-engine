@@ -129,10 +129,10 @@ Collection is **off by default**. No paid provider is called unless its matching
    - `ENABLE_APIFY_COLLECTION` = `true` to enable Poshmark, Mercari, Depop and Vinted through Apify.
    - `ENABLE_FACEBOOK_COLLECTION` = `true` to enable Facebook Marketplace through SearchAPI.io.
    - `FACEBOOK_LOCATION` = `frederick` (optional; provider-specific location text).
-   - `RESALE_QUERY_LIMIT` = `3` (optional; maximum 1–10 searches per enabled provider per collection run; default 3).
-   - `RESALE_QUERIES` = `vintage streetwear clothing lot|vintage leather handbags purses|vintage shoes boots estate jewelry` (optional; separate searches with `|`).
+   - `RESALE_QUERY_LIMIT` = `10` (optional; maximum 1–10 searches per enabled provider per collection run; default 10).
+   - `RESALE_QUERIES` (optional; separate searches with `|`). If unset, the collector runs ten targeted searches covering FUBU/Phat Farm/Akademiks/Rocawear, Wu Wear, 90s/Y2K graphic tees and denim, Coach/Dooney/Brighton/Etienne Aigner bags, size 10 boots, size 11–12 shoes, and clothing bundles.
 5. Open **Actions > collect** and run the workflow manually. Check the **collect** step and the website's **Sources** tab.
 
-**Cost warning:** Each Apify query starts an actor run. With the default three queries, enabling Apify can start three actor runs every scheduled collection (about every five hours). Facebook similarly makes one SearchAPI request per query. Check current provider pricing, actor compute/proxy charges, and account limits before enabling either variable. Keep the variables unset or set to `false` to leave collection disabled. The code never calls providers during tests.
+**Cost warning:** Each Apify query starts an actor run. With the default ten queries, enabling Apify can start ten actor runs every scheduled collection (about every five hours). Facebook similarly makes one SearchAPI request per query. Check current provider pricing, actor compute/proxy charges, and account limits before enabling either variable. Keep the variables unset or set to `false` to leave collection disabled. The code never calls providers during tests.
 
 The collector keeps the previous results for a marketplace when its provider errors or returns no usable listings. When a provider returns new usable listings, those replace that marketplace's prior collected set. Results are deduplicated and retain the original listing URL. Automated access can be blocked or restricted; the collector does not bypass logins, CAPTCHAs, robots rules, or platform access controls.
