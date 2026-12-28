@@ -150,13 +150,13 @@ def rank_pin_matches(scores, pins, limit=5, threshold=0.0, listing=None, exact_i
 
 
 _MYSTERY_BUNDLE_PATTERNS = (
-    r"\\bmystery\\s+(?:[a-z0-9]+\\s+){0,2}(?:bundle|box|bag|lot|pack|parcel)\\b",
-    r"\\b(?:bundle|box|bag|lot|pack|parcel)\\s+(?:of\\s+)?mystery\\b",
-    r"\\bsurprise\\s+(?:bundle|box|bag|lot|pack)\\b",
-    r"\\bgrab\\s+bag\\b",
-    r"\\brandom\\s+(?:clothing|clothes|fashion|accessory|accessories|jewelry|jewellery|shoe|shoes|purse|bag)\\s+(?:bundle|box|bag|lot|pack)\\b",
-    r"\\b(?:contents|items)\\s+(?:are\\s+)?(?:a\\s+)?surprise\\b",
-    r"\\byou\\s+get\\s+what\\s+you\\s+get\\b",
+    r"\bmystery\s+(?:[a-z0-9]+\s+){0,2}(?:bundle|box|bag|lot|pack|parcel)\b",
+    r"\b(?:bundle|box|bag|lot|pack|parcel)\s+(?:of\s+)?mystery\b",
+    r"\bsurprise\s+(?:bundle|box|bag|lot|pack)\b",
+    r"\bgrab\s+bag\b",
+    r"\brandom\s+(?:clothing|clothes|fashion|accessory|accessories|jewelry|jewellery|shoe|shoes|purse|bag)\s+(?:bundle|box|bag|lot|pack)\b",
+    r"\b(?:contents|items)\s+(?:are\s+)?(?:a\s+)?surprise\b",
+    r"\byou\s+get\s+what\s+you\s+get\b",
 )
 
 
@@ -173,5 +173,5 @@ def is_mystery_bundle(record):
                         ("title", "description", "subtitle", "category"))
     else:
         return False
-    normalized = re.sub(r"[_/\\-]+", " ", text.lower())
+    normalized = re.sub(r"[_/-]+", " ", text.lower())
     return any(re.search(pattern, normalized) for pattern in _MYSTERY_BUNDLE_PATTERNS)
