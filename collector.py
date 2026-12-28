@@ -366,6 +366,17 @@ else:
                         "message": str(e)[:200], "checked": NOW}]
     sources += feed_status
     sources.append(pinterest_status)
+    try:
+        directory = json.loads(pathlib.Path("data/local_directory.json").read_text(encoding="utf-8-sig"))
+        shops = directory.get("shops", []) if isinstance(directory, dict) else []
+        sources.append({"name": "Local vintage shop directory", "category": "Local directory",
+                        "status": "ok" if shops else "empty", "count": len(shops),
+                        "message": "Curated local shop directory; entries link to public shop details.",
+                        "checked": NOW})
+    except Exception as exc:
+        sources.append({"name": "Local vintage shop directory", "category": "Local directory",
+                        "status": "unavailable", "count": 0, "message": str(exc)[:160],
+                        "checked": NOW})
     
     # Depop: enabled public-site collection, with last-good snapshot preservation.
     try:
@@ -380,6 +391,7 @@ else:
             "name": "Depop", "category": "Marketplace collection", "status": "error", "count": len(depop_listings),
             "message": str(exc)[:200], "checked": NOW,
         }
+    depop_status.setdefault("category", "Marketplace collection")
     sources.append(depop_status)
     
     # Paid collection providers (Scavio, Apify, SearchAPI and paid marketplace scrapers) are intentionally disabled.
@@ -457,6 +469,11 @@ else:
             print("::warning::Photo comparison failed; publishing listings without new match scores:", e)
     
     keep = sorted(listings, key=lambda x: x.get("sim", 0), reverse=True)
+    visual_match_count = sum(1 for row in keep if row.get("pinMatches") or row.get("pin") or row.get("pinUrl"))
+    sources.append({"name": "Pinterest visual matching", "category": "Visual similarities",
+                    "status": "ok" if visual_match_count else "empty", "count": visual_match_count,
+                    "message": "Unique marketplace listings with explicit visual-match metadata; similarity is not proof of identity.",
+                    "checked": NOW})
     broken = [x["name"] for x in sources if x["status"] == "error"]
     # Publish a durable marketplace checkpoint before slower historical/public research.
     write(keep, updated, sources, sales=[])
@@ -494,6 +511,19 @@ try:
 except Exception as exc:
     print("::warning::Historical archive cache could not be updated:", str(exc)[:180])
 sale_events = enrich_sale_events(sale_candidates + historical_events)
+today_utc = datetime.datetime.now(datetime.timezone.utc).date()
+upcoming_events = []
+for event in sale_events:
+    raw_date = str(event.get("end_date") or event.get("start_date") or event.get("event_date") or "")[:10]
+    try:
+        if datetime.date.fromisoformat(raw_date) >= today_utc:
+            upcoming_events.append(event)
+    except ValueError:
+        continue
+sources.append({"name": "Upcoming advertised events", "category": "Local sales",
+                "status": "ok" if upcoming_events else "empty", "count": len(upcoming_events),
+                "message": "Events with a source-supplied date today or later; historic archive notices are not treated as current sales.",
+                "checked": NOW})
 # Free local/state parcel summaries, historic newspaper discoveries, and NWS forecast.
 # Each provider fails independently; prior data is retained when a request fails.
 try:
