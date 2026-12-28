@@ -314,7 +314,8 @@ sources += feed_status
 # Depop: enabled public-site collection, with last-good snapshot preservation.
 try:
     import depop
-    raw_sources = json.loads(pathlib.Path("sources.json").read_text(encoding="utf-8-sig"))\n    depop_config = raw_sources.get("depop", {}) if isinstance(raw_sources, dict) else {}
+    raw_sources = json.loads(pathlib.Path("sources.json").read_text(encoding="utf-8-sig"))
+    depop_config = raw_sources.get("depop", {}) if isinstance(raw_sources, dict) else {}
     depop_listings, depop_status = depop.collect(depop_config, previous, NOW)
 except Exception as exc:
     print("::warning::Depop collection failed:", str(exc)[:200])
