@@ -151,5 +151,38 @@
       "retry_delay_seconds": 60,
       "max_retries_per_request": 2
     }
+  },
+  "poshmark": {
+    "enabled": true,
+    "queries": [
+      "vintage goth clothing",
+      "Y2K black lace top",
+      "90s grunge clothing"
+    ],
+    "max_searches_per_run": 3,
+    "minimum_delay_seconds": 10,
+    "authorized_website_search_permission": true
+  },
+  "mercari": {
+    "enabled": true,
+    "queries": [
+      "vintage goth clothing",
+      "Y2K faux fur jacket",
+      "90s band tee vintage"
+    ],
+    "max_searches_per_run": 3,
+    "minimum_delay_seconds": 10,
+    "authorized_website_search_permission": true
+  },
+  "vinted": {
+    "enabled": true,
+    "queries": [
+      "vintage goth clothing",
+      "Y2K mini skirt",
+      "90s leather jacket vintage"
+    ],
+    "max_searches_per_run": 3,
+    "minimum_delay_seconds": 10,
+    "authorized_website_search_permission": true
   }
 }
