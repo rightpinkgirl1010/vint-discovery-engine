@@ -47,8 +47,6 @@ def _combined_moe(values):
 def fetch_block_group_context(geography, api_key=None, timeout=30):
     """Fetch one block group's aggregate ACS profile; API key is required."""
     key = (api_key or os.getenv("CENSUS_API_KEY", "")).strip()
-    if not key:
-        raise RuntimeError("CENSUS_API_KEY is required for Census API requests.")
     required = ("state", "county", "tract", "block_group")
     if not isinstance(geography, dict) or not all(str(geography.get(k, "")).strip() for k in required):
         raise ValueError("A complete Census block-group geography is required.")
@@ -56,7 +54,6 @@ def fetch_block_group_context(geography, api_key=None, timeout=30):
         "get": ",".join(VARIABLES),
         "for": f"block group:{str(geography['block_group']).zfill(1)}",
         "in": f"state:{str(geography['state']).zfill(2)} county:{str(geography['county']).zfill(3)} tract:{str(geography['tract']).zfill(6)}",
-        "key": key,
     }
     response = requests.get(ACS_URL, params=params, timeout=timeout)
     response.raise_for_status()
