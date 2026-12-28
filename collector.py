@@ -9,6 +9,7 @@ from pinterest.api import load_board_pins
 from location.sales import enrich_sale_events
 from historical_sales import collect_historical_sales
 from location.public_sources import collect_public_sources
+from shop_all import TARGET_MATCHED, progress as shop_all_progress, next_search_page, balanced_match_batch
 
 FEEDS = ["https://www.pinterest.com/rightpinkgirl10/outfits.rss"]
 # Broad, plain-language searches deliberately lead. Many good finds are listed
@@ -71,9 +72,11 @@ os.chdir(pathlib.Path(__file__).resolve().parent)  # paths below are relative to
 OUT = pathlib.Path("data/listings.json")
 
 
-def write(listings, updated, sources, error=None, sales=None):
+def write(listings, updated, sources, error=None, sales=None, shop_all=None):
     OUT.parent.mkdir(exist_ok=True)
     data = {"updated": updated, "listings": listings, "sales": sales or [], "sources": sources}
+    if shop_all is not None:
+        data["shop_all"] = shop_all
     if error:
         data["error"] = error
     tmp = OUT.with_suffix(".tmp")
@@ -84,12 +87,12 @@ def write(listings, updated, sources, error=None, sales=None):
 def read_previous():
     try:
         data = json.loads(OUT.read_text(encoding="utf-8-sig"))
-        return data.get("updated"), [x for x in data["listings"] if x.get("id") and x.get("url") and x.get("title")]
+        return (data.get("updated"), [x for x in data["listings"] if x.get("id") and x.get("url") and x.get("title")], data.get("shop_all") or {})
     except FileNotFoundError:
-        return None, []
+        return None, [], {}
     except Exception as e:
         print("::warning::Previous listings could not be read:", e)
-        return None, []
+        return None, [], {}
 
 
 def recent(stamp, hours=24):
@@ -129,6 +132,9 @@ def load_featured():
             row.setdefault("source", row.get("platform", "Curated listing"))
             row.setdefault("checked", snapshot.get("updated") or NOW)
             row["featured"] = True
+            row["active"] = False
+            row["availability_status"] = "unverified"
+            row["search_fit"] = False
             rows.append(row)
         return rows, {"name": "Curated public listings", "status": "ok" if rows else "empty",
                       "count": len(rows),
@@ -287,14 +293,11 @@ def sign_in():
 HEAD, problem = sign_in()
 # A successful eBay run replaces the old eBay results, so ended items drop off.
 found, succeeded, failed = {}, 0, 0
+search_more = set()
 
 
 PAGE_SIZE = 200  # the most eBay returns in one call
-try:
-    PAGES = max(1, min(10, int(os.environ.get("EBAY_PAGES") or 2)))
-except ValueError:
-    PAGES = 2
-MATCH_LIMIT = 120  # cap new photo comparisons so collection reliably reaches deployment
+MATCH_LIMIT = 600  # score in bounded batches; unscored listings are picked up on later hourly runs
 
 
 def search(q=None, img=None, local=False, page=0):
@@ -329,16 +332,23 @@ def search(q=None, img=None, local=False, page=0):
             continue
         ship = (it.get("shippingOptions") or [{}])[0].get("shippingCost", {}).get("value")
         near = local or found.get(key, {}).get("local", False)
+        row = found.setdefault(key, {})
+        prior_queries = row.get("search_queries", [])
+        if q and q not in prior_queries:
+            prior_queries.append(q)
         found[key] = {
-            "id": key, "title": it["title"], "price": price, "ship": 0 if near else ship,
+            **row, "id": key, "title": it["title"], "price": price, "ship": 0 if near else ship,
             "image": image, "url": it["itemWebUrl"], "platform": "eBay",
             "condition": it.get("condition", ""), "listed": it.get("itemCreationDate", ""),
             "offers": "BEST_OFFER" in it.get("buyingOptions", []),
             "local": near, "source": "eBay", "checked": NOW,
+            "active": True, "availability_status": "active", "search_fit": True,
+            "search_queries": prior_queries,
         }
         apply_item_aspects(found[key], it.get("localizedAspects") or it.get("itemSpecifics"))
-    if q and len(items) == PAGE_SIZE and page + 1 < PAGES:
-        search(q, local=local, page=page + 1)
+    if q and not local and page == 0 and len(items) == PAGE_SIZE:
+        search_more.add(q)
+    return len(items) == PAGE_SIZE
 
 
 STAGE = os.environ.get("COLLECT_STAGE", "all").strip().lower()
@@ -352,16 +362,25 @@ if STAGE == "research":
     keep = previous
     updated = previous_updated or NOW
     sources = checkpoint.get("sources", [])
+    previous_shop_all = checkpoint.get("shop_all") or {}
     broken = [x.get("name", "unknown source") for x in sources if x.get("status") == "error"]
 else:
-    previous_updated, previous = read_previous()
+    previous_updated, previous, previous_shop_all = read_previous()
     pins = load_pins()
     print(len(pins), "pins loaded")
     if HEAD:
+        # Refresh page one across every query and rotate one deeper result page each run.
+        # This expands the pool until the 200-match goal is met, then keeps deeper pages fresh.
         for q in QUERIES:
-            search(q)
+            search(q, page=0)
         for q in LOCAL:
-            search(q, local=True)
+            search(q, local=True, page=0)
+        extra_page = int(previous_shop_all.get("next_search_page", 1) or 1)
+        if extra_page <= 35:
+            for q in QUERIES:
+                if q in search_more:
+                    search(q, page=extra_page)
+            print(f"Shop All expansion: checked eBay result page {extra_page + 1} for {len(search_more)} queries.", flush=True)
         # Use a board-balanced subset for eBay reverse-image search. The CLIP
         # comparison below still compares each listing against the full reference set.
         for pin in select_visual_search_pins(pins, limit=80):
@@ -372,8 +391,20 @@ else:
     
     # eBay: fresh results if the search worked, otherwise keep the last ones for up to 24 hours
     updated = NOW if succeeded else previous_updated
-    ebay = list(found.values()) if succeeded else [
-        x for x in previous if x["id"].startswith("v1|") and recent(x.get("checked") or previous_updated)]
+    if succeeded:
+        fresh_ebay_ids = set(found)
+        ebay = list(found.values()) + [
+            x for x in previous
+            if x.get("id", "").startswith("v1|")
+            and x.get("id") not in fresh_ebay_ids
+            and recent(x.get("checked") or previous_updated, hours=36)
+            and x.get("active") is not False
+        ]
+    else:
+        ebay = [
+            {**x, "active": False, "availability_status": "unverified"}
+            for x in previous if x["id"].startswith("v1|") and recent(x.get("checked") or previous_updated)
+        ]
     state = "ok" if succeeded and not failed else "partial" if succeeded else "error" if problem else "off"
     message = problem or (f"{failed} of {succeeded + failed} searches failed" if failed else
                           "Searched" if succeeded else "No API keys set; use the eBay search links")
@@ -431,7 +462,7 @@ else:
                     row.update({k: was[k] for k in ("sim", "pinMatches", "pin", "pinUrl", "pinKey") if k in was})
                 else:
                     todo.append(row)
-            with_photo = todo[:MATCH_LIMIT]
+            with_photo = balanced_match_batch(todo, MATCH_LIMIT)
             for start in range(0, len(with_photo), 64):  # small batches keep memory low
                 batch_rows = with_photo[start:start + 64]
                 batch, images = [], []
@@ -480,11 +511,25 @@ else:
         except Exception as e:
             print("::warning::Photo comparison failed; publishing listings without new match scores:", e)
     
-    keep = sorted(listings, key=lambda x: x.get("sim", 0), reverse=True)
+    shop_state = shop_all_progress(listings)
+    keep = sorted(shop_state.pop("listings"), key=lambda x: (
+        bool(x.get("active")),
+        x.get("shop_all_match_tier") == "pinterest",
+        float(x.get("visual_similarity", 0) or 0),
+        bool(x.get("search_fit")),
+    ), reverse=True)
+    checked_page = int(previous_shop_all.get("next_search_page", 1) or 1)
+    shop_state["search_page_checked"] = checked_page if HEAD else previous_shop_all.get("search_page_checked")
+    shop_state["next_search_page"] = next_search_page(checked_page, shop_state["pinterest_matched_active"])
+    shop_state["search_expansion_status"] = (
+        "target_met" if shop_state["target_met"] else
+        "expanding" if HEAD and checked_page <= 35 else
+        "source_limited" if not HEAD else "search_depth_exhausted"
+    )
     broken = [x["name"] for x in sources if x["status"] == "error"]
     # Publish a durable marketplace checkpoint before slower historical/public research.
-    write(keep, updated, sources, sales=[])
-    print(f"MARKETPLACE CHECKPOINT READY: {len(keep)} listings; research can continue.", flush=True)
+    write(keep, updated, sources, sales=[], shop_all=shop_state)
+    print(f"MARKETPLACE CHECKPOINT READY: {len(keep)} listings; {shop_state['pinterest_matched_active']}/{TARGET_MATCHED} active Pinterest matches at 50%+; research can continue.", flush=True)
     if STAGE == "marketplace":
         raise SystemExit(0)
 
@@ -544,7 +589,7 @@ except Exception as exc:
     print("::warning::Census property context unavailable:", str(exc)[:180])
     property_context = None
 print(len(sale_events), "sale events classified;", sum(1 for x in sale_events if x.get("latitude") is not None and x.get("longitude") is not None), "mapped")
-write(keep, updated, sources, sales=sale_events)
+write(keep, updated, sources, sales=sale_events, shop_all=previous_shop_all if STAGE == "research" else shop_state)
 print(len(keep), "listings found this run")
 if broken:
     print("::error::Failed sources: " + ", ".join(broken))

@@ -91,6 +91,7 @@ def parse(content, name, include=(), now="", kind=""):
             "title": title, "price": price, "ship": None, "image": web(image), "url": link,
             "platform": name, "source": name, "condition": "", "offers": False, "local": False,
             "listed": iso(text.get("published") or text.get("pubDate") or ""), "checked": now,
+            "active": True, "availability_status": "active", "search_fit": True,
         }
         # Preserve only explicit event metadata supplied as RSS/Atom fields.
         aliases = {
@@ -133,7 +134,7 @@ def collect_feeds(feeds, previous, now):
     listings, status = [], []
     for number, feed in enumerate(feeds, 1):
         name = str(feed.get("name") or f"Feed {number}")
-        old = [x for x in previous if x.get("source") == name]
+        old = [{**x, "active": False, "availability_status": "unverified"} for x in previous if x.get("source") == name]
         new, state, message = [], "off", "Switched off in sources.json"
         if feed.get("enabled", True):
             print(f"[{number}/{len(feeds)}] Checking {name}...", flush=True)
@@ -153,7 +154,16 @@ def collect_feeds(feeds, previous, now):
                 state, message = "blocked", str(e)[:200]
             except Exception as e:  # one bad feed must not stop the others
                 state, message = "error", str(e)[:200]
+        fresh_urls = {canonical(x.get("url", "")) for x in new}
         merged = dedupe(new + old)[:KEEP_PER_FEED]
+        for row in merged:
+            if canonical(row.get("url", "")) in fresh_urls:
+                row["active"] = True
+                row["availability_status"] = "active"
+                row["search_fit"] = True
+            else:
+                row["active"] = False
+                row["availability_status"] = "unverified"
         listings += merged
         status.append({"name": name, "status": state, "count": len(merged), "message": message, "checked": now})
         print(f"[{number}/{len(feeds)}] {name}: {state}, {message}; {len(merged)} kept", flush=True)

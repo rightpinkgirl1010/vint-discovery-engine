@@ -61,7 +61,8 @@ class DepopTests(unittest.TestCase):
     def test_disabled_source_preserves_previous(self):
         previous = [{"id": "depop|old", "source": "Depop"}]
         listings, status = depop.collect({"enabled": False}, previous, "now")
-        self.assertEqual(listings, previous)
+        self.assertEqual([x["id"] for x in listings], [x["id"] for x in previous])
+        self.assertFalse(listings[0]["active"])
         self.assertEqual(status["status"], "off")
 
     def test_invalid_config_preserves_previous(self):
@@ -69,7 +70,8 @@ class DepopTests(unittest.TestCase):
         listings, status = depop.collect(
             {"enabled": True, "queries": "not-a-list"}, previous, "now"
         )
-        self.assertEqual(listings, previous)
+        self.assertEqual([x["id"] for x in listings], [x["id"] for x in previous])
+        self.assertFalse(listings[0]["active"])
         self.assertEqual(status["status"], "error")
 
     def test_explicit_robots_exception_is_required_and_scoped_to_depop(self):
@@ -84,7 +86,8 @@ class DepopTests(unittest.TestCase):
                 {"enabled": True, "queries": ["vintage jacket"], "max_scrolls": 0},
                 previous, "now"
             )
-        self.assertEqual(listings, previous)
+        self.assertEqual([x["id"] for x in listings], [x["id"] for x in previous])
+        self.assertFalse(listings[0]["active"])
         self.assertEqual(status["status"], "blocked")
         self.assertIn("robots.txt", status["message"])
 
