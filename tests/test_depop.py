@@ -46,6 +46,23 @@ class DepopTests(unittest.TestCase):
             "https://cdn.example/photo.webp",
         )
 
+    def test_uses_later_image_field_when_preview_is_unusable_and_keeps_fallbacks(self):
+        [listing] = depop.parse_products({
+            "products": [{
+                "id": 789, "slug": "fubu-shirt",
+                "preview": {"placeholder": "not-an-image"},
+                "images": [
+                    {"url": "//cdn.example/first.jpg"},
+                    {"original_url": "https://cdn.example/second.jpg"},
+                ],
+            }]
+        }, "now")
+        self.assertEqual(listing["image"], "https://cdn.example/first.jpg")
+        self.assertEqual(listing["images"], [
+            "https://cdn.example/first.jpg",
+            "https://cdn.example/second.jpg",
+        ])
+
     def test_rejects_non_https_or_non_url_image_values(self):
         self.assertEqual(depop._first_image("javascript:alert(1)"), "")
         self.assertEqual(depop._first_image("not-a-url"), "")
