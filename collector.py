@@ -24,7 +24,7 @@ os.chdir(pathlib.Path(__file__).resolve().parent)  # paths below are relative to
 OUT = pathlib.Path("data/listings.json")
 
 
-def write(listings, updated, sources, error=None, sales=None, property_context=None):
+def write(listings, updated, sources, error=None, sales=None):
     OUT.parent.mkdir(exist_ok=True)
     data = {"updated": updated, "listings": listings, "sales": sales or [], "sources": sources}
     if error:
@@ -328,7 +328,7 @@ except Exception as exc:
     print("::warning::Census property context unavailable:", str(exc)[:180])
     property_context = None
 print(len(sale_events), "sale events classified;", sum(1 for x in sale_events if x.get("latitude") is not None and x.get("longitude") is not None), "mapped")
-write(keep, updated, sources, sales=sale_events, property_context=property_context)
+write(keep, updated, sources, sales=sale_events)
 print(len(keep), "listings found this run")
 if broken:
     print("::error::Failed sources: " + ", ".join(broken))
