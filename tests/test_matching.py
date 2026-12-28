@@ -7,66 +7,95 @@ from matching import calibrated_similarity, item_type, rank_pin_matches
 
 
 class MatchingTests(unittest.TestCase):
-    def test_board_sections_identify_categories(self):
-        self.assertEqual(item_type({"title": "Vintage look", "section": "Bags Baby"}), "handbag")
-        self.assertEqual(item_type({"title": "Vintage look", "section": "Twinkle Toes"}), "shoe")
-        self.assertEqual(item_type({"title": "Vintage look", "section": "On Top"}), "shirt")
-        self.assertEqual(item_type({"title": "Vintage look", "section": "Bottom Bitches"}), "pants")
+    def test_pinterest_section_names_are_never_item_categories(self):
+        self.assertEqual(item_type({"title": "Vintage look", "section": "On Top"}), "unknown")
+        self.assertEqual(item_type({"title": "Vintage look", "board": "Bottom Bitches"}), "unknown")
+        self.assertEqual(item_type({"title": "Vintage look", "section": "Bags Baby"}), "unknown")
+        self.assertEqual(item_type({"title": "Vintage look", "section": "Twinkle Toes"}), "unknown")
 
-    def test_specific_item_types(self):
+    def test_shirt_dress_is_a_dress_not_a_shirt(self):
+        listing = {"title": "Vintage 1970s Handmade Red, Blue, Tan Stripe Knit Shirt Dress"}
+        self.assertEqual(item_type(listing), "dress")
+        self.assertEqual(item_type({"title": "Vintage long wool coat"}), "outerwear")
+        self.assertEqual(calibrated_similarity(.99, listing, {"title": "Vintage long wool coat"}), 0.0)
+
+    def test_outerwear_variants_share_category_family(self):
+        self.assertEqual(item_type({"title": "Vintage wool trench coat"}), "outerwear")
+        self.assertEqual(item_type({"title": "Vintage oversized leather jacket"}), "outerwear")
+        self.assertEqual(item_type({"title": "Vintage longline cardigan"}), "outerwear")
+
+    def test_specific_non_clothing_types(self):
         self.assertEqual(item_type({"title": "Leather shoulder bag"}), "handbag")
-        self.assertEqual(item_type({"title": "Oversized leather trench coat"}), "coat")
         self.assertEqual(item_type({"title": "Chunky leather loafers"}), "shoe")
+        self.assertEqual(item_type({"title": "Gold pendant necklace"}), "jewelry")
 
-    def test_model_and_brand_evidence_gets_high_confidence(self):
-        listing = {"title": "Coach Soho shoulder bag", "brand": "Coach", "model": "Soho"}
-        pin = {"title": "Coach Soho shoulder bag", "brand": "Coach", "model": "Soho"}
-        self.assertGreaterEqual(calibrated_similarity(.91, listing, pin), .90)
+    def test_high_clip_score_alone_cannot_create_a_high_match(self):
+        listing = {"title": "Vintage brown leather shoulder bag"}
+        pin = {"title": "Vintage brown leather shoulder bag"}
+        score = calibrated_similarity(.99, listing, pin)
+        # Category + broad CLIP resemblance are not enough without distinct visual overlap.
+        self.assertLess(score, .50)
 
-    def test_different_brands_cannot_be_same_model(self):
-        listing = {"title": "Michael Kors Jet Set shoulder bag", "brand": "Michael Kors"}
-        pin = {"title": "Coach Jet Set shoulder bag", "brand": "Coach"}
-        self.assertLess(calibrated_similarity(.99, listing, pin), .90)
+    def test_color_material_pattern_overlap_improves_score(self):
+        listing = {"title": "Vintage red blue tan striped knit shirt dress"}
+        pin = {"title": "Red and blue striped knitted midi dress"}
+        score = calibrated_similarity(.85, listing, pin)
+        self.assertGreaterEqual(score, .65)
+
+    def test_color_conflict_is_not_reported_as_a_match(self):
+        listing = {"title": "Red leather shoulder bag"}
+        pin = {"title": "Blue leather shoulder bag"}
+        result = rank_pin_matches([.95], [{"src": "blue", **pin}], listing=listing)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["match_evidence"]["color"], "conflict")
+        self.assertLess(result[0]["sim"], .70)
+
+    def test_material_and_silhouette_are_reported_separately(self):
+        listing = {"title": "Oversized brown wool long coat"}
+        pin = {"title": "Oversized brown wool trench coat"}
+        result = rank_pin_matches([.85], [{"src": "coat", **pin}], listing=listing)
+        self.assertEqual(result[0]["match_evidence"]["material"], "match")
+        self.assertEqual(result[0]["match_evidence"]["silhouette"], "match")
+        self.assertEqual(result[0]["match_evidence"]["color"], "match")
 
     def test_cross_category_match_is_suppressed(self):
         listing = {"title": "Brown leather shoulder bag"}
         pin = {"title": "Brown leather wide leg pants", "section": "Bottom Bitches"}
-        self.assertLessEqual(calibrated_similarity(.99, listing, pin), .25)
+        self.assertEqual(rank_pin_matches([.99], [{"src": "pants", **pin}], listing=listing), [])
+        self.assertEqual(calibrated_similarity(.99, listing, pin), 0.0)
 
-    def test_generic_same_category_is_not_identity(self):
-        listing = {"title": "Vintage brown leather shoulder bag", "brand": "Coach"}
-        pin = {"title": "Brown leather hobo bag", "brand": "Dooney"}
-        self.assertLess(calibrated_similarity(.99, listing, pin), .90)
+    def test_brand_conflict_is_secondary_not_identity(self):
+        listing = {"title": "Michael Kors Jet Set shoulder bag", "brand": "Michael Kors"}
+        pin = {"title": "Coach Jet Set shoulder bag", "brand": "Coach"}
+        result = rank_pin_matches([.99], [{"src": "coach", **pin}], listing=listing)
+        self.assertEqual(result[0]["match_evidence"]["brand"], "conflict")
+        self.assertFalse(result[0]["same_model_evidence"])
 
-    def test_missing_brand_and_model_stays_below_identity_threshold(self):
-        listing = {"title": "Vintage Jet Set shoulder bag"}
-        pin = {"title": "Jet Set shoulder bag"}
-        self.assertLess(calibrated_similarity(.99, listing, pin), .90)
-
-    def test_color_material_are_supporting_not_identity(self):
-        listing = {"title": "Brown leather shoulder bag", "brand": "Coach", "color": "brown", "material": "leather"}
-        pin = {"title": "Brown leather shoulder bag", "brand": "Coach", "color": "brown", "material": "leather"}
-        self.assertLess(calibrated_similarity(.88, listing, pin), .90)
-
-    def test_ranked_by_calibrated_score_and_explains_reason(self):
+    def test_matching_brand_and_model_is_reported_but_not_overweighted(self):
         listing = {"title": "Coach Soho shoulder bag", "brand": "Coach", "model": "Soho"}
+        pin = {"title": "Coach Soho shoulder bag", "brand": "Coach", "model": "Soho"}
+        result = rank_pin_matches([.91], [{"src": "soho", **pin}], listing=listing)
+        self.assertTrue(result[0]["same_model_evidence"])
+        self.assertIn("same model", result[0]["match_reason"].lower())
+        self.assertLessEqual(result[0]["sim"], .95)
+
+    def test_ranker_explains_each_visual_dimension(self):
+        listing = {"title": "Vintage red cotton floral midi dress"}
         pins = [
-            {"src": "a", "title": "Brown leather bag", "brand": "Dooney"},
-            {"src": "b", "title": "Coach Soho shoulder bag", "brand": "Coach", "model": "Soho"},
+            {"src": "coat", "title": "Red cotton floral coat"},
+            {"src": "dress", "title": "Red cotton floral midi dress"},
         ]
-        result = rank_pin_matches([.99, .86], pins, listing=listing)
-        self.assertEqual(result[0]["src"], "b")
-        self.assertIn("Brand/model", result[0]["match_reason"])
+        result = rank_pin_matches([.99, .80], pins, listing=listing)
+        self.assertEqual([x["src"] for x in result], ["dress"])
+        self.assertEqual(result[0]["match_evidence"]["category"], "match")
+        self.assertEqual(result[0]["match_evidence"]["color"], "match")
+        self.assertEqual(result[0]["match_evidence"]["material"], "match")
+        self.assertEqual(result[0]["match_evidence"]["pattern"], "match")
 
-    def test_ranker_hides_cross_category_reference_cards(self):
-        listing = {"title": "Brown leather shoulder bag"}
-        pins = [{"src": "pants", "title": "Brown wide leg pants", "section": "Bottom Bitches"}]
-        self.assertEqual(rank_pin_matches([.99], pins, listing=listing), [])
-
-    def test_exact_photo_is_warning_not_proof(self):
-        result = rank_pin_matches([.99], [{"src": "same", "title": "Brown bag"}],
-                                  listing={"title": "Brown bag"}, exact_indices={0})
-        self.assertLessEqual(result[0]["sim"], .60)
+    def test_exact_photo_is_a_warning_not_a_match(self):
+        result = rank_pin_matches([.99], [{"src": "same", "title": "Brown leather bag"}],
+                                  listing={"title": "Brown leather bag"}, exact_indices={0})
+        self.assertLessEqual(result[0]["sim"], .20)
         self.assertTrue(result[0]["image_reuse_warning"])
 
 
