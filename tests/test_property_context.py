@@ -41,6 +41,24 @@ class PropertyContextTests(unittest.TestCase):
             self.assertEqual(status["status"], "unavailable")
             self.assertTrue(session.get.called)
 
+    def test_sale_observations_are_aggregated_by_block_group_and_date(self):
+        snapshot = {"features": [
+            {"properties": {"geoid": "240210001001"}},
+            {"properties": {"geoid": "240210001002"}},
+        ]}
+        events = [
+            {"id": "a", "geoid": "240210001001", "event_date": "2026-12-28"},
+            {"id": "a", "geoid": "240210001001", "event_date": "2026-12-28"},
+            {"id": "b", "geoid": "240210001001", "event_date": "2026-12-29"},
+            {"id": "c", "geoid": "240210001002", "event_date": "2026-12-28", "within_search_radius": False},
+            {"id": "d", "geoid": "bad", "event_date": "2026-12-28"},
+        ]
+        with tempfile.TemporaryDirectory() as folder:
+            result = pc.attach_sale_observations(snapshot, events, pathlib.Path(folder) / "data.json")
+        self.assertEqual(result["features"][0]["properties"]["observed_sale_dates"], ["2026-12-28", "2026-12-29"])
+        self.assertEqual(result["features"][1]["properties"]["observed_sale_dates"], [])
+        self.assertIn("do not alter ACS home-value bands", result["sale_observations_note"])
+
 
 if __name__ == "__main__":
     unittest.main()
