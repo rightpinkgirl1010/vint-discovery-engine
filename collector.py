@@ -242,6 +242,14 @@ estate_sales, estate_sales_status = collect_estatesales(NOW)
 sources.append(estate_sales_status)
 featured_listings, featured_status = load_featured()
 sources.append(featured_status)
+# Research articles are stored separately and never enter the product listing count.
+try:
+    import research
+    research_articles, research_status = research.collect()
+    print(len(research_articles), "research articles collected separately")
+except Exception as e:
+    print("::warning::Research feed collection failed:", str(e)[:200])
+    research_articles, research_status = [], []
 if any(x.get('status') == 'ok' for x in marketplace_status) or featured_listings:
     updated = NOW
 listings = connectors.dedupe(ebay + feed_listings + marketplace_listings + featured_listings)
