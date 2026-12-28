@@ -75,6 +75,30 @@ class DepopTests(unittest.TestCase):
             }]
         }, "now"), [])
 
+    @mock.patch("depop.connectors.allowed", return_value=True)
+    @mock.patch("depop.time.sleep")
+    @mock.patch("depop.sync_playwright")
+    def test_http_403_stops_all_remaining_searches(self, playwright, sleep, allowed):
+        previous = [{"id": "depop|old", "source": "Depop"}]
+        response = mock.Mock(status=403)
+        page = mock.Mock()
+        page.goto.return_value = response
+        page.title.return_value = "Forbidden - Depop"
+        browser = mock.Mock()
+        browser.new_page.return_value = page
+        playwright.return_value.__enter__.return_value.chromium.launch.return_value = browser
+        config = {"enabled": True, "test_mode": True, "robots_txt_exception": True,
+                  "queries": ["first", "second", "third"], "limits": {
+                      "requests_per_minute": 6, "requests_per_hour": 180,
+                      "requests_per_day": 1000, "minimum_delay_seconds": 10,
+                      "max_searches_per_run": 3, "max_pages_per_search": 1,
+                      "retry_delay_seconds": 60, "max_retries_per_request": 1}}
+        listings, status = depop.collect(config, previous, "now")
+        self.assertEqual(status["status"], "blocked")
+        self.assertEqual(page.goto.call_count, 1)
+        self.assertEqual([x["id"] for x in listings], ["depop|old"])
+        self.assertFalse(listings[0]["active"])
+
     def test_disabled_source_preserves_previous(self):
         previous = [{"id": "depop|old", "source": "Depop"}]
         listings, status = depop.collect({"enabled": False}, previous, "now")
