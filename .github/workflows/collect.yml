@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["index.html", "hunt.html", "privacy.html", "collector.py", "marketplaces.py", "matching.py", "connectors.py", "sources.json", "data/featured.json", "data/listings.json", "tests/**", "requirements.txt", "pins/**", "Pins/**", "resale_live_app/**", "location/**", "pinterest/**", ".github/workflows/collect.yml"]
+    paths: ["index.html", "privacy.html", "collector.py", "marketplaces.py", "matching.py", "connectors.py", "sources.json", "data/featured.json", "data/listings.json", "tests/**", "requirements.txt", "pins/**", "Pins/**", "resale_live_app/**", "location/**", "pinterest/**", ".github/workflows/collect.yml"]
 permissions:
   contents: write
   pages: write
@@ -62,7 +62,7 @@ jobs:
       - name: Assemble the website (only what visitors need)
         run: |
           mkdir -p _site
-          cp -r index.html privacy.html hunt.html data _site/
+          cp -r index.html privacy.html data _site/
           for d in pins Pins; do if [ -d "$d" ]; then cp -r "$d" _site/; fi; done
       - uses: actions/upload-pages-artifact@v5
         with:
