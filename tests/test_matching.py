@@ -48,9 +48,10 @@ class MatchingTests(unittest.TestCase):
         self.assertLess(score, .62)
 
     def test_unknown_visual_attributes_cannot_create_high_confidence(self):
-        listing = {"title": "Vintage leather handbag"}
-        pin = {"title": "Vintage leather handbag"}
+        listing = {"title": "Vintage handbag"}
+        pin = {"title": "Vintage handbag"}
         self.assertLessEqual(calibrated_similarity(.99, listing, pin), .62)
+        self.assertFalse(rank_pin_matches([.99], [{"src": "pin", **pin}], listing=listing)[0]["qualified_visual_match"])
 
     def test_model_and_brand_evidence_gets_high_confidence_when_visuals_agree(self):
         listing = {"title": "Coach Soho brown leather shoulder bag", "brand": "Coach", "model": "Soho"}
