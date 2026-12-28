@@ -62,6 +62,7 @@ jobs:
         with:
           path: |
             data/listings.json
+            data/depop_rate_state.json
             data/historical_sales.json
             data/property_context.json
             data/research.json
