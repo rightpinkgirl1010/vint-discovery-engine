@@ -17,7 +17,8 @@ permissions:
   id-token: write
 concurrency:
   group: collect
-  cancel-in-progress: false
+  # A newer main-branch collector supersedes an older run that has not reached its checkpoint.
+  cancel-in-progress: true
 jobs:
   run:
     runs-on: ubuntu-latest
