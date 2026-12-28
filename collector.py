@@ -321,6 +321,8 @@ sale_events = enrich_sale_events(sale_candidates + historical_events)
 try:
     from location.property_context import collect_property_context
     property_context, property_status = collect_property_context()
+    from location.property_context import attach_sale_observations
+    property_context = attach_sale_observations(property_context, sale_events)
     sources.append(property_status)
 except Exception as exc:
     print("::warning::Census property context unavailable:", str(exc)[:180])
