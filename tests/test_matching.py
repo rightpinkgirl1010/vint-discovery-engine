@@ -58,6 +58,11 @@ class MatchingTests(unittest.TestCase):
         self.assertEqual(result[0]["src"], "b")
         self.assertIn("Brand/model", result[0]["match_reason"])
 
+    def test_ranker_hides_cross_category_reference_cards(self):
+        listing = {"title": "Brown leather shoulder bag"}
+        pins = [{"src": "pants", "title": "Brown wide leg pants", "section": "Bottom Bitches"}]
+        self.assertEqual(rank_pin_matches([.99], pins, listing=listing), [])
+
     def test_exact_photo_is_warning_not_proof(self):
         result = rank_pin_matches([.99], [{"src": "same", "title": "Brown bag"}],
                                   listing={"title": "Brown bag"}, exact_indices={0})
