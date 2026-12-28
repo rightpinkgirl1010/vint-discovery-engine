@@ -55,11 +55,11 @@ def parse_cards(cards, platform, checked):
             continue
         if not any(path in parsed.path for path in config["paths"]):
             continue
-        title = re.sub(r"\\s+", " ", str(card.get("title") or "")).strip()
+        title = re.sub(r"\s+", " ", str(card.get("title") or "")).strip()
         if len(title) < 3:
             continue
         price_text = str(card.get("price") or "")
-        match = re.search(r"(?:US\\s*)?\\$\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)", price_text)
+        match = re.search(r"(?:US\s*)?\$\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)", price_text)
         price = match.group(1).replace(",", "") if match else None
         image = _absolute_url(card.get("image"), host)
         if image and urlsplit(image).scheme != "https":
@@ -95,7 +95,7 @@ def _extract_visible_cards(page, platform):
         const title = (a.getAttribute('aria-label') || a.getAttribute('title') ||
           (a.innerText || '').trim() || (img && img.getAttribute('alt')) || '').trim();
         const text = (node.innerText || a.innerText || '').trim();
-        const priceMatch = text.match(/(?:US\\s*)?\\$\\s*[0-9][0-9,]*(?:\\.[0-9]{1,2})?/);
+        const priceMatch = text.match(/(?:US\s*)?\$\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?/);
         out.push({href, title, price: priceMatch ? priceMatch[0] : '',
           image: img ? (img.currentSrc || img.src || img.getAttribute('data-src') || '') : ''});
       }
@@ -159,6 +159,10 @@ def collect(config, previous, now):
                 finally:
                     browser.close()
             if not navigated:
+                if errors and ("HTTP 401" in errors[0] or "HTTP 403" in errors[0] or
+                               "HTTP 429" in errors[0] or "HTTP 503" in errors[0] or
+                               "challenge appeared" in errors[0]):
+                    raise PermissionError(errors[0])
                 raise RuntimeError(errors[0] if errors else "No search page could be loaded")
             if not found:
                 raise RuntimeError("Search pages loaded, but no valid visible listing cards were extracted")
