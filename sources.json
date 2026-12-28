@@ -36,7 +36,6 @@
     ],
     "max_scrolls": 3,
     "test_mode": true,
-    "robots_txt_exception": true,
     "rate_state_path": "data/depop_rate_state.json",
     "limits": {
       "requests_per_minute": 6,
