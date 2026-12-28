@@ -121,7 +121,8 @@
       "location_resolution": "venue_name_cross_reference",
       "historical": true,
       "historical_confidence": "explicit_sale_date_and_named_venue",
-      "date_evidence": "Notice explicitly states Saturday, September 4, 1971 at 11:00 a.m."
+      "date_evidence": "Notice explicitly states Saturday, September 4, 1971 at 11:00 a.m.",
+      "approximate_location": true
     },
     {
       "id": "newspaperarchive-frederick-1980-01-12-29-e-fourth",
