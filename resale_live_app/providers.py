@@ -172,7 +172,7 @@ def facebook_search(query):
             params={
                 "engine": "facebook_marketplace",
                 "q": query,
-                "location": os.getenv("FACEBOOK_LOCATION", "frederick"),
+                "location": os.getenv("FACEBOOK_LOCATION") or "frederick",
             },
             headers={"Authorization": "Bearer " + key},
             timeout=30,
