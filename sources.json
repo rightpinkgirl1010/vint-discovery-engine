@@ -97,7 +97,7 @@
     }
   ],
   "depop": {
-    "enabled": true,
+    "enabled": false,
     "queries": [
       "vintage clothes",
       "used clothes",
@@ -116,7 +116,7 @@
     ],
     "max_scrolls": 3,
     "test_mode": true,
-    "robots_txt_exception": true,
+    "robots_txt_exception": false,
     "rate_state_path": "data/depop_rate_state.json",
     "limits": {
       "requests_per_minute": 6,
@@ -129,6 +129,7 @@
       "collection_frequency_minutes": 60,
       "retry_delay_seconds": 60,
       "max_retries_per_request": 2
-    }
+    },
+    "disabled_reason": "Automated Depop collection is paused until Depop grants express written permission. Use the categorized live Depop search links in the marketplace radar."
   }
 }
