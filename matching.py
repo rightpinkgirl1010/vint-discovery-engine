@@ -121,7 +121,8 @@ _STYLE_ALIASES = {
 def _extract_terms(record, field_names, aliases):
     fields = _record_fields(record)
     explicit = " ".join(fields.get(name, "") for name in field_names if fields.get(name))
-    text = explicit or " ".join(fields.get(k, "") for k in ("title", "name", "description", "category"))
+    descriptive = " ".join(fields.get(k, "") for k in ("title", "name", "description", "category"))
+    text = explicit + " " + descriptive
     normalized = _norm(text)
     found = set()
     for canonical, variants in aliases.items():
