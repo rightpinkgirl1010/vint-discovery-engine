@@ -50,8 +50,6 @@ def _first_image(value):
             if image:
                 return image
     if isinstance(value, dict):
-        # Prefer full-size/original media before thumbnails, then recurse through
-        # newer and older Depop response field names.
         preferred = (
             "original", "original_url", "originalUrl", "640", "600", "480",
             "image_url", "imageUrl", "secure_url", "secureUrl", "url", "src",
@@ -146,10 +144,8 @@ def collect(config, previous, now):
     from urllib.parse import urlsplit
 
     old = [row for row in previous if row.get("source") == "Depop"]
-    status = {
-        "name": "Depop", "status": "off", "count": len(old),
-        "message": "Disabled in sources.json", "checked": now,
-    }
+    status = {"name": "Depop", "status": "off", "count": len(old),
+              "message": "Disabled in sources.json", "checked": now}
     if not isinstance(config, dict):
         status.update(status="error", message="Depop configuration must be an object")
         return old, status
@@ -158,15 +154,16 @@ def collect(config, previous, now):
     if config.get("test_mode", True) is not True:
         status.update(status="off", message="Depop test mode is not enabled")
         return old, status
+
     limits = config.get("limits") or {}
     requests_per_minute = int(limits.get("requests_per_minute", 6))
     requests_per_hour = int(limits.get("requests_per_hour", 180))
     requests_per_day = int(limits.get("requests_per_day", 1000))
     min_delay = float(limits.get("minimum_delay_seconds", 10))
-    max_searches = min(int(limits.get("max_searches_per_run", 25)), 25)
+    max_searches = min(int(limits.get("max_searches_per_run", 8)), 8)
     max_pages = min(int(limits.get("max_pages_per_search", 3)), 3)
     retry_delay = float(limits.get("retry_delay_seconds", 60))
-    max_retries = min(int(limits.get("max_retries_per_request", 2)), 2)
+    max_retries = min(int(limits.get("max_retries_per_request", 1)), 1)
     if min(requests_per_minute, requests_per_hour, requests_per_day, max_searches, max_pages) < 1 or min_delay < 10:
         status.update(status="error", message="Invalid Depop limits; minimum request delay cannot be below 10 seconds")
         return old, status
@@ -177,7 +174,6 @@ def collect(config, previous, now):
     ):
         status.update(status="error", message="queries must be a non-empty list of search terms")
         return old, status
-
     try:
         if not _robots_allowed(config):
             status.update(status="blocked", message="Depop robots.txt does not permit automated search; use direct search links.")
@@ -187,7 +183,6 @@ def collect(config, previous, now):
         return old, status
 
     queries = queries[:max_searches]
-
     state_path = pathlib.Path(config.get("rate_state_path", "data/depop_rate_state.json"))
     try:
         state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
@@ -200,24 +195,19 @@ def collect(config, previous, now):
     state.setdefault("day_count", 0)
     state.setdefault("last_request", 0)
 
-    found = {}
-    failures = []
+    found, failures = {}, []
     gate_lock = threading.Lock()
     gate_state = {"limited": False, "count": 0}
 
     def guarded_request(route):
-        """Serialize first-party GETs and enforce rolling minute/hour/day budgets."""
         request = route.request
         host = (urlsplit(request.url).hostname or "").lower()
         if host != "depop.com" and not host.endswith(".depop.com"):
-            # Let the public page load its ordinary CDN assets. Only Depop-hosted
-            # requests are subject to the Depop collection budget and method rule.
             route.continue_()
             return
         if request.method != "GET":
             route.abort()
             return
-
         with gate_lock:
             while True:
                 current = time.time()
@@ -237,7 +227,6 @@ def collect(config, previous, now):
                 if wait_for <= 0:
                     break
                 time.sleep(wait_for)
-
             stamp = time.time()
             state["timestamps"].append(stamp)
             state["last_request"] = stamp
@@ -246,43 +235,43 @@ def collect(config, previous, now):
             _save_rate_state(state_path, state)
         route.continue_()
 
-    urls = [
-        "https://www.depop.com/search/?" + urllib.parse.urlencode({"q": query.strip()})
-        for query in queries
-    ]
+    urls = ["https://www.depop.com/search/?" + urllib.parse.urlencode({"q": q.strip()})
+            for q in queries]
     try:
         from playwright.sync_api import sync_playwright
 
         response_count = 0
-
         def handle_response(response):
             nonlocal response_count
-            route_name = response.url.lower()
-            if "search" not in route_name or not any(token in route_name for token in ("product", "listing")):
+            host = (urlsplit(response.url).hostname or "").lower()
+            if host != "depop.com" and not host.endswith(".depop.com"):
                 return
-            if not response.ok:
-                failures.append(f"Depop search endpoint returned HTTP {response.status}")
+            content_type = response.headers.get("content-type", "").lower()
+            if "json" not in content_type:
                 return
             try:
-                parsed_rows = parse_products(response.json(), now)
+                payload = response.json()
+                parsed_rows = parse_products(payload, now)
                 if parsed_rows:
                     response_count += 1
                     for row in parsed_rows:
                         found[row["id"]] = row
-                else:
-                    failures.append("Depop search response contained no recognizable product records")
+                    path = urlsplit(response.url).path[:100]
+                    print(f"Depop JSON listing response: HTTP {response.status}, {len(parsed_rows)} valid records, endpoint {path}", flush=True)
             except Exception as exc:
-                failures.append(f"Could not parse Depop search response: {str(exc)[:120]}")
+                failures.append(f"JSON response parse issue: {type(exc).__name__}: {str(exc)[:100]}")
 
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(headless=True)
             try:
-                page = browser.new_page(
-                    viewport={"width": 1280, "height": 800},
-                    user_agent=connectors.AGENT,
-                )
+                page = browser.new_page(viewport={"width": 1280, "height": 800},
+                                        user_agent=connectors.AGENT)
                 page.route("**/*", guarded_request)
                 page.on("response", handle_response)
+                page.on("requestfailed", lambda request: print(
+                    f"Depop request failed: {urlsplit(request.url).hostname or 'unknown'} "
+                    f"{urlsplit(request.url).path[:90]}; {request.failure or 'unknown reason'}",
+                    flush=True) if (urlsplit(request.url).hostname or "").lower().endswith("depop.com") else None)
 
                 for query_number, url in enumerate(urls, 1):
                     print(f"Depop search {query_number}/{len(urls)}: starting", flush=True)
@@ -292,22 +281,29 @@ def collect(config, previous, now):
                     succeeded = False
                     for attempt in range(max_retries + 1):
                         try:
-                            page.goto(url, wait_until="domcontentloaded", timeout=60000)
-                            # Initial navigation is page 1. At most max_pages - 1 scroll pages.
+                            response = page.goto(url, wait_until="domcontentloaded", timeout=60000)
+                            http_status = response.status if response else "no-main-response"
+                            page_title = page.title()[:100]
+                            print(f"Depop search {query_number}: navigation HTTP {http_status}; title={page_title!r}", flush=True)
+                            if response and response.status >= 400:
+                                failures.append(f"Search navigation returned HTTP {response.status}")
+                                break
+                            before = len(found)
                             for _ in range(max_pages - 1):
                                 if gate_state["limited"]:
                                     break
                                 page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
                                 page.wait_for_timeout(1000)
                             succeeded = True
-                            print(f"Depop search {query_number}/{len(urls)}: completed; {len(found)} unique listings so far", flush=True)
+                            print(f"Depop search {query_number}/{len(urls)}: loaded; {len(found) - before} new listings; {len(found)} total", flush=True)
                             break
                         except Exception as exc:
+                            detail = f"{type(exc).__name__}: {str(exc)[:180]}"
                             if attempt >= max_retries:
-                                failures.append(f"Depop search failed after retries: {str(exc)[:140]}")
-                                print(f"Depop search {query_number}/{len(urls)}: failed after retries", flush=True)
+                                failures.append(f"Search {query_number} failed: {detail}")
+                                print(f"Depop search {query_number}: failed after retry: {detail}", flush=True)
                             else:
-                                print(f"Depop search {query_number}/{len(urls)}: retrying after an error", flush=True)
+                                print(f"Depop search {query_number}: retry {attempt + 1}/{max_retries}: {detail}", flush=True)
                                 time.sleep(retry_delay)
                     if not succeeded and gate_state["limited"]:
                         break
@@ -317,27 +313,20 @@ def collect(config, previous, now):
         if gate_state["limited"]:
             failures.append("A configured Depop request ceiling was reached; collection stopped safely")
         if not response_count:
-            raise RuntimeError(
-                "No supported Depop product data was exposed by the public search page. "
-                "The response format may have changed or automated search may be restricted; "
-                "direct Depop search links remain available."
-            )
+            raise RuntimeError("No valid product records were found in Depop JSON responses. Check navigation status, request failures, and endpoint diagnostics above.")
         fresh = connectors.dedupe(list(found.values()))[:MAX_RESULTS]
         if not fresh:
-            raise RuntimeError("Depop returned search responses but no valid listings could be parsed")
-
+            raise RuntimeError("Depop returned JSON responses but no valid listings could be parsed")
         merged = connectors.dedupe(fresh + old)[:MAX_RESULTS]
         state_name = "partial" if failures else "ok"
-        message = (
-            f"{len(fresh)} listings collected; {gate_state['count']} first-party GET requests; "
-            f"{min(len(urls), max_searches)} searches maximum; {max_pages} pages/search maximum"
-        )
+        message = (f"{len(fresh)} listings collected; {gate_state['count']} first-party GET requests; "
+                   f"{len(urls)} searches; {max_pages} pages/search maximum")
         if failures:
             message += f"; {len(failures)} issue(s), with prior listings preserved"
         status.update(status=state_name, count=len(merged), message=message)
         return merged, status
     except Exception as exc:
-        message = str(exc)[:200]
-        status.update(status="unavailable" if "No supported Depop product data" in message else "error",
+        message = str(exc)[:220]
+        status.update(status="unavailable" if "No valid product records" in message else "error",
                       message=message)
         return old, status
