@@ -31,6 +31,42 @@ class GeocoderTests(unittest.TestCase):
         self.assertIsNone(geocoding.geocode_public_address("not an address"))
 
 
+    @mock.patch.dict("os.environ", {"GEOAPIFY_API_KEY": "test-secret"})
+    @mock.patch.object(geocoding.requests, "get")
+    def test_uses_geoapify_when_census_has_no_match(self, get):
+        census = mock.Mock()
+        census.raise_for_status.return_value = None
+        census.json.return_value = {"result": {"addressMatches": []}}
+        geoapify = mock.Mock()
+        geoapify.raise_for_status.return_value = None
+        geoapify.json.return_value = {"results": [{
+            "lat": 39.41, "lon": -77.41, "country_code": "us",
+            "rank": {"confidence": 0.92, "match_type": "building"}
+        }]}
+        get.side_effect = [census, geoapify]
+        result = geocoding.geocode_public_address("123 Main St", "Frederick", "MD", "21701")
+        self.assertEqual(result["geocoder"], "Geoapify Geocoding API")
+        self.assertEqual(result["latitude"], 39.41)
+        self.assertEqual(result["geocode_confidence"], 0.92)
+        self.assertEqual(get.call_count, 2)
+        self.assertNotIn("test-secret", str(result))
+
+    @mock.patch.dict("os.environ", {"GEOAPIFY_API_KEY": "test-secret"})
+    @mock.patch.object(geocoding.requests, "get")
+    def test_rejects_low_confidence_geoapify_result(self, get):
+        census = mock.Mock()
+        census.raise_for_status.return_value = None
+        census.json.return_value = {"result": {"addressMatches": []}}
+        geoapify = mock.Mock()
+        geoapify.raise_for_status.return_value = None
+        geoapify.json.return_value = {"results": [{
+            "lat": 39.41, "lon": -77.41, "country_code": "us",
+            "rank": {"confidence": 0.3}
+        }]}
+        get.side_effect = [census, geoapify]
+        self.assertIsNone(geocoding.geocode_public_address("ambiguous address"))
+
+
 class ACSContextTests(unittest.TestCase):
     @mock.patch.object(acs_context.requests, "get")
     def test_returns_age_housing_income_and_value_ranges_with_moe(self, get):
