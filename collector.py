@@ -267,10 +267,6 @@ search_more = set()
 
 
 PAGE_SIZE = 200  # the most eBay returns in one call
-try:
-    PAGES = max(1, min(10, int(os.environ.get("EBAY_PAGES") or 2)))
-except ValueError:
-    PAGES = 2
 MATCH_LIMIT = 600  # score in bounded batches; unscored listings are picked up on later hourly runs
 
 
