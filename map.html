@@ -73,7 +73,8 @@ function render(){
  const metric=$('contextMetric').value;const saleCount=p=>Array.isArray(p.observed_sale_dates)?p.observed_sale_dates.filter(d=>d>=iso(from)&&d<=iso(to)).length:0;
  if(heatEnabled&&propertyFeatures.length){
   const inRadius=propertyFeatures.filter(f=>Number(f.properties?.distance_miles)<=radius);
-  const metricValue=p=>metric==='home_value'?p.home_value_rank:metric==='structure_age'?p.structure_age_rank:metric==='sale_activity'?saleCount(p):p.owner_occupied_share;\n  const vals=inRadius.map(f=>{const p=f.properties||{};return metricValue(p);}).filter(v=>v!==null&&v!==undefined&&Number.isFinite(Number(v))).map(Number);
+  const metricValue=p=>metric==='home_value'?p.home_value_rank:metric==='structure_age'?p.structure_age_rank:metric==='sale_activity'?saleCount(p):p.owner_occupied_share;
+  const vals=inRadius.map(f=>{const p=f.properties||{};return metricValue(p);}).filter(v=>v!==null&&v!==undefined&&Number.isFinite(Number(v))).map(Number);
   const min=vals.length?Math.min(...vals):0,max=vals.length?Math.max(...vals):1;
   const palette=['#edf0dc','#d4dfb5','#b8ca88','#91ad63','#657e45'];
   const colorFor=v=>max===min?palette[2]:palette[Math.max(0,Math.min(4,Math.floor((Number(v)-min)/(max-min)*5)))];
