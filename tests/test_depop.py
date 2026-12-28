@@ -36,6 +36,20 @@ class DepopTests(unittest.TestCase):
         self.assertEqual(listing["brand"], "Archive")
         self.assertEqual(listing["price"], "35")
 
+    def test_extracts_nested_full_size_depop_media_shapes(self):
+        self.assertEqual(
+            depop._first_image({"media": {"variants": [{"secure_url": "//cdn.example/full.jpg"}]}}),
+            "https://cdn.example/full.jpg",
+        )
+        self.assertEqual(
+            depop._first_image({"pictures": [{"displayUrl": "https://cdn.example/photo.webp"}]}),
+            "https://cdn.example/photo.webp",
+        )
+
+    def test_rejects_non_https_or_non_url_image_values(self):
+        self.assertEqual(depop._first_image("javascript:alert(1)"), "")
+        self.assertEqual(depop._first_image("not-a-url"), "")
+
     def test_rejects_external_product_url(self):
         self.assertEqual(depop.parse_products({
             "products": [{
