@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T23:00:00Z",
+  "updated": "2026-12-28T23:59:00Z",
   "shops": [
     {
       "id": "venus-half-shell",
@@ -110,6 +110,83 @@
       "description": "Locally owned antique and vintage shop with furniture, home décor and smaller collectibles.",
       "url": "https://www.google.com/maps/search/?api=1&query=Gathered+Goods+Frederick+MD",
       "kind": "antique"
+    },
+    {
+      "id": "fetch-thrift",
+      "name": "Fetch Thrift Shop",
+      "category": "Nonprofit thrift & secondhand",
+      "address": "1818 Rosemont Ave, Frederick, MD 21702, USA",
+      "rating": 4.7,
+      "reviews": 20,
+      "description": "Nonprofit thrift shop with a changing mix of donated goods; proceeds support animal rescues.",
+      "url": "https://www.google.com/maps/search/?api=1&query=Fetch+Thrift+Shop+Frederick+MD",
+      "kind": "thrift"
+    },
+    {
+      "id": "select-seconds",
+      "name": "Select Seconds Hospital Thrift Shop",
+      "category": "Charity thrift & clothing",
+      "address": "8 E Patrick St, Frederick, MD 21701, USA",
+      "rating": 4.9,
+      "reviews": 11,
+      "description": "Volunteer-run downtown thrift shop with clothing and rotating household finds; proceeds support hospital programs.",
+      "url": "https://www.google.com/maps/search/?api=1&query=Select+Seconds+Hospital+Thrift+Shop+Frederick+MD",
+      "kind": "thrift"
+    },
+    {
+      "id": "relove-rewind",
+      "name": "Relove & Rewind",
+      "category": "80s, 90s & Y2K vintage clothing",
+      "address": "318 E Church St, Frederick, MD 21701, USA",
+      "rating": 4,
+      "reviews": 13,
+      "description": "Curated secondhand clothing shop with a strong 80s, 90s and Y2K mix, plus accessories and vintage media.",
+      "url": "https://www.google.com/maps/search/?api=1&query=Relove+and+Rewind+Frederick+MD",
+      "kind": "vintage"
+    },
+    {
+      "id": "second-nature-thrift",
+      "name": "Second Nature Thrift",
+      "category": "Thrift & secondhand",
+      "address": "902B N East St, Frederick, MD 21701, USA",
+      "rating": 5,
+      "reviews": 22,
+      "description": "Local thrift store with a broad, changing mix and a wildlife-conservation give-back mission.",
+      "url": "https://www.google.com/maps/search/?api=1&query=Second+Nature+Thrift+Frederick+MD",
+      "kind": "thrift"
+    },
+    {
+      "id": "upscale-resale",
+      "name": "Upscale Resale Boutique",
+      "category": "Nonprofit resale clothing",
+      "address": "5 Willowdale Dr Ste B1, Frederick, MD 21702, USA",
+      "rating": 4.4,
+      "reviews": 7,
+      "description": "Nonprofit resale boutique with curated secondhand clothing and accessories; proceeds support community programs.",
+      "url": "https://www.google.com/maps/search/?api=1&query=Upscale+Resale+Boutique+Frederick+MD",
+      "kind": "resale"
+    },
+    {
+      "id": "evans-hidden-treasures",
+      "name": "Evan's Hidden Treasures",
+      "category": "Thrift, vintage & resale",
+      "address": "5733 Buckeystown Pike Unit D, Frederick, MD 21704, USA",
+      "rating": null,
+      "reviews": 0,
+      "description": "Local thrift and resale shop with a broad treasure-hunt mix of secondhand goods. Confirm current hours before visiting.",
+      "url": "https://www.google.com/maps/search/?api=1&query=Evans+Hidden+Treasures+Frederick+MD",
+      "kind": "resale"
+    },
+    {
+      "id": "platos-closet-frederick",
+      "name": "Plato's Closet Frederick",
+      "category": "Buy-sell-trade clothing resale",
+      "address": "5100 Buckeystown Pike #162, Frederick, MD 21704, USA",
+      "rating": 2.4,
+      "reviews": 66,
+      "description": "Trend-focused buy-sell-trade clothing shop; included as a resale source, not a vintage specialist.",
+      "url": "https://www.google.com/maps/search/?api=1&query=Platos+Closet+Frederick+MD",
+      "kind": "resale"
     }
   ]
 }
