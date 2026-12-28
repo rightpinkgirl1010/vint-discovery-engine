@@ -103,13 +103,24 @@ def photo(url):
     return rgb(io.BytesIO(r.content))
 
 
+def image_fingerprint(image):
+    """Stable visual fingerprint across common image re-encodings and dimensions."""
+    thumb = ImageOps.contain(image.convert("RGB"), (32, 32))
+    canvas = Image.new("RGB", (32, 32), "white")
+    canvas.paste(thumb, ((32 - thumb.width) // 2, (32 - thumb.height) // 2))
+    return hashlib.sha256(canvas.tobytes()).hexdigest()
+
+
 def load_pins():
     pins = []
     folders = [d for d in pathlib.Path(".").iterdir() if d.is_dir() and d.name.lower() == "pins"]
     for p in sorted(f for d in folders for f in d.rglob("*")):
         if p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}:
             try:
-                pins.append({"src": urllib.parse.quote(p.as_posix()), "url": "", "board": p.parts[1] if len(p.parts) > 2 else "Pins", "img": rgb(p)})
+                image = rgb(p)
+                pins.append({"src": urllib.parse.quote(p.as_posix()), "url": "",
+                             "board": p.parts[1] if len(p.parts) > 2 else "Pins",
+                             "img": image, "fingerprint": image_fingerprint(image)})
             except Exception as e:
                 print("Pin file skipped:", p, e)
     for feed in FEEDS:  # best effort: Pinterest may return nothing
@@ -124,18 +135,32 @@ def load_pins():
             m = re.search(r'src="([^"]+)"', item.findtext("description") or "")
             if m:
                 try:
-                    pins.append({"src": m[1], "url": item.findtext("link") or "", "board": "Pinterest feed", "img": photo(m[1])})
+                    image = photo(m[1])
+                    pins.append({"src": m[1], "url": item.findtext("link") or "",
+                                 "board": "Pinterest feed", "img": image,
+                                 "fingerprint": image_fingerprint(image)})
                 except Exception as e:
                     print("Pin photo skipped:", e)
     try:
-        for pin in load_board_pins():
+        for pin in load_board_pins(max_boards=200, max_pins_per_board=300, max_total_pins=1000):
             try:
-                pins.append({**pin, "img": photo(pin["src"])})
+                image = photo(pin["src"])
+                pins.append({**pin, "img": image, "fingerprint": image_fingerprint(image)})
             except Exception as e:
                 print("Pinterest API image skipped:", e)
     except Exception as e:
         print("Pinterest API unavailable:", str(e)[:200])
-    return pins
+    # Keep the GitHub-uploaded copy when Pinterest also returns the same reference.
+    unique, seen = [], set()
+    for pin in pins:
+        fingerprint = pin.get("fingerprint")
+        if fingerprint and fingerprint in seen:
+            continue
+        if fingerprint:
+            seen.add(fingerprint)
+        unique.append(pin)
+    print(f"Loaded {len(unique)} unique visual references from GitHub and Pinterest.")
+    return unique
 
 
 def sign_in():
@@ -268,7 +293,9 @@ if pins and with_photo:
         model = SentenceTransformer("clip-ViT-B-32")
         pin_vectors = model.encode([p["img"] for p in pins], normalize_embeddings=True)
         # Reuse earlier scores while the listing photo and the pin set are unchanged
-        pin_key = hashlib.sha1("|".join(p["src"] for p in pins).encode()).hexdigest()[:8]
+        pin_key = hashlib.sha1(("category-match-v2|" + "|".join(
+            p["src"] + ":" + p.get("fingerprint", "") for p in pins
+        )).encode()).hexdigest()[:8]
         old = {x["id"]: x for x in previous if x.get("pinKey") == pin_key}
         todo = []
         for row in with_photo:
@@ -289,10 +316,18 @@ if pins and with_photo:
             if not images:
                 continue
             scores = model.encode(images, normalize_embeddings=True) @ pin_vectors.T
-            for row, s in zip(batch, scores):
-                best = int(s.argmax())
-                row["sim"] = round(float(s[best]), 3)
-                matches = rank_pin_matches(s, pins, limit=5, threshold=0.74)
+            for row, s, listing_image in zip(batch, scores, images):
+                fingerprint = image_fingerprint(listing_image)
+                exact_indices = {
+                    index for index, pin in enumerate(pins)
+                    if pin.get("fingerprint") == fingerprint
+                }
+                matches = rank_pin_matches(
+                    s, pins, limit=5, threshold=0.74,
+                    listing=row, exact_indices=exact_indices,
+                )
+                row["sim"] = max((match["sim"] for match in matches), default=0.0)
+                row["visual_similarity"] = row["sim"]
                 row["pinMatches"] = matches
                 row["pinKey"] = pin_key
                 row.pop("pin", None)
