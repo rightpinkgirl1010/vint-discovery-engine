@@ -34,36 +34,43 @@ def _product_records(payload):
     return found
 
 
+def _image_candidates(value):
+    """Collect distinct HTTPS image URLs from Depop's nested media variants."""
+    found, seen = [], set()
+
+    def walk(item):
+        if isinstance(item, str):
+            candidate = item.strip()
+            if candidate.startswith("//"):
+                candidate = "https:" + candidate
+            parsed = urllib.parse.urlsplit(candidate)
+            if parsed.scheme == "https" and parsed.hostname and candidate not in seen:
+                seen.add(candidate)
+                found.append(candidate)
+        elif isinstance(item, list):
+            for child in item:
+                walk(child)
+        elif isinstance(item, dict):
+            preferred = (
+                "original", "original_url", "originalUrl", "640", "600", "480",
+                "image_url", "imageUrl", "secure_url", "secureUrl", "url", "src",
+                "contentUrl", "content_url", "display_url", "displayUrl",
+                "thumbnail_url", "thumbnailUrl", "thumbnail", "preview",
+                "images", "image", "pictures", "photos", "media", "gallery",
+                "variants", "sizes", "content", "asset",
+            )
+            for key in preferred:
+                if key in item:
+                    walk(item[key])
+
+    walk(value)
+    return found
+
+
 def _first_image(value):
-    """Extract a usable HTTPS image URL from Depop's varied nested media shapes."""
-    if isinstance(value, str):
-        candidate = value.strip()
-        if candidate.startswith("//"):
-            candidate = "https:" + candidate
-        parsed = urllib.parse.urlsplit(candidate)
-        if parsed.scheme == "https" and parsed.hostname:
-            return candidate
-        return ""
-    if isinstance(value, list):
-        for item in value:
-            image = _first_image(item)
-            if image:
-                return image
-    if isinstance(value, dict):
-        preferred = (
-            "original", "original_url", "originalUrl", "640", "600", "480",
-            "image_url", "imageUrl", "secure_url", "secureUrl", "url", "src",
-            "contentUrl", "content_url", "display_url", "displayUrl",
-            "thumbnail_url", "thumbnailUrl", "thumbnail", "preview",
-            "images", "image", "pictures", "photos", "media", "gallery",
-            "variants", "sizes",
-        )
-        for key in preferred:
-            if key in value:
-                image = _first_image(value[key])
-                if image:
-                    return image
-    return ""
+    """Extract the first usable HTTPS image URL from nested media."""
+    candidates = _image_candidates(value)
+    return candidates[0] if candidates else ""
 
 
 def parse_products(data, checked):
@@ -84,9 +91,16 @@ def parse_products(data, checked):
             price = original
         if isinstance(price, dict):
             price = price.get("amount", price.get("value", ""))
-        image = _first_image(product.get("preview") or product.get("images") or
-                             product.get("image") or product.get("image_url") or
-                             product.get("pictures") or "")
+        image_fields = (
+            "preview", "images", "image", "image_url", "imageUrl",
+            "pictures", "photos", "media", "gallery", "thumbnail",
+            "thumbnail_url", "thumbnailUrl",
+        )
+        image_candidates = []
+        for field in image_fields:
+            image_candidates.extend(_image_candidates(product.get(field)))
+        image_candidates = list(dict.fromkeys(image_candidates))
+        image = image_candidates[0] if image_candidates else ""
         sizes = product.get("sizes") or product.get("size") or []
         if isinstance(sizes, str):
             sizes = [sizes]
@@ -109,6 +123,7 @@ def parse_products(data, checked):
             "id": f"depop|{product_id}", "title": title,
             "price": str(price) if price != "" else None, "currency": str(currency or ""),
             "brand": str(brand), "size": size, "ship": None, "image": image,
+            "images": image_candidates,
             "url": str(url), "platform": "Depop", "source": "Depop", "condition": "",
             "listed": "", "checked": checked, "offers": False, "local": False,
             "active": True, "availability_status": "active", "search_fit": True,
