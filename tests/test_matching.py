@@ -41,6 +41,13 @@ class MatchingTests(unittest.TestCase):
         self.assertEqual(result[0]["evidence"]["material"], "match")
         self.assertEqual(result[0]["evidence"]["silhouette"], "match")
 
+    def test_structured_color_and_material_fields_are_used(self):
+        listing = {"title": "Vintage sweater", "color": "red", "material": "wool"}
+        pin = {"title": "Vintage sweater", "color": "blue", "material": "cotton"}
+        result = rank_pin_matches([.90], [{"src": "pin", **pin}], listing=listing)
+        self.assertEqual(result[0]["evidence"]["color"], "conflict")
+        self.assertEqual(result[0]["evidence"]["material"], "conflict")
+
     def test_color_and_material_conflicts_reduce_score(self):
         listing = {"title": "Red leather fitted jacket"}
         pin = {"title": "Blue wool oversized jacket"}
