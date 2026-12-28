@@ -75,7 +75,7 @@ def load_featured():
     """Load manually curated public listing snapshots and resolve missing photos."""
     path = pathlib.Path("data/featured.json")
     if not path.exists():
-        return [], {"name": "Curated public listings", "status": "off", "count": 0,
+        return [], {"name": "Curated public listings", "category": "Public snapshots", "status": "off", "count": 0,
                     "message": "No curated snapshot is configured.", "checked": NOW}
     try:
         snapshot = json.loads(path.read_text(encoding="utf-8-sig"))
@@ -100,12 +100,12 @@ def load_featured():
             row.setdefault("checked", snapshot.get("updated") or NOW)
             row["featured"] = True
             rows.append(row)
-        return rows, {"name": "Curated public listings", "status": "ok" if rows else "empty",
+        return rows, {"name": "Curated public listings", "category": "Public snapshots", "status": "ok" if rows else "empty",
                       "count": len(rows),
                       "message": "Public listing snapshots; verify price and availability on the seller page.",
                       "checked": NOW}
     except Exception as exc:
-        return [], {"name": "Curated public listings", "status": "error", "count": 0,
+        return [], {"name": "Curated public listings", "category": "Public snapshots", "status": "error", "count": 0,
                     "message": str(exc)[:180], "checked": NOW}
 
 
@@ -352,7 +352,7 @@ else:
     state = "ok" if succeeded and not failed else "partial" if succeeded else "error" if problem else "off"
     message = problem or (f"{failed} of {succeeded + failed} searches failed" if failed else
                           "Searched" if succeeded else "No API keys set; use the eBay search links")
-    sources = [{"name": "eBay", "status": state, "count": len(ebay), "message": message, "checked": NOW}]
+    sources = [{"name": "eBay", "category": "Marketplace API", "status": state, "count": len(ebay), "message": message, "checked": NOW}]
     if problem:
         print("::error::" + problem)
     
@@ -362,7 +362,7 @@ else:
     except Exception as e:  # a typo in sources.json must not erase anything
         print("::error::sources.json could not be used:", e)
         feed_listings = [x for x in previous if x["id"].startswith("f|")]
-        feed_status = [{"name": "sources.json", "status": "error", "count": len(feed_listings),
+        feed_status = [{"name": "sources.json", "category": "Configuration", "status": "error", "count": len(feed_listings),
                         "message": str(e)[:200], "checked": NOW}]
     sources += feed_status
     sources.append(pinterest_status)
@@ -377,7 +377,7 @@ else:
         print("::warning::Depop collection failed:", str(exc)[:200])
         depop_listings = [row for row in previous if row.get("source") == "Depop"]
         depop_status = {
-            "name": "Depop", "status": "error", "count": len(depop_listings),
+            "name": "Depop", "category": "Marketplace collection", "status": "error", "count": len(depop_listings),
             "message": str(exc)[:200], "checked": NOW,
         }
     sources.append(depop_status)
@@ -504,7 +504,7 @@ try:
 except Exception as exc:
     print("::warning::Public-data integrations unavailable:", str(exc)[:180])
     public_data = None
-    sources.append({"name": "Free public-data integrations", "status": "unavailable",
+    sources.append({"name": "Free public-data integrations", "category": "Public data", "status": "unavailable",
                     "count": 0, "message": str(exc)[:180], "checked": NOW})
 
 # Census housing context is collected independently of sale listings and never waits for a sale pin.
