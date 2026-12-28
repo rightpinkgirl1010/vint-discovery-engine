@@ -63,8 +63,9 @@ def enrich_sale_events(rows, cache_path="data/geocode_cache.json", radius_miles=
             output.append(row)
             continue
         key = _cache_key(parts)
-        geo = cache.get(key)
-        if geo is None:
+        if key in cache:
+            geo = cache[key]
+        else:
             try:
                 geo = geocode_public_address(*parts)
                 cache[key] = geo

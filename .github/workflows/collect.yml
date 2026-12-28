@@ -37,7 +37,9 @@ jobs:
       - name: Restore the last collected listings
         uses: actions/cache/restore@v6
         with:
-          path: data/listings.json
+          path: |
+            data/listings.json
+            data/geocode_cache.json
           key: listings-${{ github.run_id }}
           restore-keys: listings-
       - id: collect
@@ -58,7 +60,9 @@ jobs:
       - name: Keep these listings for the next run
         uses: actions/cache/save@v6
         with:
-          path: data/listings.json
+          path: |
+            data/listings.json
+            data/geocode_cache.json
           key: listings-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Assemble the website (only what visitors need)
         run: |
