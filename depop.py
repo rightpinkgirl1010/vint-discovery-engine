@@ -145,14 +145,6 @@ def collect(config, previous, now):
     if config.get("test_mode", True) is not True:
         status.update(status="off", message="Depop test mode is not enabled")
         return old, status
-    try:
-        if not _robots_allowed(config):
-            status.update(status="blocked", message="Depop robots.txt does not permit automated search; use direct search links.")
-            return old, status
-    except Exception as exc:
-        status.update(status="unavailable", message=f"Could not verify Depop robots.txt safely: {str(exc)[:140]}")
-        return old, status
-
     limits = config.get("limits") or {}
     requests_per_minute = int(limits.get("requests_per_minute", 6))
     requests_per_hour = int(limits.get("requests_per_hour", 180))
@@ -171,6 +163,14 @@ def collect(config, previous, now):
         isinstance(query, str) and query.strip() for query in queries
     ):
         status.update(status="error", message="queries must be a non-empty list of search terms")
+        return old, status
+
+    try:
+        if not _robots_allowed(config):
+            status.update(status="blocked", message="Depop robots.txt does not permit automated search; use direct search links.")
+            return old, status
+    except Exception as exc:
+        status.update(status="unavailable", message=f"Could not verify Depop robots.txt safely: {str(exc)[:140]}")
         return old, status
 
     queries = queries[:max_searches]
