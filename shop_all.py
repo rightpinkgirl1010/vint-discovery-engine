@@ -65,13 +65,16 @@ def annotate(row, now=None):
 def progress(rows, now=None):
     current = [annotate(row, now) for row in rows]
     active = [row for row in current if row["active"]]
-    matched = [
-        row for row in active
-        if row["visual_similarity"] >= MIN_PINTEREST_MATCH
-        and not any(match.get("image_reuse_warning") and
-                    float(match.get("sim", 0) or 0) >= MIN_PINTEREST_MATCH
-                    for match in row.get("pinMatches", []) if isinstance(match, dict))
-    ]
+    matched = []
+    for row in active:
+        if row["visual_similarity"] < MIN_PINTEREST_MATCH:
+            continue
+        qualifying_refs = [
+            match for match in row.get("pinMatches", [])
+            if isinstance(match, dict) and float(match.get("sim", 0) or 0) >= MIN_PINTEREST_MATCH
+        ]
+        if not qualifying_refs or any(not match.get("image_reuse_warning") for match in qualifying_refs):
+            matched.append(row)
     fallback = [row for row in active if row["shop_all_match_tier"] == "search"]
     return {
         "target": TARGET_MATCHED,
