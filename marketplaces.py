@@ -92,8 +92,9 @@ def collect_marketplaces(previous, now):
                         if record.get("platform") in raw_by_platform:
                             raw_by_platform[record["platform"]].append(record)
                     for result in results:
-                        if result.get("status") == "error":
-                            errors[result.get("platform")].append(result.get("message", "Provider error"))
+                        platform = result.get("platform")
+                        if result.get("status") == "error" and platform in errors:
+                            errors[platform].append(result.get("message", "Provider error"))
                 except Exception as exc:
                     for p in FOUR:
                         errors[p].append(str(exc)[:180])
