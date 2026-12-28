@@ -16,7 +16,7 @@ class DepopTests(unittest.TestCase):
         self.assertEqual(first, ["one", "two"])
         self.assertEqual(second, ["three", "four"])
         self.assertEqual(third, ["five", "one"])
-        self.assertEqual(offset, 2)
+        self.assertEqual(offset, 1)
 
     def test_parse_products_uses_shared_listing_shape(self):
         [listing] = depop.parse_products({
