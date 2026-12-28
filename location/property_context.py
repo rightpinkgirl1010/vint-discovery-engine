@@ -27,6 +27,31 @@ HOME_BANDS = [
     ("$1,000,000–$1,499,999", 25), ("$1,500,000–$1,999,999", 26),
     ("$2,000,000 or more", 27),
 ]
+def _json_get(session, url, params, timeout):
+    """Retry transient Census/TIGER failures and surface non-JSON response details."""
+    last = None
+    for attempt in range(3):
+        try:
+            response = session.get(url, params=params, timeout=timeout)
+            if getattr(response, "status_code", 200) in (429, 500, 502, 503, 504):
+                last = RuntimeError(f"HTTP {response.status_code} from {url}")
+            else:
+                response.raise_for_status()
+                try:
+                    return response.json()
+                except ValueError as exc:
+                    excerpt = " ".join((getattr(response, "text", "") or "").split())[:180]
+                    raise RuntimeError(
+                        f"Non-JSON response from {url} (HTTP {getattr(response, 'status_code', 'unknown')}): "
+                        f"{excerpt or 'empty response'}"
+                    ) from exc
+        except Exception as exc:
+            last = exc
+        if attempt < 2:
+            time.sleep(2 ** attempt)
+    raise RuntimeError(f"Request failed after retries for {url}: {last}")
+
+
 BUILD_BANDS = [
     ("2020 or later", 2), ("2010–2019", 3), ("2000–2009", 4), ("1990–1999", 5),
     ("1980–1989", 6), ("1970–1979", 7), ("1960–1969", 8), ("1950–1959", 9),
@@ -90,9 +115,7 @@ def _fetch_boundaries(session, timeout):
         "outSR": 4326,
         "f": "geoJSON",
     }
-    response = session.get(TIGER_URL, params=params, timeout=timeout)
-    response.raise_for_status()
-    payload = response.json()
+    payload = _json_get(session, TIGER_URL, params, timeout)
     features = payload.get("features", [])
     if not features:
         raise RuntimeError("TIGERweb returned no block-group boundaries for the Frederick-area search envelope.")
@@ -133,9 +156,7 @@ def collect_property_context(output_path="data/property_context.json", session=N
                 "for": "block group:*",
                 "in": f"state:{state} county:{county} tract:*",
             }
-            response = session.get(ACS_URL, params=params, timeout=timeout)
-            response.raise_for_status()
-            rows = response.json()
+            rows = _json_get(session, ACS_URL, params, timeout)
             if len(rows) < 2:
                 continue
             headers = rows[0]
