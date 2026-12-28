@@ -40,10 +40,62 @@ h1,h2,h3{font-family:'Playfair Display',Georgia,serif;letter-spacing:-.035em}h1{
 .search-intro{margin:0 0 18px}.search-intro p{color:var(--mut);max-width:650px}.search-panel{padding:clamp(18px,3vw,30px);background:#e9dfd5;border:1px solid #ded0c5;border-radius:22px;margin-bottom:24px}.search-panel .eyebrow,.eyebrow{font-size:10px;letter-spacing:.18em;font-weight:700;color:var(--acc);text-transform:uppercase}.search-group{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}.search-category{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px}.search-category summary{font-family:'Playfair Display',Georgia,serif;font-size:19px}.search-terms{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.search-terms a,.market-links a{display:inline-flex;padding:7px 11px;border:1px solid var(--line);border-radius:999px;background:#fffdf9;text-decoration:none;font-size:12px}.market-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:16px 0}.market-card{display:block;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:13px;text-decoration:none;box-shadow:0 4px 14px rgba(48,29,39,.035)}.market-card strong{display:block;color:var(--ink);font-size:14px}.market-card span{display:block;color:var(--mut);font-size:11px;margin-top:3px}.query-results{padding:18px;background:var(--card);border:1px solid var(--line);border-radius:17px;margin:18px 0}.empty-state{padding:34px 24px;text-align:center;border:1px dashed #cbbab1;border-radius:18px;background:rgba(255,253,249,.6)}.empty-state h3{font-size:1.5rem}.empty-state p{max-width:550px;margin:8px auto;color:var(--mut)}
 @media(max-width:640px){body{padding:18px 14px 44px}#nav{gap:6px;overflow-x:auto}#nav button{padding:9px 13px}#main>form#own{flex-direction:column}#own input,#own button{width:100%}.grid{grid-template-columns:1fr}}
 
+
+/* Attic Radar editorial discovery dashboard */
+body{max-width:1500px;padding:30px clamp(18px,5vw,76px) 80px}
+body:before{margin:0 0 8px;font-size:9px;letter-spacing:.24em}
+.masthead{display:flex;justify-content:space-between;align-items:end;gap:24px}.masthead h1{font-size:clamp(3.5rem,8vw,6.4rem);margin:0 0 18px}.masthead-note{max-width:250px;margin:0 0 24px;color:var(--mut);font:italic 14px/1.5 Georgia,serif}
+#nav{position:sticky;top:0;z-index:20;background:var(--bg);padding:12px 0 16px;margin-bottom:26px}
+#nav:after{content:"";position:absolute;bottom:0;left:0;right:0;border-bottom:1px solid var(--line)}
+#nav button{font-size:13px;padding:9px 17px}
+#main{min-height:65vh}
+.finds-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:0 0 20px}
+.finds-head h2{font-size:clamp(2rem,4vw,3rem);margin:3px 0 5px}
+.finds-head p{color:var(--mut);margin:0;max-width:620px}
+.radar-count{font-family:'Playfair Display',Georgia,serif;font-size:2.6rem;line-height:1;color:var(--acc);white-space:nowrap}
+.radar-count small{display:block;font:600 10px 'DM Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;margin-top:8px;text-align:right}
+.radar-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0 24px}
+.radar-stat{padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.radar-stat b{display:block;font:700 1.5rem 'Playfair Display',Georgia,serif}
+.radar-stat span{font-size:11px;color:var(--mut);letter-spacing:.08em;text-transform:uppercase}
+.finds-tools{padding:14px 16px;background:#eee4da;border:1px solid #e2d4c8;border-radius:17px;margin:18px 0}
+.finds-tools .row{margin:0;gap:8px}
+.finds-tools select,.finds-tools input{background:var(--card);font-size:13px;min-height:40px}
+.finds-tools input{flex:1;min-width:150px}
+.finds-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px}
+.finds-chips button{white-space:nowrap;font-size:12px;padding:8px 14px}
+.collection-heading{display:flex;justify-content:space-between;align-items:center;margin:30px 0 12px}
+.collection-heading h2{font-size:1.55rem;margin:0}
+.collection-heading span{font-size:11px;color:var(--mut);letter-spacing:.08em;text-transform:uppercase}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:18px}
+.tag{padding:0;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 7px 22px rgba(48,29,39,.045);transition:transform .18s ease,box-shadow .18s ease}
+.tag:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.tag>h3,.tag>div:not(.pics),.tag>p,.tag>details{margin-left:15px;margin-right:15px}
+.tag>h3{margin-top:12px;font-size:1.12rem;line-height:1.3;min-height:2.5em}
+.tag .pics{margin:0;gap:2px;grid-template-columns:repeat(2,minmax(0,1fr));background:#eee6df}
+.tag .pics:empty{display:none}
+.tag .pics img{aspect-ratio:4/3;max-height:220px}
+.tag .score{font-size:11px}
+.tag>p{font-size:13px;line-height:1.65;margin-top:10px;margin-bottom:12px}
+.tag>.row:last-of-type{padding:10px 15px 14px;margin:0;border-top:1px solid var(--line);gap:7px}
+.tag>.row button{font-size:11px;padding:7px 11px}
+.tag>.row input,.tag>.row select{min-width:0;flex:1;font-size:12px;padding:8px}
+.tag>details{margin-bottom:14px;font-size:12px}
+.tag .row a{font-size:12px}
+.source-pill{display:inline-flex;padding:4px 8px;border-radius:999px;background:#eee4da;color:#614452;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.collection-empty{padding:42px 24px;text-align:center;border:1px dashed #cbbab1;border-radius:18px;background:rgba(255,253,249,.65)}
+.collection-empty h3{font-size:1.8rem;margin:8px 0}
+.collection-empty p{max-width:560px;margin:8px auto 18px;color:var(--mut)}
+.status-line{font-size:11px;color:var(--mut);margin:10px 2px 0}
+.search-intro h2{font-size:clamp(2rem,4vw,3rem)}
+.search-panel{background:#e9dfd5}
+@media(max-width:720px){.finds-head{align-items:start;flex-direction:column}.radar-count small{text-align:left}.radar-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tag>h3{font-size:1rem}.tag>.row:last-of-type{flex-wrap:wrap}}
+@media(max-width:460px){body{padding:20px 12px 50px}.grid{grid-template-columns:1fr}.radar-stats{gap:7px}.radar-stat{padding:11px}.finds-tools .row>*{width:100%}}
+
 </style>
 </head>
 <body class="">
-<h1>Attic Radar</h1>
+<header class="masthead"><h1>Attic Radar</h1><p class="masthead-note">A personal archive of vintage finds, forgotten labels, and secondhand treasures.</p></header>
 <nav id="nav"><button data-view="Finds" aria-pressed="true">Finds</button><button data-view="Search" aria-pressed="false">Search</button><button data-view="Sales" aria-pressed="false">Sales</button><button data-view="Sources" aria-pressed="false">Sources</button></nav>
 <main id="main"><div class="row"><button data-chip="For you" aria-pressed="true">For you</button><button data-chip="Pinterest matches" aria-pressed="false">Pinterest matches</button><button data-chip="Bulk lots" aria-pressed="false">Bulk lots</button><button data-chip="Underpriced" aria-pressed="false">Underpriced</button><button data-chip="Saved" aria-pressed="false">Saved</button></div>
   <div class="row"><select data-f="cat" aria-label="Category"><option value="All" selected="">All</option><option value="Handbags">Handbags</option><option value="Shoes">Shoes</option><option value="Clothing">Clothing</option><option value="Jewelry">Jewelry</option><option value="Other">Other</option></select><select data-f="sort" aria-label="Sort"><option value="Best score" selected="">Best score</option><option value="Closest visual match">Closest visual match</option><option value="Newest">Newest</option><option value="Oldest">Oldest</option><option value="Lowest price">Lowest price</option></select>
@@ -113,7 +165,8 @@ function gone(){
 const same=u=>{try{const a=new URL(u);[...a.searchParams.keys()].filter(k=>/^(utm_|fbclid$|gclid$)/.test(k)).forEach(k=>a.searchParams.delete(k));return a.host+a.pathname.replace(/\/$/,'')+a.search}catch{return u}};
 function Finds(){
   const mine=new Set(S.finds.map(x=>same(x.url)));
-  const list=[...auto.filter(x=>S.marks[x.id]||!mine.has(same(x.url))),...S.finds].map(x=>({...x,...score(x)})).filter(x=>{
+  const all=[...auto.filter(x=>S.marks[x.id]||!mine.has(same(x.url))),...S.finds].map(x=>({...x,...score(x)}));
+  const list=all.filter(x=>{
     const m=S.marks[x.id]||{};
     if(chip==='Saved')return m.saved;
     if(/not/i.test(m.mark||'')||(cat!=='All'&&kind(x.title)!==cat))return false;
@@ -122,14 +175,22 @@ function Finds(){
   });
   const age=x=>Date.parse(x.listed)||0;
   list.sort({'Best score':(a,b)=>b.total-a.total,'Closest visual match':(a,b)=>b.s-a.s,'Newest':(a,b)=>age(b)-age(a),'Oldest':(a,b)=>age(a)-age(b),'Lowest price':(a,b)=>(a.price??Infinity)-(b.price??Infinity)}[sort]);
-  $('#main').innerHTML=`<div class="row">${['For you','Pinterest matches','Bulk lots','Underpriced','Saved'].map(c=>`<button data-chip="${c}" aria-pressed="${c===chip}">${c}</button>`).join('')}</div>
-  <div class="row"><select data-f="cat" aria-label="Category">${opts(['All','Handbags','Shoes','Clothing','Jewelry','Other'],cat)}</select><select data-f="sort" aria-label="Sort">${opts(['Best score','Closest visual match','Newest','Oldest','Lowest price'],sort)}</select><select data-f="src" aria-label="Source">${opts([...new Set(['All sources',...auto.map(x=>x.platform),...S.finds.map(x=>x.platform)])],src)}</select><input data-f="find" aria-label="Filter these results by word" placeholder="Filter by word" value="${esc(find)}">
-  <small>${esc(status())}</small></div>${chip==='Saved'?gone():''}
-  <details><summary>Add a find from any site</summary><form id="add" class="row">
+  const saved=all.filter(x=>S.marks[x.id]?.saved).length;
+  const lots=all.filter(isLot).length;
+  const visual=all.filter(x=>x.s>=.82).length;
+  const sources=[...new Set(all.map(x=>x.platform).filter(Boolean))];
+  const groups=[['Your radar',x=>true],['From resale marketplaces',x=>x.id.startsWith('m|')],['From eBay',x=>x.platform==='eBay'&&x.id.startsWith('v1|')],['From your feeds',x=>x.id.startsWith('f|')],['Added by you',x=>!/^(v1|f|m)\\|/.test(x.id)]];
+  const sections=groups.map(([h,f])=>{const g=list.filter(f);return g.length?'<section><div class="collection-heading"><h2>'+h+'</h2><span>'+g.length+' finds</span></div><div class="grid">'+g.slice(0,120).map(card).join('')+'</div></section>':''}).join('');
+  $('#main').innerHTML=`
+  <section class="finds-head"><div><span class="eyebrow">THE COLLECTION</span><h2>Your next great find.</h2><p>Vintage clothing, overlooked labels, unusual accessories, and family-clearout treasures gathered in one place.</p></div><div class="radar-count">${all.length}<small>total discoveries</small></div></section>
+  <div class="radar-stats"><div class="radar-stat"><b>${all.length}</b><span>All discoveries</span></div><div class="radar-stat"><b>${saved}</b><span>Saved finds</span></div><div class="radar-stat"><b>${lots}</b><span>Lots & bundles</span></div><div class="radar-stat"><b>${visual}</b><span>Visual matches</span></div></div>
+  <div class="finds-chips">${['For you','Pinterest matches','Bulk lots','Underpriced','Saved'].map(c=>`<button data-chip="${c}" aria-pressed="${c===chip}">${c}</button>`).join('')}</div>
+  <section class="finds-tools"><div class="row"><select data-f="cat" aria-label="Category">${opts(['All','Handbags','Shoes','Clothing','Jewelry','Other'],cat)}</select><select data-f="sort" aria-label="Sort">${opts(['Best score','Closest visual match','Newest','Oldest','Lowest price'],sort)}</select><select data-f="src" aria-label="Source">${opts(['All sources',...sources,...S.finds.map(x=>x.platform).filter(Boolean)],src)}</select><input data-f="find" aria-label="Filter these results by word" placeholder="Search titles, brands, keywords…" value="${esc(find)}"></div><p class="status-line">${esc(status())}</p></section>
+  ${chip==='Saved'?gone():''}
+  <details><summary>＋ Add a find from any site</summary><form id="add" class="row">
   <input name="url" type="url" required placeholder="Listing link"><input name="title" required placeholder="Title"><input name="price" type="number" step="any" required placeholder="Price $"><input name="ship" type="number" step="any" placeholder="Shipping $"><input name="image" type="url" placeholder="Photo link"><input name="pin" type="url" placeholder="Pin photo link"><input name="condition" placeholder="Condition"><label>Listed on <input name="listed" type="date"></label><label><input name="local" type="checkbox"> Local pickup</label><button>Add find</button></form></details>
-  ${[['From eBay',x=>x.platform==='eBay'&&x.id.startsWith('v1|')],['From your feeds',x=>x.id.startsWith('f|')],['From resale marketplaces',x=>x.id.startsWith('m|')],['Added by you',x=>!/^(v1|f|m)\|/.test(x.id)]].map(([h,f])=>{const g=list.filter(f).slice(0,120);return g.length?`<h2>${h}</h2><div class="grid">${g.map(card).join('')}</div>`:''}).join('')||'<section class="empty-state"><span class="eyebrow">YOUR RADAR IS CLEAR</span><h3>No finds here yet</h3><p>Start a hunt in Search, save a listing you like, or add a find manually. Marketplace links open the original listing site.</p><button data-view="Search">Explore searches</button></section>'}`;
+  ${sections||'<section class="collection-empty"><span class="eyebrow">YOUR RADAR IS CLEAR</span><h3>No discoveries have landed yet.</h3><p>When a source returns listings, they will appear here as visual cards with asking prices, marketplace labels, and links to the original item. You can also add a listing manually or explore the curated search collections.</p><button data-view="Search">Explore curated searches</button></section>'}`;
 }
-
 const SEARCHES={'Streetwear':['wu wear lot','phat farm rocawear bundle','roca wear','baby fat jacket','my husbands old shirts','old school hip hop clothes','90s graphic tee lot'],
 'Shoes, sizes 10–12':['designer shoe lot size 11','shoe collection size 12','inherited shoes size 10','leather boots lot size 44','husbands shoes closet cleanout','ferragamo 10.5'],
 'Handbags':['grandmas purses','old pocketbooks','moms handbag collection','vintage leather purse lot','etienne aigner lot','brighton purse lot','dooney burke lot'],
