@@ -220,7 +220,7 @@ def collect_historical_sales(now=None):
             except Exception as exc:
                 errors.append(str(exc)[:160])
             print(f"  {source_name}: {count} dated events", flush=True)
-            status.append({"name": source_name + " · " + host,
+            status.append({"name": source_name + " · " + host, "category": "Historical archives",
                 "status": "ok" if count else "empty" if not errors else "degraded" if "503" in errors[-1] or "502" in errors[-1] or "504" in errors[-1] or "429" in errors[-1] else "unavailable",
                 "count": count, "message": (f"{count} dated historical event(s) recovered; archive captures are not sale dates."
                     if count else ("Archive temporarily rate-limited or unavailable; retry on the next scheduled collection. Previously recovered events are retained." if errors and any(code in errors[-1] for code in ("503", "502", "504", "429")) else errors[-1] if errors else "No dated sale pages were recoverable for this archive path.")),
