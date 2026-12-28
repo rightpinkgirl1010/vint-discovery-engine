@@ -1,5 +1,9 @@
 name: collect
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/collect.yml"
   schedule:
     - cron: "17 * * * *"  # Hourly collection cadence; Depop test limits are enforced in depop.py
   workflow_dispatch:
