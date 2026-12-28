@@ -99,6 +99,7 @@ def parse(content, name, include=(), now="", kind=""):
             "event_date": ("event_date", "sale_date", "start_date", "start"),
             "end_date": ("end_date", "sale_end", "end"),
             "location": ("location",),
+            "location_release_at": ("location_release_at", "address_release_at", "address_available_at", "location_available_at", "address_reveal_at"),
         }
         for target, names in aliases.items():
             value = next((text.get(key) for key in names if text.get(key)), "")
