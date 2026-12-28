@@ -58,7 +58,8 @@ def parse_articles(content, source, category):
 def collect():
     config = json.loads(CONFIG.read_text(encoding="utf-8-sig")) if CONFIG.exists() else {"feeds": []}
     feeds = config.get("feeds", [])
-    previous = json.loads(OUTPUT.read_text(encoding="utf-8-sig")) if OUTPUT.exists() else []
+    previous_payload = json.loads(OUTPUT.read_text(encoding="utf-8-sig")) if OUTPUT.exists() else {}
+    previous = previous_payload.get("articles", []) if isinstance(previous_payload, dict) else previous_payload
     by_id = {x["id"]: x for x in previous if isinstance(x, dict) and x.get("id")}
     statuses = []
     for feed in feeds:
