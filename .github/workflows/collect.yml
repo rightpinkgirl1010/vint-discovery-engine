@@ -42,6 +42,7 @@ jobs:
             data/historical_sales.json
             data/property_context.json
             data/research.json
+            data/public_sources.json
             .cache/geocode_cache.json
           key: listings-${{ github.run_id }}
           restore-keys: listings-
