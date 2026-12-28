@@ -93,15 +93,16 @@ function card(x){
   <details><summary>How it scored</summary>${Object.entries(x.parts).map(([k,v])=>`${k}: ${Math.round(v)}`).join('<br>')}</details></article>`;
 }
 function status(){
-  if(feed==='loading')return 'Loading eBay results…';
-  if(feed==='missing')return 'The eBay results file could not be loaded. Anything you added yourself still works.';
-  if(feed==='failed')return 'The last eBay search failed, so there are no eBay results to show. The log in the GitHub Actions tab says why.';
-  const e=health.find(h=>h.name==='eBay');
-  if(e&&e.status==='off'&&!updated)return health.length>1?'eBay automatic search is off. Feed status is under Sources.':'eBay automatic search is off (no API keys). Use the Search tab, or add finds by hand.';
-  if(e&&e.status==='error'&&!updated)return 'The last eBay search failed, so there are no eBay results to show. The log in the GitHub Actions tab says why.';
-  if(!updated)return 'Automatic search has not run yet.';
+  if(feed==='loading')return 'Loading collected listings…';
+  if(feed==='missing')return 'The listings file could not be loaded. Anything you added yourself still works.';
+  if(feed==='failed')return 'The last collection had a source error. Check Sources for provider details.';
+  if(!updated)return 'Automatic collection has not run yet.';
   const h=Math.max(0,Math.floor((Date.now()-Date.parse(updated))/36e5));
-  return `eBay data collected ${new Date(updated).toLocaleString()} (${h<1?'less than an hour':h+' h'} ago). Price and availability may have changed.`;
+  const age=h<1?'less than an hour':h+' h';
+  const active=health.filter(x=>x.status==='ok'||x.status==='partial');
+  return active.length
+    ? 'Collected '+new Date(updated).toLocaleString()+' ('+age+' ago). Active sources: '+active.map(x=>x.name).join(', ')+'. Listings and availability may have changed.'
+    : 'Last collection: '+new Date(updated).toLocaleString()+' ('+age+' ago). No automatic marketplace provider is currently active; check Sources for setup.';
 }
 function gone(){
   if(feed!=='ok')return '';
@@ -126,7 +127,7 @@ function Finds(){
   <small>${esc(status())}</small></div>${chip==='Saved'?gone():''}
   <details><summary>Add a find from any site</summary><form id="add" class="row">
   <input name="url" type="url" required placeholder="Listing link"><input name="title" required placeholder="Title"><input name="price" type="number" step="any" required placeholder="Price $"><input name="ship" type="number" step="any" placeholder="Shipping $"><input name="image" type="url" placeholder="Photo link"><input name="pin" type="url" placeholder="Pin photo link"><input name="condition" placeholder="Condition"><label>Listed on <input name="listed" type="date"></label><label><input name="local" type="checkbox"> Local pickup</label><button>Add find</button></form></details>
-  ${[['From eBay',x=>x.platform==='eBay'&&x.id.startsWith('v1|')],['From your feeds',x=>x.id.startsWith('f|')],['Added by you',x=>!/^(v1|f)\|/.test(x.id)]].map(([h,f])=>{const g=list.filter(f).slice(0,120);return g.length?`<h2>${h}</h2><div class="grid">${g.map(card).join('')}</div>`:''}).join('')||'<section class="empty-state"><span class="eyebrow">YOUR RADAR IS CLEAR</span><h3>No finds here yet</h3><p>Start a hunt in Search, save a listing you like, or add a find manually. Marketplace links open the original listing site.</p><button data-view="Search">Explore searches</button></section>'}`;
+  ${[['From eBay',x=>x.platform==='eBay'&&x.id.startsWith('v1|')],['From your feeds',x=>x.id.startsWith('f|')],['From resale marketplaces',x=>x.id.startsWith('m|')],['Added by you',x=>!/^(v1|f|m)\|/.test(x.id)]].map(([h,f])=>{const g=list.filter(f).slice(0,120);return g.length?`<h2>${h}</h2><div class="grid">${g.map(card).join('')}</div>`:''}).join('')||'<section class="empty-state"><span class="eyebrow">YOUR RADAR IS CLEAR</span><h3>No finds here yet</h3><p>Start a hunt in Search, save a listing you like, or add a find manually. Marketplace links open the original listing site.</p><button data-view="Search">Explore searches</button></section>'}`;
 }
 
 const SEARCHES={'Streetwear':['wu wear lot','phat farm rocawear bundle','roca wear','baby fat jacket','my husbands old shirts','old school hip hop clothes','90s graphic tee lot'],
@@ -139,7 +140,7 @@ const marketInfo={'eBay':'Broad resale inventory','Etsy':'Vintage and handmade',
 const marketCards=q=>`<div class="market-grid">${Object.entries(SITES).map(([n,u])=>`<a class="market-card" href="${safe(u+encodeURIComponent(q))}" target="_blank" rel="noopener"><strong>${esc(n)} ↗</strong><span>${esc(marketInfo[n])}</span></a>`).join('')}</div>`;
 const queryCard=q=>`<div class="query-results"><b>${esc(q)}</b><div class="search-terms">${Object.entries(SITES).slice(0,6).map(([n,u])=>`<a href="${safe(u+encodeURIComponent(q))}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join('')}</div></div>`;
 function Search(){
-  $('#main').innerHTML=`<section class="search-intro"><span class="eyebrow">THE HUNT STARTS HERE</span><h2 style="margin-top:6px">Find something with a past.</h2><p>Search across resale marketplaces, or start with a curated hunt. Attic Radar opens marketplace searches for you; listings are not automatically imported from these sites.</p></section><section class="search-panel"><form id="own" class="row"><input name="q" required placeholder="Try “90s leather shoulder bag” or “Phat Farm jacket lot”" value="${esc(query)}"><button>Search marketplaces ↗</button></form>${query?`<div class="query-results"><span class="eyebrow">SEARCHING FOR</span><h3>${esc(query)}</h3>${marketCards(query)}</div>`:''}</section><span class="eyebrow">CURATED SEARCHES</span><h2 style="margin-top:5px">Choose a rabbit hole</h2><div class="search-group">`+
+  $('#main').innerHTML=`<section class="search-intro"><span class="eyebrow">THE HUNT STARTS HERE</span><h2 style="margin-top:6px">Find something with a past.</h2><p>Search across resale marketplaces, or start with a curated hunt. Configured resale providers can periodically import listings into Finds. Collection depends on provider credentials, account credits, and access.</p></section><section class="search-panel"><form id="own" class="row"><input name="q" required placeholder="Try “90s leather shoulder bag” or “Phat Farm jacket lot”" value="${esc(query)}"><button>Search marketplaces ↗</button></form>${query?`<div class="query-results"><span class="eyebrow">SEARCHING FOR</span><h3>${esc(query)}</h3>${marketCards(query)}</div>`:''}</section><span class="eyebrow">CURATED SEARCHES</span><h2 style="margin-top:5px">Choose a rabbit hole</h2><div class="search-group">`+
   Object.entries(SEARCHES).map(([k,v])=>`<details class="search-category"><summary>${esc(k)}</summary><div class="search-terms">${v.map(q=>`<a href="${safe(SITES.eBay+encodeURIComponent(q))}" target="_blank" rel="noopener">${esc(q)} ↗</a>`).join('')}</div><div class="market-links">${marketCards(v[0])}</div></details>`).join('')+`</div>`;
 }
 
@@ -167,7 +168,9 @@ function Sources(){
   const rows=[['RSS and Atom feeds','Automatic for feeds listed in sources.json','Only sites that allow automated reading.'],['eBay','Search links; automatic keyword and photo search only with API keys','Needs developer keys. eBay limits live Buy API access to approved partners, so check the run log. No sold-price feed.'],
   ['Pinterest','Photos you add, plus the board feed when it responds','The feed is undocumented and may be empty or blocked.'],
   ['Etsy','Search links only','Its API needs app approval and is not connected.'],
-  ['Poshmark, Mercari, Vinted, Depop, Facebook, ShopGoodwill, Craigslist, Reddit','Search links; add finds by hand','Not monitored.'],
+  ['Poshmark, Mercari, Depop, Vinted','Optional automatic collection through Apify, plus search links','Enable the Apify Actions variable and add APIFY_TOKEN. Runs periodically, not live. Access and credits depend on the actor.'],
+  ['Facebook Marketplace','Optional collection through SearchAPI.io, plus search links','Requires its own SEARCHAPI_KEY and a separate Actions variable. SearchAPI usage may cost money.'],
+  ['ShopGoodwill, Craigslist, Reddit','Search links; add finds by hand','Not automatically monitored.'],
   ['Estate and yard sale directories, newspapers, auctions','Add sales by hand','Not monitored.'],
   ['Property values, neighborhood heat map, alerts','Not built','Sale scores use advertised items, distance and nearby same-day sales.']];
   $('#main').innerHTML=`<h2>What is really being watched</h2><div class="wrap"><table>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>
