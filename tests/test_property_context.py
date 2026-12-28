@@ -26,6 +26,11 @@ class PropertyContextTests(unittest.TestCase):
     def test_mean_build_year_returns_none_when_counts_are_missing(self):
         self.assertIsNone(pc._mean_build_year({}))
 
+    def test_safe_float_accepts_valid_age_and_rejects_acs_suppression(self):
+        self.assertEqual(pc._safe_float("42.5"), 42.5)
+        self.assertIsNone(pc._safe_float("-666666666"))
+        self.assertIsNone(pc._safe_float("not available"))
+
     def test_centroid_and_radius_distance(self):
         geometry = {"coordinates": [[[-77.5, 39.3], [-77.3, 39.3], [-77.3, 39.5], [-77.5, 39.5], [-77.5, 39.3]]]}
         lat, lon = pc._centroid(geometry)
