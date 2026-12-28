@@ -65,12 +65,13 @@ def enrich_sale_events(rows, cache_path=".cache/geocode_cache.json", radius_mile
             continue
         row["is_sale_event"] = True
         # Keep provider-supplied coordinates; otherwise geocode only a full public address.
-        if row.get("latitude") is not None and row.get("longitude") is not None:
+        if row.get("latitude") is not None and row.get("longitude") is not None and _address_parts(row):
             try:
                 row["latitude"], row["longitude"] = float(row["latitude"]), float(row["longitude"])
                 row["distance_miles"] = round(distance_miles(CENTER[0], CENTER[1], row["latitude"], row["longitude"]), 1)
                 row["within_search_radius"] = row["distance_miles"] <= radius_miles
                 row["geocode_status"] = row.get("geocode_status") or "provider_coordinates"
+                row["map_precision"] = "address_range"
                 output.append(row)
                 continue
             except (TypeError, ValueError):
