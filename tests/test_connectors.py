@@ -20,6 +20,16 @@ class Feeds(unittest.TestCase):
     def test_atom_price(self):
         self.assertEqual(connectors.parse(ATOM, "B")[0]["price"], "1045.00")
 
+    def test_sale_feed_preserves_explicit_event_fields(self):
+        feed = b"""<rss version="2.0"><channel><item><title>Estate Sale</title>
+        <link>https://example.test/sale</link><address>123 Main Street</address>
+        <city>Frederick</city><state>MD</state><zip>21701</zip>
+        <event_date>2027-01-03</event_date></item></channel></rss>"""
+        [sale] = connectors.parse(feed, "Local calendar", kind="sale")
+        self.assertEqual(sale["event_type"], "public_sale")
+        self.assertEqual(sale["address"], "123 Main Street")
+        self.assertEqual(sale["event_date"], "2027-01-03")
+
     def test_keyword_filter(self):
         self.assertEqual(connectors.parse(ATOM, "B", ["purse"]), [])
 

@@ -49,7 +49,7 @@ def web(url):
     return url if re.match(r"https?://", url or "") else ""
 
 
-def parse(content, name, include=(), now=""):
+def parse(content, name, include=(), now="", kind=""):
     """Turn RSS or Atom into listings. A price is used only if the feed states one."""
     root = ET.fromstring(content)
     if local(root.tag) not in ("rss", "feed", "RDF"):
@@ -84,12 +84,29 @@ def parse(content, name, include=(), now=""):
         if not image:
             m = re.search(r'<img[^>]+src=["\']([^"\']+)', body)
             image = html.unescape(m[1]) if m else ""
-        out.append({
+        row = {
             "id": "f|" + hashlib.sha1(canonical(link).encode()).hexdigest()[:16],
             "title": title, "price": price, "ship": None, "image": web(image), "url": link,
             "platform": name, "source": name, "condition": "", "offers": False, "local": False,
             "listed": iso(text.get("published") or text.get("pubDate") or ""), "checked": now,
-        })
+        }
+        # Preserve only explicit event metadata supplied as RSS/Atom fields.
+        aliases = {
+            "address": ("address", "street_address", "street"),
+            "city": ("city", "locality"),
+            "state": ("state", "region"),
+            "zip": ("zip", "zipcode", "postal_code", "postalcode"),
+            "event_date": ("event_date", "sale_date", "start_date", "start"),
+            "end_date": ("end_date", "sale_end", "end"),
+            "location": ("location",),
+        }
+        for target, names in aliases.items():
+            value = next((text.get(key) for key in names if text.get(key)), "")
+            if value:
+                row[target] = value
+        if kind == "sale" or re.search(r"estate|yard|garage|tag|moving|rummage|auction", title, re.I):
+            row["event_type"] = "public_sale"
+        out.append(row)
     return out
 
 
@@ -126,7 +143,7 @@ def collect_feeds(feeds, previous, now):
                 r.raise_for_status()
                 if len(r.content) > MAX_BYTES:
                     raise ValueError("feed is larger than 5 MB")
-                new = parse(r.content, name, feed.get("include", []), now)
+                new = parse(r.content, name, feed.get("include", []), now, feed.get("kind", ""))
                 state, message = "ok", f"{len(new)} items in the feed"
             except Exception as e:  # one bad feed must not stop the others
                 state, message = "error", str(e)[:200]
