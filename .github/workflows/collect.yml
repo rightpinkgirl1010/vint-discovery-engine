@@ -87,6 +87,9 @@ jobs:
       - name: Enrich marketplace checkpoint with historical and public research
         run: COLLECT_STAGE=research python -u collector.py
         continue-on-error: true
+        env:
+          GEOAPIFY_API_KEY: ${{ secrets.GEOAPIFY_API_KEY }}
+          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
       - name: Keep these listings for the next run
         uses: actions/cache/save@v6
         with:
