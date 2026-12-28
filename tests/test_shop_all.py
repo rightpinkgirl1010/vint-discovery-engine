@@ -55,6 +55,21 @@ class ShopAllTests(unittest.TestCase):
         }])], self.now)
         self.assertEqual(state["pinterest_matched_active"], 0)
 
+
+    def test_photo_matching_budget_is_balanced_across_feeds(self):
+        from shop_all import balanced_match_batch
+        rows = [
+            {"id": "a1", "source": "eBay"},
+            {"id": "a2", "source": "eBay"},
+            {"id": "a3", "source": "eBay"},
+            {"id": "b1", "source": "Depop"},
+            {"id": "b2", "source": "Depop"},
+            {"id": "c1", "source": "Vintage shop"},
+        ]
+        selected = balanced_match_batch(rows, 3)
+        self.assertEqual({row["source"] for row in selected}, {"eBay", "Depop", "Vintage shop"})
+        self.assertEqual(len(selected), 3)
+
     def test_deeper_search_page_advances_until_target_met(self):
         self.assertEqual(next_search_page(1, 80), 2)
         self.assertEqual(next_search_page(9, 80), 10)
