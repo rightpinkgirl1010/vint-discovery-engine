@@ -70,3 +70,12 @@ Dated sale events with a reliable block-group GEOID are counted separately in th
 - **National Weather Service:** the public API supplies Frederick-area near-term forecasts. The current integration displays forecast periods only; it does not claim to provide historical weather and does not influence property-value estimates, sale rankings or match scores.
 
 These sources use no API keys and no paid services. Calls are best-effort, time-limited and independent. Do not bypass authentication, robots restrictions, service limits or published terms. The SDAT Real Property Search website is not scraped.
+
+
+## Geoapify geocoding fallback
+
+The collector can use Geoapify's Forward Geocoding API when the U.S. Census Geocoder cannot resolve a full public street address. Census remains first so successful Census matches retain their Census block-group GEOID for the aggregate property-context layer. Geoapify is called only for unresolved Census addresses, and results with low confidence are rejected. The request is biased toward Frederick, Maryland and filtered to the United States.
+
+The API key is read only from the GitHub Actions secret `GEOAPIFY_API_KEY`. It is never placed in website JavaScript, generated public JSON, repository files, or log messages. Geocoding results are cached in the Actions cache to reduce repeat calls. If Geoapify is unset, over quota, unavailable, or returns an uncertain result, the event remains unmapped rather than receiving a guessed coordinate.
+
+Geoapify documents a free plan of up to 3,000 geocoding requests per day without a credit card. The collector uses one request per uncached address that needs fallback geocoding; the project does not enable paid upgrades or paid services. See [Geoapify Forward Geocoding documentation](https://apidocs.geoapify.com/docs/geocoding/forward-geocoding/).
