@@ -247,7 +247,7 @@ def collect_property_context(output_path="data/property_context.json", session=N
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
         tmp.replace(path)
-        return result, {"name": "Census property context", "status": "ok", "count": len(output),
+        return result, {"name": "Census property context", "category": "Neighborhood context", "status": "ok", "count": len(output),
                         "message": "Independent block-group housing context refreshed.", "checked": result["updated"]}
     except Exception as exc:
         try:
@@ -255,7 +255,7 @@ def collect_property_context(output_path="data/property_context.json", session=N
             count = len(old.get("features", []))
         except Exception:
             old, count = {"features": []}, 0
-        return old, {"name": "Census property context", "status": "stale" if count else "unavailable",
+        return old, {"name": "Census property context", "category": "Neighborhood context", "status": "stale" if count else "unavailable",
                      "count": count, "message": str(exc)[:220], "checked": dt.datetime.now(dt.timezone.utc).isoformat()}
 
 
