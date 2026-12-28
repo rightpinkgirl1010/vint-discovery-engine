@@ -146,3 +146,32 @@ def rank_pin_matches(scores, pins, limit=5, threshold=0.0, listing=None, exact_i
         if len(matches) >= limit:
             break
     return matches
+
+
+
+_MYSTERY_BUNDLE_PATTERNS = (
+    r"\\bmystery\\s+(?:[a-z0-9]+\\s+){0,2}(?:bundle|box|bag|lot|pack|parcel)\\b",
+    r"\\b(?:bundle|box|bag|lot|pack|parcel)\\s+(?:of\\s+)?mystery\\b",
+    r"\\bsurprise\\s+(?:bundle|box|bag|lot|pack)\\b",
+    r"\\bgrab\\s+bag\\b",
+    r"\\brandom\\s+(?:clothing|clothes|fashion|accessory|accessories|jewelry|jewellery|shoe|shoes|purse|bag)\\s+(?:bundle|box|bag|lot|pack)\\b",
+    r"\\b(?:contents|items)\\s+(?:are\\s+)?(?:a\\s+)?surprise\\b",
+    r"\\byou\\s+get\\s+what\\s+you\\s+get\\b",
+)
+
+
+def is_mystery_bundle(record):
+    """Reject listings whose seller explicitly withholds what is included.
+
+    Generic item labels (e.g. 'purse', 'black shoes') and ordinary lots remain
+    eligible; only clear mystery/surprise/random-content wording is blocked.
+    """
+    if isinstance(record, str):
+        text = record
+    elif isinstance(record, dict):
+        text = " ".join(str(record.get(key) or "") for key in
+                        ("title", "description", "subtitle", "category"))
+    else:
+        return False
+    normalized = re.sub(r"[_/\\-]+", " ", text.lower())
+    return any(re.search(pattern, normalized) for pattern in _MYSTERY_BUNDLE_PATTERNS)
