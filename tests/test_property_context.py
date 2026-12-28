@@ -38,6 +38,17 @@ class PropertyContextTests(unittest.TestCase):
         self.assertAlmostEqual(lon, -77.42, places=2)
         self.assertAlmostEqual(pc._distance(39.4, -77.4, 39.4, -77.4), 0)
 
+    @mock.patch.dict("os.environ", {}, clear=True)
+    def test_missing_census_key_is_reported_without_network(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = pathlib.Path(folder) / "property_context.json"
+            path.write_text('{"features":[{"properties":{"geoid":"240210001001"}}]}')
+            data, status = pc.collect_property_context(path)
+            self.assertEqual(len(data["features"]), 1)
+            self.assertEqual(status["status"], "credentials_required")
+            self.assertIn("CENSUS_API_KEY", status["message"])
+
+    @mock.patch.dict("os.environ", {"CENSUS_API_KEY": "test-key"})
     def test_source_failure_preserves_last_good_snapshot(self):
         class Broken:
             def get(self, *args, **kwargs):
@@ -49,7 +60,8 @@ class PropertyContextTests(unittest.TestCase):
             self.assertEqual(len(data["features"]), 1)
             self.assertEqual(status["status"], "stale")
 
-    def test_fetch_uses_free_acs_and_tigerweb_without_api_key(self):
+    @mock.patch.dict("os.environ", {"CENSUS_API_KEY": "test-key"})
+    def test_fetch_uses_free_acs_and_tigerweb_with_api_key(self):
         with tempfile.TemporaryDirectory() as folder:
             session = mock.Mock()
             session.get.side_effect = RuntimeError("offline")
