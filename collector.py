@@ -111,6 +111,44 @@ def image_fingerprint(image):
     return hashlib.sha256(canvas.tobytes()).hexdigest()
 
 
+def normalize_item_aspects(aspects):
+    """Extract marketplace-provided product specs without guessing from pixels."""
+    output = {}
+    if isinstance(aspects, list):
+        pairs = ((a.get("name"), a.get("value")) for a in aspects if isinstance(a, dict))
+    elif isinstance(aspects, dict):
+        pairs = aspects.items()
+    else:
+        pairs = ()
+    for name, value in pairs:
+        key = re.sub(r"[^a-z0-9]+", "_", str(name or "").lower()).strip("_")
+        if not key or value is None:
+            continue
+        if isinstance(value, list):
+            value = ", ".join(str(v) for v in value if v is not None)
+        output[key] = str(value)[:180]
+    return output
+
+
+def apply_item_aspects(row, aspects):
+    """Keep useful seller/catalog specifications alongside the listing for matching."""
+    normalized = normalize_item_aspects(aspects)
+    if normalized:
+        row["item_aspects"] = normalized
+        aliases = {
+            "brand": ("brand", "manufacturer"),
+            "model": ("model", "model_name", "style", "style_name"),
+            "mpn": ("mpn", "manufacturer_part_number", "part_number"),
+            "color": ("color", "colour"),
+            "material": ("material", "upper_material", "fabric_type"),
+            "size": ("size", "shoe_size", "clothing_size"),
+        }
+        for field, candidates in aliases.items():
+            value = next((normalized[k] for k in candidates if normalized.get(k)), None)
+            if value and not row.get(field):
+                row[field] = value
+
+
 def load_pins():
     pins = []
     folders = [d for d in pathlib.Path(".").iterdir() if d.is_dir() and d.name.lower() == "pins"]
@@ -142,7 +180,7 @@ def load_pins():
                 except Exception as e:
                     print("Pin photo skipped:", e)
     try:
-        for pin in load_board_pins(max_boards=200, max_pins_per_board=300, max_total_pins=1000):
+        for pin in load_board_pins(max_boards=200, max_pins_per_board=3000, max_total_pins=3000):
             try:
                 image = photo(pin["src"])
                 pins.append({**pin, "img": image, "fingerprint": image_fingerprint(image)})
@@ -233,6 +271,7 @@ def search(q=None, img=None, local=False, page=0):
             "offers": "BEST_OFFER" in it.get("buyingOptions", []),
             "local": near, "source": "eBay", "checked": NOW,
         }
+        apply_item_aspects(found[key], it.get("localizedAspects") or it.get("itemSpecifics"))
     if q and len(items) == PAGE_SIZE and page + 1 < PAGES:
         search(q, local=local, page=page + 1)
 
@@ -293,7 +332,7 @@ if pins and with_photo:
         model = SentenceTransformer("clip-ViT-B-32")
         pin_vectors = model.encode([p["img"] for p in pins], normalize_embeddings=True)
         # Reuse earlier scores while the listing photo and the pin set are unchanged
-        pin_key = hashlib.sha1(("category-match-v2|" + "|".join(
+        pin_key = hashlib.sha1(("product-identity-v3|" + "|".join(
             p["src"] + ":" + p.get("fingerprint", "") for p in pins
         )).encode()).hexdigest()[:8]
         old = {x["id"]: x for x in previous if x.get("pinKey") == pin_key}
