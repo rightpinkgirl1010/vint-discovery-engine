@@ -3,16 +3,13 @@ on:
   schedule:
     - cron: "17 * * * *"  # Hourly collection cadence; Depop test limits are enforced in depop.py
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: [".github/workflows/collect.yml"]
 permissions:
   contents: write
   pages: write
   id-token: write
 concurrency:
   group: collect
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   run:
     runs-on: ubuntu-latest
