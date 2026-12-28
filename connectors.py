@@ -32,7 +32,7 @@ def dedupe(listings):
 def allowed(url):
     """Follow the site's robots.txt. If it cannot be read, do not fetch."""
     root = "{0.scheme}://{0.netloc}".format(urllib.parse.urlsplit(url))
-    r = requests.get(root + "/robots.txt", headers={"User-Agent": AGENT}, timeout=20)
+    r = requests.get(root + "/robots.txt", headers={"User-Agent": AGENT}, timeout=8)
     if r.status_code in (404, 410):
         return True  # robots.txt does not exist
     if r.status_code in (401, 403):
@@ -144,7 +144,7 @@ def collect_feeds(feeds, previous, now):
                     raise ValueError("url must start with http:// or https://")
                 if not allowed(url):
                     raise PermissionError("the site's robots.txt does not allow automated reading")
-                r = requests.get(url, headers={"User-Agent": AGENT}, timeout=30)
+                r = requests.get(url, headers={"User-Agent": AGENT}, timeout=12)
                 r.raise_for_status()
                 if len(r.content) > MAX_BYTES:
                     raise ValueError("feed is larger than 5 MB")
