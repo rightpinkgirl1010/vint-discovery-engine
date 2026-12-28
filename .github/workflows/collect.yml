@@ -47,13 +47,32 @@ jobs:
           key: listings-${{ github.run_id }}
           restore-keys: listings-
       - id: collect
-        run: python -u collector.py
+        name: Collect marketplace listings and publish first checkpoint
+        run: COLLECT_STAGE=marketplace python -u collector.py
         continue-on-error: true
         env:
           EBAY_ID: ${{ secrets.EBAY_ID }}
           EBAY_SECRET: ${{ secrets.EBAY_SECRET }}
           PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN }}
           GEOAPIFY_API_KEY: ${{ secrets.GEOAPIFY_API_KEY }}
+      - name: Assemble marketplace checkpoint
+        run: |
+          mkdir -p _site
+          cp -r index.html map.html privacy.html data _site/
+          rm -f _site/data/geocode_cache.json
+          for d in pins Pins; do if [ -d "$d" ]; then cp -r "$d" _site/; fi; done
+      - name: Upload marketplace checkpoint
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+          name: marketplace-pages
+      - name: Deploy marketplace checkpoint
+        id: deploy_marketplace
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: marketplace-pages
+      - name: Enrich marketplace checkpoint with historical and public research
+        run: COLLECT_STAGE=research python -u collector.py
       - name: Keep these listings for the next run
         uses: actions/cache/save@v6
         with:
@@ -75,8 +94,11 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+          name: completed-pages
       - id: deploy
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: completed-pages
       - name: Commit listings (off unless the COMMIT_LISTINGS variable is "true")
         if: steps.collect.outcome == 'success' && vars.COMMIT_LISTINGS == 'true'
         run: |
