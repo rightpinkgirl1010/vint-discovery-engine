@@ -134,6 +134,16 @@ def _save_rate_state(path, state):
     os.replace(temporary, path)
 
 
+def _query_window(queries, offset, limit):
+    """Select a bounded, wraparound batch so every configured search gets a turn."""
+    if not queries:
+        return [], 0
+    start = int(offset or 0) % len(queries)
+    count = min(max(0, int(limit)), len(queries))
+    selected = [queries[(start + index) % len(queries)] for index in range(count)]
+    return selected, (start + count) % len(queries)
+
+
 def collect(config, previous, now):
     """Collect public Depop search results under a persisted, serialized request budget."""
     import datetime
@@ -182,7 +192,6 @@ def collect(config, previous, now):
         status.update(status="unavailable", message=f"Could not verify Depop robots.txt safely: {str(exc)[:140]}")
         return old, status
 
-    queries = queries[:max_searches]
     state_path = pathlib.Path(config.get("rate_state_path", "data/depop_rate_state.json"))
     try:
         state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
@@ -194,6 +203,14 @@ def collect(config, previous, now):
     state.setdefault("timestamps", [])
     state.setdefault("day_count", 0)
     state.setdefault("last_request", 0)
+    queries, next_query_offset = _query_window(
+        queries, state.get("query_offset", 0), max_searches
+    )
+    print(
+        f"Depop rotating query batch: {len(queries)} of {len(config['queries'])} "
+        f"configured searches; next offset {next_query_offset}",
+        flush=True,
+    )
 
     found, failures = {}, []
     gate_lock = threading.Lock()
@@ -314,6 +331,8 @@ def collect(config, previous, now):
             failures.append("A configured Depop request ceiling was reached; collection stopped safely")
         if not response_count:
             raise RuntimeError("No valid product records were found in Depop JSON responses. Check navigation status, request failures, and endpoint diagnostics above.")
+        state["query_offset"] = next_query_offset
+        _save_rate_state(state_path, state)
         fresh = connectors.dedupe(list(found.values()))[:MAX_RESULTS]
         if not fresh:
             raise RuntimeError("Depop returned JSON responses but no valid listings could be parsed")
