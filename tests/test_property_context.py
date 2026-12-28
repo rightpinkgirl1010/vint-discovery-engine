@@ -15,6 +15,22 @@ class PropertyContextTests(unittest.TestCase):
         self.assertEqual(label, "$125,000–$149,999")
         self.assertEqual(count, 27)
 
+    def test_mean_build_year_weights_all_census_construction_bands(self):
+        values = {
+            "B25034_002E": "10",  # 2020 or later
+            "B25034_003E": "10",  # 2010-2019
+            "B25034_011E": "20",  # 1939 or earlier
+        }
+        self.assertEqual(pc._mean_build_year(values), 1974)
+
+    def test_mean_build_year_returns_none_when_counts_are_missing(self):
+        self.assertIsNone(pc._mean_build_year({}))
+
+    def test_safe_float_accepts_valid_age_and_rejects_acs_suppression(self):
+        self.assertEqual(pc._safe_float("42.5"), 42.5)
+        self.assertIsNone(pc._safe_float("-666666666"))
+        self.assertIsNone(pc._safe_float("not available"))
+
     def test_centroid_and_radius_distance(self):
         geometry = {"coordinates": [[[-77.5, 39.3], [-77.3, 39.3], [-77.3, 39.5], [-77.5, 39.5], [-77.5, 39.3]]]}
         lat, lon = pc._centroid(geometry)
