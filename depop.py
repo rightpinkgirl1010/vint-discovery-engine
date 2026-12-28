@@ -111,6 +111,7 @@ def parse_products(data, checked):
             "brand": str(brand), "size": size, "ship": None, "image": image,
             "url": str(url), "platform": "Depop", "source": "Depop", "condition": "",
             "listed": "", "checked": checked, "offers": False, "local": False,
+            "active": True, "availability_status": "active", "search_fit": True,
         })
     return rows
 
@@ -143,7 +144,7 @@ def collect(config, previous, now):
     import time
     from urllib.parse import urlsplit
 
-    old = [row for row in previous if row.get("source") == "Depop"]
+    old = [{**row, "active": False, "availability_status": "unverified"} for row in previous if row.get("source") == "Depop"]
     status = {"name": "Depop", "status": "off", "count": len(old),
               "message": "Disabled in sources.json", "checked": now}
     if not isinstance(config, dict):
@@ -317,7 +318,16 @@ def collect(config, previous, now):
         fresh = connectors.dedupe(list(found.values()))[:MAX_RESULTS]
         if not fresh:
             raise RuntimeError("Depop returned JSON responses but no valid listings could be parsed")
+        fresh_ids = {row.get("id") for row in fresh}
         merged = connectors.dedupe(fresh + old)[:MAX_RESULTS]
+        for row in merged:
+            if row.get("id") in fresh_ids:
+                row["active"] = True
+                row["availability_status"] = "active"
+                row["search_fit"] = True
+            else:
+                row["active"] = False
+                row["availability_status"] = "unverified"
         state_name = "partial" if failures else "ok"
         message = (f"{len(fresh)} listings collected; {gate_state['count']} first-party GET requests; "
                    f"{len(urls)} searches; {max_pages} pages/search maximum")
