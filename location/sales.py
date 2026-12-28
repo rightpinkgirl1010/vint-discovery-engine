@@ -87,13 +87,16 @@ def enrich_sale_events(rows, cache_path=".cache/geocode_cache.json", radius_mile
             output.append(row)
             continue
         key = precision + ":" + _cache_key(parts)
-        if key in cache:
+        # Only successful matches are cacheable. A prior no-match (including one
+        # recorded before Geoapify was configured) must be retried on later runs.
+        if key in cache and cache[key]:
             geo = cache[key]
         else:
             try:
                 geo = geocode_public_address(*parts) if precision == 'address_range' else geocode_neighborhood(*parts)
-                cache[key] = geo
-                changed = True
+                if geo:
+                    cache[key] = geo
+                    changed = True
                 time.sleep(1.1 if precision == "neighborhood" else 0.25)
             except Exception as exc:
                 row["geocode_status"] = "error"
