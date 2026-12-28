@@ -12,6 +12,8 @@ on:
       - "resale_live_app/**"
       - "tests/**"
       - ".github/workflows/feature-tests.yml"
+  pull_request:
+    branches: ["main"]
   workflow_dispatch:
 permissions:
   contents: read
