@@ -1,0 +1,53 @@
+# Attic Radar: $0 collection policy and historical archives
+
+## Hard $0 policy
+
+The project must not call paid APIs, paid scraping-credit services, paid proxy pools, metered search endpoints, or subscription-only data providers. Scavio, Apify and SearchAPI.io collection have been removed from the active collection path. The standalone Resale Live Finder now reports automated scraping as disabled and retains manual marketplace links.
+
+Before adding a source, confirm that:
+1. Its public endpoint is usable without payment or a paid/trial credit balance.
+2. The source permits the proposed automated access and the collector follows its robots.txt / published terms.
+3. It does not require a paid proxy, actor, API key purchase, or metered request.
+4. Failures are isolated so one source cannot erase prior data or stop the site from publishing.
+
+Free services can still impose fair-use limits, availability constraints, and acceptable-use rules. $0 means no paid service is intentionally invoked; it does not mean unlimited requests or guaranteed uptime.
+
+## Current free collection
+
+- Public RSS/Atom feeds configured in `sources.json`.
+- Optional eBay Buy Browse API access using free developer credentials.
+- Optional read-only Pinterest API access using an approved token.
+- U.S. Census geocoder for public full street addresses.
+- OpenStreetMap Nominatim for named-neighborhood centroids, with caching and conservative request pacing.
+- Internet Archive Wayback Machine CDX and Common Crawl indexes for historical sale-page recovery.
+- Manual search links for local estate, yard-sale, newspaper-classified, and marketplace websites.
+
+No paid provider secret is read by the scheduled collector. GitHub Actions uses standard hosted runners and GitHub Pages; keep the repository public and do not switch to paid runners or paid add-ons.
+
+## Five-year historical map
+
+The archive collector checks known Frederick-area listing paths in Wayback and yearly Common Crawl indexes. It extracts a map event only when the archived page itself contains an explicit, parseable sale date. The archive capture timestamp is stored separately as provenance and is never substituted for the sale date.
+
+Recovered records are marked historical, retain the original source URL and (for Wayback captures) an archive replay URL, and are cached in `data/historical_sales.json`. The collector merges this cache into `data/listings.json` sale records so old discoveries persist between runs.
+
+Coverage is necessarily incomplete: an archive can only recover pages it captured, and a search-results page may not expose all listing details. Historical records without a reliable date or a sufficiently precise location remain unpinned. Never infer a street address or sale date from an archive capture date.
+
+## Google Alerts (free, manual discovery)
+
+Create alerts at https://www.google.com/alerts using searches such as:
+
+- `("estate sale" OR "yard sale" OR "garage sale") Frederick MD`
+- `("moving sale" OR "tag sale" OR auction) Frederick County Maryland`
+- `site:fredericknewspost.com ("estate sale" OR "yard sale" OR auction)`
+- `site:classifieds.gannettclassifieds.com Frederick ("estate sale" OR auction)`
+
+Choose a reasonable frequency (for example, once a day) and review results manually. Google Alerts is an email/alert discovery source, not a public bulk listings API. It is not automatically ingested into Attic Radar unless a public RSS feed URL is explicitly available and added to `sources.json`; do not add private email credentials or build a paid email-ingestion dependency.
+
+## Map behavior
+
+- The date filter can reach back five years.
+- **Today** shows today through the next 30 days (active and upcoming opportunities).
+- **Last 5 years** restores the broad historical window.
+- Upcoming pins are blue, ongoing pins green, and completed pins muted gray.
+- Completed pins only appear when the selected date range overlaps the sale dates. They disappear from the Today view after their end date.
+- Exact public street addresses and explicitly named neighborhoods are mapped at their appropriate precision. City-only records are not assigned guessed pins.
