@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Resale Live Finder</title>
+  <style>
+    :root { --ink:#172033; --muted:#637089; --line:#dfe5ef; --blue:#2455c9; }
+    * { box-sizing:border-box; }
+    body { font:16px system-ui,sans-serif; max-width:1180px; margin:24px auto; padding:0 16px 40px; color:var(--ink); background:#f5f7fb; }
+    h1 { margin:0 0 4px; }
+    h2 { margin:24px 0 10px; }
+    .sub { color:var(--muted); }
+    form, .filters { display:flex; flex-wrap:wrap; gap:8px; align-items:end; }
+    form { margin:22px 0 12px; }
+    input, select, button { min-height:42px; padding:10px 12px; border:1px solid var(--line); border-radius:8px; font:inherit; background:white; }
+    form input { flex:1 1 260px; }
+    button { border:0; background:var(--blue); color:white; cursor:pointer; }
+    button.secondary { border:1px solid var(--line); color:var(--ink); background:white; }
+    .filters { margin:10px 0 18px; }
+    .filter { display:flex; flex-direction:column; gap:4px; color:var(--muted); font-size:.85rem; }
+    .filter input, .filter select { min-width:145px; }
+    .panel,.item { background:white; border:1px solid var(--line); border-radius:12px; padding:15px; }
+    .sources { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }
+    .source-error { border-left:4px solid #bc2b36; }
+    .source-ok { border-left:4px solid #238636; }
+    .source-wait { border-left:4px solid #9a6700; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px; }
+    .item img { width:100%; height:180px; object-fit:contain; background:#eef1f6; border-radius:8px; }
+    .item h3 { font-size:1rem; line-height:1.35; margin:10px 0 6px; }
+    .item p { margin:6px 0; color:var(--muted); }
+    .meta { display:flex; gap:6px; flex-wrap:wrap; }
+    .badge { font-size:.78rem; background:#edf2ff; color:#31528f; border-radius:999px; padding:4px 7px; }
+    a { color:#1649ba; }
+    button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { outline:3px solid orange; }
+    #message { min-height:24px; }
+  </style>
+</head>
+<body>
+  <h1>Resale Live Finder</h1>
+  <p class="sub">Live listings from authorized providers. No sample or invented listings.</p>
+
+  <form id="search-form">
+    <input id="query" value="phat farm" aria-label="Search term" maxlength="120" required>
+    <button type="submit">Search live listings</button>
+  </form>
+
+  <div class="filters" aria-label="Listing filters">
+    <label class="filter">Marketplace
+      <select id="marketplace"><option value="">All marketplaces</option></select>
+    </label>
+    <label class="filter">Brand
+      <select id="brand"><option value="">All brands</option></select>
+    </label>
+    <label class="filter">Category
+      <select id="category"><option value="">All categories</option></select>
+    </label>
+    <label class="filter">Min price
+      <input id="min-price" type="number" min="0" step="0.01" placeholder="0">
+    </label>
+    <label class="filter">Max price
+      <input id="max-price" type="number" min="0" step="0.01" placeholder="Any">
+    </label>
+    <button type="button" id="clear" class="secondary">Clear filters</button>
+    <button type="button" id="csv" class="secondary">Export CSV</button>
+  </div>
+
+  <p id="message" role="status" aria-live="polite"></p>
+  <h2>Sources</h2>
+  <div id="sources" class="sources"></div>
+  <h2>Listings</h2>
+  <div id="results" class="grid"></div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    let listings = [];
+    let searchLinks = {};
+
+    function element(tag, text) {
+      const node = document.createElement(tag);
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function fillSelect(id, values, selectedValue) {
+      const select = $(id);
+      const label = id === 'marketplace' ? 'All marketplaces' : id === 'brand' ? 'All brands' : 'All categories';
+      select.replaceChildren(new Option(label, ''));
+      values.forEach(value => select.append(new Option(value, value)));
+      if (selectedValue && values.includes(selectedValue)) select.value = selectedValue;
+    }
+
+    function filteredListings() {
+      const marketplace = $('marketplace').value;
+      const brand = $('brand').value;
+      const category = $('category').value;
+      const min = $('min-price').value === '' ? null : Number($('min-price').value);
+      const max = $('max-price').value === '' ? null : Number($('max-price').value);
+      return listings.filter(row => {
+        if (marketplace && row.platform !== marketplace) return false;
+        if (brand && row.brand !== brand) return false;
+        if (category && row.category !== category) return false;
+        if (min !== null && (row.price_numeric === null || row.price_numeric < min)) return false;
+        if (max !== null && (row.price_numeric === null || row.price_numeric > max)) return false;
+        return true;
+      });
+    }
+
+    function renderListings() {
+      const visible = filteredListings();
+      $('results').replaceChildren();
+      $('message').textContent = visible.length === listings.length
+        ? `${visible.length} live listings found.`
+        : `${visible.length} of ${listings.length} listings match the filters.`;
+      visible.forEach(row => {
+        const card = element('article');
+        card.className = 'item';
+        if (row.image && /^https?:\/\//.test(row.image)) {
+          const image = element('img');
+          image.src = row.image;
+          image.alt = `Photo for ${row.title}`;
+          image.loading = 'lazy';
+          image.referrerPolicy = 'no-referrer';
+          card.append(image);
+        }
+
+        card.append(element('div', row.platform));
+        card.append(element('h3', row.title));
+        const price = row.price && row.currency ? `${row.currency} ${row.price}` : (row.price || 'Price unavailable');
+        card.append(element('p', price));
+        const meta = element('div');
+        meta.className = 'meta';
+        meta.append(element('span', row.brand || 'Unknown'));
+        meta.className = 'meta';
+        const category = element('span', row.category || 'Other');
+        category.className = 'badge';
+        meta.append(category);
+        card.append(meta);
+        if (row.description) {
+          const description = row.description.length > 180 ? row.description.slice(0, 177) + '...' : row.description;
+          card.append(element('p', description));
+        }
+        const link = element('a', 'View listing ↗');
+        link.href = row.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        card.append(link);
+        $('results').append(card);
+      });
+    }
+
+    async function run() {
+      const query = $('query').value.trim();
+      if (!query) return;
+      $('message').textContent = 'Searching configured providers...';
+      $('sources').replaceChildren();
+      $('results').replaceChildren();
+      try {
+        const response = await fetch('/api/search?q=' + encodeURIComponent(query));
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Search failed');
+        listings = data.listings || [];
+        searchLinks = data.search_links || {};
+
+        const marketplaces = [...new Set(listings.map(row => row.platform).filter(Boolean))].sort();
+        const brands = [...new Set(listings.map(row => row.brand).filter(Boolean))].sort();
+        const categories = [...new Set(listings.map(row => row.category).filter(Boolean))].sort();
+        fillSelect('marketplace', marketplaces);
+        fillSelect('brand', brands);
+        fillSelect('category', categories);
+
+        data.sources.forEach(source => {
+          const card = element('div');
+          card.className = 'panel ' + (
+            source.status === 'ok' ? 'source-ok' :
+            source.status === 'error' ? 'source-error' : 'source-wait'
+          );
+          card.append(element('strong', source.platform));
+          const detail = source.status === 'ok'
+            ? `${source.count || 0} listings`
+            : `${source.status}: ${source.message || 'No details available'}`;
+          card.append(element('p', detail));
+          if (searchLinks[source.platform]) {
+            const link = element('a', 'Open marketplace search ↗');
+            link.href = searchLinks[source.platform];
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            card.append(link);
+          }
+          $('sources').append(card);
+        });
+        renderListings();
+      } catch (error) {
+        $('message').textContent = error.message;
+      }
+    }
+
+    $('search-form').addEventListener('submit', event => {
+      event.preventDefault();
+      run();
+    });
+    ['marketplace','brand','category','min-price','max-price'].forEach(id => {
+      $(id).addEventListener('change', renderListings);
+      $(id).addEventListener('input', renderListings);
+    });
+    $('clear').addEventListener('click', () => {
+      ['marketplace','brand','category','min-price','max-price'].forEach(id => $(id).value = '');
+      renderListings();
+    });
+    $('csv').addEventListener('click', async () => {
+      const visible = filteredListings();
+      if (!visible.length) {
+        $('message').textContent = 'No listings to export.';
+        return;
+      }
+      const response = await fetch('/api/export', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ listings: visible })
+      });
+      if (!response.ok) {
+        $('message').textContent = 'CSV export failed.';
+        return;
+      }
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'resale_listings.csv';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    run();
+  </script>
+</body>
+</html>
