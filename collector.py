@@ -8,6 +8,7 @@ from marketplaces import collect_marketplaces
 from matching import rank_pin_matches
 from pinterest.api import load_board_pins
 from location.sales import enrich_sale_events
+from estate_sales import collect_estatesales
 
 FEEDS = ["https://www.pinterest.com/rightpinkgirl10/outfits.rss"]
 QUERIES = [
@@ -237,6 +238,8 @@ except Exception as e:  # a typo in sources.json must not erase anything
 sources += feed_status
 marketplace_listings, marketplace_status = collect_marketplaces(previous, NOW)
 sources += marketplace_status
+estate_sales, estate_sales_status = collect_estatesales(NOW)
+sources.append(estate_sales_status)
 featured_listings, featured_status = load_featured()
 sources.append(featured_status)
 if any(x.get('status') == 'ok' for x in marketplace_status) or featured_listings:
@@ -274,8 +277,9 @@ if pins and with_photo:
 
 keep = sorted(listings, key=lambda x: x.get("sim", 0), reverse=True)
 broken = [x["name"] for x in sources if x["status"] == "error"]
-sale_events = enrich_sale_events(keep)
-print(len(sale_events), "sale events classified;", sum(1 for x in sale_events if x.get("geocode_status") == "matched"), "geocoded")
+sale_candidates = [x for x in keep if x.get("event_type") or x.get("sale_date") or x.get("event_date")] + estate_sales
+sale_events = enrich_sale_events(sale_candidates)
+print(len(sale_events), "sale events classified;", sum(1 for x in sale_events if x.get("latitude") is not None and x.get("longitude") is not None), "mapped")
 write(keep, updated, sources, sales=sale_events)
 print(len(keep), "listings found this run")
 if broken:
