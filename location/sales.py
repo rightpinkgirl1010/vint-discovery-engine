@@ -93,7 +93,7 @@ def enrich_sale_events(rows, cache_path=".cache/geocode_cache.json", radius_mile
                 geo = geocode_public_address(*parts) if precision == 'address_range' else geocode_neighborhood(*parts)
                 cache[key] = geo
                 changed = True
-                time.sleep(0.25)
+                time.sleep(1.1 if precision == "neighborhood" else 0.25)
             except Exception as exc:
                 row["geocode_status"] = "error"
                 row["geocode_message"] = str(exc)[:160]
