@@ -204,6 +204,16 @@ main{padding:18px 13px 32px}.topbar{gap:14px;margin-bottom:16px;padding-bottom:1
 .photo.photo-missing>img{display:none}
 .photo>img{position:relative;z-index:1}
 .photo .tag,.photo .save{z-index:2}
+
+/* Clear, readable source status rows */
+.source-top{align-items:center;gap:12px}
+.source-top>span:first-child{min-width:0;overflow-wrap:anywhere}
+.source-state{flex:0 0 auto;white-space:nowrap;padding:3px 6px;border:1px solid var(--line);border-radius:99px;background:#f1eee6}
+.source-state.error{color:#9a5149;background:#f8ece9;border-color:#e8d1cb}
+.source-state.blocked,.source-state.off,.source-state.unavailable{color:#766f63;background:#f0eee8}
+.source-state.degraded,.source-state.stale,.source-state.partial{color:#8a6736;background:#f7f0e2;border-color:#e8dcc2}
+.source-state.ok{color:#536b4e;background:#edf1e8;border-color:#dce5d4}
+.source-message{line-height:1.5}
 </style></head>
 <body><div class="app">
 <aside class="sidebar"><div class="brand"><div class="brand-mark">A</div><div><div class="brand-name">Attic Radar</div><div class="brand-sub">The art of finding</div></div></div>
