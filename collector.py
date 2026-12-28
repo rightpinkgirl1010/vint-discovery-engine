@@ -180,7 +180,7 @@ def load_pins():
                 except Exception as e:
                     print("Pin photo skipped:", e)
     try:
-        for pin in load_board_pins(max_boards=200, max_pins_per_board=300, max_total_pins=1000):
+        for pin in load_board_pins(max_boards=200, max_pins_per_board=3000, max_total_pins=3000):
             try:
                 image = photo(pin["src"])
                 pins.append({**pin, "img": image, "fingerprint": image_fingerprint(image)})
