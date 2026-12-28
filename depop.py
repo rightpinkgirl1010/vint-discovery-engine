@@ -35,19 +35,32 @@ def _product_records(payload):
 
 
 def _first_image(value):
+    """Extract a usable HTTPS image URL from Depop's varied nested media shapes."""
     if isinstance(value, str):
         candidate = value.strip()
         if candidate.startswith("//"):
-            return "https:" + candidate
-        return candidate if candidate.startswith("https://") else ""
+            candidate = "https:" + candidate
+        parsed = urllib.parse.urlsplit(candidate)
+        if parsed.scheme == "https" and parsed.hostname:
+            return candidate
+        return ""
     if isinstance(value, list):
         for item in value:
             image = _first_image(item)
             if image:
                 return image
     if isinstance(value, dict):
-        for key in ("640", "600", "480", "320", "url", "src", "original",
-                    "original_url", "image_url", "thumbnail", "preview", "images"):
+        # Prefer full-size/original media before thumbnails, then recurse through
+        # newer and older Depop response field names.
+        preferred = (
+            "original", "original_url", "originalUrl", "640", "600", "480",
+            "image_url", "imageUrl", "secure_url", "secureUrl", "url", "src",
+            "contentUrl", "content_url", "display_url", "displayUrl",
+            "thumbnail_url", "thumbnailUrl", "thumbnail", "preview",
+            "images", "image", "pictures", "photos", "media", "gallery",
+            "variants", "sizes",
+        )
+        for key in preferred:
             if key in value:
                 image = _first_image(value[key])
                 if image:
