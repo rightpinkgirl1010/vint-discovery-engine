@@ -79,3 +79,10 @@ The collector can use Geoapify's Forward Geocoding API when the U.S. Census Geoc
 The API key is read only from the GitHub Actions secret `GEOAPIFY_API_KEY`. It is never placed in website JavaScript, generated public JSON, repository files, or log messages. Geocoding results are cached in the Actions cache to reduce repeat calls. If Geoapify is unset, over quota, unavailable, or returns an uncertain result, the event remains unmapped rather than receiving a guessed coordinate.
 
 Geoapify documents a free plan of up to 3,000 geocoding requests per day without a credit card. The collector uses one request per uncached address that needs fallback geocoding; the project does not enable paid upgrades or paid services. See [Geoapify Forward Geocoding documentation](https://apidocs.geoapify.com/docs/geocoding/forward-geocoding/).
+
+
+## Depop URL intake (manual only)
+
+Attic Radar accepts direct HTTPS Depop product URLs through the website's Depop link-intake form. The form validates that a URL is on the Depop domain and has a product path, prevents duplicate URLs, and stores the link in the visitor's browser-local manual listing collection. Optional title, brand, price, category, notes and image URL fields are user-supplied. The interface labels these as user-supplied and marks URL-only records as not imported.
+
+The form does **not** fetch Depop pages, scrape HTML, parse metadata, download seller images, or claim that a URL is a collected listing. Public visibility alone is not treated as permission for automated extraction. Depop's Selling API is private/partner-gated; automated collection must remain disabled unless Depop grants access and expressly authorizes the specific purposes, including data aggregation and visual similarity or machine-learning processing. No paid API, proxy, scraping service or hidden billing is introduced. Manual Depop records are stored locally in the browser and are not merged into scheduled eBay or RSS/Atom collection.
