@@ -144,7 +144,7 @@
       "requests_per_hour": 180,
       "requests_per_day": 1000,
       "minimum_delay_seconds": 10,
-      "max_searches_per_run": 25,
+      "max_searches_per_run": 8,
       "max_pages_per_search": 3,
       "maximum_concurrent_requests": 1,
       "collection_frequency_minutes": 60,
