@@ -51,7 +51,8 @@ def is_active(row, now=None):
 def has_pinterest_match(row):
     qualifying_refs = [
         match for match in (row.get("pinMatches") or [])
-        if isinstance(match, dict) and float(match.get("sim", 0) or 0) >= MIN_PINTEREST_MATCH
+        if isinstance(match, dict) and match.get("qualified_visual_match") is True
+        and float(match.get("sim", 0) or 0) >= MIN_PINTEREST_MATCH
     ]
     return bool(qualifying_refs) and any(not match.get("image_reuse_warning") for match in qualifying_refs)
 
