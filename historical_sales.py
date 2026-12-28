@@ -123,7 +123,7 @@ def _commoncrawl_urls(seed):
     all_indexes = info.json()
     indexes_by_year = {}
     for item in all_indexes:
-        match = re.search(r"CC-MAIN-(20\\d{2})", str(item.get("id", "")))
+        match = re.search(r"CC-MAIN-(20\d{2})", str(item.get("id", "")))
         if match and int(match.group(1)) >= dt.date.today().year - 5:
             indexes_by_year.setdefault(match.group(1), item)
     indexes = list(indexes_by_year.values())
