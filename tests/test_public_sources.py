@@ -32,7 +32,7 @@ class PublicSourceTests(unittest.TestCase):
         self.assertEqual(rows[0]["publication_date"], "1924-04-12")
         self.assertNotIn("event_date", rows[0])
         self.assertEqual(rows[0]["event_type"], "archive_discovery")
-        self.assertIn("publication dates are not sale dates", rows[0]["description"].lower())
+        self.assertIn("publication date is not a sale date", rows[0]["description"].lower())
 
     def test_parcel_summary_does_not_request_geometry_or_owner_fields(self):
         calls = []
@@ -52,7 +52,7 @@ class PublicSourceTests(unittest.TestCase):
         query = calls[-1][1]
         self.assertEqual(result["median_assessed_value"], 350000)
         self.assertEqual(query["outFields"], "TOTALVALUE")
-        self.assertFalse(query["returnGeometry"])
+        self.assertEqual(query["returnGeometry"], "false")
 
 
 if __name__ == "__main__":
