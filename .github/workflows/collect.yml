@@ -46,6 +46,13 @@ jobs:
         env:
           EBAY_ID: ${{ secrets.EBAY_ID }}
           EBAY_SECRET: ${{ secrets.EBAY_SECRET }}
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          ENABLE_APIFY_COLLECTION: ${{ vars.ENABLE_APIFY_COLLECTION }}
+          SEARCHAPI_KEY: ${{ secrets.SEARCHAPI_KEY }}
+          ENABLE_FACEBOOK_COLLECTION: ${{ vars.ENABLE_FACEBOOK_COLLECTION }}
+          FACEBOOK_LOCATION: ${{ vars.FACEBOOK_LOCATION }}
+          RESALE_QUERIES: ${{ vars.RESALE_QUERIES }}
+          RESALE_QUERY_LIMIT: ${{ vars.RESALE_QUERY_LIMIT }}
       - name: Keep these listings for the next run
         uses: actions/cache/save@v6
         with:
