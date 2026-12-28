@@ -58,6 +58,12 @@ class MatchingTests(unittest.TestCase):
         pin = {"title": "Coach Soho brown leather shoulder bag", "brand": "Coach", "model": "Soho"}
         self.assertGreaterEqual(calibrated_similarity(.91, listing, pin), .90)
 
+    def test_generic_shared_material_does_not_prove_same_model(self):
+        listing = {"title": "Coach brown leather shoulder bag", "brand": "Coach"}
+        pin = {"title": "Coach tan leather hobo bag", "brand": "Coach"}
+        result = rank_pin_matches([.90], [{"src": "pin", **pin}], listing=listing)
+        self.assertFalse(result[0]["same_model_evidence"])
+
     def test_different_brands_are_secondary_not_identity(self):
         listing = {"title": "Michael Kors brown leather shoulder bag", "brand": "Michael Kors"}
         pin = {"title": "Coach brown leather shoulder bag", "brand": "Coach"}
