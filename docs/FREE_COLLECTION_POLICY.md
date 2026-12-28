@@ -58,3 +58,15 @@ Choose a reasonable frequency (for example, once a day) and review results manua
 The map's property-context overlay is refreshed independently of sale collection. It uses the U.S. Census Bureau's 2024 ACS 5-year block-group estimates and 2024 generalized TIGERweb block-group boundaries, both public and free. It reports the most common owner-occupied home-value band, the most common housing construction period, and owner-occupied share. These are aggregate housing-stock descriptors, not appraisals, asking prices, sale prices, or indicators of what is inside a home.
 
 Dated sale events with a reliable block-group GEOID are counted separately in the selected date range. Those observations can show where sale listings have actually appeared, but they do not alter the ACS home-value ranges: sale listings are a biased and incomplete sample and are not a valid substitute for property valuation data. The overlay is not dependent on any sale existing.
+
+
+## Additional free public datasets
+
+- **Frederick County GIS:** optional browser-side parcel boundary outlines from the county's public ArcGIS parcel layer. The map requests at most 1,000 shapes for its local extent and requests only object IDs with geometry. No parcel records are copied into the public listing feed.
+- **Frederick County and Maryland parcel assessment context:** the scheduled collector queries numeric value fields only, then publishes local aggregate count, median, minimum and maximum where available. It does not request or publish owner names, parcel addresses, parcel IDs or individual parcel values. Aggregates are limited to the service response cap and are not appraisals.
+- **Maryland Open Data:** public MD iMAP property service is queried opportunistically. Layer names and value-field availability can change; the integration reports unavailable rather than guessing a field.
+- **Library of Congress Chronicling America:** searches public newspaper records for sale/classified references. Results are archive discoveries, not dated sale events. Publication date is stored as `publication_date`; it must never be used as a sale date.
+- **Common Crawl:** continues through `historical_sales.py` with the Wayback Machine. It is an archive index, not a live listings feed. Only explicit event dates extracted from the archived page create historical sale pins.
+- **National Weather Service:** the public API supplies Frederick-area near-term forecasts. The current integration displays forecast periods only; it does not claim to provide historical weather and does not influence property-value estimates, sale rankings or match scores.
+
+These sources use no API keys and no paid services. Calls are best-effort, time-limited and independent. Do not bypass authentication, robots restrictions, service limits or published terms. The SDAT Real Property Search website is not scraped.
