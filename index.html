@@ -401,6 +401,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:440px){.grid,#sales .grid,#sales .source-grid,#collection .market-links{grid-template-columns:1fr}.top-actions{grid-template-columns:minmax(0,1fr) auto}.top-actions>a{grid-column:1/-1}.photo{height:255px;flex-basis:255px}.intro h2{font-size:27px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 
+
+/* Transparent, dimension-by-dimension Pinterest match evidence. */
+.pin-evidence{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0}.pin-evidence-item{display:inline-flex;flex-direction:column;gap:2px;padding:5px 7px;border:1px solid var(--line);border-radius:4px;background:#faf8f2;min-width:75px}.pin-evidence-item b{font-size:9px;font-weight:700}.pin-evidence-item small{font-size:8px;color:var(--muted)}.pin-evidence-item.is-match{border-color:#c8d4bd;background:#f1f5ed}.pin-evidence-item.is-conflict{border-color:#e0c2bb;background:#fbf1ef}.pin-evidence-item.is-unknown{opacity:.72}
 </style></head>
 <body><div class="app">
 <aside class="sidebar"><div class="brand"><div class="brand-mark">A</div><div><div class="brand-name">Attic Radar</div><div class="brand-sub">The art of finding</div></div></div>
@@ -457,9 +460,16 @@ function card(x){
  const matchImages=matches.filter(item=>!item.exact).map(item=>{
   const src=String(item.src||'');
   if(!(/^https:\/\//i.test(src)||/^Pins(?:\/|%2F)/i.test(src)))return '';
-  const pct=Math.round((Number(item.sim)||0)*100);
-  const confidence=pct>=90?'Strong identity evidence':pct>=70?'Relevant style match':'Weak visual match';
-  return '<div class="pin-match"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="'+esc(src)+'" alt="Pinterest reference from '+esc(item.board||'Pinterest')+'" onerror="this.closest(\'.pin-match\').classList.add(\'image-failed\')"><div><b>'+esc(item.section||item.board||'Pinterest')+'</b><span>'+pct+'% · '+confidence+'</span><small>'+esc(item.match_reason||'Visual resemblance; identity unconfirmed')+'</small>'+(item.image_reuse_warning?'<small class="pin-warning">Same photo detected · verify seller</small>':'')+'</div></div>';
+  const pct=Math.round((Number(item.sim)||0)*100),evidence=item.match_evidence||{};
+  const confidence=pct>=70?'Strong visual overlap':pct>=50?'Some visual overlap':'Weak visual overlap';
+  const labels=[['category','Item type'],['color','Color'],['material','Fabric'],['silhouette','Silhouette'],['pattern','Pattern'],['style','Aesthetic'],['brand','Brand']];
+  const evidenceHtml=labels.map(([key,label])=>{
+   const state=evidence[key]||'unknown',symbol=state==='match'?'✓':state==='conflict'?'×':'—';
+   const text=state==='match'?'Match':state==='conflict'?'Conflict':'Not enough data';
+   return '<span class="pin-evidence-item '+(state==='match'?'is-match':state==='conflict'?'is-conflict':'is-unknown')+'"><b>'+symbol+' '+esc(label)+'</b><small>'+text+'</small></span>';
+  }).join('');
+  const clipPct=item.clip_fit==null?'Not available':Math.round(Number(item.clip_fit)*100)+'%';
+  return '<div class="pin-match"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="'+esc(src)+'" alt="Pinterest reference from '+esc(item.board||'Pinterest')+'" onerror="this.closest(\'.pin-match\').classList.add(\'image-failed\')"><div><b>'+esc(item.section||item.board||'Pinterest')+'</b><span>Visual fit '+pct+'% · '+confidence+'</span><small>Broad image-model signal: '+clipPct+' · not proof of identity</small><div class="pin-evidence">'+evidenceHtml+'</div><small>'+esc(item.match_reason||'Visual resemblance; identity unconfirmed')+'</small>'+(item.image_reuse_warning?'<small class="pin-warning">Same photo detected · not counted as a match</small>':'')+'</div></div>';
  }).join('');
  const brand=txt(first(x,['brand','maker']),'Vintage find'),size=txt(first(x,['size','size_label'])),condition=txt(first(x,['condition','item_condition']));
  const fallback='<div class="photo-placeholder"><strong>'+esc(brand)+'</strong><span>'+esc(cat(x))+' · photo not supplied by source</span></div>';
