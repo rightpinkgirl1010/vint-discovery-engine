@@ -6,17 +6,17 @@ Live address: `https://rightpinkgirl1010.github.io/vint-discovery-engine/` (REPO
 
 ```
 vint-discovery-engine/
-â”œâ”€â”€ index.html                  the website (its CSS and JavaScript are inside it)
-â”œâ”€â”€ collector.py                searches eBay and writes data/listings.json
-â”œâ”€â”€ requirements.txt            Python packages (torch is installed by the workflow)
-â”œâ”€â”€ README.md
-â”œâ”€â”€ data/
-â”‚   â””â”€â”€ listings.json           starts empty
-â”œâ”€â”€ .github/workflows/
-â”‚   â””â”€â”€ collect.yml             schedule, collector and Pages deployment
-â”œâ”€â”€ worker/
-â”‚   â””â”€â”€ ebay-deletion.js        goes to Cloudflare, not to the website
-â””â”€â”€ pins/                       optional: your own pin images (.jpg .png .webp)
+index.html                  the website (its CSS and JavaScript are inside it)
+collector.py                searches eBay and writes data/listings.json
+requirements.txt            Python packages (torch is installed by the workflow)
+ README.md
+ data/
+istings.json           starts empty
+.github/workflows/
+ collect.yml             schedule, collector and Pages deployment
+ worker/
+ ebay-deletion.js        goes to Cloudflare, not to the website
+pins/                       optional: your own pin images (.jpg .png .webp)
 ```
 
 ## Before you start: three limits
