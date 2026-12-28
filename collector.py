@@ -379,14 +379,6 @@ else:
     # Paid collection providers (Scavio, Apify, SearchAPI and paid marketplace scrapers) are intentionally disabled.
     featured_listings, featured_status = load_featured()
     sources.append(featured_status)
-    # Research articles are stored separately and never enter the product listing count.
-    try:
-        import research
-        research_articles, research_status = research.collect()
-        print(len(research_articles), "research articles collected separately")
-    except Exception as e:
-        print("::warning::Research feed collection failed:", str(e)[:200])
-        research_articles, research_status = [], []
     if featured_listings:
         updated = NOW
     listings = connectors.dedupe(ebay + feed_listings + depop_listings + featured_listings)
@@ -466,10 +458,16 @@ else:
     if STAGE == "marketplace":
         raise SystemExit(0)
 
-if STAGE == "research":
-    sale_candidates = [x for x in keep if x.get("event_type") or x.get("sale_date") or x.get("event_date")]
-else:
-    sale_candidates = [x for x in keep if x.get("event_type") or x.get("sale_date") or x.get("event_date")]
+# Research articles are independent of marketplace discovery and run after the first deploy.
+try:
+    import research
+    research_articles, research_status = research.collect()
+    print(len(research_articles), "research articles collected separately", flush=True)
+except Exception as e:
+    print("::warning::Research feed collection failed:", str(e)[:200], flush=True)
+    research_articles, research_status = [], []
+
+sale_candidates = [x for x in keep if x.get("event_type") or x.get("sale_date") or x.get("event_date")]
 historical_events, archive_status = collect_historical_sales(NOW)
 sources.extend(archive_status)
 try:
