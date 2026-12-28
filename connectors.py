@@ -105,7 +105,7 @@ def parse(content, name, include=(), now="", kind=""):
             value = next((text.get(key) for key in names if text.get(key)), "")
             if value:
                 row[target] = value
-        if kind == "sale" or re.search(r"estate|yard|garage|tag|moving|rummage|auction", title, re.I):
+        if kind == "sale" or re.search(r"\b(estate|yard|garage|tag|moving|rummage) sales?\b|\bauction\b", title, re.I):
             row["event_type"] = "public_sale"
         out.append(row)
     return out

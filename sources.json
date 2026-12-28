@@ -1,3 +1,16 @@
 {
-  "feeds": []
+  "feeds": [
+    {
+      "name": "The Atomic Shop",
+      "url": "https://theatomicshopcbus.com/collections/all.atom"
+    },
+    {
+      "name": "The Vintage Point",
+      "url": "https://shopthevintagepoint.com/collections/shop-all.atom"
+    },
+    {
+      "name": "Shop Vintage Collection",
+      "url": "https://shopvintagecollection.com/collections/all.atom"
+    }
+  ]
 }

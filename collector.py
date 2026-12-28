@@ -1,5 +1,5 @@
 """Searches eBay (if keys are set) and your feeds, compares photos with your pins, writes data/listings.json."""
-import base64, datetime, html, io, json, os, pathlib, re, sys, urllib.parse
+import base64, datetime, hashlib, html, io, json, os, pathlib, re, sys, urllib.parse
 import xml.etree.ElementTree as ET
 import requests
 from PIL import Image, ImageOps
@@ -161,7 +161,15 @@ HEAD, problem = sign_in()
 found, succeeded, failed = {}, 0, 0
 
 
-def search(q=None, img=None, local=False):
+PAGE_SIZE = 200  # the most eBay returns in one call
+try:
+    PAGES = max(1, min(10, int(os.environ.get("EBAY_PAGES") or 2)))
+except ValueError:
+    PAGES = 2
+MATCH_LIMIT = 600  # new photos compared per run, so the job stays inside its time limit
+
+
+def search(q=None, img=None, local=False, page=0):
     global succeeded, failed
     url = f"{API}/buy/browse/v1/item_summary/"
     try:
@@ -172,7 +180,7 @@ def search(q=None, img=None, local=False):
             r = requests.post(url + "search_by_image", headers=HEAD, params={"limit": 10},
                               json={"image": base64.b64encode(buf.getvalue()).decode()}, timeout=30)
         else:
-            params = {"q": q, "limit": 25, "sort": "newlyListed"}
+            params = {"q": q, "limit": PAGE_SIZE, "offset": page * PAGE_SIZE, "sort": "newlyListed"}
             if local:
                 params["filter"] = ("deliveryOptions:{SELLER_ARRANGED_LOCAL_PICKUP},pickupCountry:US,"
                                     "pickupPostalCode:21701,pickupRadius:50,pickupRadiusUnit:mi")
@@ -200,6 +208,8 @@ def search(q=None, img=None, local=False):
             "offers": "BEST_OFFER" in it.get("buyingOptions", []),
             "local": near, "source": "eBay", "checked": NOW,
         }
+    if q and len(items) == PAGE_SIZE and page + 1 < PAGES:
+        search(q, local=local, page=page + 1)
 
 
 previous_updated, previous = read_previous()
@@ -260,6 +270,17 @@ if pins and with_photo:
         from sentence_transformers import SentenceTransformer
         model = SentenceTransformer("clip-ViT-B-32")
         pin_vectors = model.encode([p["img"] for p in pins], normalize_embeddings=True)
+        # Reuse earlier scores while the listing photo and the pin set are unchanged
+        pin_key = hashlib.sha1("|".join(p["src"] for p in pins).encode()).hexdigest()[:8]
+        old = {x["id"]: x for x in previous if x.get("pinKey") == pin_key}
+        todo = []
+        for row in with_photo:
+            was = old.get(row["id"])
+            if was and was.get("image") == row["image"]:
+                row.update({k: was[k] for k in ("sim", "pinMatches", "pin", "pinUrl", "pinKey") if k in was})
+            else:
+                todo.append(row)
+        with_photo = todo[:MATCH_LIMIT]
         for start in range(0, len(with_photo), 64):  # small batches keep memory low
             batch, images = [], []
             for row in with_photo[start:start + 64]:
@@ -276,6 +297,7 @@ if pins and with_photo:
                 row["sim"] = round(float(s[best]), 3)
                 matches = rank_pin_matches(s, pins, limit=5, threshold=0.74)
                 row["pinMatches"] = matches
+                row["pinKey"] = pin_key
                 row.pop("pin", None)
                 row.pop("pinUrl", None)
                 if matches:
