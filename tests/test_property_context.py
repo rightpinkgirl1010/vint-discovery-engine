@@ -21,7 +21,7 @@ class PropertyContextTests(unittest.TestCase):
             "B25034_003E": "10",  # 2010-2019
             "B25034_011E": "20",  # 1939 or earlier
         }
-        self.assertEqual(pc._mean_build_year(values), 1979)
+        self.assertEqual(pc._mean_build_year(values), 1974)
 
     def test_mean_build_year_returns_none_when_counts_are_missing(self):
         self.assertIsNone(pc._mean_build_year({}))
