@@ -9,7 +9,6 @@ on:
       - "marketplace_catalog.py"
       - "sources.json"
       - "depop.py"
-      - "marketplace_collectors.py"
       - "connectors.py"
   schedule:
     - cron: "17 * * * *"  # Hourly collection cadence; Depop test limits are enforced in depop.py
