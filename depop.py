@@ -12,68 +12,94 @@ MAX_SCROLLS = 20
 MAX_RESULTS = 500
 
 
+def _product_records(payload):
+    """Find product arrays inside flat and wrapped marketplace JSON responses."""
+    found, seen = [], set()
+    keys = {"products", "items", "results", "product_results", "search_results"}
+    def walk(value):
+        if isinstance(value, dict):
+            for key, child in value.items():
+                if key.lower() in keys and isinstance(child, list):
+                    for item in child:
+                        if isinstance(item, dict):
+                            marker = str(item.get("id") or item.get("product_id") or id(item))
+                            if marker not in seen:
+                                seen.add(marker)
+                                found.append(item)
+                walk(child)
+        elif isinstance(value, list):
+            for child in value:
+                walk(child)
+    walk(payload)
+    return found
+
+
+def _first_image(value):
+    if isinstance(value, str):
+        candidate = value.strip()
+        if candidate.startswith("//"):
+            return "https:" + candidate
+        return candidate if candidate.startswith("https://") else ""
+    if isinstance(value, list):
+        for item in value:
+            image = _first_image(item)
+            if image:
+                return image
+    if isinstance(value, dict):
+        for key in ("640", "600", "480", "320", "url", "src", "original",
+                    "original_url", "image_url", "thumbnail", "preview", "images"):
+            if key in value:
+                image = _first_image(value[key])
+                if image:
+                    return image
+    return ""
+
+
 def parse_products(data, checked):
-    """Convert Depop search JSON products to Attic Radar's shared listing shape."""
-    products = data.get("products", []) if isinstance(data, dict) else []
+    """Convert supported Depop search JSON variants to the shared listing shape."""
     rows = []
-    for product in products:
-        if not isinstance(product, dict):
-            continue
-
-        product_id = product.get("id")
-        slug = str(product.get("slug") or "").strip()
-        title = str(product.get("title") or slug.replace("-", " ").title()).strip()
-
+    for product in _product_records(data):
+        product_id = product.get("id") or product.get("product_id")
+        slug = str(product.get("slug") or product.get("permalink") or "").strip()
+        title = str(product.get("title") or product.get("name") or
+                    slug.replace("-", " ").title()).strip()
         pricing = product.get("pricing") or {}
-        original = pricing.get("original_price") or {}
+        original = pricing.get("original_price") or pricing.get("price") or product.get("price") or {}
+        currency = ""
         if isinstance(original, dict):
-            price = original.get("total_price", "")
-            currency = original.get("currency_code", "")
+            currency = original.get("currency_code") or original.get("currency") or ""
+            price = original.get("total_price", original.get("amount", original.get("value", "")))
         else:
-            price, currency = original, ""
+            price = original
         if isinstance(price, dict):
             price = price.get("amount", price.get("value", ""))
-
-        preview = product.get("preview") or {}
-        if isinstance(preview, dict):
-            image = preview.get("640") or preview.get("480") or preview.get("320") or ""
-        else:
-            image = preview if isinstance(preview, str) else ""
-
-        sizes = product.get("sizes") or []
+        image = _first_image(product.get("preview") or product.get("images") or
+                             product.get("image") or product.get("image_url") or
+                             product.get("pictures") or "")
+        sizes = product.get("sizes") or product.get("size") or []
         if isinstance(sizes, str):
             sizes = [sizes]
-        size = ", ".join(str(value) for value in sizes)
-
-        url = product.get("url") or (
-            "https://www.depop.com/products/"
-            + urllib.parse.quote(slug, safe="-") + "/" if slug else ""
-        )
+        if isinstance(sizes, dict):
+            sizes = [sizes.get("name") or sizes.get("value") or ""]
+        size = ", ".join(str(value) for value in sizes if value)
+        url = product.get("url") or product.get("product_url") or ""
+        if not url and slug:
+            url = "https://www.depop.com/products/" + urllib.parse.quote(slug, safe="-") + "/"
+        elif isinstance(url, str) and url.startswith("/"):
+            url = "https://www.depop.com" + url
         parsed = urllib.parse.urlsplit(str(url))
-        if not (
-            product_id is not None and title
-            and parsed.scheme == "https"
-            and parsed.netloc.lower() in {"depop.com", "www.depop.com"}
-        ):
+        if not (product_id is not None and title and parsed.scheme == "https"
+                and parsed.netloc.lower() in {"depop.com", "www.depop.com"}):
             continue
-
+        brand = product.get("brand_name") or product.get("brand") or ""
+        if isinstance(brand, dict):
+            brand = brand.get("name") or brand.get("title") or ""
         rows.append({
-            "id": f"depop|{product_id}",
-            "title": title,
-            "price": str(price) if price != "" else None,
-            "currency": str(currency or ""),
-            "brand": str(product.get("brand_name") or ""),
-            "size": size,
-            "ship": None,
-            "image": str(image or ""),
-            "url": str(url),
-            "platform": "Depop",
-            "source": "Depop",
-            "condition": "",
-            "listed": "",
-            "checked": checked,
-            "offers": False,
-            "local": False,
+            "id": f"depop|{product_id}", "title": title,
+            "price": str(price) if price != "" else None, "currency": str(currency or ""),
+            "brand": str(brand), "size": size, "ship": None, "image": image,
+            "url": str(url), "platform": "Depop", "source": "Depop", "condition": "",
+            "listed": "", "checked": checked, "offers": False, "local": False,
         })
     return rows
 
