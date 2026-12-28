@@ -34,7 +34,7 @@ def _image_url(media):
     return candidates[0] if candidates else ""
 
 
-def load_board_pins(token=None, max_boards=100, max_pins_per_board=150, max_total_pins=150):
+def load_board_pins(token=None, max_boards=100, max_pins_per_board=100, max_total_pins=300):
     """Return normalized board pin image records; no writes or token persistence."""
     token = (token or os.getenv("PINTEREST_ACCESS_TOKEN", "")).strip()
     if not token:
