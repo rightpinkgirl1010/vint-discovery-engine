@@ -19,11 +19,11 @@ istings.json           starts empty
 pins/                       optional: your own pin images (.jpg .png .webp)
 ```
 
-## Before you start: three limits
+## Before you start
 
-1. **eBay may refuse live searches.** eBay says live use of its Buy APIs (which include the Browse search this uses) is for approved partners, applied for through the eBay Partner Network, and approval is not guaranteed: https://developer.ebay.com/api-docs/buy/static/buy-requirements.html. Photo search may be refused too. The run log shows exactly what eBay answered.
-2. **The repository must be public** for free GitHub Pages. The website, your pin images and the listing data are visible to anyone with the address.
-3. **Default:** eBay is optional and uses its official developer API; public RSS/Atom feeds and free archive indexes are also collected. Paid scraping and metered search providers are disabled and must not be reintroduced. The sale map includes address/neighborhood precision and a five-year date filter.
+1. The website and published listing data are public because the project uses free GitHub Pages.
+2. eBay collection uses authorized rendered search pages, not the Browse API. It does not require eBay developer keys or GitHub secrets.
+3. If a marketplace refuses a request or presents an access challenge, the collector stops that source and retains its previous successful listings.
 
 ## Setup
 
@@ -34,42 +34,15 @@ pins/                       optional: your own pin images (.jpg .png .webp)
 4. Your computer may hide `.github`. If it does not upload, use **Add file > Create new file**, type `.github/workflows/collect.yml` as the name, and paste the contents.
 5. Use `main` as the branch name.
 
-Without eBay keys, eBay is simply marked off; this is normal and does not require a paid plan. Archive providers may return no historical pages, which is also nonfatal.
+### 2. Run the marketplace collector
 
-### 2. eBay developer account and account deletion notices
-1. Register at https://developer.ebay.com and create a **Production** keyset. eBay keeps it disabled until step 8 below is done.
-2. Sign up free at Cloudflare. Under **Workers & Pages**, create a Worker from the Hello World template and deploy it.
-3. Choose **Edit code**, replace everything with `worker/ebay-deletion.js`, and deploy.
-4. Copy the Worker's address, for example `https://name.yourname.workers.dev`.
-5. Make up a verification token: 32 to 80 characters, only letters, numbers, `_` and `-`.
-6. In the Worker's **Settings > Variables and Secrets**, add these as secrets:
-   - `VERIFICATION_TOKEN`: your token
-   - `ENDPOINT_URL`: the Worker address, typed exactly as you will give it to eBay
-   - `EBAY_ID`: the App ID (Client ID)
-   - `EBAY_SECRET`: the Cert ID (Client Secret)
-7. In the eBay developer portal, open **Alerts & Notifications** for the Production keyset and choose **Marketplace Account Deletion**.
-8. Enter your email, the Worker address and the token, then save.
-9. Use **Send Test Notification** and confirm it succeeds.
+1. Open **Actions > collect > Run workflow**.
+2. Open the latest run and inspect **Collect marketplace listings and publish first checkpoint**.
+3. eBay reads its search terms from `sources.json`. It searches up to eight terms per run and rotates through the configured list on subsequent hourly runs.
+4. eBay page results are extracted from visible listing cards. The collector records the title, price when shown, listing URL and image URL. Missing prices are left blank.
+5. A source status of `blocked` or `unavailable` means that source did not refresh. Its previous listings are retained as unverified rather than being replaced with an empty result.
 
-**Why not the exemption?** It is only for apps that do not persist eBay data. This app saves listing data (item ID, title, price, shipping, photo link, item link, condition, date, offer and pickup flags, match score) in a published file. It saves no seller or buyer names or IDs, so there is nothing to erase when a notice arrives, but it does persist eBay data. Rules: https://developer.ebay.com/marketplace-account-deletion
-
-If you later add seller names or other user data, the Worker must also delete that user's data.
-
-### 3. Add the keys to GitHub and run
-1. **Settings > Secrets and variables > Actions > New repository secret**: add `EBAY_ID` and `EBAY_SECRET`.
-2. **Actions > collect > Run workflow**.
-3. Open the run, then the **collect** step. It ends with `N listings found this run`.
-
-## eBay license points to read before relying on this
-Source: https://developer.ebay.com/join/api-license-agreement
-
-| Rule | What the app does |
-|---|---|
-| Shown listing data no older than 6 hours, or say how old it is | Runs about every 5 hours and shows the data's age. GitHub can start scheduled runs late. |
-| Delete content that is no longer publicly available | Publishes only the latest run. |
-| Do not mix eBay content with other content in a public display | eBay results and your own finds are in separate groups. **Open question:** your pin still sits beside the eBay photo. |
-| Do not use eBay content to suggest or model prices for eBay items | **Open question:** the "Price vs sold" score and "Underpriced" filter compare eBay asking prices with a figure you type. Leave that box empty on eBay items if you want to avoid this. |
-| Restrictions on AI use (added June 2025) | **Not checked:** the text of these could not be retrieved. Read it, because photo matching runs an AI model on eBay photos (it does not train on them). |
+No `EBAY_ID` or `EBAY_SECRET` repository secrets are used by this workflow. The old account-deletion Worker under `worker/` is not part of marketplace collection.
 
 ## Committing listings to the repository (optional, off)
 To turn it on: **Settings > Secrets and variables > Actions > Variables**, add `COMMIT_LISTINGS` with the value `true`.
@@ -81,7 +54,7 @@ GitHub turns off scheduled workflows in a public repository after 60 days withou
 ## Pinterest outfit references
 Add `PINTEREST_ACCESS_TOKEN` as a GitHub Actions repository secret. The read-only Pinterest API importer reads the **Outfits** board and its sections (including Bags Baby, Twinkle Toes, On-Top, Bottom Bitches and other sections), while excluding the explicitly excluded Baby Me section. It imports up to 3,000 reference pins per collection run. Unrelated boards on the account are not used.
 
-Every collected listing photo is compared against the full loaded reference set with CLIP. The eBay reverse-image search step uses a board/section-balanced sample of up to 80 reference pins, so one large section cannot consume the entire sample. GitHub-uploaded reference images in `pins/` or `Pins/` and the RSS feed remain supplemental sources; exact duplicate image fingerprints are deduplicated.
+Every collected listing photo is compared against the loaded Pinterest reference set with CLIP. Search-page collection does not perform reverse-image searches against eBay. GitHub-uploaded reference images in `pins/` or `Pins/` and the RSS feed remain supplemental sources; exact duplicate image fingerprints are deduplicated.
 
 The collector keeps the top five Pinterest similarities even when a score is below 10%; those low scores remain visible as weak similarities and contribute very little to deal ranking. Similarity is not proof of authenticity or an exact product match. Reused seller/reference photos are flagged for verification.
 
@@ -89,7 +62,7 @@ The collector keeps the top five Pinterest similarities even when a score is bel
 Type `/embed` in Notion and paste your site address. Ratings, saves and manual finds are stored in the browser, and the embedded view may keep them separately from the direct site. Use **Sources > Download backup** to move them.
 
 ## Changing things
-- Searches: `QUERIES` and `LOCAL` in `collector.py`; search links: `SEARCHES` in `index.html`.
+- Marketplace query terms and per-run limits: the platform sections in `sources.json`; search shortcuts: `SEARCHES` in `index.html`.
 - Brands: the **Sources** tab (this browser), or `BRANDS` in `index.html`.
 - Board feeds: `FEEDS` in `collector.py`.
 - New search sites: `SITES` in `index.html`.
@@ -99,7 +72,7 @@ Type `/embed` in Notion and paste your site address. Ratings, saves and manual f
 
 This section replaces the older notes above where they differ.
 
-- **eBay keys are optional.** Without them the run succeeds, eBay shows as `off`, and the eBay search links still work. The account deletion Worker is unchanged.
+- **eBay page collection is enabled.** It uses authorized rendered search pages, needs no eBay API keys, and stops when a challenge or refusal appears. The old account-deletion Worker is not called by the collector.
 - **Feeds:** add RSS or Atom feeds to `sources.json`. Only add a feed whose site lets you read it automatically. The collector also follows each site's robots.txt. Google Alerts can be used as a free manual discovery aid; email alerts are not automatically ingested unless Google exposes a public RSS feed URL.
 
 ```json
@@ -112,7 +85,7 @@ This section replaces the older notes above where they differ.
 
 (That address is a placeholder.) `include` is optional and keeps only items mentioning one of those words. `"enabled": false` pauses a feed and keeps its listings. Removing a feed removes its listings at the next run.
 
-- **Zero-cost policy:** no Scavio, Apify, SearchAPI.io, paid scraping credits, paid proxies, or subscription search services. The collector has no secrets or code paths for those services. The standalone Resale Live Finder uses manual marketplace search links; automated paid providers are hard-disabled.
+- **Zero-cost policy:** no Scavio, Apify, SearchAPI.io, paid scraping credits, paid proxies, or subscription search services. The standalone Resale Live Finder uses manual marketplace search links; automated paid providers are hard-disabled.
 - **Historical sales:** the collector checks the Internet Archive Wayback Machine and Common Crawl for public Frederick-area listing pages. Only records with an explicit sale date are added as dated historical events. Archive capture dates are kept separately and are never mistaken for sale dates. See [docs/FREE_COLLECTION_POLICY.md](docs/FREE_COLLECTION_POLICY.md).
 - **Map dates:** the map defaults to a five-year range. **Today** narrows it to today through the next 30 days; **Last 5 years** restores the broad range. Upcoming pins are blue, ongoing pins green, and completed pins gray. Completed pins disappear when the selected range no longer includes their sale dates.
 - **History:** feed listings are carried between runs in the GitHub Actions cache (up to 500 per feed). GitHub can clear that cache, so it is not a permanent archive.
@@ -132,5 +105,5 @@ The scheduled collector also refreshes `data/public_sources.json` without API ke
 
 The map's **Public-data context** section displays parcel summaries, NWS forecast periods and Library of Congress results. The **Parcel boundaries** control requests up to 1,000 outlines for the current Frederick-area map extent directly from the county GIS service. If that service is unavailable, the existing sale map and Census property-context layer continue to work.
 
-All integrations are best-effort and isolated. A provider outage must not stop the site from publishing. The app makes no paid API calls and requires no new secrets. Free public services still have usage limits and terms; automated access is limited to the documented public endpoints.
+All integrations are best-effort and isolated. A provider outage must not stop the site from publishing. The collector requires no eBay API credentials. Pinterest and optional public-data integrations may still use their separately configured tokens or keys. Free public services still have usage limits and terms; automated access is limited to the configured and authorized collection methods.
 
