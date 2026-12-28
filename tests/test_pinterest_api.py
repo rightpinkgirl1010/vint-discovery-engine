@@ -29,7 +29,7 @@ class PinterestAPITests(unittest.TestCase):
     @mock.patch.object(api, "_request")
     def test_lists_boards_and_pins_with_board_name(self, request):
         request.side_effect = [
-            {"items": [{"id": "123", "name": "Outfits"}]},  # boards
+            {"items": [{"id": "recipes", "name": "Recipes"}, {"id": "123", "name": "Outfits"}]},  # boards
             {"items": [{"id": "sec1", "name": "Coats"}]},  # sections
             {"items": [pin("p1")]},  # section pins
             {"items": [pin("p1"), pin("p2")]},  # board pins; p1 deduped
