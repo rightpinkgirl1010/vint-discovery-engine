@@ -9,6 +9,7 @@ import hashlib
 import html
 import json
 import re
+import time
 from html.parser import HTMLParser
 from urllib.parse import quote, urlparse
 
@@ -62,7 +63,7 @@ def _event_dates(text):
     # Match explicitly labeled sale/event dates; do not substitute archive timestamps.
     labels = r"(?:sale\s+dates?|event\s+dates?|dates?\s+of\s+sale|when)"
     date = r"((?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2},?\s+20\d{2}|\d{1,2}/\d{1,2}/20\d{2})"
-    match = re.search(labels + r"[^.\n]{0,100}?" + date + r"(?:\s*(?:-|to|through|–|—)\s*" + date + r")?", text, re.I)
+    match = re.search(labels + r"[^.\n]{0,100}?" + date + r"(?:\s*(?:-|to|through|and|–|—)\s*" + date + r")?", text, re.I)
     if not match:
         return "", ""
     start = _date(match.group(1))
@@ -181,6 +182,7 @@ def collect_historical_sales(now=None):
             try:
                 records = getter(seed)
                 for record in records:
+                    time.sleep(1.0)  # conservative public-archive request pacing
                     if source_name == "Internet Archive Wayback Machine":
                         captured, url = record
                         replay = f"https://web.archive.org/web/{captured}id_/{url}"
