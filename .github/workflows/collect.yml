@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["index.html", "collector.py", "connectors.py", "sources.json", "tests/**", "requirements.txt", "pins/**", "Pins/**", "resale_live_app/**", ".github/workflows/collect.yml"]
+    paths: ["index.html", "collector.py", "matching.py", "connectors.py", "sources.json", "tests/**", "requirements.txt", "pins/**", "Pins/**", "resale_live_app/**", "location/**", "pinterest/**", ".github/workflows/collect.yml"]
 permissions:
   contents: write
   pages: write
@@ -46,6 +46,7 @@ jobs:
         env:
           EBAY_ID: ${{ secrets.EBAY_ID }}
           EBAY_SECRET: ${{ secrets.EBAY_SECRET }}
+          PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN }}
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
           ENABLE_APIFY_COLLECTION: ${{ vars.ENABLE_APIFY_COLLECTION }}
           SEARCHAPI_KEY: ${{ secrets.SEARCHAPI_KEY }}
