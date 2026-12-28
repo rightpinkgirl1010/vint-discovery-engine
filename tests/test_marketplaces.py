@@ -11,7 +11,7 @@ import marketplaces
 
 class MarketplaceTests(unittest.TestCase):
     def test_disabled_by_default_and_preserves_previous(self):
-        previous = [{"id": "m|old", "platform": "Poshmark", "url": "https://poshmark.com/listing/old"}]
+        previous = [{"id": "m|old", "platform": "Poshmark", "title": "Old bag", "url": "https://poshmark.com/listing/old"}]
         with mock.patch.dict(os.environ, {}, clear=True), \
              mock.patch.object(marketplaces, "apify_search") as apify, \
              mock.patch.object(marketplaces, "facebook_search") as facebook:
@@ -34,8 +34,8 @@ class MarketplaceTests(unittest.TestCase):
 
     def test_replaces_old_platform_only_when_new_rows_exist(self):
         previous = [
-            {"id": "m|old-p", "platform": "Poshmark", "url": "https://poshmark.com/old"},
-            {"id": "m|old-f", "platform": "Facebook", "url": "https://facebook.com/old"},
+            {"id": "m|old-p", "platform": "Poshmark", "title": "Old Poshmark item", "url": "https://poshmark.com/old"},
+            {"id": "m|old-f", "platform": "Facebook", "title": "Old Facebook item", "url": "https://facebook.com/old"},
         ]
         record = {"platform": "Poshmark", "title": "New bag", "price": "12",
                   "currency": "USD", "url": "https://poshmark.com/new"}
