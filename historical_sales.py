@@ -196,14 +196,16 @@ def collect_historical_sales(now=None):
                             continue
                         page = _commoncrawl_page(filename, offset, length)
                         row = _extract(url, page, source_name, captured)
+                    if source_name == "Common Crawl" and not (START <= captured[:8] <= END):
+                        continue
                     if row and row["id"] not in seen:
                         seen.add(row["id"])
                         events.append(row)
                         count += 1
-            except (requests.RequestException, ValueError, TypeError) as exc:
+            except Exception as exc:
                 errors.append(str(exc)[:160])
             status.append({"name": source_name + " · " + host,
-                "status": "ok" if count else "empty" if not errors else "error",
+                "status": "ok" if count else "empty" if not errors else "unavailable",
                 "count": count, "message": (f"{count} dated historical event(s) recovered; archive captures are not sale dates."
                     if count else errors[-1] if errors else "No dated sale pages were recoverable for this archive path."),
                 "checked": now})
