@@ -73,7 +73,7 @@ class ShopAllTests(unittest.TestCase):
     def test_deeper_search_page_advances_until_target_met(self):
         self.assertEqual(next_search_page(1, 80), 2)
         self.assertEqual(next_search_page(9, 80), 10)
-        self.assertEqual(next_search_page(49, 80), 1)
+        self.assertEqual(next_search_page(35, 80), 1)
         self.assertEqual(next_search_page(4, TARGET_MATCHED), 5)
 
     def test_missing_checked_timestamp_only_counts_explicitly_active_listing(self):
