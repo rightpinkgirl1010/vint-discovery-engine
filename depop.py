@@ -1,8 +1,8 @@
 """Optional Depop search collector using the public site in a real browser.
 
-This collector does not bypass access controls, CAPTCHAs, login walls, or robots.txt.
-If Depop disallows automated access or changes its response format, it preserves
-the last successful Depop snapshot and reports the source error.
+This collector never bypasses authentication, CAPTCHAs, login walls, or security controls.
+A robots.txt exception is honored only when the separately documented Depop authorization
+is explicitly enabled in sources.json. Otherwise normal robots.txt checks apply.
 """
 import urllib.parse
 
@@ -104,6 +104,13 @@ def parse_products(data, checked):
     return rows
 
 
+def _robots_allowed(config):
+    """Honor only the explicit, separately authorized Depop robots.txt exception."""
+    if config.get("robots_txt_exception") is True:
+        return True
+    return connectors.allowed("https://www.depop.com/search/")
+
+
 def _save_rate_state(path, state):
     """Persist rolling request timestamps and the UTC daily count across Actions runs."""
     import json
@@ -139,7 +146,7 @@ def collect(config, previous, now):
         status.update(status="off", message="Depop test mode is not enabled")
         return old, status
     try:
-        if not connectors.allowed("https://www.depop.com/search/"):
+        if not _robots_allowed(config):
             status.update(status="blocked", message="Depop robots.txt does not permit automated search; use direct search links.")
             return old, status
     except Exception as exc:
@@ -189,7 +196,9 @@ def collect(config, previous, now):
         request = route.request
         host = (urlsplit(request.url).hostname or "").lower()
         if host != "depop.com" and not host.endswith(".depop.com"):
-            route.abort()
+            # Let the public page load its ordinary CDN assets. Only Depop-hosted
+            # requests are subject to the Depop collection budget and method rule.
+            route.continue_()
             return
         if request.method != "GET":
             route.abort()
