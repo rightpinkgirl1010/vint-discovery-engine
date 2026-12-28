@@ -1,7 +1,8 @@
 """Free, sale-independent neighborhood property context for Attic Radar.
 
 Uses public 2024 ACS 5-year estimates and Census TIGERweb block-group
-boundaries. Statistics are aggregate area context, not individual appraisals.
+boundaries. Population, median resident age, income and housing statistics are
+aggregate area context, not individual household profiles or property appraisals.
 """
 import datetime as dt
 import json
@@ -235,9 +236,10 @@ def collect_property_context(output_path="data/property_context.json", session=N
             "source": "U.S. Census Bureau 2024 ACS 5-year estimates and TIGERweb 2024 generalized block-group boundaries",
             "feature_count": len(output),
             "interpretation": (
-                "Aggregate Census block-group context only. Home values are owner-occupied value bands, "
-                "not individual property appraisals or sale prices. Structure age and tenure describe "
-                "the area's housing stock, not any specific sale or household. Median household income is an area-level estimate, not an individual household attribute."
+                "Aggregate Census block-group context only. Population and median resident age describe "
+                "the area, not individuals. Home values are owner-occupied value bands, not individual "
+                "property appraisals or sale prices. Structure age and tenure describe the area's "
+                "housing stock, not any specific sale or household. Median household income is an area-level estimate, not an individual household attribute."
             ),
             "features": output,
         }
