@@ -78,17 +78,23 @@ def _identity_evidence(listing, pin):
         if left and right and left == right:
             return True
     left_brand, right_brand = _norm(listing.get("brand")), _norm(pin.get("brand"))
-    if left_brand and right_brand and left_brand == right_brand:
-        def distinctive(record):
-            tokens = set(re.findall(r"[a-z0-9]{4,}", _record_text(record)))
-            return tokens - _NON_IDENTITY
-        return bool(distinctive(listing) & distinctive(pin))
-    # Titles may identify a model even when one source omits a structured brand field.
-    def title_tokens(record):
-        title = _norm(record.get("title") or record.get("name") or "")
-        return {t for t in title.split() if len(t) >= 4 and t not in _NON_IDENTITY}
-    shared = title_tokens(listing) & title_tokens(pin)
-    return len(shared) >= 2
+    if left_brand and right_brand and left_brand != right_brand:
+        return False
+    brand = left_brand or right_brand
+    if not brand:
+        return False
+    # If one source lacks a structured brand field, require the brand to appear
+    # explicitly in that source's own title/description rather than guessing it.
+    listing_text = _norm(str(listing.get("title", "")) + " " + str(listing.get("description", "")))
+    pin_text = _norm(str(pin.get("title", "")) + " " + str(pin.get("description", "")))
+    if left_brand and not right_brand and not all(token in pin_text.split() for token in brand.split()):
+        return False
+    if right_brand and not left_brand and not all(token in listing_text.split() for token in brand.split()):
+        return False
+    def distinctive(record):
+        tokens = set(re.findall(r"[a-z0-9]{4,}", _record_text(record)))
+        return tokens - _NON_IDENTITY
+    return bool(distinctive(listing) & distinctive(pin))
 
 
 def calibrated_similarity(raw_score, listing, pin, exact=False):
