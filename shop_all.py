@@ -9,7 +9,7 @@ ACTIVE_MAX_AGE_HOURS = 36
 
 def visual_score(row):
     scores = [row.get("sim", 0), row.get("visual_similarity", 0)]
-    scores.extend(match.get("sim", 0) for match in row.get("pinMatches", [])
+    scores.extend(match.get("sim", 0) for match in (row.get("pinMatches") or [])
                   if isinstance(match, dict))
     try:
         return max(0.0, min(1.0, max(float(value or 0) for value in scores)))
