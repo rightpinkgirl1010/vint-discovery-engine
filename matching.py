@@ -150,21 +150,50 @@ def rank_pin_matches(scores, pins, limit=5, threshold=0.0, listing=None, exact_i
 
 
 _MYSTERY_BUNDLE_PATTERNS = (
-    r"\bmystery\s+(?:[a-z0-9]+\s+){0,2}(?:bundle|box|bag|lot|pack|parcel)\b",
-    r"\b(?:bundle|box|bag|lot|pack|parcel)\s+(?:of\s+)?mystery\b",
-    r"\bsurprise\s+(?:bundle|box|bag|lot|pack)\b",
-    r"\bgrab\s+bag\b",
-    r"\brandom\s+(?:clothing|clothes|fashion|accessory|accessories|jewelry|jewellery|shoe|shoes|purse|bag)\s+(?:bundle|box|bag|lot|pack)\b",
-    r"\b(?:contents|items)\s+(?:are\s+)?(?:a\s+)?surprise\b",
-    r"\byou\s+get\s+what\s+you\s+get\b",
+    r"\\bmystery\\s+(?:[a-z0-9]+\\s+){0,2}(?:bundle|box|bag|lot|pack|parcel)\\b",
+    r"\\b(?:bundle|box|bag|lot|pack|parcel)\\s+(?:of\\s+)?mystery\\b",
+    r"\\bsurprise\\s+(?:bundle|box|bag|lot|pack)\\b",
+    r"\\bgrab\\s+bag\\b",
+    r"\\brandom\\s+(?:clothing|clothes|fashion|accessory|accessories|jewelry|jewellery|shoe|shoes|purse|bag)\\s+(?:bundle|box|bag|lot|pack)\\b",
+    r"\\b(?:contents|items)\\s+(?:are\\s+)?(?:a\\s+)?surprise\\b",
+    r"\\byou\\s+get\\s+what\\s+you\\s+get\\b",
+)
+
+# Concrete item vocabulary used only to recognize a documented contents list.
+_DOCUMENTED_ITEM_TERMS = re.compile(
+    r"\\b(?:"
+    r"purses?|handbags?|totes?|clutches|wallets?|"
+    r"shoes?|boots?|sneakers?|heels?|sandals?|"
+    r"jackets?|coats?|blazers?|sweaters?|cardigans?|hoodies?|"
+    r"shirts?|tees?|blouses?|dresses?|skirts?|jeans|pants|trousers|"
+    r"belts?|scarves?|hats?|jewell?ery|necklaces?|bracelets?|rings?|"
+    r"earrings?|brooches?|"
+    r""
+    r")\\b",
+    re.I,
 )
 
 
-def is_mystery_bundle(record):
-    """Reject listings whose seller explicitly withholds what is included.
+def _has_documented_contents(record):
+    """Return true when the seller actually identifies items in the bundle."""
+    if not isinstance(record, dict):
+        return False
+    description = " ".join(str(record.get(key) or "") for key in
+                           ("description", "subtitle", "item_aspects"))
+    # A generic assurance such as 'see photos' is not enough; item names,
+    # enumerated contents, or a clear item-by-item list are.
+    if _DOCUMENTED_ITEM_TERMS.search(description):
+        return True
+    if re.search(r"(?:includes|contains|comes with|contents?:)\\s+[^.]{8,}", description, re.I):
+        return True
+    return False
 
-    Generic item labels (e.g. 'purse', 'black shoes') and ordinary lots remain
-    eligible; only clear mystery/surprise/random-content wording is blocked.
+
+def is_mystery_bundle(record):
+    """Reject only bundles whose seller does not disclose what is included.
+
+    Grab bags and bulk lots remain eligible when the description documents
+    their contents. Vague single-item listings remain eligible as well.
     """
     if isinstance(record, str):
         text = record
@@ -174,4 +203,7 @@ def is_mystery_bundle(record):
     else:
         return False
     normalized = re.sub(r"[_/-]+", " ", text.lower())
-    return any(re.search(pattern, normalized) for pattern in _MYSTERY_BUNDLE_PATTERNS)
+    flagged = any(re.search(pattern, normalized) for pattern in _MYSTERY_BUNDLE_PATTERNS)
+    if not flagged:
+        return False
+    return not _has_documented_contents(record)
