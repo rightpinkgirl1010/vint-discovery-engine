@@ -1,8 +1,23 @@
 {
-  "updated": "2026-12-28T23:59:00Z",
+  "updated": "2026-12-28T23:00:00Z",
   "mode": "curated_snapshot",
   "note": "Curated public listing snapshots. Prices and availability can change; open the seller page to verify. New records are deduplicated by ID and URL.",
   "listings": [
+    {
+      "id": "web-poshmark-fubu-green-eagle-3xl-68165fd63fd8e7307acebe61",
+      "title": "Vintage FUBU green eagle graphic tee",
+      "description": "Green FUBU short-sleeve graphic T-shirt, tagged 3XL. Seller notes normal wear and spot stains. Check the photos and listing details before treating condition as confirmed.",
+      "price": 20,
+      "platform": "Poshmark",
+      "source": "Poshmark · public listing snapshot",
+      "category": "clothing",
+      "url": "https://poshmark.com/listing/Vintage-FUBU-Shirt-Mens-3XL-Green-Eagle-Graphic-Hip-Hop-Streetwear-Baggy-Y2K-90s-68165fd63fd8e7307acebe61",
+      "checked": "2026-12-28T23:00:00Z",
+      "condition": "Pre-owned · seller notes spot stains",
+      "image": "https://di2ponv0v5otw.cloudfront.net/posts/2025/05/03/68165fd63fd8e7307acebe61/l_68165fd8001542689949d8aa.jpeg",
+      "brand": "FUBU",
+      "size": "3XL"
+    },
     {
       "id": "web-etsy-978855138",
       "title": "Vintage graphic tee mystery bundle",
