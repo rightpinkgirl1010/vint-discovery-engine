@@ -1,19 +1,35 @@
-"""Category-aware ranking for listing photos against saved visual references."""
-import os
+"""Conservative product-identity ranking for listing photos vs saved references.
+
+CLIP supplies visual resemblance; item type and product identifiers determine whether
+that resemblance can be promoted to a likely same-model match. Reused seller photos
+are warnings, never proof that the physical item matches the reference.
+"""
 import re
+import unicodedata
+
+
+def _record_text(record):
+    if isinstance(record, str):
+        return record.lower()
+    fields = [record.get(k, "") for k in
+              ("title", "description", "category", "board", "src", "name", "type",
+               "brand", "model", "mpn", "sku", "product_id", "color", "material")]
+    aspects = record.get("item_aspects") or record.get("localizedAspects") or {}
+    if isinstance(aspects, dict):
+        fields.extend(f"{k} {v}" for k, v in aspects.items())
+    elif isinstance(aspects, list):
+        fields.extend(
+            f"{a.get('name', '')} {a.get('value', '')}"
+            for a in aspects if isinstance(a, dict)
+        )
+    return " ".join(str(value or "") for value in fields).lower()
 
 
 def item_type(record):
-    """Infer a specific product type from listing text and reference board/file labels."""
-    if isinstance(record, str):
-        text = record.lower()
-    else:
-        fields = [record.get(k, "") for k in
-                  ("title", "description", "category", "board", "src", "name", "type")]
-        text = " ".join(str(value or "") for value in fields).lower()
-    text = re.sub(r"[_/\\-]+", " ", text)
+    """Infer a product category; unknown categories are deliberately conservative."""
+    text = re.sub(r"[_/\\-]+", " ", _record_text(record))
     rules = [
-        ("handbag", r"\b(handbag|purse|pocketbook|satchel|tote|clutch|shoulder bag|crossbody|hobo bag)\b|bags baby"),
+        ("handbag", r"\b(handbag|purse|pocketbook|satchel|tote|clutch|shoulder bag|crossbody|hobo bag|wallet)\b|bags baby"),
         ("shoe", r"\b(shoe|shoes|footwear|boot|boots|heel|heels|sneaker|sneakers|loafer|loafers|mule|mules|sandal|sandals|mary jane|pump|pumps)\b|twinkle toes"),
         ("scarf", r"\b(scarf|scarves|shawl)\b"),
         ("belt", r"\b(belt|belts)\b"),
@@ -36,49 +52,90 @@ def item_type(record):
     return "unknown"
 
 
+_NON_IDENTITY = {
+    "vintage", "retro", "y2k", "90s", "80s", "70s", "new", "used", "rare",
+    "authentic", "style", "fashion", "women", "woman", "mens", "men", "unisex",
+    "black", "white", "brown", "tan", "beige", "red", "blue", "green", "pink",
+    "purple", "yellow", "orange", "gray", "grey", "silver", "gold", "cream",
+    "leather", "suede", "canvas", "denim", "cotton", "wool", "silk", "nylon",
+    "polyester", "fabric", "metal", "plastic", "small", "medium", "large",
+    "handbag", "purse", "bag", "shoe", "shoes", "boot", "boots", "coat",
+    "jacket", "pants", "jeans", "dress", "shirt", "top", "skirt", "scarf",
+    "sweater", "blazer", "hoodie", "sandal", "sneaker", "heel", "wallet",
+}
+
+
+def _norm(value):
+    return re.sub(r"[^a-z0-9]+", " ", unicodedata.normalize("NFKD", str(value or "")).lower()).strip()
+
+
+def _identity_evidence(listing, pin):
+    """Require model/SKU evidence or a brand plus a distinctive shared model token."""
+    if not isinstance(listing, dict) or not isinstance(pin, dict):
+        return False
+    for key in ("model", "mpn", "sku", "product_id"):
+        left, right = _norm(listing.get(key)), _norm(pin.get(key))
+        if left and right and left == right:
+            return True
+    left_brand, right_brand = _norm(listing.get("brand")), _norm(pin.get("brand"))
+    if left_brand and right_brand and left_brand == right_brand:
+        def distinctive(record):
+            tokens = set(re.findall(r"[a-z0-9]{4,}", _record_text(record)))
+            return tokens - _NON_IDENTITY
+        return bool(distinctive(listing) & distinctive(pin))
+    # Titles may identify a model even when one source omits a structured brand field.
+    def title_tokens(record):
+        title = _norm(record.get("title") or record.get("name") or "")
+        return {t for t in title.split() if len(t) >= 4 and t not in _NON_IDENTITY}
+    shared = title_tokens(listing) & title_tokens(pin)
+    return len(shared) >= 2
+
+
 def calibrated_similarity(raw_score, listing, pin, exact=False):
-    """Return a user-facing 0..1 score; cross-item-type resemblance is capped at 50%."""
-    if exact:
-        return 1.0
+    """Map raw CLIP resemblance to a conservative product-match confidence."""
     raw = max(0.0, min(1.0, float(raw_score)))
     listing_type, reference_type = item_type(listing), item_type(pin)
+    if exact:
+        # Reused images are a provenance warning, not proof of the physical product.
+        return min(0.60, raw)
     if listing_type != reference_type or listing_type == "unknown":
         return min(0.50, raw * 0.50)
-    if raw >= 0.90:
-        # Reserve 90–95% for exceptionally close, same-item-type visual matches.
+    if raw >= 0.90 and _identity_evidence(listing, pin):
         return min(0.95, 0.90 + (raw - 0.90) * 0.50)
+    # Similar style/category is useful, but cannot masquerade as same-model certainty.
     if raw >= 0.74:
-        return 0.55 + (raw - 0.74) * (0.35 / 0.16)
+        return min(0.89, 0.55 + (raw - 0.74) * (0.34 / 0.16))
     return raw * (0.55 / 0.74)
 
 
 def rank_pin_matches(scores, pins, limit=5, threshold=0.74, listing=None, exact_indices=None):
     if limit <= 0:
         return []
-    exact_indices = set(exact_indices or ())
+    reused_indices = set(exact_indices or ())
     ranked = sorted(
         ((float(score), index) for index, score in enumerate(scores) if index < len(pins)),
         key=lambda pair: (-pair[0], pair[1]),
     )
-    matches = []
-    seen = set()
+    matches, seen = [], set()
     for raw, index in ranked:
         pin = pins[index]
-        exact = index in exact_indices
-        if raw < threshold and not exact:
+        reused = index in reused_indices
+        if raw < threshold and not reused:
             continue
         src = pin.get("src", "")
         if src in seen:
             continue
         seen.add(src)
-        similarity = raw if listing is None else calibrated_similarity(raw, listing, pin, exact=exact)
+        similarity = raw if listing is None else calibrated_similarity(raw, listing, pin, exact=reused)
         matches.append({
             "src": src,
             "url": pin.get("url", ""),
             "board": pin.get("board", "Pinterest"),
             "sim": round(similarity, 3),
             "item_type": item_type(pin),
-            "exact": exact,
+            "exact": False,
+            "image_reuse_warning": reused,
+            "same_model_evidence": bool(listing is not None and _identity_evidence(listing, pin)),
         })
         if len(matches) >= limit:
             break
