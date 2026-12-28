@@ -74,6 +74,8 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=300, max_tota
                         "src": src,
                         "url": str(pin.get("link") or ""),
                         "board": board_name,
+                        "title": str(pin.get("title") or ""),
+                        "description": str(pin.get("description") or ""),
                         "pin_id": str(pin.get("id") or ""),
                     })
             count += len(pins)
