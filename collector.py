@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 import requests
 from PIL import Image, ImageOps
 import connectors
-from matching import rank_pin_matches
+from matching import rank_pin_matches, is_mystery_bundle
 from pinterest.api import load_board_pins
 from location.sales import enrich_sale_events
 from historical_sales import collect_historical_sales
@@ -377,6 +377,11 @@ except Exception as e:
 if featured_listings:
     updated = NOW
 listings = connectors.dedupe(ebay + feed_listings + depop_listings + featured_listings)
+# Keep vague but identifiable single-item listings; reject only explicit
+# mystery/surprise/random-content bundles whose contents are withheld.
+before_mystery_filter = len(listings)
+listings = [row for row in listings if not is_mystery_bundle(row)]
+print(before_mystery_filter - len(listings), "mystery/unknown-content bundles excluded")
 
 with_photo = [x for x in listings if x.get("image")]
 if pins and with_photo:
