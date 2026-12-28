@@ -39,6 +39,16 @@ class MatchingTests(unittest.TestCase):
         pin = {"src": "bag.jpg", "board": "Bags Baby", "title": "Brown leather hobo bag", "brand": "Dooney"}
         self.assertLess(calibrated_similarity(.99, listing, pin), .90)
 
+    def test_similar_model_words_from_different_brands_do_not_get_same_model_score(self):
+        listing = {"title": "Michael Kors Jet Set shoulder bag", "brand": "Michael Kors"}
+        pin = {"src": "bag.jpg", "board": "Bags Baby", "title": "Coach Jet Set shoulder bag", "brand": "Coach"}
+        self.assertLess(calibrated_similarity(.99, listing, pin), .90)
+
+    def test_missing_brand_and_model_metadata_stays_conservative(self):
+        listing = {"title": "Vintage Jet Set shoulder bag"}
+        pin = {"src": "bag.jpg", "board": "Bags Baby", "title": "Jet Set shoulder bag"}
+        self.assertLess(calibrated_similarity(.99, listing, pin), .90)
+
     def test_color_and_material_variations_do_not_block_model_identity(self):
         listing = {"title": "Coach Soho shoulder bag brown leather", "brand": "Coach", "model": "Soho"}
         pin = {"src": "bag.jpg", "board": "Bags Baby", "title": "Coach Soho shoulder bag black suede", "brand": "Coach", "model": "Soho"}
