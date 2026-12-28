@@ -154,7 +154,7 @@ def collect_loc():
             errors.append(str(exc)[:150])
     unique = {x["id"]: x for x in rows}
     result = list(unique.values())[:100]
-    return result, {"name": "Library of Congress newspapers", "status": "ok" if result else "unavailable" if errors else "empty",
+    return result, {"name": "Library of Congress newspapers", "category": "Historic newspapers", "status": "ok" if result else "unavailable" if errors else "empty",
                     "count": len(result), "message": f"{len(result)} newspaper discoveries; publication dates are not sale dates." if result else (errors[-1] if errors else "No matching indexed items." )}
 
 
@@ -177,7 +177,7 @@ def collect_weather():
                 "short_forecast": p.get("shortForecast"),
                 "detailed_forecast": p.get("detailedForecast"),
             })
-        return {"name": "National Weather Service", "status": "ok", "count": len(periods),
+        return {"name": "National Weather Service", "category": "Weather context", "status": "ok", "count": len(periods),
                 "checked": dt.datetime.now(dt.timezone.utc).isoformat(),
                 "forecast_url": forecast_url, "periods": periods,
                 "message": "Forecast only; historical weather is not supplied by this endpoint."}
@@ -211,7 +211,7 @@ def collect_public_sources():
     tmp.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
     tmp.replace(OUT)
     status = [
-        {"name": x["name"], "status": x["status"], "count": x["count"], "message": x["message"], "checked": now}
+        {"name": x["name"], "category": "Public data", "status": x["status"], "count": x["count"], "message": x["message"], "checked": now}
         for x in parcels
     ] + [newspaper_status, {k: weather[k] for k in ("name", "status", "count", "message", "checked")}]
     return result, status
