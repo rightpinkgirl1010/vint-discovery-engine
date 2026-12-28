@@ -4,6 +4,15 @@ from unittest import mock
 from pinterest import api
 
 
+def pin(pin_id, title=None):
+    return {
+        "id": pin_id,
+        "title": title or pin_id,
+        "link": f"https://www.pinterest.com/pin/{pin_id}/",
+        "media": {"images": {"originals": {"url": f"https://img.example/{pin_id}.jpg"}}},
+    }
+
+
 class PinterestAPITests(unittest.TestCase):
     def test_no_token_is_disabled(self):
         with mock.patch.dict("os.environ", {}, clear=True), mock.patch.object(api, "_request") as request:
@@ -20,15 +29,44 @@ class PinterestAPITests(unittest.TestCase):
     @mock.patch.object(api, "_request")
     def test_lists_boards_and_pins_with_board_name(self, request):
         request.side_effect = [
-            {"items": [{"id": "123", "name": "bags-baby"}]},
-            {"items": [{"id": "p1", "link": "https://www.pinterest.com/pin/1/",
-                        "media": {"images": {"originals": {"url": "https://img.example/p.jpg"}}}}]},
+            {"items": [{"id": "123", "name": "Outfits"}]},  # boards
+            {"items": [{"id": "sec1", "name": "Coats"}]},  # sections
+            {"items": [pin("p1")]},  # section pins
+            {"items": [pin("p1"), pin("p2")]},  # board pins; p1 deduped
         ]
         pins = api.load_board_pins(token="secret")
-        self.assertEqual(len(pins), 1)
-        self.assertEqual(pins[0]["board"], "bags-baby")
-        self.assertEqual(pins[0]["src"], "https://img.example/p.jpg")
-        self.assertEqual(request.call_count, 2)
+        self.assertEqual([p["pin_id"] for p in pins], ["p1", "p2"])
+        self.assertEqual(pins[0]["board"], "Outfits")
+        self.assertEqual(pins[0]["src"], "https://img.example/p1.jpg")
+        self.assertEqual(request.call_count, 4)
+
+    @mock.patch.object(api, "_request")
+    def test_excludes_baby_me_section_but_keeps_other_sections(self, request):
+        request.side_effect = [
+            {"items": [{"id": "outfits", "name": "Outfits"}]},
+            {"items": [
+                {"id": "coats", "name": "Outerwear"},
+                {"id": "baby", "name": "Baby Me"},
+            ]},
+            {"items": [pin("coat-1")]},  # Outerwear pins
+            {"items": [pin("baby-1")]},  # Baby Me pins
+            {"items": [pin("coat-1"), pin("baby-1"), pin("unsectioned")]},
+        ]
+        pins = api.load_board_pins(token="secret", max_total_pins=3000)
+        self.assertEqual({p["pin_id"] for p in pins}, {"coat-1", "unsectioned"})
+        self.assertEqual(len(pins), 2)
+
+    @mock.patch.object(api, "_request")
+    def test_global_limit_is_three_thousand(self, request):
+        request.side_effect = [
+            {"items": [{"id": "123", "name": "Outfits"}]},
+            {"items": []},  # sections
+            {"items": [pin(str(i)) for i in range(100)], "bookmark": "next"},
+            {"items": [pin(str(i)) for i in range(100, 200)], "bookmark": "next2"},
+            {"items": [pin(str(i)) for i in range(200, 300)]},
+        ]
+        pins = api.load_board_pins(token="secret", max_total_pins=250)
+        self.assertEqual(len(pins), 250)
 
 
 if __name__ == "__main__":
