@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Privacy policy for Attic Radar, a vintage listing discovery and visual matching project.">
+  <title>Privacy Policy — Attic Radar</title>
+  <style>
+    :root{color-scheme:light;--ink:#292522;--muted:#6f6862;--paper:#fbf8f3;--line:#e8dfd5;--accent:#815d50}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 system-ui,-apple-system,Segoe UI,sans-serif}
+    main{max-width:850px;margin:0 auto;padding:48px 24px 72px}h1,h2{font-family:Georgia,serif;line-height:1.2}h1{font-size:clamp(2.2rem,6vw,3.3rem);margin:.2em 0}h2{font-size:1.45rem;margin:2em 0 .5em}p,li{max-width:75ch}a{color:var(--accent);overflow-wrap:anywhere}.eyebrow{color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-size:.78rem;font-weight:700}.updated{color:var(--muted);font-size:.92rem;border-bottom:1px solid var(--line);padding-bottom:24px}.notice{background:#f1ebe3;border-left:3px solid var(--accent);padding:14px 18px;margin:26px 0}footer{border-top:1px solid var(--line);margin-top:48px;padding-top:20px;color:var(--muted);font-size:.9rem}
+  </style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Attic Radar</p>
+  <h1>Privacy Policy</h1>
+  <p class="updated">Effective date: December 28, 2026 · Last updated: December 28, 2026</p>
+
+  <p>This policy explains how Attic Radar handles information when you visit or use the Attic Radar website and its related collection and visual-matching features (the “Service”). Attic Radar is an independent vintage-discovery project. It is not affiliated with, endorsed by, or operated by Pinterest, eBay, or other marketplaces.</p>
+
+  <div class="notice"><strong>In brief:</strong> Attic Radar does not ask you to create an account and does not operate its own user-profile database. Some preferences and items you save are stored in your browser. Public listing information and configured reference-image data may be processed by automated collection jobs and displayed on the public website. Third-party services may receive ordinary technical information when your browser or the collection service connects to them.</div>
+
+  <h2>1. Information handled by the Service</h2>
+  <ul>
+    <li><strong>Browser-stored information:</strong> the website stores settings, saved-item flags, ratings or notes, manually added finds, and saved sale information in your browser’s local storage. This information is not sent to an Attic Radar account server because the Service does not currently provide user accounts or a user database. It may be lost if you clear browser data, use a different browser or device, or use an embedded browser with separate storage.</li>
+    <li><strong>Public listing information:</strong> automated jobs may retrieve publicly available listing details from eBay and configured feeds or providers. Depending on the source, this can include listing titles, prices, descriptions, item and image links, condition, category, location or pickup details, and listing identifiers. Collected results may be published in the website’s public data files.</li>
+    <li><strong>Pinterest information:</strong> if the project maintainer configures a Pinterest access token, the collection job uses read-only Pinterest API access to retrieve boards and Pins available to the authorized account. The importer uses board names, Pin identifiers, Pin links, and image URLs for visual comparison. It does not create, edit, or delete Pins or boards. Pinterest credentials are intended to be stored as a private GitHub Actions secret, not in website code. The Service does not request or store your Pinterest password.</li>
+    <li><strong>Reference images:</strong> images in the project’s Pins folders and image URLs retrieved from configured Pinterest sources may be downloaded temporarily by the collection job for image comparison. The public site may display reference-image URLs and visual-match results, including board labels and similarity estimates.</li>
+    <li><strong>Information you choose to enter:</strong> manually added finds and sale details are stored in your browser’s local storage. Do not enter sensitive personal information into these fields.</li>
+  </ul>
+
+  <h2>2. How information is used</h2>
+  <p>Information is used to find and display vintage and resale listings, compare listing photographs with authorized reference images, show match estimates, support search and filtering, and preserve your browser-based saves and preferences. Similarity scores are automated estimates and may be inaccurate. The Service does not use Pinterest data to train a general-purpose AI model.</p>
+
+  <h2>3. Public website and repository</h2>
+  <p>The website is hosted using GitHub Pages, and its source code and published files are maintained in a GitHub repository. The repository and website may be public. Listing data, reference images placed in the repository, and other files included in the published site can therefore be viewed, copied, or indexed by others. Do not place private photos, personal documents, access tokens, passwords, or other confidential information in the repository. Browser-local saves are not published by the website.</p>
+
+  <h2>4. Third-party services</h2>
+  <p>The Service may connect to or link to third parties, including GitHub Pages and GitHub Actions, Pinterest, eBay, configured RSS/Atom feed publishers, and—only when enabled by the project maintainer—Apify or SearchAPI.io. The website may also load fonts, map tiles, map libraries, listing photographs, and other resources from external hosts such as Google Fonts, OpenStreetMap tile servers, and content providers. When your browser requests a resource from a third party, that provider may receive your IP address, browser/device information, the requested URL, and other information described in its own privacy policy.</p>
+  <p>Third-party websites opened from listing links are governed by their own terms and privacy policies. Attic Radar does not control their data practices. Optional collection providers are not called unless their corresponding configuration is enabled by the maintainer.</p>
+
+  <h2>5. Location and neighborhood information</h2>
+  <p>The current search experience uses a configured search center and radius; it does not require your device’s precise location or ask for location permission. Public listing locations may be displayed when supplied by the source. Census/geocoding modules in the project are development foundations and are not currently connected to the live collection interface. If aggregate neighborhood statistics or geocoding are enabled in a future release, this policy will be updated to describe the data and its use. The project does not intend to create profiles of individual residents, tenants, homeowners, or households.</p>
+
+  <h2>6. Cookies, analytics, and tracking</h2>
+  <p>The current website code uses browser local storage for your settings and saved information. It does not intentionally operate its own advertising tracker or analytics account. GitHub and other infrastructure or resource providers may use logs, cookies, or similar technologies under their own policies. Your browser may also apply its own privacy and tracking protections.</p>
+
+  <h2>7. Retention and deletion</h2>
+  <p>Browser-stored information remains in your browser until you delete it or your browser removes it. You can clear the website’s local storage through your browser’s site-data controls; doing so also removes your saved preferences and manually entered items on that browser. Public listing files and repository contents may remain available until they are replaced or removed, and copies may persist in caches, forks, archives, or search indexes outside the project’s control. Third-party providers apply their own retention rules.</p>
+  <p>If you need help with information in the public repository, contact the project maintainer using the repository’s <a href="https://github.com/rightpinkgirl1010/vint-discovery-engine/issues">GitHub Issues page</a>. Please do not post passwords, access tokens, private information, or sensitive personal data in a public issue.</p>
+
+  <h2>8. Security</h2>
+  <p>Reasonable safeguards are used for this small project, including keeping service credentials in repository secrets rather than client-side code and using read-only Pinterest access. No website, repository, or internet transmission can be guaranteed completely secure. Anyone with repository write access may be able to change project code or published content. Never share access tokens or secrets in an issue, message, screenshot, or public file.</p>
+
+  <h2>9. Children</h2>
+  <p>The Service is a general vintage-discovery tool and is not designed to collect personal information from children. It does not knowingly request personal information from children.</p>
+
+  <h2>10. Changes to this policy</h2>
+  <p>This policy may be updated when the Service adds or changes data sources, account features, location processing, analytics, or other functionality. The effective date at the top indicates the latest revision. Continued use after an update means the updated policy is available for review; it does not override rights you may have under applicable law.</p>
+
+  <h2>11. Contact</h2>
+  <p>For questions or requests about this policy, use the <a href="https://github.com/rightpinkgirl1010/vint-discovery-engine/issues">Attic Radar GitHub Issues page</a>. Do not include sensitive information in a public report.</p>
+
+  <footer>Attic Radar · Independent vintage-discovery project</footer>
+</main>
+</body>
+</html>
