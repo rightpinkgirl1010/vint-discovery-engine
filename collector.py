@@ -463,10 +463,18 @@ else:
     if pins and with_photo:
         try:
             from sentence_transformers import SentenceTransformer
+            from visual_attributes import attribute_prompt_catalog, predict_visual_attributes
             model = SentenceTransformer("clip-ViT-B-32")
             pin_vectors = model.encode([p["img"] for p in pins], normalize_embeddings=True)
-            # Reuse earlier scores while the listing photo and the pin set are unchanged
-            pin_key = hashlib.sha1(("product-identity-v6|" + "|".join(
+            attribute_catalog = attribute_prompt_catalog()
+            attribute_vectors = model.encode(
+                [prompt for _, _, prompt in attribute_catalog], normalize_embeddings=True
+            )
+            pin_attributes = predict_visual_attributes(pin_vectors, attribute_vectors, attribute_catalog)
+            for pin, attributes in zip(pins, pin_attributes):
+                pin["visual_attributes"] = attributes
+            # Reuse only scores produced by this exact matching and visual-attribute version.
+            pin_key = hashlib.sha1(("product-identity-v7|" + "|".join(
                 p["src"] + ":" + p.get("fingerprint", "") for p in pins
             )).encode()).hexdigest()[:8]
             old = {x["id"]: x for x in previous if x.get("pinKey") == pin_key}
@@ -499,9 +507,14 @@ else:
                         )
                 if not images:
                     continue
-                scores = model.encode(images, normalize_embeddings=True) @ pin_vectors.T
-                for row, s, listing_image in zip(batch, scores, images):
+                image_vectors = model.encode(images, normalize_embeddings=True)
+                scores = image_vectors @ pin_vectors.T
+                listing_attributes = predict_visual_attributes(
+                    image_vectors, attribute_vectors, attribute_catalog
+                )
+                for row, s, listing_image, attributes in zip(batch, scores, images, listing_attributes):
                     fingerprint = image_fingerprint(listing_image)
+                    row["visual_attributes"] = attributes
                     exact_indices = {
                         index for index, pin in enumerate(pins)
                         if pin.get("fingerprint") == fingerprint
