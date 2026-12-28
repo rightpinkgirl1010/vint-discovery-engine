@@ -76,11 +76,11 @@ def parse_cards(cards, platform, checked):
             continue
         if not any(path in parsed.path for path in config["paths"]):
             continue
-        title = re.sub(r"\\s+", " ", str(card.get("title") or "")).strip()
+        title = re.sub(r"\s+", " ", str(card.get("title") or "")).strip()
         if len(title) < 3 or title.lower() in {"shop on ebay", "sponsored"}:
             continue
         price_text = str(card.get("price") or "")
-        match = re.search(r"(?:US\\s*)?\\$\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)", price_text)
+        match = re.search(r"(?:US\s*)?\$\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)", price_text)
         price = match.group(1).replace(",", "") if match else None
         # Marketplace product photos commonly live on a separate CDN hostname.
         image = _absolute_url(card.get("image"), host)
@@ -141,7 +141,7 @@ def _extract_visible_cards(page, platform):
         const title = (a.getAttribute('aria-label') || a.getAttribute('title') ||
           (a.innerText || '').trim() || (img && img.getAttribute('alt')) || '').trim();
         const text = (node.innerText || a.innerText || '').trim();
-        const priceMatch = text.match(/(?:US\\s*)?\\$\\s*[0-9][0-9,]*(?:\\.[0-9]{1,2})?/);
+        const priceMatch = text.match(/(?:US\s*)?\$\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?/);
         out.push({href, title, price: priceMatch ? priceMatch[0] : '', image: imageFor(node)});
       }
       return out;
