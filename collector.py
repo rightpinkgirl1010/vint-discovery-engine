@@ -4,6 +4,7 @@ import xml.etree.ElementTree as ET
 import requests
 from PIL import Image, ImageOps
 import connectors
+from marketplaces import collect_marketplaces
 
 FEEDS = ["https://www.pinterest.com/rightpinkgirl10/outfits.rss"]
 QUERIES = [
@@ -184,7 +185,9 @@ except Exception as e:  # a typo in sources.json must not erase anything
     feed_status = [{"name": "sources.json", "status": "error", "count": len(feed_listings),
                     "message": str(e)[:200], "checked": NOW}]
 sources += feed_status
-listings = connectors.dedupe(ebay + feed_listings)
+marketplace_listings, marketplace_status = collect_marketplaces(previous, NOW)
+sources += marketplace_status
+listings = connectors.dedupe(ebay + feed_listings + marketplace_listings)
 
 with_photo = [x for x in listings if x.get("image")]
 if pins and with_photo:
