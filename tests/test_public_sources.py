@@ -1,0 +1,59 @@
+import unittest
+from unittest.mock import patch
+
+from location import public_sources
+
+
+class PublicSourceTests(unittest.TestCase):
+    def test_weather_is_explicitly_forecast_data(self):
+        with patch.object(public_sources, "_get", side_effect=[
+            {"properties": {"forecast": "https://api.weather.gov/gridpoints/LWX/50,50/forecast"}},
+            {"properties": {"periods": [{
+                "name": "Today", "temperature": 42, "temperatureUnit": "F",
+                "shortForecast": "Partly Sunny",
+                "probabilityOfPrecipitation": {"value": 10},
+            }]}}
+        ]):
+            result = public_sources.collect_weather()
+        self.assertEqual(result["status"], "ok")
+        self.assertIn("Forecast only", result["message"])
+        self.assertEqual(result["periods"][0]["temperature"], 42)
+
+    def test_loc_publication_date_is_not_a_sale_date(self):
+        item = {
+            "id": "https://www.loc.gov/item/123/",
+            "title": "Frederick County estate sale advertisement",
+            "date": "1924-04-12",
+            "description": ["Estate sale classified notice"],
+        }
+        with patch.object(public_sources, "_get", return_value={"results": [item]}):
+            rows, status = public_sources.collect_loc()
+        self.assertEqual(len(rows), 3)  # one result per three targeted search queries
+        self.assertEqual(rows[0]["publication_date"], "1924-04-12")
+        self.assertNotIn("event_date", rows[0])
+        self.assertEqual(rows[0]["event_type"], "archive_discovery")
+        self.assertIn("publication dates are not sale dates", rows[0]["description"].lower())
+
+    def test_parcel_summary_does_not_request_geometry_or_owner_fields(self):
+        calls = []
+        def fake_get(url, params=None):
+            calls.append((url, params or {}))
+            if url.endswith("MapServer"):
+                return {"layers": [{"id": 0, "name": "Parcels"}]}
+            if url.endswith("/0"):
+                return {"fields": [
+                    {"name": "OWNER_NAME"}, {"name": "TOTALVALUE"},
+                    {"name": "PARCEL_ID"}, {"name": "OBJECTID"},
+                ]}
+            return {"features": [{"attributes": {"TOTALVALUE": 250000}},
+                                 {"attributes": {"TOTALVALUE": 450000}}]}
+        with patch.object(public_sources, "_get", side_effect=fake_get):
+            result = public_sources._parcel_summary("https://example.test/MapServer", "Test")
+        query = calls[-1][1]
+        self.assertEqual(result["median_assessed_value"], 350000)
+        self.assertEqual(query["outFields"], "TOTALVALUE")
+        self.assertFalse(query["returnGeometry"])
+
+
+if __name__ == "__main__":
+    unittest.main()
