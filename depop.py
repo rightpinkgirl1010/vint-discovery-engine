@@ -138,14 +138,6 @@ def collect(config, previous, now):
     if config.get("test_mode", True) is not True:
         status.update(status="off", message="Depop test mode is not enabled")
         return old, status
-    try:
-        if not connectors.allowed("https://www.depop.com/search/"):
-            status.update(status="blocked", message="Depop robots.txt does not permit automated search; use direct search links.")
-            return old, status
-    except Exception as exc:
-        status.update(status="unavailable", message=f"Could not verify Depop robots.txt safely: {str(exc)[:140]}")
-        return old, status
-
     limits = config.get("limits") or {}
     requests_per_minute = int(limits.get("requests_per_minute", 6))
     requests_per_hour = int(limits.get("requests_per_hour", 180))
@@ -167,6 +159,15 @@ def collect(config, previous, now):
         return old, status
 
     queries = queries[:max_searches]
+
+    try:
+        if not connectors.allowed("https://www.depop.com/search/"):
+            status.update(status="blocked", message="Depop robots.txt does not permit automated search; use direct search links.")
+            return old, status
+    except Exception as exc:
+        status.update(status="unavailable", message=f"Could not verify Depop robots.txt safely: {str(exc)[:140]}")
+        return old, status
+
     state_path = pathlib.Path(config.get("rate_state_path", "data/depop_rate_state.json"))
     try:
         state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
