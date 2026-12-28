@@ -187,6 +187,8 @@ except Exception as e:  # a typo in sources.json must not erase anything
 sources += feed_status
 marketplace_listings, marketplace_status = collect_marketplaces(previous, NOW)
 sources += marketplace_status
+if any(x.get('status') == 'ok' for x in marketplace_status):
+    updated = NOW
 listings = connectors.dedupe(ebay + feed_listings + marketplace_listings)
 
 with_photo = [x for x in listings if x.get("image")]
