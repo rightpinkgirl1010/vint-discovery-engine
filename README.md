@@ -118,30 +118,17 @@ This section replaces the older notes above where they differ.
 - **Pin photos:** the `Pins` folder is read with any capitalisation.
 - **Tests:** `python -m unittest discover -s tests`
 
-## Optional resale marketplace collection
+## Free public-data integrations
 
-Marketplace results are merged into the existing `data/listings.json` and appear in the existing **Finds** tab under **From resale marketplaces**. This is periodic collection from GitHub Actions, not real-time streaming. The separate Flask app in `resale_live_app/` is not deployed as another website.
+The scheduled collector also refreshes `data/public_sources.json` without API keys or paid services:
 
-Collection is **off by default**. No paid provider is called unless its matching Actions variable is enabled.
+- **Frederick County GIS:** the map has an optional parcel-boundary overlay. The collector requests only numeric assessment fields and publishes aggregate value summaries; it does not publish parcel addresses, owner names, IDs or individual records.
+- **Maryland Open Data:** the collector discovers the public parcel/property layer and computes an aggregate local assessment summary when a supported value field is available. This is a separate cross-check, not an individual appraisal.
+- **Library of Congress:** searches Chronicling America for Frederick-area sale/classified newspaper references. These appear as archive discoveries with source links. A newspaper's publication date is never treated as the date of a sale.
+- **Common Crawl:** remains part of the existing historical archive collector alongside the Internet Archive. Only explicit dates on the archived page can create historical sale events; crawl timestamps are provenance only.
+- **National Weather Service:** publishes the current Frederick-area forecast as optional event-planning context. It is not historical weather and is not used to change property values or sale rankings.
 
-1. Open **Settings > Secrets and variables > Actions > Secrets**.
-2. Add `APIFY_TOKEN` as a repository secret. Never put it in a file, HTML, JavaScript, or chat.
-3. For Facebook only, add `SEARCHAPI_KEY` as a separate repository secret.
-4. Under **Settings > Secrets and variables > Actions > Variables**, add:
-   - `ENABLE_APIFY_COLLECTION` = `true` to enable Poshmark, Mercari, Depop and Vinted through Apify.
-   - `ENABLE_FACEBOOK_COLLECTION` = `true` to enable Facebook Marketplace through SearchAPI.io.
-   - `FACEBOOK_LOCATION` = `frederick` (optional; provider-specific location text).
-   - `RESALE_QUERY_LIMIT` = `10` (optional; maximum 1–10 searches per enabled provider per collection run; default 10).
-   - `RESALE_QUERIES` (optional; separate searches with `|`). If unset, the collector runs ten targeted searches covering FUBU/Phat Farm/Akademiks/Rocawear, Wu Wear, 90s/Y2K graphic tees and denim, Coach/Dooney/Brighton/Etienne Aigner bags, size 10 boots, size 11–12 shoes, and clothing bundles.
-5. Open **Actions > collect** and run the workflow manually. Check the **collect** step and the website's **Sources** tab.
+The map's **Public-data context** section displays parcel summaries, NWS forecast periods and Library of Congress results. The **Parcel boundaries** control requests up to 1,000 outlines for the current Frederick-area map extent directly from the county GIS service. If that service is unavailable, the existing sale map and Census property-context layer continue to work.
 
-**Cost warning:** Each Apify query starts an actor run. With the default ten queries, enabling Apify can start ten actor runs every scheduled collection (about every five hours). Facebook similarly makes one SearchAPI request per query. Check current provider pricing, actor compute/proxy charges, and account limits before enabling either variable. Keep the variables unset or set to `false` to leave collection disabled. The code never calls providers during tests.
+All integrations are best-effort and isolated. A provider outage must not stop the site from publishing. The app makes no paid API calls and requires no new secrets. Free public services still have usage limits and terms; automated access is limited to the documented public endpoints.
 
-The collector keeps the previous results for a marketplace when its provider errors or returns no usable listings. When a provider returns new usable listings, those replace that marketplace's prior collected set. Results are deduplicated and retain the original listing URL. Automated access can be blocked or restricted; the collector does not bypass logins, CAPTCHAs, robots rules, or platform access controls.
-
-
-### Independent neighborhood property context
-
-The map can shade Census block-group polygons even when no sale is currently listed. The free 2024 ACS/TIGERweb layer includes the most common owner-occupied home-value band, the most common housing construction period, and owner-occupied share. Select a metric and switch **Property context** on in the map toolbar. This is neighborhood-level housing-stock context, not an appraisal or a prediction of what a home contains.
-
-Dated, geocoded sale updates are counted separately by block group and selected date range. The observed-sale metric can show where listings have appeared over time, but does not alter ACS property-value estimates.

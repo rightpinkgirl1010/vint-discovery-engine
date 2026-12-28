@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["index.html", "map.html", "privacy.html", "collector.py", "historical_sales.py", "matching.py", "connectors.py", "sources.json", "research.py", "research_sources.json", "data/featured.json", "data/historical_sales.json", "data/local_sales.json", "data/local_directory.json", "data/listings.json", "data/research.json", "tests/**", "requirements.txt", "pins/**", "Pins/**", "resale_live_app/**", "location/**", "pinterest/**", ".github/workflows/collect.yml"]
+    paths: ["index.html", "map.html", "privacy.html", "collector.py", "historical_sales.py", "matching.py", "connectors.py", "sources.json", "research.py", "research_sources.json", "data/featured.json", "data/historical_sales.json", "data/local_sales.json", "data/local_directory.json", "data/listings.json", "data/research.json", "data/public_sources.json", "location/public_sources.py", "tests/**", "requirements.txt", "pins/**", "Pins/**", "resale_live_app/**", "location/**", "pinterest/**", ".github/workflows/collect.yml"]
 permissions:
   contents: write
   pages: write
@@ -42,6 +42,7 @@ jobs:
             data/historical_sales.json
             data/property_context.json
             data/research.json
+            data/public_sources.json
             .cache/geocode_cache.json
           key: listings-${{ github.run_id }}
           restore-keys: listings-
@@ -60,6 +61,7 @@ jobs:
             data/historical_sales.json
             data/property_context.json
             data/research.json
+            data/public_sources.json
             .cache/geocode_cache.json
           key: listings-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Assemble the website (only what visitors need)
