@@ -164,9 +164,17 @@ def rank_pin_matches(scores, pins, limit=5, threshold=0.0, listing=None, exact_i
             continue
         raw = max(0.0, min(1.0, float(score)))
         reused = index in reused_indices
+        pin = pins[index]
         if raw < threshold and not reused:
             continue
-        similarity = raw if listing is None else calibrated_similarity(raw, listing, pins[index], exact=reused)
+        if listing is not None and not reused:
+            left_type, right_type = item_type(listing), item_type(pin)
+            # Do not fill the reference strip with unrelated or unclassifiable items.
+            if left_type == "unknown" or right_type == "unknown" or left_type != right_type:
+                continue
+            if raw < 0.25:
+                continue
+        similarity = raw if listing is None else calibrated_similarity(raw, listing, pin, exact=reused)
         ranked.append((similarity, raw, index, reused))
     ranked.sort(key=lambda item: (-item[0], -item[1], item[2]))
     matches, seen = [], set()
