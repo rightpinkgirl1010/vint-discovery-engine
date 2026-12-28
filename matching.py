@@ -36,7 +36,7 @@ _TYPE_RULES = [
     ("outerwear", r"\b(coat|trench|pea coat|overcoat|jacket|bomber|windbreaker|parka|blazer|sport coat|puffer)\b"),
     ("knitwear", r"\b(cardigan|sweater|jumper|knitwear|grandpa sweater)\b"),
     ("hoodie", r"\b(hoodie|sweatshirt)\b"),
-    ("dress", r"\b(shirt dress|shirtdress|dress|gown)\b"),
+    ("dress", r"\b(shirt dress|shirtdress|gown)\b|\bdress\b(?!\s+shirt)"),
     ("shirt", r"\b(dress shirt|t shirt|tee|shirt|blouse|top)\b"),
     ("pants", r"\b(pants|trousers|jeans|slacks|leggings|shorts)\b"),
     ("skirt", r"\b(skirt)\b"),
@@ -98,8 +98,8 @@ _SILHOUETTE_PATTERNS = {
     "fitted": r"\b(fitted|slim fit|bodycon|tailored)\b",
     "boxy": r"\b(boxy|square cut)\b",
     "longline": r"\b(longline|long line|duster|ankle length|floor length)\b",
-    "a-line": r"\b(a line|a-line|princess cut)\b",
-    "wide leg": r"\b(wide leg|wide-leg|palazzo)\b",
+    "a-line": r"\b(a line|princess cut)\b",
+    "wide leg": r"\b(wide leg|palazzo)\b",
     "flare": r"\b(flared|flare|bell bottom|bootcut)\b",
     "mini": r"\b(mini)\b",
     "midi": r"\b(midi)\b",
@@ -130,10 +130,19 @@ def _extract(record, patterns):
     return {name for name, pattern in patterns.items() if re.search(pattern, text)}
 
 
+_NON_IDENTITY = set("""
+vintage retro y2k 90s 80s 70s new used rare authentic style fashion women woman
+mens men unisex black white brown tan beige red blue green pink purple yellow
+orange gray grey silver gold cream leather suede canvas denim cotton wool silk
+nylon polyester fabric metal plastic small medium large handbag purse bag shoe
+shoes boot boots coat jacket pants jeans dress shirt top skirt scarf sweater
+blazer hoodie sandal sneaker heel wallet crossbody shoulder tote
+""".split())
+
+
 def _tokens(record):
     text = _norm(_record_text(record))
-    ignored = set(("vintage retro y2k women woman mens men unisex fashion style clothing clothes apparel".split()))
-    return {token for token in re.findall(r"[a-z0-9]{3,}", text) if token not in ignored}
+    return {token for token in re.findall(r"[a-z0-9]{3,}", text) if token not in _NON_IDENTITY}
 
 
 def _field(record, names):
@@ -180,7 +189,8 @@ def _feature_state(listing, pin, patterns):
     left, right = _extract(listing, patterns), _extract(pin, patterns)
     if not left or not right:
         return "unknown"
-    return "match" if left & right else "conflict"
+    overlap = len(left & right) / len(left | right)
+    return "match" if overlap >= 0.5 else "conflict"
 
 
 def _evidence(listing, pin):
