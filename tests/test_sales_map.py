@@ -1,4 +1,4 @@
-import pathlib, sys, tempfile, unittest
+import json, pathlib, sys, tempfile, unittest
 from unittest import mock
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from location import sales
@@ -25,6 +25,19 @@ class SaleMapTests(unittest.TestCase):
             self.assertEqual(geocode.call_count, 1)
             sales.enrich_sale_events(rows, cache_path=path)
             self.assertEqual(geocode.call_count, 1)
+
+    @mock.patch.object(sales, "geocode_public_address")
+    def test_retries_previously_cached_no_match(self, geocode):
+        geocode.return_value = {"latitude": 39.4, "longitude": -77.4, "geoid": "240210001001"}
+        with tempfile.TemporaryDirectory() as folder:
+            path = pathlib.Path(folder) / "cache.json"
+            row = {"title": "Estate Sale", "address": "123 Main Street", "city": "Frederick", "state": "MD"}
+            key = "address_range:" + sales._cache_key(("123 Main Street", "Frederick", "MD", ""))
+            path.write_text('{"' + key + '": null}', encoding="utf-8")
+            result = sales.enrich_sale_events([row], cache_path=path)
+            self.assertEqual(result[0]["geocode_status"], "matched")
+            geocode.assert_called_once()
+            self.assertTrue(json.loads(path.read_text(encoding="utf-8"))[key])
 
     @mock.patch.object(sales, 'geocode_neighborhood')
     def test_uses_neighborhood_bullseye_when_street_address_is_withheld(self, geocode):
