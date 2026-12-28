@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["index.html", "map.html", "privacy.html", "collector.py", "estate_sales.py", "marketplaces.py", "matching.py", "connectors.py", "sources.json", "research.py", "research_sources.json", "data/featured.json", "data/historical_sales.json", "data/local_sales.json", "data/local_directory.json", "data/listings.json", "data/research.json", "tests/**", "requirements.txt", "pins/**", "Pins/**", "resale_live_app/**", "location/**", "pinterest/**", ".github/workflows/collect.yml"]
+    paths: ["index.html", "map.html", "privacy.html", "collector.py", "marketplaces.py", "matching.py", "connectors.py", "sources.json", "research.py", "research_sources.json", "data/featured.json", "data/historical_sales.json", "data/local_sales.json", "data/local_directory.json", "data/listings.json", "data/research.json", "tests/**", "requirements.txt", "pins/**", "Pins/**", "resale_live_app/**", "location/**", "pinterest/**", ".github/workflows/collect.yml"]
 permissions:
   contents: write
   pages: write
@@ -51,7 +51,6 @@ jobs:
           EBAY_ID: ${{ secrets.EBAY_ID }}
           EBAY_SECRET: ${{ secrets.EBAY_SECRET }}
           PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN }}
-          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
       - name: Keep these listings for the next run
         uses: actions/cache/save@v6
         with:
