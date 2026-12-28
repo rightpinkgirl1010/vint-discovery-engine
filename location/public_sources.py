@@ -153,10 +153,8 @@ def collect_loc():
                 if isinstance(full_text, list):
                     full_text = " ".join(str(x) for x in full_text)
                 text = " ".join([str(title)] + [str(x) for x in description] + [str(full_text)])
-                # The API query is a full-text newspaper-page search. Keep the
-                # match as a lead even when OCR is omitted from the result summary.
-                if not re.search(r"sale|auction|classified", text, re.I) and not query:
-                    continue
+                # The API query itself is a full-text newspaper-page search.
+                # Keep its result as a lead even when OCR is omitted from the summary.
                 date = item.get("date") or item.get("date_issued") or ""
                 excerpt = re.sub(r"\\s+", " ", str(full_text or " ".join(map(str, description)))).strip()
                 if excerpt:
