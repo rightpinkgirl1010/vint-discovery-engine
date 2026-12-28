@@ -1,0 +1,49 @@
+import datetime as dt
+import pathlib
+import sys
+import unittest
+from unittest import mock
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+import historical_sales
+
+
+class HistoricalSalesTests(unittest.TestCase):
+    def test_sale_dates_require_explicit_labeled_dates(self):
+        self.assertEqual(
+            historical_sales._event_dates("Estate Sale. Sale Dates: December 28, 2026 - December 29, 2026"),
+            ("2026-12-28", "2026-12-29"),
+        )
+
+    def test_archive_capture_date_is_not_used_as_sale_date(self):
+        row = historical_sales._extract(
+            "https://www.estatesales.net/MD/Frederick/123",
+            "<html><title>Estate Sale</title><body>Estate sale in Frederick. Captured 2024-01-01.</body></html>",
+            "Internet Archive Wayback Machine", "20240101",
+        )
+        self.assertIsNone(row)
+
+    def test_explicitly_dated_sale_is_labeled_historical(self):
+        row = historical_sales._extract(
+            "https://www.estatesales.net/MD/Frederick/123",
+            "<html><title>Estate Sale in Frederick</title><body>Sale Dates: December 28, 2026 - December 29, 2026. 123 Main Street.</body></html>",
+            "Internet Archive Wayback Machine", "20261201",
+        )
+        self.assertEqual(row["event_date"], "2026-12-28")
+        self.assertEqual(row["end_date"], "2026-12-29")
+        self.assertTrue(row["historical"])
+        self.assertEqual(row["archive_capture"], "20261201")
+        self.assertIn("web.archive.org", row["archive_url"])
+
+    @mock.patch.object(historical_sales.requests, "get")
+    def test_wayback_cdx_uses_original_url_column(self, get):
+        response = mock.Mock()
+        response.json.return_value = [["timestamp", "original"], ["20240101", "https://www.estatesales.net/MD/Frederick/123"]]
+        response.raise_for_status.return_value = None
+        get.return_value = response
+        rows = historical_sales._wayback_urls("https://www.estatesales.net/MD/Frederick")
+        self.assertEqual(rows, [("20240101", "https://www.estatesales.net/MD/Frederick/123")])
+
+
+if __name__ == "__main__":
+    unittest.main()
