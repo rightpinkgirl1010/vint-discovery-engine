@@ -345,7 +345,6 @@ else:
             search(q, page=0)
         for q in LOCAL:
             search(q, local=True, page=0)
-        previous_qualified = int(previous_shop_all.get("pinterest_matched_active", 0) or 0)
         extra_page = int(previous_shop_all.get("next_search_page", 1) or 1)
         if extra_page <= 9:
             for q in QUERIES:
