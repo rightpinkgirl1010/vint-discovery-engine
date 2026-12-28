@@ -7,6 +7,7 @@ aggregate area context, not individual household profiles or property appraisals
 import datetime as dt
 import json
 import math
+import os
 import pathlib
 import time
 
@@ -151,6 +152,16 @@ def collect_property_context(output_path="data/property_context.json", session=N
     """Fetch aggregate housing context; preserve the last good snapshot on source failure."""
     session = session or requests.Session()
     path = pathlib.Path(output_path)
+    census_key = os.environ.get("CENSUS_API_KEY", "").strip()
+    if not census_key:
+        try:
+            old = json.loads(path.read_text(encoding="utf-8"))
+            count = len(old.get("features", []))
+        except Exception:
+            old, count = {"features": []}, 0
+        return old, {"name": "Census property context", "status": "credentials_required", "count": count,
+                     "message": "The Census Bureau now requires an API key for ACS data requests. Add CENSUS_API_KEY as a GitHub Actions secret; the last good snapshot is preserved.",
+                     "checked": dt.datetime.now(dt.timezone.utc).isoformat()}
     try:
         features = _fetch_boundaries(session, timeout)
         groups = {}
@@ -180,6 +191,7 @@ def collect_property_context(output_path="data/property_context.json", session=N
                 "get": ",".join(variables),
                 "for": "block group:*",
                 "in": f"state:{state} county:{county} tract:*",
+                "key": census_key,
             }
             rows = _json_get(session, ACS_URL, params, timeout)
             if len(rows) < 2:
