@@ -27,11 +27,26 @@ class MatchingTests(unittest.TestCase):
             {"title": "Oxblood jacket"},
             {"title": "Vintage clothing lot", "description": "Includes the pictured jacket, skirt and blouse"},
             {"title": "Random House - vintage leather purse"},
+            {"title": "Vintage grab bag", "description": "Includes two purses, a leather belt, and a silk scarf."},
+            {"title": "Mystery clothing bundle", "description": "Contents: denim jacket, floral skirt, and wool sweater."},
+            {"title": "Bulk jewelry lot", "description": "Includes necklaces, bracelets, rings, and earrings."},
         ]
         for row in rejected:
             self.assertTrue(is_mystery_bundle(row), row)
         for row in accepted:
             self.assertFalse(is_mystery_bundle(row), row)
+
+    def test_grab_bags_and_bulk_lots_are_kept_when_contents_are_documented(self):
+        documented = [
+            {"title": "Vintage grab bag", "description": "Includes two purses, a leather belt, and a silk scarf."},
+            {"title": "Mystery clothing bundle", "description": "Contents: denim jacket, floral skirt, and wool sweater."},
+            {"title": "Bulk jewelry lot", "description": "Includes necklaces, bracelets, rings, and earrings."},
+        ]
+        for row in documented:
+            self.assertFalse(is_mystery_bundle(row), row)
+
+    def test_grab_bag_without_documented_contents_is_rejected(self):
+        self.assertTrue(is_mystery_bundle({"title": "Vintage grab bag", "description": "See photos for surprise items."}))
 
     def test_legacy_sort_threshold_and_limit_without_listing_context(self):
         matches = rank_pin_matches([0.81, 0.95, 0.90], PINS)
