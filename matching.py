@@ -168,7 +168,6 @@ _DOCUMENTED_ITEM_TERMS = re.compile(
     r"shirts?|tees?|blouses?|dresses?|skirts?|jeans|pants|trousers|"
     r"belts?|scarves?|hats?|jewell?ery|necklaces?|bracelets?|rings?|"
     r"earrings?|brooches?|"
-    r""
     r")\\b",
     re.I,
 )
