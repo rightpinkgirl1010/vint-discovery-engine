@@ -1,0 +1,115 @@
+{
+  "updated": "2026-12-28T23:00:00Z",
+  "shops": [
+    {
+      "id": "venus-half-shell",
+      "name": "Venus on the Half Shell",
+      "category": "Vintage clothing & accessories",
+      "address": "101 E Patrick St, Frederick, MD 21701, USA",
+      "rating": 4.4,
+      "reviews": 45,
+      "description": "Long-running downtown vintage shop with clothing, accessories, jewelry, clutches, handbags and boots.",
+      "url": "https://www.google.com/maps/search/?api=1&query=Venus+on+the+Half+Shell+Frederick+MD",
+      "kind": "vintage"
+    },
+    {
+      "id": "one-goods-vintage",
+      "name": "One Goods Vintage",
+      "category": "Vintage clothing & thrift",
+      "address": "112 E Patrick St, 2nd Floor, Frederick, MD 21701, USA",
+      "rating": 5,
+      "reviews": 121,
+      "description": "Curated vintage clothing shop in downtown Frederick. Hours can vary, so check its current updates before visiting.",
+      "url": "https://www.google.com/maps/search/?api=1&query=One+Goods+Vintage+Frederick+MD",
+      "kind": "vintage"
+    },
+    {
+      "id": "vintage-mc",
+      "name": "Vintage MC",
+      "category": "Vintage & mid-century",
+      "address": "24 E Patrick St, Frederick, MD 21701, USA",
+      "rating": 5,
+      "reviews": 8,
+      "description": "Vintage and mid-century boutique with home décor, furniture, collectibles and accessories.",
+      "url": "https://www.google.com/maps/search/?api=1&query=Vintage+MC+24+E+Patrick+St+Frederick+MD",
+      "kind": "vintage"
+    },
+    {
+      "id": "chartreuse-co",
+      "name": "Chartreuse & co",
+      "category": "Vintage clothing, antiques & home",
+      "address": "4005 Buckeystown Pike, Frederick, MD 21704, USA",
+      "rating": 3.9,
+      "reviews": 25,
+      "description": "Destination vintage market with furniture, décor, textiles, books and a smaller clothing/accessories selection.",
+      "url": "https://www.google.com/maps/search/?api=1&query=Chartreuse+and+co+Frederick+MD",
+      "kind": "vintage"
+    },
+    {
+      "id": "old-glory",
+      "name": "Old Glory Antique Marketplace",
+      "category": "Antiques, vintage clothing & collectibles",
+      "address": "5862 Urbana Pike, Frederick, MD 21704, USA",
+      "rating": 3,
+      "reviews": 3,
+      "description": "Multi-dealer antique marketplace with vintage clothing, handbags, records, glassware and collectibles.",
+      "url": "https://www.google.com/maps/search/?api=1&query=Old+Glory+Antique+Marketplace+Frederick+MD",
+      "kind": "antique"
+    },
+    {
+      "id": "cannon-hill",
+      "name": "Cannon Hill Place",
+      "category": "Antiques & vintage clothing",
+      "address": "111 S Carroll St, Frederick, MD 21701, USA",
+      "rating": 4.4,
+      "reviews": 110,
+      "description": "Downtown multi-vendor antique and vintage shop with décor, collectibles and a vintage clothing section.",
+      "url": "https://www.google.com/maps/search/?api=1&query=Cannon+Hill+Place+Frederick+MD",
+      "kind": "antique"
+    },
+    {
+      "id": "sweet-clover",
+      "name": "Sweet Clover",
+      "category": "Vintage home, clothing & gifts",
+      "address": "244 E Patrick St, Frederick, MD 21701, USA",
+      "rating": 4.6,
+      "reviews": 102,
+      "description": "Curated vintage-meets-modern shop with home goods, furniture, clothing and gifts.",
+      "url": "https://www.google.com/maps/search/?api=1&query=Sweet+Clover+Frederick+MD",
+      "kind": "vintage"
+    },
+    {
+      "id": "tiara-day",
+      "name": "Tiara Day",
+      "category": "Vintage-forward clothing & accessories",
+      "address": "141 N Market St, Frederick, MD 21701, USA",
+      "rating": 4.9,
+      "reviews": 52,
+      "description": "Vintage-forward boutique with clothing, accessories, jewelry and gift items.",
+      "url": "https://www.google.com/maps/search/?api=1&query=Tiara+Day+Frederick+MD",
+      "kind": "vintage"
+    },
+    {
+      "id": "emporium-antiques",
+      "name": "Emporium Antiques",
+      "category": "Antiques & consignment",
+      "address": "112 E Patrick St, Frederick, MD 21701, USA",
+      "rating": 3.7,
+      "reviews": 50,
+      "description": "Large multi-dealer antique center with a broad mix of vintage and collectible goods.",
+      "url": "https://www.google.com/maps/search/?api=1&query=Emporium+Antiques+Frederick+MD",
+      "kind": "antique"
+    },
+    {
+      "id": "gathered-goods",
+      "name": "Gathered Goods",
+      "category": "Antiques & collectibles",
+      "address": "1105A E Patrick St, Frederick, MD 21701, USA",
+      "rating": 4.5,
+      "reviews": 60,
+      "description": "Locally owned antique and vintage shop with furniture, home décor and smaller collectibles.",
+      "url": "https://www.google.com/maps/search/?api=1&query=Gathered+Goods+Frederick+MD",
+      "kind": "antique"
+    }
+  ]
+}
