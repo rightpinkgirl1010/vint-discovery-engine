@@ -146,6 +146,8 @@ def collect_feeds(feeds, previous, now):
                     raise ValueError("feed is larger than 5 MB")
                 new = parse(r.content, name, feed.get("include", []), now, feed.get("kind", ""))
                 state, message = "ok", f"{len(new)} items in the feed"
+            except PermissionError as e:
+                state, message = "blocked", str(e)[:200]
             except Exception as e:  # one bad feed must not stop the others
                 state, message = "error", str(e)[:200]
         merged = dedupe(new + old)[:KEEP_PER_FEED]
