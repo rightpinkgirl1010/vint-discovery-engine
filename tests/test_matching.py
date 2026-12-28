@@ -18,9 +18,19 @@ class MatchingTests(unittest.TestCase):
         matches = rank_pin_matches([0.81, 0.95, 0.90], PINS)
         self.assertEqual([m["board"] for m in matches],
                          ["Twinkle Toes", "On-Top", "bags-baby"])
-        self.assertEqual(len(rank_pin_matches([0.74, 0.739, 0.9], PINS)), 2)
+        self.assertEqual(len(rank_pin_matches([0.74, 0.739, 0.9], PINS)), 3)
         self.assertEqual(len(rank_pin_matches([.99, .98, .97], PINS, limit=2)), 2)
-        self.assertEqual(rank_pin_matches([.5, .4, .3], PINS), [])
+        self.assertEqual(len(rank_pin_matches([.5, .4, .3], PINS)), 3)
+
+    def test_low_visual_scores_are_retained_but_stay_low(self):
+        listing = {"title": "Unbranded vintage item"}
+        matches = rank_pin_matches([0.08, 0.04, 0.02], PINS, listing=listing)
+        self.assertEqual(len(matches), 3)
+        self.assertLess(matches[-1]["sim"], 0.10)
+
+    def test_pinterest_section_names_help_identify_item_type(self):
+        self.assertEqual(item_type({"title": "Leather shoulder bag", "section": "Bags Baby"}), "handbag")
+        self.assertEqual(item_type({"title": "Vintage denim", "section": "Bottom Bitches"}), "pants")
 
     def test_specific_item_types_are_detected(self):
         self.assertEqual(item_type({"title": "Vintage brown leather shoulder bag"}), "handbag")
