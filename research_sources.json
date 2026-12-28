@@ -1,0 +1,22 @@
+{
+  "feeds": [
+    {
+      "name": "AuctionDaily",
+      "url": "https://auctiondaily.com/feed/news",
+      "category": "Auction news",
+      "enabled": true
+    },
+    {
+      "name": "Crazy4Me",
+      "url": "https://www.crazy4me.com/feed/",
+      "category": "Vintage inspiration",
+      "enabled": true
+    },
+    {
+      "name": "WorthPoint",
+      "url": "https://www.worthpoint.com/feed",
+      "category": "Collectibles research",
+      "enabled": true
+    }
+  ]
+}
