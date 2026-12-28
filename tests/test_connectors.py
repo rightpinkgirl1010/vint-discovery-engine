@@ -24,11 +24,12 @@ class Feeds(unittest.TestCase):
         feed = b"""<rss version="2.0"><channel><item><title>Estate Sale</title>
         <link>https://example.test/sale</link><address>123 Main Street</address>
         <city>Frederick</city><state>MD</state><zip>21701</zip>
-        <event_date>2027-01-03</event_date></item></channel></rss>"""
+        <event_date>2027-01-03</event_date><address_release_at>2027-01-02T09:00:00-05:00</address_release_at></item></channel></rss>"""
         [sale] = connectors.parse(feed, "Local calendar", kind="sale")
         self.assertEqual(sale["event_type"], "public_sale")
         self.assertEqual(sale["address"], "123 Main Street")
         self.assertEqual(sale["event_date"], "2027-01-03")
+        self.assertEqual(sale["location_release_at"], "2027-01-02T09:00:00-05:00")
 
     def test_keyword_filter(self):
         self.assertEqual(connectors.parse(ATOM, "B", ["purse"]), [])
