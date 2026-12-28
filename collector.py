@@ -311,142 +311,162 @@ def search(q=None, img=None, local=False, page=0):
         search(q, local=local, page=page + 1)
 
 
-previous_updated, previous = read_previous()
-pins = load_pins()
-print(len(pins), "pins loaded")
-if HEAD:
-    for q in QUERIES:
-        search(q)
-    for q in LOCAL:
-        search(q, local=True)
-    # Use a board-balanced subset for eBay reverse-image search. The CLIP
-    # comparison below still compares each listing against the full reference set.
-    for pin in select_visual_search_pins(pins, limit=80):
-        search(img=pin["img"])
-    print(succeeded, "searches succeeded,", failed, "failed")
-    if not succeeded:
-        problem = "No eBay search succeeded. See the errors above."
+STAGE = os.environ.get("COLLECT_STAGE", "all").strip().lower()
+if STAGE == "research":
+    try:
+        checkpoint = json.loads(OUT.read_text(encoding="utf-8-sig"))
+    except Exception as exc:
+        raise SystemExit(f"Research stage needs the marketplace checkpoint: {exc}")
+    previous_updated = checkpoint.get("updated")
+    previous = [x for x in checkpoint.get("listings", []) if x.get("id") and x.get("url") and x.get("title")]
+    keep = previous
+    updated = previous_updated or NOW
+    sources = checkpoint.get("sources", [])
+    broken = [x.get("name", "unknown source") for x in sources if x.get("status") == "error"]
+else:
+    previous_updated, previous = read_previous()
+    pins = load_pins()
+    print(len(pins), "pins loaded")
+    if HEAD:
+        for q in QUERIES:
+            search(q)
+        for q in LOCAL:
+            search(q, local=True)
+        # Use a board-balanced subset for eBay reverse-image search. The CLIP
+        # comparison below still compares each listing against the full reference set.
+        for pin in select_visual_search_pins(pins, limit=80):
+            search(img=pin["img"])
+        print(succeeded, "searches succeeded,", failed, "failed")
+        if not succeeded:
+            problem = "No eBay search succeeded. See the errors above."
+    
+    # eBay: fresh results if the search worked, otherwise keep the last ones for up to 24 hours
+    updated = NOW if succeeded else previous_updated
+    ebay = list(found.values()) if succeeded else [
+        x for x in previous if x["id"].startswith("v1|") and recent(x.get("checked") or previous_updated)]
+    state = "ok" if succeeded and not failed else "partial" if succeeded else "error" if problem else "off"
+    message = problem or (f"{failed} of {succeeded + failed} searches failed" if failed else
+                          "Searched" if succeeded else "No API keys set; use the eBay search links")
+    sources = [{"name": "eBay", "status": state, "count": len(ebay), "message": message, "checked": NOW}]
+    if problem:
+        print("::error::" + problem)
+    
+    try:
+        feeds = connectors.load_config()
+        feed_listings, feed_status = connectors.collect_feeds(feeds, previous, NOW)
+    except Exception as e:  # a typo in sources.json must not erase anything
+        print("::error::sources.json could not be used:", e)
+        feed_listings = [x for x in previous if x["id"].startswith("f|")]
+        feed_status = [{"name": "sources.json", "status": "error", "count": len(feed_listings),
+                        "message": str(e)[:200], "checked": NOW}]
+    sources += feed_status
+    
+    # Depop: enabled public-site collection, with last-good snapshot preservation.
+    try:
+        import depop
+        raw_sources = json.loads(pathlib.Path("sources.json").read_text(encoding="utf-8-sig"))
+        depop_config = raw_sources.get("depop", {}) if isinstance(raw_sources, dict) else {}
+        depop_listings, depop_status = depop.collect(depop_config, previous, NOW)
+    except Exception as exc:
+        print("::warning::Depop collection failed:", str(exc)[:200])
+        depop_listings = [row for row in previous if row.get("source") == "Depop"]
+        depop_status = {
+            "name": "Depop", "status": "error", "count": len(depop_listings),
+            "message": str(exc)[:200], "checked": NOW,
+        }
+    sources.append(depop_status)
+    
+    # Paid collection providers (Scavio, Apify, SearchAPI and paid marketplace scrapers) are intentionally disabled.
+    featured_listings, featured_status = load_featured()
+    sources.append(featured_status)
+    if featured_listings:
+        updated = NOW
+    listings = connectors.dedupe(ebay + feed_listings + depop_listings + featured_listings)
+    
+    with_photo = [x for x in listings if x.get("image")]
+    if pins and with_photo:
+        try:
+            from sentence_transformers import SentenceTransformer
+            model = SentenceTransformer("clip-ViT-B-32")
+            pin_vectors = model.encode([p["img"] for p in pins], normalize_embeddings=True)
+            # Reuse earlier scores while the listing photo and the pin set are unchanged
+            pin_key = hashlib.sha1(("product-identity-v5|" + "|".join(
+                p["src"] + ":" + p.get("fingerprint", "") for p in pins
+            )).encode()).hexdigest()[:8]
+            old = {x["id"]: x for x in previous if x.get("pinKey") == pin_key}
+            todo = []
+            for row in with_photo:
+                was = old.get(row["id"])
+                if was and was.get("image") == row["image"]:
+                    row.update({k: was[k] for k in ("sim", "pinMatches", "pin", "pinUrl", "pinKey") if k in was})
+                else:
+                    todo.append(row)
+            with_photo = todo[:MATCH_LIMIT]
+            for start in range(0, len(with_photo), 64):  # small batches keep memory low
+                batch_rows = with_photo[start:start + 64]
+                batch, images = [], []
+                # Fetch public shop photos concurrently with a small fixed worker pool.
+                # This avoids hundreds of sequential network timeouts while keeping load bounded.
+                with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+                    pending = {pool.submit(photo, row["image"]): row for row in batch_rows}
+                    for future in concurrent.futures.as_completed(pending):
+                        row = pending[future]
+                        try:
+                            images.append(future.result())
+                            batch.append(row)
+                        except Exception as e:
+                            print("Photo skipped:", row.get("id", ""), str(e)[:160], flush=True)
+                        print(
+                            f"Photo download progress: {min(start + len(batch) + sum(1 for f in pending if f.done() and f.exception() is not None), len(with_photo))}/"
+                            f"{len(with_photo)} attempted",
+                            flush=True,
+                        )
+                if not images:
+                    continue
+                scores = model.encode(images, normalize_embeddings=True) @ pin_vectors.T
+                for row, s, listing_image in zip(batch, scores, images):
+                    fingerprint = image_fingerprint(listing_image)
+                    exact_indices = {
+                        index for index, pin in enumerate(pins)
+                        if pin.get("fingerprint") == fingerprint
+                    }
+                    matches = rank_pin_matches(
+                        s, pins, limit=5, threshold=0.0,
+                        listing=row, exact_indices=exact_indices,
+                    )
+                    row["sim"] = max((match["sim"] for match in matches), default=0.0)
+                    row["visual_similarity"] = row["sim"]
+                    row["pinMatches"] = matches
+                    row["pinKey"] = pin_key
+                    row.pop("pin", None)
+                    row.pop("pinUrl", None)
+                    if matches:
+                        row["pin"], row["pinUrl"] = matches[0]["src"], matches[0]["url"]
+                print(
+                    f"Visual matching progress: {min(start + len(batch), len(with_photo))}/"
+                    f"{len(with_photo)} listing photos processed",
+                    flush=True,
+                )
+        except Exception as e:
+            print("::warning::Photo comparison failed; publishing listings without new match scores:", e)
+    
+    keep = sorted(listings, key=lambda x: x.get("sim", 0), reverse=True)
+    broken = [x["name"] for x in sources if x["status"] == "error"]
+    # Publish a durable marketplace checkpoint before slower historical/public research.
+    write(keep, updated, sources, sales=[])
+    print(f"MARKETPLACE CHECKPOINT READY: {len(keep)} listings; research can continue.", flush=True)
+    if STAGE == "marketplace":
+        raise SystemExit(0)
 
-# eBay: fresh results if the search worked, otherwise keep the last ones for up to 24 hours
-updated = NOW if succeeded else previous_updated
-ebay = list(found.values()) if succeeded else [
-    x for x in previous if x["id"].startswith("v1|") and recent(x.get("checked") or previous_updated)]
-state = "ok" if succeeded and not failed else "partial" if succeeded else "error" if problem else "off"
-message = problem or (f"{failed} of {succeeded + failed} searches failed" if failed else
-                      "Searched" if succeeded else "No API keys set; use the eBay search links")
-sources = [{"name": "eBay", "status": state, "count": len(ebay), "message": message, "checked": NOW}]
-if problem:
-    print("::error::" + problem)
-
-try:
-    feeds = connectors.load_config()
-    feed_listings, feed_status = connectors.collect_feeds(feeds, previous, NOW)
-except Exception as e:  # a typo in sources.json must not erase anything
-    print("::error::sources.json could not be used:", e)
-    feed_listings = [x for x in previous if x["id"].startswith("f|")]
-    feed_status = [{"name": "sources.json", "status": "error", "count": len(feed_listings),
-                    "message": str(e)[:200], "checked": NOW}]
-sources += feed_status
-
-# Depop: enabled public-site collection, with last-good snapshot preservation.
-try:
-    import depop
-    raw_sources = json.loads(pathlib.Path("sources.json").read_text(encoding="utf-8-sig"))
-    depop_config = raw_sources.get("depop", {}) if isinstance(raw_sources, dict) else {}
-    depop_listings, depop_status = depop.collect(depop_config, previous, NOW)
-except Exception as exc:
-    print("::warning::Depop collection failed:", str(exc)[:200])
-    depop_listings = [row for row in previous if row.get("source") == "Depop"]
-    depop_status = {
-        "name": "Depop", "status": "error", "count": len(depop_listings),
-        "message": str(exc)[:200], "checked": NOW,
-    }
-sources.append(depop_status)
-
-# Paid collection providers (Scavio, Apify, SearchAPI and paid marketplace scrapers) are intentionally disabled.
-featured_listings, featured_status = load_featured()
-sources.append(featured_status)
-# Research articles are stored separately and never enter the product listing count.
+# Research articles are independent of marketplace discovery and run after the first deploy.
 try:
     import research
     research_articles, research_status = research.collect()
-    print(len(research_articles), "research articles collected separately")
+    print(len(research_articles), "research articles collected separately", flush=True)
 except Exception as e:
-    print("::warning::Research feed collection failed:", str(e)[:200])
+    print("::warning::Research feed collection failed:", str(e)[:200], flush=True)
     research_articles, research_status = [], []
-if featured_listings:
-    updated = NOW
-listings = connectors.dedupe(ebay + feed_listings + depop_listings + featured_listings)
 
-with_photo = [x for x in listings if x.get("image")]
-if pins and with_photo:
-    try:
-        from sentence_transformers import SentenceTransformer
-        model = SentenceTransformer("clip-ViT-B-32")
-        pin_vectors = model.encode([p["img"] for p in pins], normalize_embeddings=True)
-        # Reuse earlier scores while the listing photo and the pin set are unchanged
-        pin_key = hashlib.sha1(("product-identity-v5|" + "|".join(
-            p["src"] + ":" + p.get("fingerprint", "") for p in pins
-        )).encode()).hexdigest()[:8]
-        old = {x["id"]: x for x in previous if x.get("pinKey") == pin_key}
-        todo = []
-        for row in with_photo:
-            was = old.get(row["id"])
-            if was and was.get("image") == row["image"]:
-                row.update({k: was[k] for k in ("sim", "pinMatches", "pin", "pinUrl", "pinKey") if k in was})
-            else:
-                todo.append(row)
-        with_photo = todo[:MATCH_LIMIT]
-        for start in range(0, len(with_photo), 64):  # small batches keep memory low
-            batch_rows = with_photo[start:start + 64]
-            batch, images = [], []
-            # Fetch public shop photos concurrently with a small fixed worker pool.
-            # This avoids hundreds of sequential network timeouts while keeping load bounded.
-            with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
-                pending = {pool.submit(photo, row["image"]): row for row in batch_rows}
-                for future in concurrent.futures.as_completed(pending):
-                    row = pending[future]
-                    try:
-                        images.append(future.result())
-                        batch.append(row)
-                    except Exception as e:
-                        print("Photo skipped:", row.get("id", ""), str(e)[:160], flush=True)
-                    print(
-                        f"Photo download progress: {min(start + len(batch) + sum(1 for f in pending if f.done() and f.exception() is not None), len(with_photo))}/"
-                        f"{len(with_photo)} attempted",
-                        flush=True,
-                    )
-            if not images:
-                continue
-            scores = model.encode(images, normalize_embeddings=True) @ pin_vectors.T
-            for row, s, listing_image in zip(batch, scores, images):
-                fingerprint = image_fingerprint(listing_image)
-                exact_indices = {
-                    index for index, pin in enumerate(pins)
-                    if pin.get("fingerprint") == fingerprint
-                }
-                matches = rank_pin_matches(
-                    s, pins, limit=5, threshold=0.0,
-                    listing=row, exact_indices=exact_indices,
-                )
-                row["sim"] = max((match["sim"] for match in matches), default=0.0)
-                row["visual_similarity"] = row["sim"]
-                row["pinMatches"] = matches
-                row["pinKey"] = pin_key
-                row.pop("pin", None)
-                row.pop("pinUrl", None)
-                if matches:
-                    row["pin"], row["pinUrl"] = matches[0]["src"], matches[0]["url"]
-            print(
-                f"Visual matching progress: {min(start + len(batch), len(with_photo))}/"
-                f"{len(with_photo)} listing photos processed",
-                flush=True,
-            )
-    except Exception as e:
-        print("::warning::Photo comparison failed; publishing listings without new match scores:", e)
-
-keep = sorted(listings, key=lambda x: x.get("sim", 0), reverse=True)
-broken = [x["name"] for x in sources if x["status"] == "error"]
 sale_candidates = [x for x in keep if x.get("event_type") or x.get("sale_date") or x.get("event_date")]
 historical_events, archive_status = collect_historical_sales(NOW)
 sources.extend(archive_status)
