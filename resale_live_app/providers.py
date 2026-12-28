@@ -2,7 +2,6 @@
 import os
 from urllib.parse import urlparse
 
-import requests
 
 FOUR = ("Poshmark", "Mercari", "Depop", "Vinted")
 
@@ -101,116 +100,18 @@ def normalize_apify_record(record):
 
 
 def apify_search(query):
-    token = os.getenv("APIFY_TOKEN", "").strip()
-    if not token:
-        return [], [
-            {"platform": p, "status": "not_configured", "message": "Set APIFY_TOKEN"}
-            for p in FOUR
-        ]
-
-    try:
-        from apify_client import ApifyClient
-
-        client = ApifyClient(token)
-        run = client.actor("brilliant_gum/reseller-market-scraper").call(
-            run_input={
-                "searchQuery": query,
-                "platforms": [p.lower() for p in FOUR],
-                "mode": "active",
-                "condition": "all",
-                "vintedCountry": "us",
-                "maxResultsPerPlatform": 30,
-                "proxyCountry": "US",
-            },
-            timeout_secs=300,
-        )
-        dataset_id = (run or {}).get("defaultDatasetId")
-        if not dataset_id:
-            raise ValueError("The Apify actor completed without a default dataset.")
-
-        raw_records = list(client.dataset(dataset_id).iterate_items())
-        records = []
-        for record in raw_records:
-            normalized = normalize_apify_record(record)
-            if normalized:
-                records.append(normalized)
-
-        counts = {
-            p: sum(r["platform"] == p for r in records)
-            for p in FOUR
-        }
-        statuses = [
-            {
-                "platform": p,
-                "status": "ok" if counts[p] else "empty_or_blocked",
-                "count": counts[p],
-                "message": "" if counts[p] else "No listing data returned; the source may block automated access.",
-            }
-            for p in FOUR
-        ]
-        return records, statuses
-    except Exception as exc:
-        message = str(exc).strip()[:220] or exc.__class__.__name__
-        return [], [
-            {"platform": p, "status": "error", "message": message}
-            for p in FOUR
-        ]
+    """Paid scraping is disabled by project policy; use the manual marketplace links."""
+    return [], [
+        {"platform": platform, "status": "disabled_by_zero_cost_policy",
+         "message": "Automated scraping is disabled. Open the marketplace search link instead."}
+        for platform in FOUR
+    ]
 
 
 def facebook_search(query):
-    key = os.getenv("SEARCHAPI_KEY", "").strip()
-    if not key:
-        return [], {
-            "platform": "Facebook",
-            "status": "not_configured",
-            "message": "Set SEARCHAPI_KEY",
-        }
-
-    try:
-        response = requests.get(
-            "https://www.searchapi.io/api/v1/search",
-            params={
-                "engine": "facebook_marketplace",
-                "q": query,
-                "location": os.getenv("FACEBOOK_LOCATION") or "frederick",
-            },
-            headers={"Authorization": "Bearer " + key},
-            timeout=30,
-        )
-        response.raise_for_status()
-        data = response.json()
-        if data.get("error"):
-            raise ValueError(str(data["error"]))
-
-        records = []
-        items = data.get("organic_results")
-        if not isinstance(items, list):
-            items = data.get("listings", data.get("items", []))
-        for item in items if isinstance(items, list) else []:
-            if not isinstance(item, dict):
-                continue
-            title = _text(item, "title", "name")
-            url = _url(item, "link", "url", "listing_url")
-            if not title or not url:
-                continue
-            records.append({
-                "platform": "Facebook",
-                "title": title,
-                "price": _text(item, "price", "price_value", "amount"),
-                "currency": _text(item, "currency", "currency_code"),
-                "image": _image(item),
-                "url": url,
-                "description": _text(item, "description", "details"),
-            })
-        return records, {
-            "platform": "Facebook",
-            "status": "ok" if records else "empty_or_blocked",
-            "count": len(records),
-            "message": "" if records else "No listing data returned.",
-        }
-    except (requests.RequestException, ValueError) as exc:
-        return [], {
-            "platform": "Facebook",
-            "status": "error",
-            "message": str(exc).strip()[:220],
-        }
+    """Paid search API is disabled by project policy; use Facebook's public search page."""
+    return [], {
+        "platform": "Facebook",
+        "status": "disabled_by_zero_cost_policy",
+        "message": "Automated SearchAPI.io calls are disabled. Open Facebook Marketplace manually.",
+    }
