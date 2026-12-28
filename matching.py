@@ -136,7 +136,8 @@ def _extract_terms(record, field_names, aliases):
     visual_value = visual.get(visual_key, "") if isinstance(visual, dict) else ""
     if isinstance(visual_value, (list, tuple, set)):
         visual_value = " ".join(str(value) for value in visual_value)
-    text = explicit + " " + descriptive + " " + str(visual_value or "")
+    # When the image model has a confident visual read, trust that over seller wording.
+    text = str(visual_value) if visual_value else explicit + " " + descriptive
     normalized = _norm(text)
     found = set()
     for canonical, variants in aliases.items():
@@ -184,11 +185,29 @@ def _identity_evidence(listing, pin):
                 (_norm(left.get("model")) and _norm(left.get("model")) == _norm(right.get("model"))))
 
 
+def _visual_category(record):
+    if not isinstance(record, dict):
+        return None
+    visual = record.get("visual_attributes") or {}
+    category = record.get("visual_category") or (
+        visual.get("category") if isinstance(visual, dict) else None
+    )
+    if isinstance(category, (list, tuple)):
+        category = category[0] if category else None
+    return category if category in {kind for kind, _ in _TYPE_RULES} else None
+
+
 def _evidence(listing, pin, raw):
     lt, pt = item_type(listing), item_type(pin)
+    lv, pv = _visual_category(listing), _visual_category(pin)
     left, right = _sets(listing), _sets(pin)
-    dimensions = {"category": "match" if lt != "unknown" and lt == pt else
-                  "conflict" if lt != "unknown" and pt != "unknown" else "unknown"}
+    category_conflict = bool((lv and lt != "unknown" and lv != lt) or
+                             (pv and pt != "unknown" and pv != pt) or
+                             (lv and pv and lv != pv))
+    category_match = lt != "unknown" and pt != "unknown" and lt == pt and not category_conflict
+    dimensions = {"category": "match" if category_match else
+                  "conflict" if category_conflict or (lt != "unknown" and pt != "unknown" and lt != pt)
+                  else "unknown"}
     overlaps = {}
     for name in ("color", "material", "silhouette", "pattern", "style"):
         value = _overlap(left[name], right[name])
@@ -214,7 +233,7 @@ def _evidence(listing, pin, raw):
     score = sum(weights[key] * values[key] for key in weights)
     if identity and not (lb and rb and lb != rb):
         score = min(1.0, score + .02)
-    if lt == "unknown" or pt == "unknown" or lt != pt:
+    if not category_match:
         score = 0.0
     return round(score, 3), dimensions, overlaps, identity, clip_fit
 
