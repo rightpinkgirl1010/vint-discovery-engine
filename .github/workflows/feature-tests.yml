@@ -1,7 +1,7 @@
 name: feature-tests
 on:
   push:
-    branches: ["feature/attic-radar-discovery-expansion"]
+    branches: ["feature/attic-radar-discovery-expansion-v2"]
     paths:
       - "collector.py"
       - "connectors.py"
