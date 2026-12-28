@@ -104,8 +104,8 @@ jobs:
         uses: actions/deploy-pages@v5
         with:
           artifact_name: completed-pages
-      - name: Commit listings (off unless the COMMIT_LISTINGS variable is "true")
-        if: steps.collect.outcome == 'success' && vars.COMMIT_LISTINGS == 'true'
+      - name: Persist collected listings for future deployments
+        if: steps.collect.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
