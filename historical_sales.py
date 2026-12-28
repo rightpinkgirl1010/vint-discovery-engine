@@ -34,8 +34,8 @@ SEEDS = (
     "https://www.yardsalesearch.com/yard-sales-md-frederick.html",
 )
 HEADERS = {"User-Agent": "AtticRadar/1.0 (public archive research; contact via project repository)"}
-MAX_PAGES = 1
-TIMEOUT = 5
+MAX_PAGES = 2
+TIMEOUT = 12
 
 
 class PageText(HTMLParser):
