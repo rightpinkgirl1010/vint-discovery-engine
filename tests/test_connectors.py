@@ -43,7 +43,10 @@ class Feeds(unittest.TestCase):
         old = connectors.parse(RSS, "A")
         with mock.patch.object(connectors.requests, "get", side_effect=OSError("down")):
             kept, status = connectors.collect_feeds([{"name": "A", "url": "https://example.test/f"}], old, "now")
-        self.assertEqual((kept, status[0]["status"]), (old, "error"))
+        self.assertEqual([x["id"] for x in kept], [x["id"] for x in old])
+        self.assertFalse(kept[0]["active"])
+        self.assertEqual(kept[0]["availability_status"], "unverified")
+        self.assertEqual(status[0]["status"], "error")
 
     def test_robots_refusal(self):
         reply = mock.Mock(status_code=200, text="User-agent: *\nDisallow: /")
