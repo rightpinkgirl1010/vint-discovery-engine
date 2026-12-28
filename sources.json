@@ -14,6 +14,36 @@
       "name": "Shop Vintage Collection",
       "url": "https://shopvintagecollection.com/collections/all.atom",
       "enabled": true
+    },
+    {
+      "name": "Pretty iLL Vintage",
+      "url": "https://prettyillvintage.com/collections/all.atom",
+      "enabled": true
+    },
+    {
+      "name": "Saturn Return Alternative Vintage",
+      "url": "https://www.shopsaturnreturn.com/collections/all.atom",
+      "enabled": true
+    },
+    {
+      "name": "Total Recall Vintage",
+      "url": "https://totalrecallvintage.com/collections/all.atom",
+      "enabled": true
+    },
+    {
+      "name": "West of Vintage",
+      "url": "https://westofvintage.com/collections/all.atom",
+      "enabled": true
+    },
+    {
+      "name": "Inherit Vintage",
+      "url": "https://www.inheritvintage.com/collections/all.atom",
+      "enabled": true
+    },
+    {
+      "name": "Black Shag Vintage",
+      "url": "https://blackshagvintage.com/collections/all.atom",
+      "enabled": true
     }
   ],
   "depop": {
