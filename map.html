@@ -88,32 +88,34 @@ function render(){
  $('mapStatus').textContent=selected.length+' mapped event(s) · '+counts.upcoming+' upcoming · '+counts.ongoing+' ongoing · '+counts.past+' completed · '+inDate.length+' dated event(s) in selected range. Pins require a verified address or named neighborhood.';
 }
 function setToday(){const n=today();$('dateFrom').value=iso(n);$('dateTo').value=iso(addDays(n,30));render();}
-function setFiveYears(){const n=today();$('dateFrom').value=iso(addYears(n,-5));$('dateTo').value=iso(addDays(n,30));
-fetch('./data/public_sources.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(data=>{
- const card=(heading,body,link='')=>'<article class="source"><strong>'+esc(heading)+'</strong><p>'+esc(body)+'</p>'+(link?'<a href="'+esc(link)+'" target="_blank" rel="noopener">Open source ↗</a>':'')+'</article>';
- const parcel=(data.parcel_summaries||[]).map(p=>card(p.name,(p.count||0)+' assessment records summarized. '+(p.median_assessed_value!=null?'Median reported value: render();}
-$('radius').addEventListener('change',render);$('kind').addEventListener('change',render);$('heatToggle').addEventListener('click',()=>{heatEnabled=!heatEnabled;$('heatToggle').setAttribute('aria-pressed',String(heatEnabled));$('heatToggle').textContent='Property context: '+(heatEnabled?'On':'Off');render();});$('contextMetric').addEventListener('change',render);
+function setFiveYears(){const n=today();$('dateFrom').value=iso(addYears(n,-5));$('dateTo').value=iso(addDays(n,30));render();}
+$('radius').addEventListener('change',render);$('kind').addEventListener('change',render);
+$('heatToggle').addEventListener('click',()=>{heatEnabled=!heatEnabled;$('heatToggle').setAttribute('aria-pressed',String(heatEnabled));$('heatToggle').textContent='Property context: '+(heatEnabled?'On':'Off');render();});
+$('contextMetric').addEventListener('change',render);
 $('parcelToggle').addEventListener('click',async()=>{
- parcelEnabled=!parcelEnabled;
- $('parcelToggle').setAttribute('aria-pressed',String(parcelEnabled));
- $('parcelToggle').textContent='Parcel boundaries: '+(parcelEnabled?'On':'Off');
+ parcelEnabled=!parcelEnabled;$('parcelToggle').setAttribute('aria-pressed',String(parcelEnabled));$('parcelToggle').textContent='Parcel boundaries: '+(parcelEnabled?'On':'Off');
  if(!parcelEnabled){if(parcelLayer){map.removeLayer(parcelLayer);parcelLayer=null;}return;}
  $('mapStatus').textContent='Loading Frederick County parcel outlines…';
  try{
   const bbox=[-77.95,39.05,-76.85,39.8].join(',');
   const endpoint='https://fcgis.frederickcountymd.gov/server/rest/services/Basemap/Parcels/MapServer/0/query?where=1%3D1&geometry='+encodeURIComponent(bbox)+'&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=OBJECTID&returnGeometry=true&outSR=4326&resultRecordCount=1000&f=geojson';
-  const response=await fetch(endpoint);
-  if(!response.ok)throw new Error('County GIS returned '+response.status);
-  const geo=await response.json();
-  if(!geo.features||!geo.features.length)throw new Error('No parcel outlines returned for this map extent.');
+  const response=await fetch(endpoint);if(!response.ok)throw new Error('County GIS returned '+response.status);
+  const geo=await response.json();if(!geo.features||!geo.features.length)throw new Error('No parcel outlines returned for this map extent.');
   parcelLayer=L.geoJSON(geo,{style:{color:'#8b6244',weight:.55,opacity:.65,fillOpacity:.025}}).addTo(map);
   $('mapStatus').textContent='Showing '+geo.features.length+' public parcel outlines (maximum 1,000 returned per request). Parcel shapes are boundaries, not sale listings.';
- }catch(error){
-  parcelEnabled=false;$('parcelToggle').setAttribute('aria-pressed','false');$('parcelToggle').textContent='Parcel boundaries: Off';
-  $('mapStatus').textContent='Parcel layer unavailable: '+error.message+'. Use Frederick County GIS source link below.';
- }
-});$('dateFrom').addEventListener('change',render);$('dateTo').addEventListener('change',render);$('todayView').addEventListener('click',setToday);$('fiveYearView').addEventListener('click',setFiveYears);setInterval(updateCountdowns,1000);
+ }catch(error){parcelEnabled=false;$('parcelToggle').setAttribute('aria-pressed','false');$('parcelToggle').textContent='Parcel boundaries: Off';$('mapStatus').textContent='Parcel layer unavailable: '+error.message+'. Use Frederick County GIS source link below.';}
+});
+$('dateFrom').addEventListener('change',render);$('dateTo').addEventListener('change',render);$('todayView').addEventListener('click',setToday);$('fiveYearView').addEventListener('click',setFiveYears);setInterval(updateCountdowns,1000);
 const n=today();$('dateFrom').value=iso(addYears(n,-5));$('dateTo').value=iso(addDays(n,30));
+fetch('./data/public_sources.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(data=>{
+ const card=(heading,body,link='')=>'<article class="source"><strong>'+esc(heading)+'</strong><p>'+esc(body)+'</p>'+(link?'<a href="'+esc(link)+'" target="_blank" rel="noopener">Open source ↗</a>':'')+'</article>';
+ const parcel=(data.parcel_summaries||[]).map(p=>card(p.name,(p.count||0)+' assessment records summarized. '+(p.median_assessed_value!=null?'Median reported value: $'+Number(p.median_assessed_value).toLocaleString()+'; range $'+Number(p.min_assessed_value).toLocaleString()+'–$'+Number(p.max_assessed_value).toLocaleString()+'. ':'')+p.message,p.source_url));
+ const w=data.weather||{},periods=w.periods||[],forecast=periods.slice(0,4).map(p=>p.name+': '+p.short_forecast+', '+p.temperature+'°'+(p.temperature_unit||'')+(p.precipitation_probability!=null?', precip. '+p.precipitation_probability+'%':'')).join(' · ');
+ parcel.push(card('National Weather Service',forecast||w.message||'Forecast unavailable. Historical weather is not provided.',w.forecast_url||'https://www.weather.gov/'));
+ $('publicContext').innerHTML=parcel.join('')||'<article class="source">No public context returned.</article>';
+ const items=data.newspaper_discoveries||[];
+ $('locDiscoveries').innerHTML=items.length?items.slice(0,30).map(x=>card(x.title||'Historic newspaper item','Publication date: '+(x.publication_date||'not supplied')+'. '+(x.description||'Historic newspaper discovery.'),x.url)).join(''):'<article class="source"><strong>No indexed newspaper matches</strong><p>The Library of Congress index may not include every Frederick-area newspaper or classified advertisement.</p><a href="https://www.loc.gov/newspapers/" target="_blank" rel="noopener">Search Chronicling America ↗</a></article>';
+}).catch(()=>{$('publicContext').innerHTML='<article class="source"><strong>Public context unavailable</strong><p>Sale discovery remains available; this optional data file has not been collected yet.</p></article>';});
 Promise.all([
  fetch('./data/listings.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{sales:[],listings:[]}),
  fetch('./data/local_sales.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{events:[]}),
