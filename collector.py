@@ -86,7 +86,7 @@ def write(listings, updated, sources, error=None, sales=None, shop_all=None):
         if shop_all is None:
             shop_all = previous_data.get("shop_all")
         print(f"::warning::Refusing to replace {len(listings)} saved listings with an empty result; previous snapshot retained.", flush=True)
-    sources = connectors.add_source_history(sources, previous_data.get("sources", []), updated)
+    sources = connectors.add_source_history(sources, previous_data.get("sources", []), NOW)
     data = {"updated": updated, "listings": listings, "sales": sales or [], "sources": sources}
     if shop_all is not None:
         data["shop_all"] = shop_all
