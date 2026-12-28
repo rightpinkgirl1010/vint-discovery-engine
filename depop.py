@@ -212,6 +212,7 @@ def collect(config, previous, now):
     state.setdefault("last_request", 0)
 
     found, failures = {}, []
+    blocked_reason = ""
     gate_lock = threading.Lock()
     gate_state = {"limited": False, "count": 0}
 
@@ -301,8 +302,16 @@ def collect(config, previous, now):
                             http_status = response.status if response else "no-main-response"
                             page_title = page.title()[:100]
                             print(f"Depop search {query_number}: navigation HTTP {http_status}; title={page_title!r}", flush=True)
+                            if response and response.status in (401, 403, 423, 429):
+                                blocked_reason = f"Depop refused automated search with HTTP {response.status}; stopped this run immediately and preserved prior listings."
+                                print(blocked_reason, flush=True)
+                                break
                             if response and response.status >= 400:
                                 failures.append(f"Search navigation returned HTTP {response.status}")
+                                break
+                            if any(marker in page_title.lower() for marker in ("just a moment", "verify you are human", "access denied")):
+                                blocked_reason = "Depop presented an access or security challenge; stopped this run without attempting to work around it."
+                                print(blocked_reason, flush=True)
                                 break
                             before = len(found)
                             for _ in range(max_pages - 1):
