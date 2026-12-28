@@ -15,14 +15,14 @@ import requests
 CENTER = (39.4143, -77.4105)
 RADIUS = 0.75
 HEADERS = {"User-Agent": "AtticRadar/1.0 (free public-data research; https://github.com/rightpinkgirl1010/vint-discovery-engine)"}
-TIMEOUT = 25
+TIMEOUT = 10
 OUT = pathlib.Path("data/public_sources.json")
 
 
 def _get(url, params=None):
     """Fetch JSON from public endpoints with short retries and useful diagnostics."""
     last = None
-    for attempt in range(3):
+    for attempt in range(2):
         try:
             response = requests.get(url, params=params, headers=HEADERS, timeout=TIMEOUT)
             if response.status_code in (429, 500, 502, 503, 504):
@@ -38,9 +38,9 @@ def _get(url, params=None):
                     ) from exc
         except requests.RequestException as exc:
             last = exc
-        if attempt < 2:
+        if attempt < 1:
             import time
-            time.sleep(2 ** attempt)
+            time.sleep(1)
     raise RuntimeError(f"Public data request failed after retries: {last}")
 
 
