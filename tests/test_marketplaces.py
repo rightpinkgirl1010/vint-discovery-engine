@@ -48,6 +48,19 @@ class MarketplaceTests(unittest.TestCase):
                          [marketplaces._listing(record, "now")["id"]])
         self.assertTrue(any(x["id"] == "m|old-f" for x in rows))
 
+    def test_default_searches_are_sized_for_large_collection(self):
+        with mock.patch.dict(os.environ, {}, clear=True):
+            queries = marketplaces._queries()
+        self.assertEqual(len(queries), 10)
+        self.assertIn("FUBU", queries[0])
+        self.assertIn("Coach", queries[4])
+
+    def test_search_limit_can_be_reduced_and_is_capped(self):
+        with mock.patch.dict(os.environ, {"RESALE_QUERY_LIMIT": "4"}, clear=True):
+            self.assertEqual(len(marketplaces._queries()), 4)
+        with mock.patch.dict(os.environ, {"RESALE_QUERY_LIMIT": "99"}, clear=True):
+            self.assertEqual(len(marketplaces._queries()), 10)
+
     def test_invalid_price_is_missing(self):
         self.assertIsNone(marketplaces._price("Price not available"))
 
