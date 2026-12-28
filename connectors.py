@@ -155,6 +155,6 @@ def collect_feeds(feeds, previous, now):
                 state, message = "error", str(e)[:200]
         merged = dedupe(new + old)[:KEEP_PER_FEED]
         listings += merged
-        status.append({"name": name, "status": state, "count": len(merged), "message": message, "checked": now})
+        status.append({"name": name, "category": "Marketplace feed", "status": state, "count": len(merged), "message": message, "checked": now})
         print(f"[{number}/{len(feeds)}] {name}: {state}, {message}; {len(merged)} kept", flush=True)
     return listings, status
