@@ -40,8 +40,8 @@ SEEDS = (
     "https://www.yardsalesearch.com/yard-sales-md-frederick.html",
 )
 HEADERS = {"User-Agent": "AtticRadar/1.0 (public archive research; contact via project repository)"}
-MAX_PAGES = 30
-TIMEOUT = 20
+MAX_PAGES = 10  # keep optional archive research bounded so marketplace deployment is not delayed
+TIMEOUT = 12
 
 
 class PageText(HTMLParser):
@@ -194,14 +194,16 @@ def collect_historical_sales(now=None):
     now = now or dt.datetime.now(dt.timezone.utc).isoformat()
     events, status = [], []
     seen = set()
-    for seed in SEEDS:
+    for seed_number, seed in enumerate(SEEDS, 1):
         host = urlparse(seed).netloc
         for source_name, getter in (("Internet Archive Wayback Machine", _wayback_urls),
                                     ("Common Crawl", _commoncrawl_urls)):
             count, errors = 0, []
+            print(f"Historical archive [{seed_number}/{len(SEEDS)}] {source_name}: querying {host}...", flush=True)
             try:
                 records = getter(seed)
-                for record in records:
+                print(f"Historical archive {source_name} {host}: {len(records)} page records to inspect.", flush=True)
+                for record_number, record in enumerate(records, 1):
                     time.sleep(1.0)  # conservative public-archive request pacing
                     if source_name == "Internet Archive Wayback Machine":
                         captured, url = record
@@ -222,11 +224,15 @@ def collect_historical_sales(now=None):
                         seen.add(row["id"])
                         events.append(row)
                         count += 1
+                    if record_number == len(records) or record_number % 5 == 0:
+                        print(f"Historical archive {source_name} {host}: {record_number}/{len(records)} inspected, {count} dated events.", flush=True)
             except Exception as exc:
                 errors.append(str(exc)[:160])
+                print(f"Historical archive {source_name} {host}: stopped after error: {str(exc)[:160]}", flush=True)
             status.append({"name": source_name + " · " + host,
                 "status": "ok" if count else "empty" if not errors else "degraded" if "503" in errors[-1] or "502" in errors[-1] or "504" in errors[-1] or "429" in errors[-1] else "unavailable",
                 "count": count, "message": (f"{count} dated historical event(s) recovered; archive captures are not sale dates."
                     if count else ("Archive temporarily rate-limited or unavailable; retry on the next scheduled collection. Previously recovered events are retained." if errors and any(code in errors[-1] for code in ("503", "502", "504", "429")) else errors[-1] if errors else "No dated sale pages were recoverable for this archive path.")),
                 "checked": now})
+            print(f"Historical archive {source_name} {host}: complete, {count} dated events.", flush=True)
     return events, status
