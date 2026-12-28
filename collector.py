@@ -59,10 +59,10 @@ def read_previous():
         data = json.loads(OUT.read_text(encoding="utf-8-sig"))
         return (data.get("updated"), [x for x in data["listings"] if x.get("id") and x.get("url") and x.get("title")], data.get("shop_all") or {})
     except FileNotFoundError:
-        return None, []
+        return None, [], {}
     except Exception as e:
         print("::warning::Previous listings could not be read:", e)
-        return None, []
+        return None, [], {}
 
 
 def recent(stamp, hours=24):
