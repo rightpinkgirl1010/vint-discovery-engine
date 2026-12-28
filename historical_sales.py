@@ -19,7 +19,7 @@ import requests
 def _get_retry(url, **kwargs):
     """Retry transient public-archive failures without hiding the final response."""
     last = None
-    for attempt in range(2):
+    for attempt in range(1):
         try:
             response = requests.get(url, **kwargs)
             if response.status_code not in (429, 500, 502, 503, 504):
@@ -40,8 +40,8 @@ SEEDS = (
     "https://www.yardsalesearch.com/yard-sales-md-frederick.html",
 )
 HEADERS = {"User-Agent": "AtticRadar/1.0 (public archive research; contact via project repository)"}
-MAX_PAGES = 4
-TIMEOUT = 8
+MAX_PAGES = 1
+TIMEOUT = 5
 
 
 class PageText(HTMLParser):
@@ -142,7 +142,7 @@ def _commoncrawl_urls(seed):
         match = re.search(r"CC-MAIN-(20\d{2})", str(item.get("id", "")))
         if match and int(match.group(1)) >= dt.date.today().year - 5:
             indexes_by_year.setdefault(match.group(1), item)
-    indexes = list(indexes_by_year.values())
+    indexes = list(indexes_by_year.values())[:1]  # newest available crawl only; avoid serial multi-year index scans
     found, index_errors = [], []
     per_index_limit = max(1, MAX_PAGES // max(1, len(indexes)))
     for index in indexes:
@@ -196,17 +196,18 @@ def collect_historical_sales(now=None):
     seen = set()
     for seed in SEEDS:
         host = urlparse(seed).netloc
+        print(f"Historical archive check: {host}", flush=True)
         for source_name, getter in (("Internet Archive Wayback Machine", _wayback_urls),
                                     ("Common Crawl", _commoncrawl_urls)):
             count, errors = 0, []
             try:
+                print(f"  Checking {source_name}...", flush=True)
                 records = getter(seed)
                 for record in records:
-                    time.sleep(0.2)  # brief pacing; total archive work is capped
                     if source_name == "Internet Archive Wayback Machine":
                         captured, url = record
                         replay = f"https://web.archive.org/web/{captured}id_/{url}"
-                        page = requests.get(replay, headers=HEADERS, timeout=TIMEOUT)
+                        page = _get_retry(replay, headers=HEADERS, timeout=TIMEOUT)
                         if not page.ok:
                             continue
                         row = _extract(url, page.text, source_name, captured)
@@ -224,6 +225,7 @@ def collect_historical_sales(now=None):
                         count += 1
             except Exception as exc:
                 errors.append(str(exc)[:160])
+            print(f"  {source_name}: {count} dated events", flush=True)
             status.append({"name": source_name + " · " + host,
                 "status": "ok" if count else "empty" if not errors else "degraded" if "503" in errors[-1] or "502" in errors[-1] or "504" in errors[-1] or "429" in errors[-1] else "unavailable",
                 "count": count, "message": (f"{count} dated historical event(s) recovered; archive captures are not sale dates."
