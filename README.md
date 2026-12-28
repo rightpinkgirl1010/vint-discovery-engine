@@ -78,10 +78,12 @@ It is off because Git history keeps every old listing, including ended ones, whi
 ## Schedule
 GitHub turns off scheduled workflows in a public repository after 60 days without repository activity. If GitHub emails you about it, open **Actions > collect** and choose **Enable workflow**.
 
-## Pinterest
-The collector tries your board's RSS feed (`outfits.rss`). It may be empty, blocked or miss your subboards, and Pinterest does not promise it. The log prints `N pins loaded`. For reliable matching, save images into `pins/` (subfolders such as `pins/bags-baby/` work). These files become public.
+## Pinterest outfit references
+Add `PINTEREST_ACCESS_TOKEN` as a GitHub Actions repository secret. The read-only Pinterest API importer reads the **Outfits** board and its sections (including Bags Baby, Twinkle Toes, On-Top, Bottom Bitches and other sections), while excluding the explicitly excluded Baby Me section. It imports up to 3,000 reference pins per collection run. Unrelated boards on the account are not used.
 
-Match percentages come from an image model and the cut-offs are rough. Treat "Possible exact match" as something to verify.
+Every collected listing photo is compared against the full loaded reference set with CLIP. The eBay reverse-image search step uses a board/section-balanced sample of up to 80 reference pins, so one large section cannot consume the entire sample. GitHub-uploaded reference images in `pins/` or `Pins/` and the RSS feed remain supplemental sources; exact duplicate image fingerprints are deduplicated.
+
+The collector keeps the top five Pinterest similarities even when a score is below 10%; those low scores remain visible as weak similarities and contribute very little to deal ranking. Similarity is not proof of authenticity or an exact product match. Reused seller/reference photos are flagged for verification.
 
 ## Notion
 Type `/embed` in Notion and paste your site address. Ratings, saves and manual finds are stored in the browser, and the embedded view may keep them separately from the direct site. Use **Sources > Download backup** to move them.
