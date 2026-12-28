@@ -454,6 +454,11 @@ try:
     archive_file = pathlib.Path("data/historical_sales.json")
     old_archive = json.loads(archive_file.read_text(encoding="utf-8")) if archive_file.exists() else {"events": []}
     archive_by_id = {x.get("id"): x for x in old_archive.get("events", []) if x.get("id")}
+    # Preserve curated newspaper notices independently of the rolling collector cache.
+    seed_file = pathlib.Path("data/newspaper_sales_seed.json")
+    if seed_file.exists():
+        seed_archive = json.loads(seed_file.read_text(encoding="utf-8"))
+        archive_by_id.update({x.get("id"): x for x in seed_archive.get("events", []) if x.get("id")})
     archive_by_id.update({x.get("id"): x for x in historical_events if x.get("id")})
     historical_events = list(archive_by_id.values())
     archive_file.parent.mkdir(exist_ok=True)
