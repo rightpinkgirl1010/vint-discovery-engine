@@ -19,7 +19,7 @@ import requests
 def _get_retry(url, **kwargs):
     """Retry transient public-archive failures without hiding the final response."""
     last = None
-    for attempt in range(3):
+    for attempt in range(2):
         try:
             response = requests.get(url, **kwargs)
             if response.status_code not in (429, 500, 502, 503, 504):
@@ -28,8 +28,8 @@ def _get_retry(url, **kwargs):
             last = requests.HTTPError(f"HTTP {response.status_code} from {url}", response=response)
         except requests.RequestException as exc:
             last = exc
-        if attempt < 2:
-            time.sleep(2 ** attempt)
+        if attempt < 1:
+            time.sleep(1)
     raise last
 
 START = (dt.date.today() - dt.timedelta(days=365 * 5)).strftime("%Y%m%d")
@@ -40,8 +40,8 @@ SEEDS = (
     "https://www.yardsalesearch.com/yard-sales-md-frederick.html",
 )
 HEADERS = {"User-Agent": "AtticRadar/1.0 (public archive research; contact via project repository)"}
-MAX_PAGES = 30
-TIMEOUT = 20
+MAX_PAGES = 4
+TIMEOUT = 8
 
 
 class PageText(HTMLParser):
@@ -202,7 +202,7 @@ def collect_historical_sales(now=None):
             try:
                 records = getter(seed)
                 for record in records:
-                    time.sleep(1.0)  # conservative public-archive request pacing
+                    time.sleep(0.2)  # brief pacing; total archive work is capped
                     if source_name == "Internet Archive Wayback Machine":
                         captured, url = record
                         replay = f"https://web.archive.org/web/{captured}id_/{url}"
