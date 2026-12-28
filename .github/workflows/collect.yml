@@ -1,11 +1,11 @@
-﻿name: collect
+name: collect
 on:
   schedule:
     - cron: "17 */5 * * *"  # UTC; eBay asks that listing data be refreshed within 6 hours
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["index.html", "map.html", "privacy.html", "collector.py", "historical_sales.py", "matching.py", "connectors.py", "sources.json", "research.py", "research_sources.json", "data/featured.json", "data/historical_sales.json", "data/local_sales.json", "data/local_directory.json", "data/listings.json", "data/research.json", "data/public_sources.json", "location/public_sources.py", "tests/**", "requirements.txt", "pins/**", "Pins/**", "resale_live_app/**", "location/**", "pinterest/**", ".github/workflows/collect.yml"]
+    paths: ["index.html", "map.html", "privacy.html", "collector.py", "depop.py", "historical_sales.py", "matching.py", "connectors.py", "sources.json", "research.py", "research_sources.json", "data/featured.json", "data/historical_sales.json", "data/local_sales.json", "data/local_directory.json", "data/listings.json", "data/research.json", "data/public_sources.json", "location/public_sources.py", "tests/**", "requirements.txt", "pins/**", "Pins/**", "resale_live_app/**", "location/**", "pinterest/**", ".github/workflows/collect.yml"]
 permissions:
   contents: write
   pages: write
@@ -16,7 +16,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -32,6 +32,8 @@ jobs:
           key: clip-ViT-B-32
       - run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -r requirements.txt
+      - name: Install Chromium for the Depop collector
+        run: python -m playwright install --with-deps chromium
       - name: Tests (a failure stops the deployment)
         run: python -m unittest discover -s tests -v
       - name: Restore the last collected listings
@@ -48,7 +50,7 @@ jobs:
           restore-keys: listings-
       - id: collect
         run: python collector.py
-        continue-on-error: true  # the site still publishes; the last step reports the failure
+        continue-on-error: true
         env:
           EBAY_ID: ${{ secrets.EBAY_ID }}
           EBAY_SECRET: ${{ secrets.EBAY_SECRET }}
