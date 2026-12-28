@@ -17,7 +17,8 @@ def _record_text(record):
     if not isinstance(record, dict):
         return ""
     fields = [str(record.get(k) or "") for k in (
-        "title", "description", "category", "subcategory", "name", "type"
+        "title", "description", "category", "subcategory", "name", "type",
+        "color", "colour", "material", "fabric", "upper_material", "model", "model_name"
     )]
     aspects = record.get("item_aspects") or record.get("localizedAspects") or {}
     if isinstance(aspects, dict):
