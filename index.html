@@ -1,12 +1,12 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
+<!DOCTYPE html>
+<!-- saved from url=(0081)https://rightpinkgirl1010.github.io/vint-discovery-engine/?utm_source=chatgpt.com -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Attic Radar: vintage and estate-sale finds</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,700&family=Karla:wght@400;700&display=swap">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 :root{--bg:#ebe7f0;--card:#fff;--ink:#251622;--mut:#665663;--acc:#8a1c4a;--line:#cbc1d1}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1b1219;--card:#2a1e28;--ink:#f3e9f0;--mut:#bfadbb;--acc:#ff93bb;--line:#4d3c49}}
@@ -28,12 +28,29 @@ small{color:var(--mut)}
 #map{height:360px;z-index:0}
 .wrap{overflow-x:auto}table{border-collapse:collapse;min-width:520px}td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
 textarea{width:100%}
+
+:root{--bg:#f5f0e8;--card:#fffdf9;--ink:#251b24;--mut:#766b70;--acc:#74334f;--line:#e4d9d0;--gold:#c69a4b;--sage:#66765c;--shadow:0 12px 35px rgba(48,29,39,.07);color-scheme:light}
+*{box-sizing:border-box}body{max-width:1440px;margin:0 auto;padding:28px clamp(16px,4vw,58px) 64px;background:var(--bg);color:var(--ink);font:15px/1.55 'DM Sans',system-ui,sans-serif}
+body:before{content:'THE PERSONAL VINTAGE FINDER  ·  EST. 2026';display:block;color:var(--acc);font-size:10px;letter-spacing:.22em;font-weight:700;margin:4px 0 12px}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif;letter-spacing:-.035em}h1{font-size:clamp(3.1rem,8vw,6rem);line-height:.98;margin:0 0 22px;color:#291b25;font-weight:800}h2{font-size:clamp(1.5rem,3vw,2.15rem);margin:32px 0 14px}h3{font-size:1.2rem}
+#nav{display:flex;gap:8px;align-items:center;margin:0 0 28px;padding:8px 0 16px;border-bottom:1px solid var(--line)}#nav button,button{border:1px solid var(--line);border-radius:999px;padding:10px 17px;background:var(--card);color:var(--ink);font-weight:600;transition:.18s ease}#nav button[aria-pressed=true],button[aria-pressed=true]{background:var(--ink);color:#fffaf5;border-color:var(--ink)}button:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.row{gap:10px;margin:14px 0;align-items:center}.row input:not([type=checkbox]),.row select,input,textarea{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 14px;min-height:44px}input:focus,select:focus,textarea:focus{outline:2px solid #b98a9d;outline-offset:2px}a{color:var(--acc);text-underline-offset:3px;font-weight:600}a:hover{color:#321c29}
+#main{min-height:55vh}.grid{grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:20px}.tag{padding:14px;background:var(--card);border:1px solid var(--line);border-radius:17px;box-shadow:0 5px 18px rgba(48,29,39,.035);overflow:hidden}.tag:before{display:none}.pics{grid-auto-flow:unset;grid-template-columns:repeat(2,minmax(0,1fr));margin:-14px -14px 14px;gap:3px}.pics img{width:100%;aspect-ratio:4/3;object-fit:cover;background:#eee6df}.tag .row{gap:8px}.score{display:inline-block;background:#eee2c9;color:#49331c;border-radius:999px;padding:4px 10px;font-size:12px}small{color:var(--mut)}details{background:rgba(255,253,249,.7);border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin:12px 0}summary{cursor:pointer;font-weight:700}form#add{padding-top:12px}#map{height:360px;border:1px solid var(--line);border-radius:16px;overflow:hidden}.wrap{border:1px solid var(--line);border-radius:14px;background:var(--card)}table{width:100%}td{border-bottom:1px solid var(--line);padding:12px}
+#main>p{color:var(--mut)}#main>form#own{display:flex;align-items:stretch;gap:12px;padding:22px;background:#2b2029;border-radius:20px;box-shadow:var(--shadow)}#own input{flex:1;min-width:180px;border:0;font-size:16px}#own button{background:#d8b982;color:#2b2029;border:0;padding-inline:22px}
+.search-intro{margin:0 0 18px}.search-intro p{color:var(--mut);max-width:650px}.search-panel{padding:clamp(18px,3vw,30px);background:#e9dfd5;border:1px solid #ded0c5;border-radius:22px;margin-bottom:24px}.search-panel .eyebrow,.eyebrow{font-size:10px;letter-spacing:.18em;font-weight:700;color:var(--acc);text-transform:uppercase}.search-group{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}.search-category{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px}.search-category summary{font-family:'Playfair Display',Georgia,serif;font-size:19px}.search-terms{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.search-terms a,.market-links a{display:inline-flex;padding:7px 11px;border:1px solid var(--line);border-radius:999px;background:#fffdf9;text-decoration:none;font-size:12px}.market-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:16px 0}.market-card{display:block;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:13px;text-decoration:none;box-shadow:0 4px 14px rgba(48,29,39,.035)}.market-card strong{display:block;color:var(--ink);font-size:14px}.market-card span{display:block;color:var(--mut);font-size:11px;margin-top:3px}.query-results{padding:18px;background:var(--card);border:1px solid var(--line);border-radius:17px;margin:18px 0}.empty-state{padding:34px 24px;text-align:center;border:1px dashed #cbbab1;border-radius:18px;background:rgba(255,253,249,.6)}.empty-state h3{font-size:1.5rem}.empty-state p{max-width:550px;margin:8px auto;color:var(--mut)}
+@media(max-width:640px){body{padding:18px 14px 44px}#nav{gap:6px;overflow-x:auto}#nav button{padding:9px 13px}#main>form#own{flex-direction:column}#own input,#own button{width:100%}.grid{grid-template-columns:1fr}}
+
 </style>
 </head>
-<body>
+<body class="">
 <h1>Attic Radar</h1>
-<nav id="nav"></nav>
-<main id="main"></main>
+<nav id="nav"><button data-view="Finds" aria-pressed="true">Finds</button><button data-view="Search" aria-pressed="false">Search</button><button data-view="Sales" aria-pressed="false">Sales</button><button data-view="Sources" aria-pressed="false">Sources</button></nav>
+<main id="main"><div class="row"><button data-chip="For you" aria-pressed="true">For you</button><button data-chip="Pinterest matches" aria-pressed="false">Pinterest matches</button><button data-chip="Bulk lots" aria-pressed="false">Bulk lots</button><button data-chip="Underpriced" aria-pressed="false">Underpriced</button><button data-chip="Saved" aria-pressed="false">Saved</button></div>
+  <div class="row"><select data-f="cat" aria-label="Category"><option value="All" selected="">All</option><option value="Handbags">Handbags</option><option value="Shoes">Shoes</option><option value="Clothing">Clothing</option><option value="Jewelry">Jewelry</option><option value="Other">Other</option></select><select data-f="sort" aria-label="Sort"><option value="Best score" selected="">Best score</option><option value="Closest visual match">Closest visual match</option><option value="Newest">Newest</option><option value="Oldest">Oldest</option><option value="Lowest price">Lowest price</option></select>
+  <small>The last eBay search failed, so there are no eBay results to show. The log in the GitHub Actions tab says why.</small></div>
+  <details open=""><summary>Add a find from any site</summary><form id="add" class="row">
+  <input name="url" type="url" required="" placeholder="Listing link"><input name="title" required="" placeholder="Title"><input name="price" type="number" step="any" required="" placeholder="Price $"><input name="ship" type="number" step="any" placeholder="Shipping $"><input name="image" type="url" placeholder="Photo link"><input name="pin" type="url" placeholder="Pin photo link"><input name="condition" placeholder="Condition"><label>Listed on <input name="listed" type="date"></label><label><input name="local" type="checkbox"> Local pickup</label><button>Add find</button></form></details>
+  <p>Nothing to show here yet. Run a search from the Search tab and add what you like, or set up automatic search using the README.</p></main>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
@@ -103,7 +120,7 @@ function Finds(){
   <small>${esc(status())}</small></div>${chip==='Saved'?gone():''}
   <details><summary>Add a find from any site</summary><form id="add" class="row">
   <input name="url" type="url" required placeholder="Listing link"><input name="title" required placeholder="Title"><input name="price" type="number" step="any" required placeholder="Price $"><input name="ship" type="number" step="any" placeholder="Shipping $"><input name="image" type="url" placeholder="Photo link"><input name="pin" type="url" placeholder="Pin photo link"><input name="condition" placeholder="Condition"><label>Listed on <input name="listed" type="date"></label><label><input name="local" type="checkbox"> Local pickup</label><button>Add find</button></form></details>
-  ${[['From eBay',x=>x.platform==='eBay'&&x.id.startsWith('v1|')],['Added by you',x=>!x.id.startsWith('v1|')]].map(([h,f])=>{const g=list.filter(f).slice(0,120);return g.length?`<h2>${h}</h2><div class="grid">${g.map(card).join('')}</div>`:''}).join('')||'<p>Nothing to show here yet. Run a search from the Search tab and add what you like, or set up automatic search using the README.</p>'}`;
+  ${[['From eBay',x=>x.platform==='eBay'&&x.id.startsWith('v1|')],['Added by you',x=>!x.id.startsWith('v1|')]].map(([h,f])=>{const g=list.filter(f).slice(0,120);return g.length?`<h2>${h}</h2><div class="grid">${g.map(card).join('')}</div>`:''}).join('')||'<section class="empty-state"><span class="eyebrow">YOUR RADAR IS CLEAR</span><h3>No finds here yet</h3><p>Start a hunt in Search, save a listing you like, or add a find manually. Marketplace links open the original listing site.</p><button data-view="Search">Explore searches</button></section>'}`;
 }
 
 const SEARCHES={'Streetwear':['wu wear lot','phat farm rocawear bundle','roca wear','baby fat jacket','my husbands old shirts','old school hip hop clothes','90s graphic tee lot'],
@@ -112,10 +129,12 @@ const SEARCHES={'Streetwear':['wu wear lot','phat farm rocawear bundle','roca we
 'Family clear-outs':['found in attic vintage clothes','daughters old high school clothes','closet cleanout bundle','clothes from storage','downsizing vintage must go'],
 'Oddities':['vintage tapestry bag','lucite handbag','antique linens lot','estate jewelry lot','unknown brand vintage leather']};
 const SITES={'eBay':'https://www.ebay.com/sch/i.html?_sop=10&_nkw=','Etsy':'https://www.etsy.com/search?q=','Poshmark':'https://poshmark.com/search?query=','Mercari':'https://www.mercari.com/search/?keyword=','Depop':'https://www.depop.com/search/?q=','Vinted':'https://www.vinted.com/catalog?search_text=','ShopGoodwill':'https://shopgoodwill.com/categories/listing?st=','Craigslist':'https://frederick.craigslist.org/search/sss?query=','Facebook':'https://www.facebook.com/marketplace/search?query=','Reddit':'https://www.reddit.com/search/?q='};
-const sites=q=>`<div class="row"><b>${esc(q)}</b>${Object.entries(SITES).map(([n,u])=>link(u+encodeURIComponent(q),n)).join('')}</div>`;
+const marketInfo={'eBay':'Broad resale inventory','Etsy':'Vintage and handmade','Poshmark':'Closet and brand resale','Mercari':'Everyday secondhand','Depop':'Streetwear and vintage','Vinted':'Clothing resale','ShopGoodwill':'Thrift and auction finds','Craigslist':'Local listings','Facebook':'Local Marketplace','Reddit':'Community finds'};
+const marketCards=q=>`<div class="market-grid">${Object.entries(SITES).map(([n,u])=>`<a class="market-card" href="${safe(u+encodeURIComponent(q))}" target="_blank" rel="noopener"><strong>${esc(n)} ↗</strong><span>${esc(marketInfo[n])}</span></a>`).join('')}</div>`;
+const queryCard=q=>`<div class="query-results"><b>${esc(q)}</b><div class="search-terms">${Object.entries(SITES).slice(0,6).map(([n,u])=>`<a href="${safe(u+encodeURIComponent(q))}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join('')}</div></div>`;
 function Search(){
-  $('#main').innerHTML=`<form id="own" class="row"><input name="q" required placeholder="Search every site for…" value="${esc(query)}"><button>Make links</button></form>${query?sites(query):''}`+
-  Object.entries(SEARCHES).map(([k,v])=>`<details><summary><b>${k}</b></summary>${v.map(sites).join('')}</details>`).join('');
+  $('#main').innerHTML=`<section class="search-intro"><span class="eyebrow">THE HUNT STARTS HERE</span><h2 style="margin-top:6px">Find something with a past.</h2><p>Search across resale marketplaces, or start with a curated hunt. Attic Radar opens marketplace searches for you; listings are not automatically imported from these sites.</p></section><section class="search-panel"><form id="own" class="row"><input name="q" required placeholder="Try “90s leather shoulder bag” or “Phat Farm jacket lot”" value="${esc(query)}"><button>Search marketplaces ↗</button></form>${query?`<div class="query-results"><span class="eyebrow">SEARCHING FOR</span><h3>${esc(query)}</h3>${marketCards(query)}</div>`:''}</section><span class="eyebrow">CURATED SEARCHES</span><h2 style="margin-top:5px">Choose a rabbit hole</h2><div class="search-group">`+
+  Object.entries(SEARCHES).map(([k,v])=>`<details class="search-category"><summary>${esc(k)}</summary><div class="search-terms">${v.map(q=>`<a href="${safe(SITES.eBay+encodeURIComponent(q))}" target="_blank" rel="noopener">${esc(q)} ↗</a>`).join('')}</div><div class="market-links">${marketCards(v[0])}</div></details>`).join('')+`</div>`;
 }
 
 const TOWNS={'Frederick':[39.414,-77.41],'Urbana':[39.327,-77.351],'New Market':[39.383,-77.277],'Middletown':[39.444,-77.545],'Walkersville':[39.486,-77.352],'Mount Airy':[39.376,-77.155],'Thurmont':[39.624,-77.411],'Brunswick':[39.314,-77.628],'Jefferson':[39.361,-77.532],'Myersville':[39.505,-77.567],'Emmitsburg':[39.705,-77.327],'Westminster':[39.575,-76.996],'Hagerstown':[39.642,-77.72],'Germantown':[39.173,-77.272],'Rockville':[39.084,-77.153],'Columbia':[39.204,-76.861],'Baltimore':[39.29,-76.612],'Leesburg':[39.116,-77.564]};
@@ -193,5 +212,6 @@ fetch('data/listings.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.s
   updated=d.updated||'';feed=d.error?'failed':'ok';
 }).catch(()=>{feed='missing'}).then(()=>{if(view==='Finds')render()});
 </script>
-</body>
-</html>
+
+
+</body></html>
