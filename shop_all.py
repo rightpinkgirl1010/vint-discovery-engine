@@ -95,3 +95,24 @@ def next_search_page(current_page, qualified_count):
     except (TypeError, ValueError):
         page = 1
     return 1 if page >= 49 else page + 1
+
+
+def balanced_match_batch(rows, limit=600):
+    """Spread each run's image-scoring budget across marketplaces and shop feeds."""
+    if limit <= 0:
+        return []
+    groups = {}
+    for row in rows:
+        source = str(row.get("source") or row.get("platform") or "Other")
+        groups.setdefault(source, []).append(row)
+    selected = []
+    sources = sorted(groups)
+    while len(selected) < limit:
+        added = False
+        for source in sources:
+            if groups[source] and len(selected) < limit:
+                selected.append(groups[source].pop(0))
+                added = True
+        if not added:
+            break
+    return selected
