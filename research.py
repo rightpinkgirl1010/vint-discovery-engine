@@ -84,7 +84,7 @@ def collect():
                 status, message = "blocked", str(exc)[:200]
             except Exception as exc:
                 status, message = "error", str(exc)[:200]
-        statuses.append({"name": name, "category": feed.get("category", "Research"), "status": status, "count": sum(1 for x in by_id.values() if x.get("source") == name), "message": message})
+        statuses.append({"name": name, "category": feed.get("category", "Research"), "status": status, "count": sum(1 for x in by_id.values() if x.get("source") == name), "message": message, "checked": datetime.datetime.now(datetime.timezone.utc).isoformat()})
         print(f"Research feed {name}: {status}: {message}")
     articles = sorted(by_id.values(), key=lambda x: x.get("published") or "", reverse=True)[:1000]
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
