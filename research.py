@@ -87,7 +87,7 @@ def collect():
     articles = sorted(by_id.values(), key=lambda x: x.get("published") or "", reverse=True)[:1000]
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     temp = OUTPUT.with_suffix(".tmp")
-    temp.write_text(json.dumps({"updated": datetime.datetime.now(datetime.timezone.utc).isoformat(), "articles": articles, "sources": statuses}, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    temp.write_text(json.dumps({"updated": datetime.datetime.now(datetime.timezone.utc).isoformat(), "articles": articles, "sources": statuses}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     temp.replace(OUTPUT)
     return articles, statuses
 
