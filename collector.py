@@ -253,12 +253,23 @@ def load_pins():
                 except Exception as e:
                     print("Pin photo skipped:", e)
     try:
-        for pin in load_board_pins(max_boards=200, max_pins_per_board=3000, max_total_pins=3000):
-            try:
-                image = photo(pin["src"])
-                pins.append({**pin, "img": image, "fingerprint": image_fingerprint(image)})
-            except Exception as e:
-                print("Pinterest API image skipped:", e)
+        board_pins = load_board_pins(
+            max_boards=100, max_pins_per_board=MAX_PIN_REFERENCES,
+            max_total_pins=MAX_PIN_REFERENCES,
+        )
+        # Fetch reference photos concurrently with a strict cap. The previous
+        # serial 3,000-photo loop could consume the entire Actions job before
+        # the first website checkpoint was written.
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+            pending = {pool.submit(photo, pin["src"]): pin for pin in board_pins}
+            for future in concurrent.futures.as_completed(pending):
+                pin = pending[future]
+                try:
+                    image = future.result()
+                    pins.append({**pin, "img": image, "fingerprint": image_fingerprint(image)})
+                except Exception as e:
+                    print("Pinterest API image skipped:", pin.get("pin_id", ""), str(e)[:140])
+        print(f"Loaded {len(pins)} Pinterest API reference photos (cap {MAX_PIN_REFERENCES}).", flush=True)
     except Exception as e:
         print("Pinterest API unavailable:", str(e)[:200])
     # Deduplicate identical images without discarding richer Pinterest metadata.
@@ -303,7 +314,8 @@ search_more = set()
 
 
 PAGE_SIZE = 200  # the most eBay returns in one call
-MATCH_LIMIT = 600  # score in bounded batches; unscored listings are picked up on later hourly runs
+MATCH_LIMIT = 240  # bounded hourly scoring; the remaining queue is picked up on later runs
+MAX_PIN_REFERENCES = 500  # cap remote reference-image downloads so collection reaches its checkpoint
 
 
 def search(q=None, img=None, local=False, page=0):
