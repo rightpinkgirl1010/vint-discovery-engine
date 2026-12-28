@@ -5,3 +5,6 @@ __pycache__/
 # Local Python environments and credentials
 .venv/
 .env
+
+# Generated public-address geocoding cache (kept out of Pages output)
+.cache/

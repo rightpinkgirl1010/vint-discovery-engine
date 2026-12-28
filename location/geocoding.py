@@ -1,26 +1,20 @@
-"""Address-to-coordinate and Census block-group lookup.
-
-The exact address is used only for the geocoder request. Callers should persist
-only the returned coordinates and Census GEOID, never a resident identity.
-"""
+"""Address-to-coordinate and Census block-group lookup for public sale addresses."""
 import requests
 
-GEOCODER = "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress"
+GEOCODER = "https://geocoding.geo.census.gov/geocoder/geographies/onelineaddress"
 
 
-def geocode_public_address(address, city="Frederick", state="MD", timeout=20):
-    """Return public address coordinates and Census geography, or None."""
+def geocode_public_address(address, city="Frederick", state="MD", zipcode="", timeout=20):
+    """Geocode a publicly advertised full street address; no API key is required."""
     address = str(address or "").strip()
     if not address:
         return None
+    query = ", ".join(x for x in (address, city, state, zipcode) if x)
     response = requests.get(
         GEOCODER,
-        params={
-            "address": ", ".join(x for x in (address, city, state) if x),
-            "benchmark": "Public_AR_Current",
-            "vintage": "Current_Current",
-            "format": "json",
-        },
+        params={"address": query, "benchmark": "Public_AR_Current",
+                "vintage": "Current_Current", "format": "json", "layers": "all"},
+        headers={"User-Agent": "AtticRadar/1.1 (public sale event mapping)"},
         timeout=timeout,
     )
     response.raise_for_status()
@@ -32,17 +26,13 @@ def geocode_public_address(address, city="Frederick", state="MD", timeout=20):
     geos = match.get("geographies") or {}
     census = (geos.get("Census Blocks") or [{}])[0]
     block = str(census.get("BLOCK", ""))
-    state_fips = str(census.get("STATE", ""))
-    county_fips = str(census.get("COUNTY", ""))
-    tract = str(census.get("TRACT", ""))
-    if not all((coords.get("x"), coords.get("y"), state_fips, county_fips, tract, block)):
+    state_fips, county_fips, tract = (str(census.get(k, "")) for k in ("STATE", "COUNTY", "TRACT"))
+    if coords.get("x") is None or coords.get("y") is None:
         return None
-    return {
-        "longitude": float(coords["x"]),
-        "latitude": float(coords["y"]),
-        "state": state_fips.zfill(2),
-        "county": county_fips.zfill(3),
-        "tract": tract.zfill(6),
-        "block_group": block[0],
-        "geoid": state_fips.zfill(2) + county_fips.zfill(3) + tract.zfill(6) + block[0],
-    }
+    result = {"longitude": float(coords["x"]), "latitude": float(coords["y"]),
+              "geocoder": "U.S. Census Bureau Geocoder", "geocode_precision": "address_range"}
+    if all((state_fips, county_fips, tract, block)):
+        state_fips, county_fips, tract, block = state_fips.zfill(2), county_fips.zfill(3), tract.zfill(6), block.zfill(4)
+        result.update({"state_fips": state_fips, "county_fips": county_fips, "tract": tract,
+                       "block_group": block[0], "geoid": state_fips + county_fips + tract + block[0]})
+    return result

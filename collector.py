@@ -7,6 +7,7 @@ import connectors
 from marketplaces import collect_marketplaces
 from matching import rank_pin_matches
 from pinterest.api import load_board_pins
+from location.sales import enrich_sale_events
 
 FEEDS = ["https://www.pinterest.com/rightpinkgirl10/outfits.rss"]
 QUERIES = [
@@ -23,9 +24,9 @@ os.chdir(pathlib.Path(__file__).resolve().parent)  # paths below are relative to
 OUT = pathlib.Path("data/listings.json")
 
 
-def write(listings, updated, sources, error=None):
+def write(listings, updated, sources, error=None, sales=None):
     OUT.parent.mkdir(exist_ok=True)
-    data = {"updated": updated, "listings": listings, "sources": sources}
+    data = {"updated": updated, "listings": listings, "sales": sales or [], "sources": sources}
     if error:
         data["error"] = error
     tmp = OUT.with_suffix(".tmp")
@@ -273,7 +274,9 @@ if pins and with_photo:
 
 keep = sorted(listings, key=lambda x: x.get("sim", 0), reverse=True)
 broken = [x["name"] for x in sources if x["status"] == "error"]
-write(keep, updated, sources)
+sale_events = enrich_sale_events(keep)
+print(len(sale_events), "sale events classified;", sum(1 for x in sale_events if x.get("geocode_status") == "matched"), "geocoded")
+write(keep, updated, sources, sales=sale_events)
 print(len(keep), "listings found this run")
 if broken:
     print("::error::Failed sources: " + ", ".join(broken))
