@@ -257,7 +257,7 @@ def calibrated_similarity(raw_score, listing, pin, exact=False):
     if not identity and corroboration == 0:
         score = min(score, 0.62)
     if identity and raw >= 0.78 and corroboration >= 1 and not brand_conflict:
-        score = max(score, min(0.94, 0.86 + (raw - 0.78) * 0.30))
+        score = max(score, min(0.94, 0.87 + (raw - 0.78) * 0.30))
     return round(max(0.0, min(0.94, score)), 4)
 
 
