@@ -15,6 +15,23 @@ from urllib.parse import quote, urlparse
 
 import requests
 
+
+def _get_retry(url, **kwargs):
+    """Retry transient public-archive failures without hiding the final response."""
+    last = None
+    for attempt in range(3):
+        try:
+            response = requests.get(url, **kwargs)
+            if response.status_code not in (429, 500, 502, 503, 504):
+                response.raise_for_status()
+                return response
+            last = requests.HTTPError(f"HTTP {response.status_code} from {url}", response=response)
+        except requests.RequestException as exc:
+            last = exc
+        if attempt < 2:
+            time.sleep(2 ** attempt)
+    raise last
+
 START = (dt.date.today() - dt.timedelta(days=365 * 5)).strftime("%Y%m%d")
 END = dt.date.today().strftime("%Y%m%d")
 SEEDS = (
@@ -107,9 +124,8 @@ def _wayback_urls(seed):
     params = {"url": seed + "/*", "matchType": "prefix", "from": START, "to": END,
               "output": "json", "filter": "statuscode:200", "collapse": "urlkey",
               "fl": "timestamp,original", "limit": str(MAX_PAGES)}
-    response = requests.get("https://web.archive.org/cdx/search/cdx", params=params,
-                            headers=HEADERS, timeout=TIMEOUT)
-    response.raise_for_status()
+    response = _get_retry("https://web.archive.org/cdx/search/cdx", params=params,
+                          headers=HEADERS, timeout=TIMEOUT)
     rows = response.json()
     if not isinstance(rows, list) or len(rows) < 2:
         return []
@@ -119,8 +135,7 @@ def _wayback_urls(seed):
 
 def _commoncrawl_urls(seed):
     # Common Crawl's free CDX index is queried across a small set of recent crawl indexes.
-    info = requests.get("https://index.commoncrawl.org/collinfo.json", headers=HEADERS, timeout=TIMEOUT)
-    info.raise_for_status()
+    info = _get_retry("https://index.commoncrawl.org/collinfo.json", headers=HEADERS, timeout=TIMEOUT)
     all_indexes = info.json()
     indexes_by_year = {}
     for item in all_indexes:
@@ -138,7 +153,7 @@ def _commoncrawl_urls(seed):
             continue
         try:
             response = requests.get(api, params={"url": seed + "/*", "output": "json",
-                "filter": "status:200", "collapse": "urlkey", "pageSize": "1"},
+                "filter": "status:200", "collapse": "urlkey", "pageSize": str(per_index_limit)},
                 headers=HEADERS, timeout=TIMEOUT)
             if response.ok:
                 for line in response.text.splitlines()[:per_index_limit]:
@@ -155,9 +170,8 @@ def _commoncrawl_urls(seed):
 
 
 def _commoncrawl_page(filename, offset, length):
-    response = requests.get("https://data.commoncrawl.org/" + filename,
+    response = _get_retry("https://data.commoncrawl.org/" + filename,
         headers={**HEADERS, "Range": f"bytes={offset}-{offset + length - 1}"}, timeout=TIMEOUT)
-    response.raise_for_status()
     raw = response.content
     try:
         raw = gzip.decompress(raw)
@@ -208,8 +222,8 @@ def collect_historical_sales(now=None):
             except Exception as exc:
                 errors.append(str(exc)[:160])
             status.append({"name": source_name + " · " + host,
-                "status": "ok" if count else "empty" if not errors else "unavailable",
+                "status": "ok" if count else "empty" if not errors else "degraded" if "503" in errors[-1] or "502" in errors[-1] or "504" in errors[-1] or "429" in errors[-1] else "unavailable",
                 "count": count, "message": (f"{count} dated historical event(s) recovered; archive captures are not sale dates."
-                    if count else errors[-1] if errors else "No dated sale pages were recoverable for this archive path."),
+                    if count else ("Archive temporarily rate-limited or unavailable; retry on the next scheduled collection. Previously recovered events are retained." if errors and any(code in errors[-1] for code in ("503", "502", "504", "429")) else errors[-1] if errors else "No dated sale pages were recoverable for this archive path.")),
                 "checked": now})
     return events, status
