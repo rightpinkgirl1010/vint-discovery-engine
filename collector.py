@@ -11,14 +11,26 @@ from historical_sales import collect_historical_sales
 from location.public_sources import collect_public_sources
 
 FEEDS = ["https://www.pinterest.com/rightpinkgirl10/outfits.rss"]
+# Broad, plain-language searches deliberately lead. Many good finds are listed
+# by casual sellers who do not know the brand, model, era, or product name.
+# Brand/model searches remain as a smaller supplement, not the discovery strategy.
 QUERIES = [
-    "wu wear", "phat farm lot", "rocawear lot", "roca wear", "akademiks", "fubu vintage",
-    "90s graphic tee lot", "y2k clothing lot", "designer shoe lot size 11", "shoe collection size 12",
-    "vintage leather boots size 10", "old pocketbooks lot", "grandma purses lot",
-    "vintage leather purse lot", "etienne aigner lot", "brighton handbag lot",
-    "vintage coach bag", "dooney bourke lot", "vintage tapestry bag", "estate jewelry lot",
+    "estate sale clothing", "estate sale clothes", "closet cleanout clothes",
+    "wardrobe cleanout", "vintage clothing lot", "used clothing bundle",
+    "womens clothes lot", "mens clothes lot", "old clothes lot",
+    "preowned clothing bundle", "thrift lot clothing", "vintage accessories lot",
+    "costume jewelry lot", "jewelry box lot", "old purses lot", "purse lot",
+    "handbag lot", "shoe lot", "boots lot", "denim lot", "sweater lot",
+    "coat jacket lot", "90s clothes bundle", "y2k clothing bundle",
+    "90s graphic tee lot", "vintage leather bag", "fubu vintage",
+    "wu wear", "phat farm lot", "rocawear lot", "vintage coach bag",
+    "dooney bourke purse", "etienne aigner purse",
 ]
-LOCAL = ["vintage clothing", "purse", "shoes size 11"]  # pickup within 50 mi of 21701
+LOCAL = [
+    "estate sale", "yard sale", "garage sale", "moving sale",
+    "clothing lot", "vintage clothing", "old clothes", "purse",
+    "jewelry", "shoes",
+]  # pickup within 50 mi of 21701
 API = "https://api.ebay.com"
 NOW = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 os.chdir(pathlib.Path(__file__).resolve().parent)  # paths below are relative to the repository
@@ -147,6 +159,25 @@ def apply_item_aspects(row, aspects):
             value = next((normalized[k] for k in candidates if normalized.get(k)), None)
             if value and not row.get(field):
                 row[field] = value
+
+
+def select_visual_search_pins(pins, limit=80):
+    """Choose a balanced sample so image-search queries represent every board/section."""
+    groups = {}
+    for pin in pins:
+        key = (str(pin.get("board") or ""), str(pin.get("section") or ""))
+        groups.setdefault(key, []).append(pin)
+    selected = []
+    keys = sorted(groups)
+    while len(selected) < limit:
+        added = False
+        for key in keys:
+            if groups[key] and len(selected) < limit:
+                selected.append(groups[key].pop(0))
+                added = True
+        if not added:
+            break
+    return selected
 
 
 def load_pins():
@@ -284,7 +315,9 @@ if HEAD:
         search(q)
     for q in LOCAL:
         search(q, local=True)
-    for pin in pins[:80]:
+    # Use a board-balanced subset for eBay reverse-image search. The CLIP
+    # comparison below still compares each listing against the full reference set.
+    for pin in select_visual_search_pins(pins, limit=80):
         search(img=pin["img"])
     print(succeeded, "searches succeeded,", failed, "failed")
     if not succeeded:
@@ -378,7 +411,7 @@ if pins and with_photo:
                     if pin.get("fingerprint") == fingerprint
                 }
                 matches = rank_pin_matches(
-                    s, pins, limit=5, threshold=0.74,
+                    s, pins, limit=5, threshold=0.0,
                     listing=row, exact_indices=exact_indices,
                 )
                 row["sim"] = max((match["sim"] for match in matches), default=0.0)
