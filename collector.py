@@ -228,7 +228,9 @@ def load_pins():
             try:
                 image = rgb(p)
                 pins.append({"src": urllib.parse.quote(p.as_posix()), "url": "",
-                             "board": p.parts[1] if len(p.parts) > 2 else "Pins",
+                             "board": "Outfits",
+                             "section": p.parts[1] if len(p.parts) > 2 else "",
+                             "title": re.sub(r"[_-]+", " ", p.stem),
                              "img": image, "fingerprint": image_fingerprint(image)})
             except Exception as e:
                 print("Pin file skipped:", p, e)
@@ -259,14 +261,18 @@ def load_pins():
                 print("Pinterest API image skipped:", e)
     except Exception as e:
         print("Pinterest API unavailable:", str(e)[:200])
-    # Keep the GitHub-uploaded copy when Pinterest also returns the same reference.
-    unique, seen = [], set()
+    # Deduplicate identical images without discarding richer Pinterest metadata.
+    unique, seen = [], {}
     for pin in pins:
         fingerprint = pin.get("fingerprint")
         if fingerprint and fingerprint in seen:
+            prior = unique[seen[fingerprint]]
+            for field in ("title", "description", "url", "section"):
+                if not prior.get(field) and pin.get(field):
+                    prior[field] = pin[field]
             continue
         if fingerprint:
-            seen.add(fingerprint)
+            seen[fingerprint] = len(unique)
         unique.append(pin)
     print(f"Loaded {len(unique)} unique visual references from GitHub and Pinterest.")
     return unique
@@ -466,8 +472,9 @@ else:
             model = SentenceTransformer("clip-ViT-B-32")
             pin_vectors = model.encode([p["img"] for p in pins], normalize_embeddings=True)
             # Reuse earlier scores while the listing photo and the pin set are unchanged
-            pin_key = hashlib.sha1(("product-identity-v5|" + "|".join(
-                p["src"] + ":" + p.get("fingerprint", "") for p in pins
+            pin_key = hashlib.sha1(("product-identity-v7|" + "|".join(
+                ":".join((p.get("src", ""), p.get("fingerprint", ""), p.get("title", ""),
+                          p.get("description", ""), p.get("section", ""))) for p in pins
             )).encode()).hexdigest()[:8]
             old = {x["id"]: x for x in previous if x.get("pinKey") == pin_key}
             todo = []

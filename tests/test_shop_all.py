@@ -24,7 +24,7 @@ class ShopAllTests(unittest.TestCase):
             "active": True,
             "search_fit": True,
             "sim": 0.62,
-            "pinMatches": [{"sim": 0.62, "image_reuse_warning": False}],
+            "pinMatches": [{"sim": 0.62, "image_reuse_warning": False, "qualified_visual_match": True}],
         }
         row.update(extra)
         return row
@@ -49,9 +49,27 @@ class ShopAllTests(unittest.TestCase):
         self.assertEqual(state["pinterest_matched_active"], 0)
         self.assertEqual(state["listings"][0]["shop_all_match_tier"], "unverified")
 
+    def test_unqualified_high_score_cannot_inflate_qualified_match_score(self):
+        row = self.listing(
+            sim=0.98,
+            visual_similarity=0.98,
+            pinMatches=[
+                {"sim": 0.98, "qualified_visual_match": False},
+                {"sim": 0.54, "qualified_visual_match": True},
+            ],
+        )
+        state = progress([row], self.now)
+        self.assertEqual(state["pinterest_matched_active"], 1)
+        self.assertEqual(state["listings"][0]["visual_similarity"], 0.54)
+
+    def test_unsubstantiated_image_similarity_does_not_count_as_pinterest_match(self):
+        state = progress([self.listing(pinMatches=[{"sim": 0.62, "qualified_visual_match": False}])], self.now)
+        self.assertEqual(state["pinterest_matched_active"], 0)
+        self.assertEqual(state["search_parameter_fallbacks"], 1)
+
     def test_reused_photo_does_not_count_as_genuine_pinterest_match(self):
         state = progress([self.listing(pinMatches=[{
-            "sim": 0.62, "image_reuse_warning": True
+            "sim": 0.62, "image_reuse_warning": True, "qualified_visual_match": True
         }])], self.now)
         self.assertEqual(state["pinterest_matched_active"], 0)
 
