@@ -59,7 +59,7 @@ def _parcel_summary(service_url, name, layer_id=None):
         meta = _get(layer_url, {"f": "json"})
         fields = meta.get("fields", [])
         value_fields = [f["name"] for f in fields if re.search(
-            r"(total|assessed|assessment|market|fullcash|justvalue).*?(value|amt)|^(totalvalue|assessedvalue|marketvalue|nfmttl vl)$".replace(" ", ""),
+            r"(total|assessed|assessment|market|fullcash|justvalue).*?(value|amt)|^(totalvalue|assessedvalue|marketvalue|nfmttlvl)$",
             f.get("name", ""), re.I)]
         if not value_fields:
             return {"name": name, "status": "unavailable", "count": 0,
