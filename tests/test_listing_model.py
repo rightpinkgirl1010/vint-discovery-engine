@@ -29,6 +29,10 @@ class ListingModelTests(unittest.TestCase):
             self.assertTrue(get_capabilities(name)["searchAvailable"])
             self.assertTrue(get_capabilities(name)["manualImportAvailable"])
             self.assertTrue(search_url(name, "vintage bag").startswith("https://"))
+        ebay = get_capabilities("eBay")
+        self.assertTrue(ebay["automaticCollectionAvailable"])
+        self.assertFalse(ebay["authenticationRequired"])
+        self.assertEqual(ebay["status"], "automatic_collection")
 
 if __name__ == "__main__":
     unittest.main()

@@ -5,8 +5,10 @@ on:
     paths:
       - ".github/workflows/collect.yml"
       - "collector.py"
-      - "depop.py"
       - "marketplace_collectors.py"
+      - "marketplace_catalog.py"
+      - "sources.json"
+      - "depop.py"
       - "connectors.py"
   schedule:
     - cron: "17 * * * *"  # Hourly collection cadence; Depop test limits are enforced in depop.py
@@ -38,7 +40,7 @@ jobs:
           key: clip-ViT-B-32
       - run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -r requirements.txt
-      - name: Install Chromium for the Depop collector
+      - name: Install Chromium for visible marketplace collectors
         run: python -m playwright install --with-deps chromium
       - name: Tests (a failure stops the deployment)
         run: python -m unittest discover -s tests -v
@@ -60,8 +62,6 @@ jobs:
         run: COLLECT_STAGE=marketplace python -u collector.py
         continue-on-error: true
         env:
-          EBAY_ID: ${{ secrets.EBAY_ID }}
-          EBAY_SECRET: ${{ secrets.EBAY_SECRET }}
           PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN }}
           GEOAPIFY_API_KEY: ${{ secrets.GEOAPIFY_API_KEY }}
       - id: persist_marketplace
