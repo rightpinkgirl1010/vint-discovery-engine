@@ -11,6 +11,7 @@ on:
       - "pinterest/**"
       - "resale_live_app/**"
       - "tests/**"
+      - "map.html"
       - ".github/workflows/feature-tests.yml"
   pull_request:
     branches: ["main"]
@@ -38,10 +39,13 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           import re
-          html = Path("index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.S)
-          if not scripts:
-              raise SystemExit("No inline application script found")
-          Path("/tmp/attic-radar.js").write_text("\n".join(scripts), encoding="utf-8")
+          for source, target in (("index.html", "/tmp/attic-radar.js"), ("map.html", "/tmp/attic-radar-map.js")):
+              html = Path(source).read_text(encoding="utf-8")
+              scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.S)
+              scripts = [script for script in scripts if script.strip()]
+              if not scripts:
+                  raise SystemExit(f"No inline application script found in {source}")
+              Path(target).write_text("\n".join(scripts), encoding="utf-8")
           PY
           node --check /tmp/attic-radar.js
+          node --check /tmp/attic-radar-map.js
