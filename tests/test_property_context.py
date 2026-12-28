@@ -37,7 +37,8 @@ class PropertyContextTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             session = mock.Mock()
             session.get.side_effect = RuntimeError("offline")
-            data, status = pc.collect_property_context(pathlib.Path(folder) / "data.json", session=session)
+            with mock.patch.object(pc.time, "sleep"):
+                data, status = pc.collect_property_context(pathlib.Path(folder) / "data.json", session=session)
             self.assertEqual(status["status"], "unavailable")
             self.assertTrue(session.get.called)
 
