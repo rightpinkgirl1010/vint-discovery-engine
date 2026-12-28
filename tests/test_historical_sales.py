@@ -53,7 +53,7 @@ class HistoricalSalesTests(unittest.TestCase):
     @mock.patch.object(historical_sales.requests, "get")
     def test_wayback_does_not_retry_temporary_503(self, get):
         get.side_effect = historical_sales.requests.HTTPError("503 Service Unavailable")
-        with self.assertRaisesRegex(RuntimeError, "one 5s attempt"):
+        with self.assertRaisesRegex(RuntimeError, "one 12s attempt"):
             historical_sales._wayback_urls("https://www.estatesales.net/MD/Frederick")
         self.assertEqual(get.call_count, 1)
 
