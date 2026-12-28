@@ -110,8 +110,29 @@ This section replaces the older notes above where they differ.
 
 (That address is a placeholder.) `include` is optional and keeps only items mentioning one of those words. `"enabled": false` pauses a feed and keeps its listings. Removing a feed removes its listings at the next run.
 
-- **Not automated:** Poshmark, Mercari, Depop, Vinted, Facebook, Craigslist, ShopGoodwill and Etsy remain search links. Turn on their own saved-search email alerts where offered.
+- **Optional marketplace collection:** Poshmark, Mercari, Depop and Vinted can be collected through Apify; Facebook Marketplace can be queried separately through SearchAPI.io. Craigslist, ShopGoodwill and Etsy remain search links unless you add permitted feeds.
 - **History:** feed listings are carried between runs in the GitHub Actions cache (up to 500 per feed). GitHub can clear that cache, so it is not a permanent archive.
 - **If a feed fails:** its earlier listings stay, the site still deploys, and the run shows red. Details are under **Sources** on the site.
 - **Pin photos:** the `Pins` folder is read with any capitalisation.
 - **Tests:** `python -m unittest discover -s tests`
+
+## Optional resale marketplace collection
+
+Marketplace results are merged into the existing `data/listings.json` and appear in the existing **Finds** tab under **From resale marketplaces**. This is periodic collection from GitHub Actions, not real-time streaming. The separate Flask app in `resale_live_app/` is not deployed as another website.
+
+Collection is **off by default**. No paid provider is called unless its matching Actions variable is enabled.
+
+1. Open **Settings > Secrets and variables > Actions > Secrets**.
+2. Add `APIFY_TOKEN` as a repository secret. Never put it in a file, HTML, JavaScript, or chat.
+3. For Facebook only, add `SEARCHAPI_KEY` as a separate repository secret.
+4. Under **Settings > Secrets and variables > Actions > Variables**, add:
+   - `ENABLE_APIFY_COLLECTION` = `true` to enable Poshmark, Mercari, Depop and Vinted through Apify.
+   - `ENABLE_FACEBOOK_COLLECTION` = `true` to enable Facebook Marketplace through SearchAPI.io.
+   - `FACEBOOK_LOCATION` = `frederick` (optional; provider-specific location text).
+   - `RESALE_QUERY_LIMIT` = `3` (optional; maximum 1–10 searches per enabled provider per collection run; default 3).
+   - `RESALE_QUERIES` = `vintage streetwear clothing lot|vintage leather handbags purses|vintage shoes boots estate jewelry` (optional; separate searches with `|`).
+5. Open **Actions > collect** and run the workflow manually. Check the **collect** step and the website's **Sources** tab.
+
+**Cost warning:** Each Apify query starts an actor run. With the default three queries, enabling Apify can start three actor runs every scheduled collection (about every five hours). Facebook similarly makes one SearchAPI request per query. Check current provider pricing, actor compute/proxy charges, and account limits before enabling either variable. Keep the variables unset or set to `false` to leave collection disabled. The code never calls providers during tests.
+
+The collector keeps the previous results for a marketplace when its provider errors or returns no usable listings. When a provider returns new usable listings, those replace that marketplace's prior collected set. Results are deduplicated and retain the original listing URL. Automated access can be blocked or restricted; the collector does not bypass logins, CAPTCHAs, robots rules, or platform access controls.
