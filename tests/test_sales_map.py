@@ -21,7 +21,7 @@ class SaleMapTests(unittest.TestCase):
                     {"title":"Yard Sale","city":"Frederick","state":"MD"}]
             result = sales.enrich_sale_events(rows, cache_path=path)
             self.assertEqual(result[0]["geocode_status"], "matched")
-            self.assertEqual(result[1]["geocode_status"], "address_not_published")
+            self.assertEqual(result[1]["geocode_status"], "location_not_specific")
             self.assertEqual(geocode.call_count, 1)
             sales.enrich_sale_events(rows, cache_path=path)
             self.assertEqual(geocode.call_count, 1)
