@@ -2,15 +2,30 @@
   "feeds": [
     {
       "name": "The Atomic Shop",
-      "url": "https://theatomicshopcbus.com/collections/all.atom"
+      "url": "https://theatomicshopcbus.com/collections/all.atom",
+      "enabled": true
     },
     {
       "name": "The Vintage Point",
-      "url": "https://shopthevintagepoint.com/collections/shop-all.atom"
+      "url": "https://shopthevintagepoint.com/collections/shop-all.atom",
+      "enabled": true
     },
     {
       "name": "Shop Vintage Collection",
-      "url": "https://shopvintagecollection.com/collections/all.atom"
+      "url": "https://shopvintagecollection.com/collections/all.atom",
+      "enabled": true
     }
-  ]
+  ],
+  "depop": {
+    "enabled": true,
+    "queries": [
+      "vintage jacket",
+      "vintage leather bag",
+      "90s graphic tee",
+      "y2k clothing",
+      "vintage boots",
+      "vintage handbag"
+    ],
+    "max_scrolls": 3
+  }
 }
