@@ -70,7 +70,8 @@ def parse_cards(cards, platform, checked):
             "title": title[:240], "price": price, "ship": None,
             "image": image, "url": url, "platform": platform,
             "condition": "", "listed": "", "offers": False, "local": False,
-            "source": platform, "checked": checked,
+            "source": platform, "checked": checked, "active": True,
+            "availability_status": "active", "search_fit": True,
         })
     return connectors.dedupe(rows)[:MAX_RESULTS]
 
@@ -109,11 +110,17 @@ def collect(config, previous, now):
 
     all_rows, statuses = [], []
     for platform, details in PLATFORMS.items():
-        old = [row for row in previous if row.get("source") == platform]
+        old = [{**row, "active": False, "availability_status": "unverified"}
+               for row in previous if row.get("source") == platform]
         settings = (config or {}).get(platform.lower(), {})
         status = {"name": platform, "status": "off", "count": len(old),
                   "message": "Disabled in sources.json", "checked": now}
         if not settings.get("enabled", False):
+            statuses.append(status)
+            all_rows.extend(old)
+            continue
+        if settings.get("authorized_website_search_permission") is not True:
+            status.update(status="blocked", message="Explicit website-search authorization flag is missing")
             statuses.append(status)
             all_rows.extend(old)
             continue
