@@ -54,7 +54,7 @@ h1,h2,h3{font-family:'Playfair Display',Georgia,serif;letter-spacing:-.035em}h1{
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-const safe=u=>/^(https?:\/\/|pins\/)/.test(u||'')?esc(u):'';
+const safe=u=>/^(https?:\/\/|pins\/)/i.test(u||'')?esc(u):'';
 const opts=(a,v)=>a.map(o=>`<option value="${esc(o)}" ${o==v?'selected':''}>${esc(o||'Rate this match')}</option>`).join('');
 const link=(u,t)=>`<a href="${safe(u)}" target="_blank" rel="noopener">${esc(t)}</a>`;
 const BRANDS='wu-wear,wu wear,phat farm,rocawear,sean john,ecko,akademiks,fubu,southpole,karl kani,enyce,pelle pelle,baby phat,apple bottoms,girbaud,coogi,triple five soul,mecca,avirex,cross colours,tommy hilfiger,nautica,ralph lauren,guess,diesel,g-star,von dutch,ed hardy,affliction,brighton,etienne aigner,coach,dooney,brahmin,tignanello,cole haan,lucky brand,fossil,patricia nash,hobo,the sak,longchamp,furla,mandarina duck,etro,escada,max mara,gucci,prada,fendi,ferragamo,celine,loewe,bottega,balenciaga,miu miu,saint laurent,marc jacobs,mulberry,juicy couture,kate spade,michael kors collection,betsey johnson,kathy van zeeland,liz claiborne,nine west,louboutin,jimmy choo,manolo,margiela,mcqueen,martens,westwood,jeffrey campbell,stuart weitzman';
@@ -62,7 +62,7 @@ let S={finds:[],sales:[],marks:{},brands:BRANDS,radius:25};
 try{Object.assign(S,JSON.parse(localStorage.attic||'{}'))}catch{}
 const save=()=>{try{localStorage.attic=JSON.stringify(S)}catch{alert('This browser would not save your change.')}};
 const mark=id=>S.marks[id]||(S.marks[id]={});
-let view='Finds',chip='For you',cat='All',sort='Best score',query='',auto=[],updated='',feed='loading';
+let view='Finds',chip='For you',cat='All',sort='Best score',query='',auto=[],updated='',feed='loading',health=[],src='All sources',find='';
 
 const isLot=x=>/\b(lot|bundle|collection|box of|wardrobe)\b/i.test(x.title);
 const kind=t=>/shoe|boot|heel|loafer|sneaker|flats|mary jane/i.test(t)?'Shoes':/bag|purse|clutch|tote|pocketbook|luggage/i.test(t)?'Handbags':/shirt|tee\b|jean|jacket|hoodie|jersey|dress|cloth|windbreaker/i.test(t)?'Clothing':/jewel|brooch|sterling|necklace|earring/i.test(t)?'Jewelry':'Other';
@@ -72,20 +72,20 @@ function score(x){
   const brand=S.brands.toLowerCase().split(',').some(b=>b.trim()&&t.includes(b.trim()));
   const sold=+(m.comp||x.comp||0),cost=+x.price+ +(x.ship||0);
   const clip=n=>Math.max(0,Math.min(1,n));
-  const parts={'Pinterest':25*clip((s-.6)/.35),'Brand':brand?20:4,'Price vs sold':sold&&cost?20*clip((1-cost/sold)/.6):0,
+  const parts={'Pinterest':25*clip((s-.6)/.35),'Brand':brand?20:4,'Price vs sold':sold&&x.price!=null&&cost?20*clip((1-cost/sold)/.6):0,
     'Condition':/new|excellent/i.test(x.condition)?10:/parts|poor/i.test(x.condition)?2:6,
     'Under-described':!brand&&/grandma|mom|mother|old |unknown|estate|attic|misc/.test(t)?10:0,
     'Bulk':isLot(x)?10:0,'Local pickup':x.local?5:0};
-  return {s,parts,sold,deal:sold>0&&cost<sold*.65,total:Math.round(Object.values(parts).reduce((a,b)=>a+b))};
+  return {s,parts,sold,deal:sold>0&&x.price!=null&&cost<sold*.65,total:Math.round(Object.values(parts).reduce((a,b)=>a+b))};
 }
 function card(x){
   const m=S.marks[x.id]||{},days=Math.floor((Date.now()-Date.parse(x.listed))/864e5);
   const match=m.mark||(x.sim==null?'Not compared with pins':x.sim>=.93?'Possible exact match, please verify':x.sim>=.82?'Strong visual match':x.sim>=.74?'Some resemblance':'Weak visual match');
-  const flags=[days>=60&&`Listed ${days} days`,x.offers&&'Takes offers',x.local&&'Local pickup',isLot(x)&&'Lot',x.ship===null&&'Shipping cost not stated'].filter(Boolean);
+  const flags=[days>=60&&`Listed ${days} days`,x.offers&&'Takes offers',x.local&&'Local pickup',isLot(x)&&'Lot',x.ship===null&&'Shipping cost not stated',x.id.startsWith('f|')&&health.some(h=>h.name===x.source&&h.status==='ok'&&h.checked!==x.checked)&&'No longer in the feed, may be sold'].filter(Boolean);
   return `<article class="tag"><div class="pics">${[x.pin,x.image].filter(safe).map(u=>`<img src="${safe(u)}" alt="" loading="lazy">`).join('')}</div>
   ${x.pin?'<small>Your pin is on the left, the listing on the right.</small>':''}
   <h3>${esc(x.title)}</h3><div><span class="score">${x.total}/100</span> ${esc(match)}${x.sim!=null?` (similarity ${Math.round(x.sim*100)}%)`:''}</div>
-  <p><b>$${esc(x.price)}</b> asking${+x.ship?` plus $${esc(x.ship)} shipping`:''}, ${esc(x.platform)}${x.listed?`, listed ${esc(x.listed.slice(0,10))}`:''}<br><small>${esc(flags.join(', '))}</small></p>
+  <p>${x.price==null?'<b>Price not listed</b>':`<b>$${esc(x.price)}</b> asking`}${+x.ship?` plus $${esc(x.ship)} shipping`:''}, ${esc(x.platform)}${x.listed?`, listed ${esc(x.listed.slice(0,10))}`:''}<br><small>${esc(flags.join(', '))}</small></p>
   <div class="row">${link(x.url,'Open listing')} ${x.pinUrl?link(x.pinUrl,'Open pin'):''} ${link('https://www.ebay.com/sch/i.html?LH_Sold=1&LH_Complete=1&_nkw='+encodeURIComponent(x.title),'Check sold prices')}</div>
   <div class="row"><input type="number" min="0" placeholder="Typical sold $" aria-label="Typical sold price" value="${esc(x.sold||'')}" data-comp="${esc(x.id)}">
   <select data-mark="${esc(x.id)}" aria-label="Rate match">${opts(['','Exact match','Original identified','Strong aesthetic match','Similar but not relevant','Not interested'],m.mark||'')}</select>
@@ -96,6 +96,9 @@ function status(){
   if(feed==='loading')return 'Loading eBay results…';
   if(feed==='missing')return 'The eBay results file could not be loaded. Anything you added yourself still works.';
   if(feed==='failed')return 'The last eBay search failed, so there are no eBay results to show. The log in the GitHub Actions tab says why.';
+  const e=health.find(h=>h.name==='eBay');
+  if(e&&e.status==='off'&&!updated)return health.length>1?'eBay automatic search is off. Feed status is under Sources.':'eBay automatic search is off (no API keys). Use the Search tab, or add finds by hand.';
+  if(e&&e.status==='error'&&!updated)return 'The last eBay search failed, so there are no eBay results to show. The log in the GitHub Actions tab says why.';
   if(!updated)return 'Automatic search has not run yet.';
   const h=Math.max(0,Math.floor((Date.now()-Date.parse(updated))/36e5));
   return `eBay data collected ${new Date(updated).toLocaleString()} (${h<1?'less than an hour':h+' h'} ago). Price and availability may have changed.`;
@@ -106,21 +109,24 @@ function gone(){
   const l=Object.entries(S.marks).filter(([id,m])=>m.saved&&id.startsWith('v1|')&&!ids.has(id));
   return l.length?`<p>Saved eBay items not in the latest search (they may or may not still be for sale): ${l.map(([id])=>link('https://www.ebay.com/itm/'+encodeURIComponent(id.split('|')[1]),'item '+id.split('|')[1])).join(', ')}</p>`:'';
 }
+const same=u=>{try{const a=new URL(u);[...a.searchParams.keys()].filter(k=>/^(utm_|fbclid$|gclid$)/.test(k)).forEach(k=>a.searchParams.delete(k));return a.host+a.pathname.replace(/\/$/,'')+a.search}catch{return u}};
 function Finds(){
-  const list=[...auto,...S.finds].map(x=>({...x,...score(x)})).filter(x=>{
+  const mine=new Set(S.finds.map(x=>same(x.url)));
+  const list=[...auto.filter(x=>S.marks[x.id]||!mine.has(same(x.url))),...S.finds].map(x=>({...x,...score(x)})).filter(x=>{
     const m=S.marks[x.id]||{};
     if(chip==='Saved')return m.saved;
     if(/not/i.test(m.mark||'')||(cat!=='All'&&kind(x.title)!==cat))return false;
+    if((src!=='All sources'&&x.platform!==src)||!x.title.toLowerCase().includes(find.toLowerCase().trim()))return false;
     return chip==='Pinterest matches'?x.s>=.82:chip==='Bulk lots'?isLot(x):chip==='Underpriced'?x.deal:true;
   });
   const age=x=>Date.parse(x.listed)||0;
-  list.sort({'Best score':(a,b)=>b.total-a.total,'Closest visual match':(a,b)=>b.s-a.s,'Newest':(a,b)=>age(b)-age(a),'Oldest':(a,b)=>age(a)-age(b),'Lowest price':(a,b)=>a.price-b.price}[sort]);
+  list.sort({'Best score':(a,b)=>b.total-a.total,'Closest visual match':(a,b)=>b.s-a.s,'Newest':(a,b)=>age(b)-age(a),'Oldest':(a,b)=>age(a)-age(b),'Lowest price':(a,b)=>(a.price??Infinity)-(b.price??Infinity)}[sort]);
   $('#main').innerHTML=`<div class="row">${['For you','Pinterest matches','Bulk lots','Underpriced','Saved'].map(c=>`<button data-chip="${c}" aria-pressed="${c===chip}">${c}</button>`).join('')}</div>
-  <div class="row"><select data-f="cat" aria-label="Category">${opts(['All','Handbags','Shoes','Clothing','Jewelry','Other'],cat)}</select><select data-f="sort" aria-label="Sort">${opts(['Best score','Closest visual match','Newest','Oldest','Lowest price'],sort)}</select>
+  <div class="row"><select data-f="cat" aria-label="Category">${opts(['All','Handbags','Shoes','Clothing','Jewelry','Other'],cat)}</select><select data-f="sort" aria-label="Sort">${opts(['Best score','Closest visual match','Newest','Oldest','Lowest price'],sort)}</select><select data-f="src" aria-label="Source">${opts([...new Set(['All sources',...auto.map(x=>x.platform),...S.finds.map(x=>x.platform)])],src)}</select><input data-f="find" aria-label="Filter these results by word" placeholder="Filter by word" value="${esc(find)}">
   <small>${esc(status())}</small></div>${chip==='Saved'?gone():''}
   <details><summary>Add a find from any site</summary><form id="add" class="row">
   <input name="url" type="url" required placeholder="Listing link"><input name="title" required placeholder="Title"><input name="price" type="number" step="any" required placeholder="Price $"><input name="ship" type="number" step="any" placeholder="Shipping $"><input name="image" type="url" placeholder="Photo link"><input name="pin" type="url" placeholder="Pin photo link"><input name="condition" placeholder="Condition"><label>Listed on <input name="listed" type="date"></label><label><input name="local" type="checkbox"> Local pickup</label><button>Add find</button></form></details>
-  ${[['From eBay',x=>x.platform==='eBay'&&x.id.startsWith('v1|')],['Added by you',x=>!x.id.startsWith('v1|')]].map(([h,f])=>{const g=list.filter(f).slice(0,120);return g.length?`<h2>${h}</h2><div class="grid">${g.map(card).join('')}</div>`:''}).join('')||'<section class="empty-state"><span class="eyebrow">YOUR RADAR IS CLEAR</span><h3>No finds here yet</h3><p>Start a hunt in Search, save a listing you like, or add a find manually. Marketplace links open the original listing site.</p><button data-view="Search">Explore searches</button></section>'}`;
+  ${[['From eBay',x=>x.platform==='eBay'&&x.id.startsWith('v1|')],['From your feeds',x=>x.id.startsWith('f|')],['Added by you',x=>!/^(v1|f)\|/.test(x.id)]].map(([h,f])=>{const g=list.filter(f).slice(0,120);return g.length?`<h2>${h}</h2><div class="grid">${g.map(card).join('')}</div>`:''}).join('')||'<section class="empty-state"><span class="eyebrow">YOUR RADAR IS CLEAR</span><h3>No finds here yet</h3><p>Start a hunt in Search, save a listing you like, or add a find manually. Marketplace links open the original listing site.</p><button data-view="Search">Explore searches</button></section>'}`;
 }
 
 const SEARCHES={'Streetwear':['wu wear lot','phat farm rocawear bundle','roca wear','baby fat jacket','my husbands old shirts','old school hip hop clothes','90s graphic tee lot'],
@@ -158,13 +164,14 @@ function Sales(){
 }
 
 function Sources(){
-  const rows=[['eBay','Automatic keyword and photo search, once set up','Needs developer keys. eBay limits live Buy API access to approved partners, so check the run log. No sold-price feed.'],
+  const rows=[['RSS and Atom feeds','Automatic for feeds listed in sources.json','Only sites that allow automated reading.'],['eBay','Search links; automatic keyword and photo search only with API keys','Needs developer keys. eBay limits live Buy API access to approved partners, so check the run log. No sold-price feed.'],
   ['Pinterest','Photos you add, plus the board feed when it responds','The feed is undocumented and may be empty or blocked.'],
   ['Etsy','Search links only','Its API needs app approval and is not connected.'],
   ['Poshmark, Mercari, Vinted, Depop, Facebook, ShopGoodwill, Craigslist, Reddit','Search links; add finds by hand','Not monitored.'],
   ['Estate and yard sale directories, newspapers, auctions','Add sales by hand','Not monitored.'],
   ['Property values, neighborhood heat map, alerts','Not built','Sale scores use advertised items, distance and nearby same-day sales.']];
   $('#main').innerHTML=`<h2>What is really being watched</h2><div class="wrap"><table>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>
+  <h2>Latest collection</h2>${health.length?`<div class="wrap"><table>${health.map(h=>`<tr><td>${esc(h.name)}</td><td>${esc(h.status)}</td><td>${esc(h.count)} listings</td><td>${esc(h.message)}<br><small>${esc(new Date(h.checked).toLocaleString())}</small></td></tr>`).join('')}</table></div>`:'<p>No collection status yet.</p>'}
   <h2>Brands that raise a score</h2><textarea rows="6" data-f="brands" aria-label="Brands, separated by commas">${esc(S.brands)}</textarea>
   <h2>Backup</h2><div class="row"><button data-act="export">Download backup</button><label>Restore <input type="file" accept=".json" data-f="import"></label></div>`;
 }
@@ -188,6 +195,8 @@ document.addEventListener('change',e=>{
   else if(d.comp){mark(d.comp).comp=t.value}
   else if(d.f==='cat')cat=t.value;
   else if(d.f==='sort')sort=t.value;
+  else if(d.f==='src')src=t.value;
+  else if(d.f==='find')find=t.value;
   else if(d.f==='radius')S.radius=+t.value;
   else if(d.f==='brands')S.brands=t.value;
   else if(d.f==='import'){t.files[0].text().then(x=>{Object.assign(S,JSON.parse(x));save();render()});return}
@@ -209,8 +218,8 @@ render();
 fetch('data/listings.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{
   if(!Array.isArray(d.listings))throw Error('bad file');
   auto=d.listings.filter(x=>x&&typeof x.id==='string'&&typeof x.title==='string');
-  updated=d.updated||'';feed=d.error?'failed':'ok';
-}).catch(()=>{feed='missing'}).then(()=>{if(view==='Finds')render()});
+  health=Array.isArray(d.sources)?d.sources:[];updated=d.updated||'';feed=d.error?'failed':'ok';
+}).catch(()=>{feed='missing'}).then(()=>{if(view==='Finds'||view==='Sources')render()});
 </script>
 
 

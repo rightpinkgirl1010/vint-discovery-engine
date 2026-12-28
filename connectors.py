@@ -1,0 +1,137 @@
+"""Extra sources beside eBay: RSS/Atom feeds listed in sources.json, plus shared cleanup helpers."""
+import datetime, hashlib, html, json, pathlib, re, urllib.parse, urllib.robotparser
+import xml.etree.ElementTree as ET
+import requests
+
+AGENT = "AtticRadar/1.0 (personal feed reader)"
+MAX_BYTES, KEEP_PER_FEED = 5_000_000, 500
+TRACKING = re.compile(r"^(utm_|fbclid$|gclid$|mc_cid$|mc_eid$|_trk)")
+
+
+def canonical(url):
+    """Same page, same string: ignores tracking parameters, #fragments and host capitals."""
+    u = urllib.parse.urlsplit(url.strip())
+    query = [(k, v) for k, v in urllib.parse.parse_qsl(u.query, keep_blank_values=True) if not TRACKING.match(k)]
+    return urllib.parse.urlunsplit((u.scheme.lower(), u.netloc.lower(), u.path.rstrip("/"),
+                                    urllib.parse.urlencode(query), ""))
+
+
+def dedupe(listings):
+    """Drop repeats by ID, by page address, or by identical title, price and photo. First one wins."""
+    seen, out = set(), []
+    for x in listings:
+        keys = [("id", x["id"]), ("url", canonical(x["url"]))]
+        if x.get("image"):
+            keys.append(("same", x["title"].strip().lower(), str(x.get("price")), x["image"]))
+        if not any(k in seen for k in keys):
+            out.append(x)
+        seen.update(keys)
+    return out
+
+
+def allowed(url):
+    """Follow the site's robots.txt. If it cannot be read, do not fetch."""
+    root = "{0.scheme}://{0.netloc}".format(urllib.parse.urlsplit(url))
+    r = requests.get(root + "/robots.txt", headers={"User-Agent": AGENT}, timeout=20)
+    if 400 <= r.status_code < 500 and r.status_code != 429:
+        return True  # no robots.txt
+    r.raise_for_status()
+    rules = urllib.robotparser.RobotFileParser()
+    rules.parse(r.text.splitlines())
+    return rules.can_fetch(AGENT, url)
+
+
+def local(tag):
+    return tag.rsplit("}", 1)[-1]
+
+
+def web(url):
+    return url if re.match(r"https?://", url or "") else ""
+
+
+def parse(content, name, include=(), now=""):
+    """Turn RSS or Atom into listings. A price is used only if the feed states one."""
+    root = ET.fromstring(content)
+    if local(root.tag) not in ("rss", "feed", "RDF"):
+        raise ValueError("not an RSS or Atom feed")
+    out = []
+    for item in (e for e in root.iter() if local(e.tag) in ("item", "entry")):
+        text, link, image, price, body = {}, "", "", None, ""
+        for e in item.iter():
+            tag, value = local(e.tag), (e.text or "").strip()
+            if tag == "link":
+                if e.get("href") and e.get("rel", "alternate") == "alternate":
+                    link = link or e.get("href")
+                link = link or value
+            elif tag in ("thumbnail", "content", "enclosure") and e.get("url"):
+                if e.get("type", "image").startswith("image"):
+                    image = image or e.get("url")
+            elif tag == "price" and value:
+                m = re.match(r"(?:USD|\$)?\s*(\d[\d,]*(?:\.\d+)?)\s*(?:USD)?$", value)
+                currency = e.get("currency", "USD")
+                if m and currency == "USD":
+                    price = price or m[1].replace(",", "")
+            if tag in ("description", "summary", "content", "encoded"):
+                body += value
+            elif value:
+                text.setdefault(tag, value)
+        title = html.unescape(re.sub(r"<[^>]+>", "", text.get("title", ""))).strip()
+        link = web(link.strip())
+        if not (title and link):
+            continue
+        if include and not any(w.lower() in (title + " " + body).lower() for w in include):
+            continue
+        if not image:
+            m = re.search(r'<img[^>]+src=["\']([^"\']+)', body)
+            image = html.unescape(m[1]) if m else ""
+        out.append({
+            "id": "f|" + hashlib.sha1(canonical(link).encode()).hexdigest()[:16],
+            "title": title, "price": price, "ship": None, "image": web(image), "url": link,
+            "platform": name, "source": name, "condition": "", "offers": False, "local": False,
+            "listed": iso(text.get("published") or text.get("pubDate") or ""), "checked": now,
+        })
+    return out
+
+
+def iso(value):
+    """RSS dates (RFC 822) and Atom dates (ISO) both become ISO; unknown formats become blank."""
+    from email.utils import parsedate_to_datetime
+    for read in (parsedate_to_datetime, lambda v: datetime.datetime.fromisoformat(v.replace("Z", "+00:00"))):
+        try:
+            return read(value).isoformat()
+        except (TypeError, ValueError):
+            pass
+    return ""
+
+
+def load_config(path=pathlib.Path("sources.json")):
+    return json.loads(path.read_text(encoding="utf-8-sig")).get("feeds", []) if path.exists() else []
+
+
+def collect_feeds(feeds, previous, now):
+    """Each feed succeeds or fails alone. Failures keep that feed's earlier listings."""
+    listings, status = [], []
+    for number, feed in enumerate(feeds, 1):
+        name = str(feed.get("name") or f"Feed {number}")
+        old = [x for x in previous if x.get("source") == name]
+        new, state, message = [], "off", "Switched off in sources.json"
+        if feed.get("enabled", True):
+            try:
+                url = feed["url"]
+                if not web(url):
+                    raise ValueError("url must start with http:// or https://")
+                if not allowed(url):
+                    raise PermissionError("the site's robots.txt does not allow automated reading")
+                r = requests.get(url, headers={"User-Agent": AGENT}, timeout=30)
+                r.raise_for_status()
+                if len(r.content) > MAX_BYTES:
+                    raise ValueError("feed is larger than 5 MB")
+                new = parse(r.content, name, feed.get("include", []), now)
+                state, message = "ok", f"{len(new)} items in the feed"
+            except Exception as e:  # one bad feed must not stop the others
+                state, message = "error", str(e)[:200]
+        merged = dedupe(new + old)[:KEEP_PER_FEED]
+        listings += merged
+        status.append({"name": name, "status": state, "count": len(merged), "message": message, "checked": now})
+        print(f"{name}: {state}, {message}; {len(merged)} kept")
+    return listings, status

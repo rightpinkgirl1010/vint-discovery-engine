@@ -1,8 +1,9 @@
-"""Searches eBay, compares listing photos with your pins (CLIP), writes data/listings.json."""
+"""Searches eBay (if keys are set) and your feeds, compares photos with your pins, writes data/listings.json."""
 import base64, datetime, io, json, os, pathlib, re, sys, urllib.parse
 import xml.etree.ElementTree as ET
 import requests
 from PIL import Image, ImageOps
+import connectors
 
 FEEDS = ["https://www.pinterest.com/rightpinkgirl10/outfits.rss"]
 QUERIES = [
@@ -19,9 +20,9 @@ os.chdir(pathlib.Path(__file__).resolve().parent)  # paths below are relative to
 OUT = pathlib.Path("data/listings.json")
 
 
-def write(listings, updated, error=None):
+def write(listings, updated, sources, error=None):
     OUT.parent.mkdir(exist_ok=True)
-    data = {"updated": updated, "listings": listings}
+    data = {"updated": updated, "listings": listings, "sources": sources}
     if error:
         data["error"] = error
     tmp = OUT.with_suffix(".tmp")
@@ -29,12 +30,23 @@ def write(listings, updated, error=None):
     tmp.replace(OUT)
 
 
-def fail(message):
-    """Publish an empty, clearly marked file (never stale or made-up listings) and stop."""
-    write([], None, "search failed")
-    print("::error::" + message)
-    print("0 listings found this run")
-    sys.exit(1)
+def read_previous():
+    try:
+        data = json.loads(OUT.read_text(encoding="utf-8-sig"))
+        return data.get("updated"), [x for x in data["listings"] if x.get("id") and x.get("url") and x.get("title")]
+    except FileNotFoundError:
+        return None, []
+    except Exception as e:
+        print("::warning::Previous listings could not be read:", e)
+        return None, []
+
+
+def recent(stamp, hours=24):
+    try:
+        then = datetime.datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+        return datetime.datetime.now(datetime.timezone.utc) - then < datetime.timedelta(hours=hours)
+    except (AttributeError, TypeError, ValueError):
+        return False
 
 
 def rgb(source):
@@ -49,7 +61,8 @@ def photo(url):
 
 def load_pins():
     pins = []
-    for p in sorted(pathlib.Path("pins").rglob("*")):
+    folders = [d for d in pathlib.Path(".").iterdir() if d.is_dir() and d.name.lower() == "pins"]
+    for p in sorted(f for d in folders for f in d.rglob("*")):
         if p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}:
             try:
                 pins.append({"src": urllib.parse.quote(p.as_posix()), "url": "", "img": rgb(p)})
@@ -73,21 +86,26 @@ def load_pins():
     return pins
 
 
-if not os.environ.get("EBAY_ID") or not os.environ.get("EBAY_SECRET"):
-    fail("EBAY_ID and EBAY_SECRET are not set. Add them as GitHub Actions secrets.")
-try:
-    token = requests.post(
-        f"{API}/identity/v1/oauth2/token",
-        auth=(os.environ["EBAY_ID"].strip(), os.environ["EBAY_SECRET"].strip()),
-        data={"grant_type": "client_credentials", "scope": f"{API}/oauth/api_scope"}, timeout=30,
-    )
-    token.raise_for_status()
-    HEAD = {"Authorization": "Bearer " + token.json()["access_token"], "X-EBAY-C-MARKETPLACE-ID": "EBAY_US"}
-except requests.HTTPError:
-    fail(f"eBay rejected the login ({token.status_code}): {token.text[:200]}")
-except Exception as e:
-    fail(f"Could not sign in to eBay: {e}")
-# Only this run's results are published, so ended or sold items drop off the site.
+def sign_in():
+    """Returns (headers, problem). No keys is normal: eBay is then simply off."""
+    if not os.environ.get("EBAY_ID") or not os.environ.get("EBAY_SECRET"):
+        return None, None
+    try:
+        token = requests.post(
+            f"{API}/identity/v1/oauth2/token",
+            auth=(os.environ["EBAY_ID"].strip(), os.environ["EBAY_SECRET"].strip()),
+            data={"grant_type": "client_credentials", "scope": f"{API}/oauth/api_scope"}, timeout=30,
+        )
+        if not token.ok:
+            return None, f"eBay rejected the login ({token.status_code}): {token.text[:200]}"
+        return {"Authorization": "Bearer " + token.json()["access_token"],
+                "X-EBAY-C-MARKETPLACE-ID": "EBAY_US"}, None
+    except Exception as e:
+        return None, f"Could not sign in to eBay: {e}"
+
+
+HEAD, problem = sign_in()
+# A successful eBay run replaces the old eBay results, so ended items drop off.
 found, succeeded, failed = {}, 0, 0
 
 
@@ -128,31 +146,55 @@ def search(q=None, img=None, local=False):
             "image": image, "url": it["itemWebUrl"], "platform": "eBay",
             "condition": it.get("condition", ""), "listed": it.get("itemCreationDate", ""),
             "offers": "BEST_OFFER" in it.get("buyingOptions", []),
-            "local": near,
+            "local": near, "source": "eBay", "checked": NOW,
         }
 
 
+previous_updated, previous = read_previous()
 pins = load_pins()
 print(len(pins), "pins loaded")
-for q in QUERIES:
-    search(q)
-for q in LOCAL:
-    search(q, local=True)
-for pin in pins[:80]:
-    search(img=pin["img"])
-print(succeeded, "searches succeeded,", failed, "failed")
-if not succeeded:
-    fail("No eBay search succeeded. See the errors above.")
+if HEAD:
+    for q in QUERIES:
+        search(q)
+    for q in LOCAL:
+        search(q, local=True)
+    for pin in pins[:80]:
+        search(img=pin["img"])
+    print(succeeded, "searches succeeded,", failed, "failed")
+    if not succeeded:
+        problem = "No eBay search succeeded. See the errors above."
 
-if pins and found:
+# eBay: fresh results if the search worked, otherwise keep the last ones for up to 24 hours
+updated = NOW if succeeded else previous_updated
+ebay = list(found.values()) if succeeded else [
+    x for x in previous if x["id"].startswith("v1|") and recent(x.get("checked") or previous_updated)]
+state = "ok" if succeeded and not failed else "partial" if succeeded else "error" if problem else "off"
+message = problem or (f"{failed} of {succeeded + failed} searches failed" if failed else
+                      "Searched" if succeeded else "No API keys set; use the eBay search links")
+sources = [{"name": "eBay", "status": state, "count": len(ebay), "message": message, "checked": NOW}]
+if problem:
+    print("::error::" + problem)
+
+try:
+    feeds = connectors.load_config()
+    feed_listings, feed_status = connectors.collect_feeds(feeds, previous, NOW)
+except Exception as e:  # a typo in sources.json must not erase anything
+    print("::error::sources.json could not be used:", e)
+    feed_listings = [x for x in previous if x["id"].startswith("f|")]
+    feed_status = [{"name": "sources.json", "status": "error", "count": len(feed_listings),
+                    "message": str(e)[:200], "checked": NOW}]
+sources += feed_status
+listings = connectors.dedupe(ebay + feed_listings)
+
+with_photo = [x for x in listings if x.get("image")]
+if pins and with_photo:
     try:
         from sentence_transformers import SentenceTransformer
         model = SentenceTransformer("clip-ViT-B-32")
         pin_vectors = model.encode([p["img"] for p in pins], normalize_embeddings=True)
-        rows = list(found.values())
-        for start in range(0, len(rows), 64):  # small batches keep memory low
+        for start in range(0, len(with_photo), 64):  # small batches keep memory low
             batch, images = [], []
-            for row in rows[start:start + 64]:
+            for row in with_photo[start:start + 64]:
                 try:
                     images.append(photo(row["image"]))
                     batch.append(row)
@@ -164,11 +206,17 @@ if pins and found:
             for row, s in zip(batch, scores):
                 best = int(s.argmax())
                 row["sim"] = round(float(s[best]), 3)
+                row.pop("pin", None)
+                row.pop("pinUrl", None)
                 if s[best] >= 0.74:
                     row["pin"], row["pinUrl"] = pins[best]["src"], pins[best]["url"]
     except Exception as e:
-        print("::warning::Photo comparison failed; publishing listings without match scores:", e)
+        print("::warning::Photo comparison failed; publishing listings without new match scores:", e)
 
-keep = sorted(found.values(), key=lambda x: x.get("sim", 0), reverse=True)
-write(keep, NOW)
+keep = sorted(listings, key=lambda x: x.get("sim", 0), reverse=True)
+broken = [x["name"] for x in sources if x["status"] == "error"]
+write(keep, updated, sources)
 print(len(keep), "listings found this run")
+if broken:
+    print("::error::Failed sources: " + ", ".join(broken))
+    sys.exit(1)

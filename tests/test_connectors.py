@@ -1,0 +1,45 @@
+"""Offline checks. The feeds below are test fixtures; nothing here reaches the website."""
+import pathlib, sys, unittest
+from unittest import mock
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+import connectors
+
+RSS = b"""<rss version="2.0"><channel><item><title>Test leather bag</title><link>https://example.test/a?utm_source=x</link>
+<pubDate>Sun, 27 Dec 2026 10:00:00 GMT</pubDate><description>&lt;img src="https://example.test/a.jpg"&gt; soft</description></item>
+<item><title>Test lamp</title><link>javascript:alert(1)</link></item></channel></rss>"""
+ATOM = b"""<feed xmlns="http://www.w3.org/2005/Atom" xmlns:s="http://jadedpixel.com/-/spec/shopify"><entry><title>Test boots</title>
+<link rel="alternate" href="https://example.test/b"/><published>2026-12-26T09:00:00Z</published>
+<s:variant><s:price currency="USD">1,045.00</s:price></s:variant></entry></feed>"""
+
+
+class Feeds(unittest.TestCase):
+    def test_rss(self):
+        [x] = connectors.parse(RSS, "A")  # the javascript: link is rejected
+        self.assertEqual((x["image"], x["price"], x["listed"][:10]), ("https://example.test/a.jpg", None, "2026-12-27"))
+
+    def test_atom_price(self):
+        self.assertEqual(connectors.parse(ATOM, "B")[0]["price"], "1045.00")
+
+    def test_keyword_filter(self):
+        self.assertEqual(connectors.parse(ATOM, "B", ["purse"]), [])
+
+    def test_duplicates(self):
+        [a] = connectors.parse(RSS, "A")
+        b = dict(a, id="other", url="https://EXAMPLE.test/a/", image="")
+        self.assertEqual(connectors.dedupe([a, b]), [a])
+
+    def test_failure_keeps_earlier_listings(self):
+        old = connectors.parse(RSS, "A")
+        with mock.patch.object(connectors.requests, "get", side_effect=OSError("down")):
+            kept, status = connectors.collect_feeds([{"name": "A", "url": "https://example.test/f"}], old, "now")
+        self.assertEqual((kept, status[0]["status"]), (old, "error"))
+
+    def test_robots_refusal(self):
+        reply = mock.Mock(status_code=200, text="User-agent: *\nDisallow: /")
+        with mock.patch.object(connectors.requests, "get", return_value=reply):
+            _, status = connectors.collect_feeds([{"name": "A", "url": "https://example.test/f"}], [], "now")
+        self.assertIn("robots.txt", status[0]["message"])
+
+
+if __name__ == "__main__":
+    unittest.main()

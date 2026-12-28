@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["index.html", "collector.py", "requirements.txt", "pins/**", ".github/workflows/collect.yml"]
+    paths: ["index.html", "collector.py", "connectors.py", "sources.json", "tests/**", "requirements.txt", "pins/**", "Pins/**", ".github/workflows/collect.yml"]
 permissions:
   contents: write
   pages: write
@@ -32,17 +32,30 @@ jobs:
           key: clip-ViT-B-32
       - run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -r requirements.txt
+      - name: Tests (a failure stops the deployment)
+        run: python -m unittest discover -s tests -v
+      - name: Restore the last collected listings
+        uses: actions/cache/restore@v6
+        with:
+          path: data/listings.json
+          key: listings-${{ github.run_id }}
+          restore-keys: listings-
       - id: collect
         run: python collector.py
         continue-on-error: true  # the site still publishes; the last step reports the failure
         env:
           EBAY_ID: ${{ secrets.EBAY_ID }}
           EBAY_SECRET: ${{ secrets.EBAY_SECRET }}
+      - name: Keep these listings for the next run
+        uses: actions/cache/save@v6
+        with:
+          path: data/listings.json
+          key: listings-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Assemble the website (only what visitors need)
         run: |
           mkdir -p _site
           cp -r index.html data _site/
-          if [ -d pins ]; then cp -r pins _site/; fi
+          for d in pins Pins; do if [ -d "$d" ]; then cp -r "$d" _site/; fi; done
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
@@ -62,5 +75,5 @@ jobs:
       - name: Report a failed search
         if: steps.collect.outcome == 'failure'
         run: |
-          echo "::error::The site was published, but the eBay search failed. Open the 'collect' step above."
+          echo "::error::The site was published, but a source failed. Open the 'collect' step above."
           exit 1

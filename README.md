@@ -92,3 +92,26 @@ Type `/embed` in Notion and paste your site address. Ratings, saves and manual f
 - Board feeds: `FEEDS` in `collector.py`.
 - New search sites: `SITES` in `index.html`.
 
+
+## Multi-marketplace update
+
+This section replaces the older notes above where they differ.
+
+- **eBay keys are optional.** Without them the run succeeds, eBay shows as `off`, and the eBay search links still work. The account deletion Worker is unchanged.
+- **Feeds:** add RSS or Atom feeds to `sources.json`. Only add a feed whose site lets you read it automatically. The collector also follows each site's robots.txt.
+
+```json
+{
+  "feeds": [
+    { "name": "Shop name", "url": "https://the-shop.example/feed", "include": ["purse", "bag", "boots"] }
+  ]
+}
+```
+
+(That address is a placeholder.) `include` is optional and keeps only items mentioning one of those words. `"enabled": false` pauses a feed and keeps its listings. Removing a feed removes its listings at the next run.
+
+- **Not automated:** Poshmark, Mercari, Depop, Vinted, Facebook, Craigslist, ShopGoodwill and Etsy remain search links. Turn on their own saved-search email alerts where offered.
+- **History:** feed listings are carried between runs in the GitHub Actions cache (up to 500 per feed). GitHub can clear that cache, so it is not a permanent archive.
+- **If a feed fails:** its earlier listings stay, the site still deploys, and the run shows red. Details are under **Sources** on the site.
+- **Pin photos:** the `Pins` folder is read with any capitalisation.
+- **Tests:** `python -m unittest discover -s tests`
