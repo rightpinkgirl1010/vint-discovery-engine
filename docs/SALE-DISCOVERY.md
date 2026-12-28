@@ -47,5 +47,5 @@ Example placeholder:
 - Frederick center is the search origin; the default radius is 50 miles.
 - Census Geocoder coordinates are interpolated address-range matches, not parcel centroids or survey-grade coordinates.
 - Only public sale addresses are geocoded. The cache key is a one-way hash; the input address is not copied into the cache.
-- ACS, if enabled later, must remain aggregate block-group context with margins of error. It must not be used to infer the possessions, age, wealth or value of any individual household.
+- ACS, if enabled later, must remain aggregate block-group context with published ranges and margins of error. Structure age uses Census year-built bands, household income uses B19001 income bands, owner-occupied home value uses B25075 value bands, and householder age uses 55–59, 60–64, 65–74, 75–84 and 85+ bands split by tenure. No neighborhood medians are used. It must not be used to infer the possessions, age, wealth or value of any individual household.
 - OpenStreetMap tiles require attribution and must not be bulk-downloaded.
