@@ -33,30 +33,40 @@ class GeocoderTests(unittest.TestCase):
 
 class ACSContextTests(unittest.TestCase):
     @mock.patch.object(acs_context.requests, "get")
-    def test_aggregates_householder_age_and_preserves_moe(self, get):
-        headers = acs_context.VARIABLES
+    def test_returns_age_housing_income_and_value_ranges_with_moe(self, get):
+        headers = [
+            "NAME", "B25007_001E", "B25007_002E", "B25007_012E",
+            *acs_context.AGE_OWNER_EST, *acs_context.AGE_RENTER_EST,
+            *acs_context.AGE_OWNER_MOE, *acs_context.AGE_RENTER_MOE,
+            *[f"B25034_{n:03d}{suffix}" for _, _, n in acs_context.STRUCTURE_BANDS for suffix in ("E", "M")],
+            *[f"B19001_{n:03d}{suffix}" for _, _, n in acs_context.INCOME_BANDS for suffix in ("E", "M")],
+            *[f"B25075_{n:03d}{suffix}" for _, _, n in acs_context.HOME_VALUE_BANDS for suffix in ("E", "M")],
+        ]
         row = {key: "0" for key in headers}
         row.update({
             "NAME": "Block Group 1, Census Tract 1, Frederick County, Maryland",
             "B25007_001E": "100", "B25007_002E": "70", "B25007_012E": "30",
-            "B25035_001E": "1978", "B25035_001M": "4",
-            "B19013_001E": "90000", "B19013_001M": "10000",
-            "B25077_001E": "350000", "B25077_001M": "25000",
+            "B25007_007E": "4", "B25007_017E": "2",
+            "B25007_007M": "3", "B25007_017M": "2",
+            "B25034_011E": "18", "B25034_011M": "4",
+            "B19001_017E": "12", "B19001_017M": "5",
+            "B25075_027E": "7", "B25075_027M": "3",
         })
-        for var in acs_context.OLDER_OWNER + acs_context.OLDER_RENTER:
-            row[var] = "2"
-        for var in acs_context.OLDER_OWNER_MOE + acs_context.OLDER_RENTER_MOE:
-            row[var] = "3"
         get.return_value.json.return_value = [headers, [row[h] for h in headers]]
         result = acs_context.fetch_block_group_context({
             "state": "24", "county": "021", "tract": "000100", "block_group": "1",
             "geoid": "240210001001"
         }, api_key="test")
-        self.assertEqual(result["householders_55_plus_estimate"], 20)
-        self.assertEqual(result["householders_55_plus_margin_of_error"], 9)
-        self.assertEqual(result["householders_55_plus_share"], 0.2)
+        self.assertEqual(result["householder_age_55_plus_ranges"]["55_to_59"]["owner_occupied_estimate"], 4)
+        self.assertEqual(result["householder_age_55_plus_ranges"]["55_to_59"]["renter_occupied_margin_of_error"], 2)
+        self.assertEqual(result["structure_year_built_ranges"]["1939_or_earlier"]["estimate"], 18)
+        self.assertEqual(result["structure_year_built_ranges"]["1939_or_earlier"]["margin_of_error"], 4)
+        self.assertEqual(result["household_income_ranges_2024_dollars"]["200000_plus"]["estimate"], 12)
+        self.assertEqual(result["owner_occupied_home_value_ranges"]["2000000_plus"]["estimate"], 7)
         self.assertEqual(result["owner_occupied_share"], 0.7)
-        self.assertEqual(result["median_year_structure_built"], 1978)
+        self.assertNotIn("median_year_structure_built", result)
+        self.assertNotIn("median_household_income", result)
+        self.assertNotIn("median_owner_occupied_home_value", result)
 
 
 if __name__ == "__main__":

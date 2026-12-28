@@ -1,6 +1,6 @@
 # Attic Radar expansion: implementation status
 
-These features are being integrated through `integration/attic-radar-features` before merging into `main`. The deployment workflow runs only from `main`.
+The Pinterest, visual matching and Census context foundations described here are in `main`. The sale discovery and mapping expansion is being integrated into the production dashboard and collector.
 
 ## Implemented in this branch
 
@@ -39,3 +39,8 @@ The branch's `.github/workflows/feature-tests.yml` runs:
 - `python -m compileall -q ...`
 
 A green run verifies offline tests and syntax only. It does not prove Pinterest authorization, Census live API access, provider permissions, or production deployment. Those require separate live checks after configuration.
+
+
+## Sale discovery and mapping
+
+The dedicated `map.html` page reads the collector's separate `sales` array. Publicly advertised full street addresses are geocoded through the keyless U.S. Census Geocoder; only coordinates and block-group GEOID are retained. A SHA-256 address hash caches results between collection runs. The map supports radius/type filters, a sale-event density layer, and direct search destinations for sources without a permitted feed/API. Optional ACS neighborhood context is expressed as published ranges with margins of error, never medians. See [SALE-DISCOVERY.md](SALE-DISCOVERY.md).
