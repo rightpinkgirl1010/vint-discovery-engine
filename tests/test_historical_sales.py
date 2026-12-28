@@ -22,7 +22,7 @@ class HistoricalSalesTests(unittest.TestCase):
             self.assertTrue(row.get("date_evidence"))
         thurmont = next(x for x in rows if x["id"].endswith("1980-06-21-thurmont-yard-sale"))
         self.assertNotRegex(thurmont.get("address", ""), r"^\d+ ")
-        self.assertIn("not geocoded", thurmont["description"])
+        self.assertIn("un-pinned historical discovery", thurmont["description"])
 
     def test_sale_dates_require_explicit_labeled_dates(self):
         self.assertEqual(
