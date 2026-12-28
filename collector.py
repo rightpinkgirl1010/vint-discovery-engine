@@ -1,5 +1,5 @@
 """Searches eBay (if keys are set) and your feeds, compares photos with your pins, writes data/listings.json."""
-import base64, datetime, hashlib, html, io, json, os, pathlib, re, sys, urllib.parse
+import base64, concurrent.futures, datetime, hashlib, html, io, json, os, pathlib, re, sys, urllib.parse
 import xml.etree.ElementTree as ET
 import requests
 from PIL import Image, ImageOps
@@ -264,7 +264,7 @@ try:
     PAGES = max(1, min(10, int(os.environ.get("EBAY_PAGES") or 2)))
 except ValueError:
     PAGES = 2
-MATCH_LIMIT = 600  # new photos compared per run, so the job stays inside its time limit
+MATCH_LIMIT = 120  # cap new photo comparisons so collection reliably reaches deployment
 
 
 def search(q=None, img=None, local=False, page=0):
@@ -398,13 +398,24 @@ if pins and with_photo:
                 todo.append(row)
         with_photo = todo[:MATCH_LIMIT]
         for start in range(0, len(with_photo), 64):  # small batches keep memory low
+            batch_rows = with_photo[start:start + 64]
             batch, images = [], []
-            for row in with_photo[start:start + 64]:
-                try:
-                    images.append(photo(row["image"]))
-                    batch.append(row)
-                except Exception as e:
-                    print("Photo skipped:", e)
+            # Fetch public shop photos concurrently with a small fixed worker pool.
+            # This avoids hundreds of sequential network timeouts while keeping load bounded.
+            with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+                pending = {pool.submit(photo, row["image"]): row for row in batch_rows}
+                for future in concurrent.futures.as_completed(pending):
+                    row = pending[future]
+                    try:
+                        images.append(future.result())
+                        batch.append(row)
+                    except Exception as e:
+                        print("Photo skipped:", row.get("id", ""), str(e)[:160], flush=True)
+                    print(
+                        f"Photo download progress: {min(start + len(batch) + sum(1 for f in pending if f.done() and f.exception() is not None), len(with_photo))}/"
+                        f"{len(with_photo)} attempted",
+                        flush=True,
+                    )
             if not images:
                 continue
             scores = model.encode(images, normalize_embeddings=True) @ pin_vectors.T
@@ -426,6 +437,11 @@ if pins and with_photo:
                 row.pop("pinUrl", None)
                 if matches:
                     row["pin"], row["pinUrl"] = matches[0]["src"], matches[0]["url"]
+            print(
+                f"Visual matching progress: {min(start + len(batch), len(with_photo))}/"
+                f"{len(with_photo)} listing photos processed",
+                flush=True,
+            )
     except Exception as e:
         print("::warning::Photo comparison failed; publishing listings without new match scores:", e)
 
