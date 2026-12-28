@@ -13,7 +13,8 @@
       "category": "clothing",
       "url": "https://www.etsy.com/listing/978855138/mystery-graphic-t-shirt-thrift-style-y2k",
       "checked": "2026-12-28T23:00:00Z",
-      "condition": "Pre-loved bundle"
+      "condition": "Pre-loved bundle",
+      "image": "https://i.etsystatic.com/28792585/r/il/57fc4c/5055680422/il_794xN.5055680422_tped.jpg"
     },
     {
       "id": "web-etsy-4546489046",
@@ -37,7 +38,8 @@
       "category": "clothing",
       "url": "https://www.etsy.com/listing/957760649/graphic-t-shirt-surprise-mystery-thrift",
       "checked": "2026-12-28T23:00:00Z",
-      "condition": "Pre-loved bundle"
+      "condition": "Pre-loved bundle",
+      "image": "https://i.etsystatic.com/6981263/r/il/e75b37/2900480673/il_794xN.2900480673_htlh.jpg"
     },
     {
       "id": "web-etsy-4334793563",
@@ -61,7 +63,8 @@
       "category": "handbag",
       "url": "https://www.etsy.com/listing/1294329985/purple-leather-handbag-1940s-dolly-clasp",
       "checked": "2026-12-28T23:00:00Z",
-      "condition": "Vintage"
+      "condition": "Vintage",
+      "image": "https://i.etsystatic.com/7897453/r/il/da4bc2/4115108782/il_794xN.4115108782_8vpg.jpg"
     },
     {
       "id": "web-etsy-4593684813",
@@ -74,6 +77,45 @@
       "url": "https://www.etsy.com/listing/4593684813/dark-core-grunge-core-core-mystery",
       "checked": "2026-12-28T23:00:00Z",
       "condition": "Curated bundle"
+    },
+    {
+      "id": "web-etsy-1146482993",
+      "title": "Vintage Coach Slim Compact Cashin Basic Leather Bag",
+      "description": "Vintage Coach leather bag from the New York City factory, described as a circa-1979 piece with brown leather and black trim. Verify measurements, condition and availability on the original page.",
+      "price": 138,
+      "platform": "Etsy",
+      "source": "Etsy · public listing snapshot",
+      "category": "handbag",
+      "url": "https://www.etsy.com/listing/1146482993/vintage-coach-slim-compact-cashin-basic",
+      "image": "https://i.etsystatic.com/5639314/r/il/dec3a0/5692196861/il_794xN.5692196861_3adp.jpg",
+      "checked": "2026-12-28T23:00:00Z",
+      "condition": "Vintage"
+    },
+    {
+      "id": "web-etsy-1416900267",
+      "title": "Vintage Dooney & Bourke Black Leather Satchel",
+      "description": "Large vintage black leather Dooney & Bourke satchel with top handles and shoulder strap. Public listing snapshot; confirm current availability and condition.",
+      "price": 121,
+      "platform": "Etsy",
+      "source": "Etsy · public listing snapshot",
+      "category": "handbag",
+      "url": "https://www.etsy.com/listing/1416900267/vintage-dooney-bourke-satchelhandbag",
+      "image": "https://i.etsystatic.com/17973387/r/il/4217c4/4668906042/il_794xN.4668906042_ln5p.jpg",
+      "checked": "2026-12-28T23:00:00Z",
+      "condition": "Pre-owned vintage"
+    },
+    {
+      "id": "web-etsy-4325536594",
+      "title": "Vintage Dooney & Bourke Camel Brown Leather Purse",
+      "description": "Large vintage leather Dooney & Bourke purse with top handles and a detachable shoulder strap. Public listing snapshot; confirm current availability and condition.",
+      "price": 75,
+      "platform": "Etsy",
+      "source": "Etsy · public listing snapshot",
+      "category": "handbag",
+      "url": "https://www.etsy.com/listing/4325536594/vintage-dooney-bourke-camel-brown",
+      "image": "https://i.etsystatic.com/20539960/r/il/0d6b9c/7014746787/il_794xN.7014746787_tfdb.jpg",
+      "checked": "2026-12-28T23:00:00Z",
+      "condition": "Vintage"
     }
   ],
   "searches": [
