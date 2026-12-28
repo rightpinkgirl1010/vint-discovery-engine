@@ -32,7 +32,7 @@ def _normalize(item):
         "description": str(_first(item, "description", "summary")), "event_type": "public_sale",
         "sale_type": str(_first(item, "type_name", "type")), "event_date": str(start),
         "start_date": str(start), "end_date": str(_first(item, "ends_at_local", "end_date", "end")),
-        "address": str(address), "city": str(_first(item, "city") or _first(location, "city") or "Frederick"),
+        "address": str(address), "neighborhood": str(_first(item, "neighborhood", "neighbourhood", "district") or _first(location, "neighborhood", "neighbourhood", "district")), "city": str(_first(item, "city") or _first(location, "city") or "Frederick"),
         "state": str(_first(item, "state", "state_code") or _first(location, "state", "state_code") or "MD"),
         "zip": str(_first(item, "zip", "postal_code") or _first(location, "zip", "postal_code")),
         "latitude": float(latitude) if latitude not in (None, "") else None,
