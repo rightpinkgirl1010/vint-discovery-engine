@@ -93,7 +93,7 @@ def next_search_page(current_page, qualified_count):
         page = max(1, int(current_page))
     except (TypeError, ValueError):
         page = 1
-    return 1 if page >= 49 else page + 1
+    return 1 if page >= 35 else page + 1
 
 
 def balanced_match_batch(rows, limit=600):
