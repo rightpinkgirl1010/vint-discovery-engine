@@ -202,3 +202,40 @@ def collect_property_context(output_path="data/property_context.json", session=N
             old, count = {"features": []}, 0
         return old, {"name": "Census property context", "status": "stale" if count else "unavailable",
                      "count": count, "message": str(exc)[:220], "checked": dt.datetime.now(dt.timezone.utc).isoformat()}
+
+
+def attach_sale_observations(snapshot, sale_events, output_path="data/property_context.json"):
+    """Attach dated, block-group-level sale counts without changing ACS home-value estimates."""
+    counts = {}
+    seen = set()
+    for event in sale_events or []:
+        geoid = str(event.get("geoid") or event.get("GEOID") or "")
+        if len(geoid) != 12 or not geoid.isdigit():
+            continue
+        if event.get("within_search_radius") is False:
+            continue
+        raw = event.get("event_date") or event.get("sale_date") or event.get("start_date") or event.get("start") or ""
+        date = str(raw)[:10]
+        try:
+            dt.date.fromisoformat(date)
+        except ValueError:
+            continue
+        key = str(event.get("id") or event.get("url") or (geoid + date))
+        if key in seen:
+            continue
+        seen.add(key)
+        counts.setdefault(geoid, set()).add(date)
+    for feature in snapshot.get("features", []):
+        props = feature.setdefault("properties", {})
+        props["observed_sale_dates"] = sorted(counts.get(str(props.get("geoid") or ""), set()))
+    snapshot["sale_observations_updated"] = dt.datetime.now(dt.timezone.utc).isoformat()
+    snapshot["sale_observations_note"] = (
+        "Dated sale-event counts are observed listings only. They are displayed separately and do not "
+        "alter ACS home-value bands or imply the value of goods in a household."
+    )
+    path = pathlib.Path(output_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(snapshot, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(path)
+    return snapshot
