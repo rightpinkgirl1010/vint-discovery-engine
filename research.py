@@ -80,6 +80,8 @@ def collect():
                 for row in rows:
                     by_id[row["id"]] = row
                 status, message = "ok", f"{len(rows)} research articles in feed"
+            except PermissionError as exc:
+                status, message = "blocked", str(exc)[:200]
             except Exception as exc:
                 status, message = "error", str(exc)[:200]
         statuses.append({"name": name, "category": feed.get("category", "Research"), "status": status, "count": sum(1 for x in by_id.values() if x.get("source") == name), "message": message})
