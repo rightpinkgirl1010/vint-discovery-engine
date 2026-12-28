@@ -106,8 +106,6 @@ def _extract_visible_cards(page, platform):
 
 def collect(config, previous, now):
     """Collect a small number of searches per enabled marketplace; preserve last-good data."""
-    from playwright.sync_api import sync_playwright
-
     all_rows, statuses = [], []
     for platform, details in PLATFORMS.items():
         old = [{**row, "active": False, "availability_status": "unverified"}
@@ -134,6 +132,7 @@ def collect(config, previous, now):
         delay = max(MIN_DELAY_SECONDS, float(settings.get("minimum_delay_seconds", MIN_DELAY_SECONDS)))
         found, errors, navigated = {}, [], 0
         try:
+            from playwright.sync_api import sync_playwright
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(headless=True)
                 try:
