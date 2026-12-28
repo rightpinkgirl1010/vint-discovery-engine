@@ -5,6 +5,8 @@ import requests
 from PIL import Image, ImageOps
 import connectors
 from marketplaces import collect_marketplaces
+from matching import rank_pin_matches
+from pinterest.api import load_board_pins
 
 FEEDS = ["https://www.pinterest.com/rightpinkgirl10/outfits.rss"]
 QUERIES = [
@@ -66,7 +68,7 @@ def load_pins():
     for p in sorted(f for d in folders for f in d.rglob("*")):
         if p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}:
             try:
-                pins.append({"src": urllib.parse.quote(p.as_posix()), "url": "", "img": rgb(p)})
+                pins.append({"src": urllib.parse.quote(p.as_posix()), "url": "", "board": p.parts[1] if len(p.parts) > 2 else "Pins", "img": rgb(p)})
             except Exception as e:
                 print("Pin file skipped:", p, e)
     for feed in FEEDS:  # best effort: Pinterest may return nothing
@@ -81,9 +83,17 @@ def load_pins():
             m = re.search(r'src="([^"]+)"', item.findtext("description") or "")
             if m:
                 try:
-                    pins.append({"src": m[1], "url": item.findtext("link") or "", "img": photo(m[1])})
+                    pins.append({"src": m[1], "url": item.findtext("link") or "", "board": "Pinterest feed", "img": photo(m[1])})
                 except Exception as e:
                     print("Pin photo skipped:", e)
+    try:
+        for pin in load_board_pins():
+            try:
+                pins.append({**pin, "img": photo(pin["src"])})
+            except Exception as e:
+                print("Pinterest API image skipped:", e)
+    except Exception as e:
+        print("Pinterest API unavailable:", str(e)[:200])
     return pins
 
 
@@ -211,10 +221,12 @@ if pins and with_photo:
             for row, s in zip(batch, scores):
                 best = int(s.argmax())
                 row["sim"] = round(float(s[best]), 3)
+                matches = rank_pin_matches(s, pins, limit=5, threshold=0.74)
+                row["pinMatches"] = matches
                 row.pop("pin", None)
                 row.pop("pinUrl", None)
-                if s[best] >= 0.74:
-                    row["pin"], row["pinUrl"] = pins[best]["src"], pins[best]["url"]
+                if matches:
+                    row["pin"], row["pinUrl"] = matches[0]["src"], matches[0]["url"]
     except Exception as e:
         print("::warning::Photo comparison failed; publishing listings without new match scores:", e)
 
