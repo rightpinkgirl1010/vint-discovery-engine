@@ -477,6 +477,7 @@ else:
     
     shop_state = shop_all_progress(listings)
     keep = sorted(shop_state.pop("listings"), key=lambda x: (
+        bool(x.get("active")),
         x.get("shop_all_match_tier") == "pinterest",
         float(x.get("visual_similarity", 0) or 0),
         bool(x.get("search_fit")),
