@@ -22,7 +22,7 @@ SEEDS = (
     "https://www.yardsalesearch.com/yard-sales-md-frederick.html",
 )
 HEADERS = {"User-Agent": "AtticRadar/1.0 (public archive research; contact via project repository)"}
-MAX_PAGES = 80
+MAX_PAGES = 30
 TIMEOUT = 20
 
 
@@ -97,7 +97,7 @@ def _extract(url, body, source, captured):
         "event_type": "public_sale", "event_date": start, "start_date": start, "end_date": end,
         "address": address, "city": "Frederick", "state": "MD", "source": source,
         "platform": source, "url": url, "archive_capture": captured,
-        "archive_url": "https://web.archive.org/web/" + captured + "/" + url,
+        "archive_url": ("https://web.archive.org/web/" + captured + "/" + url) if source == "Internet Archive Wayback Machine" else url,
         "historical": True, "historical_confidence": "archive_page_explicit_date",
     }
 
@@ -112,15 +112,21 @@ def _wayback_urls(seed):
     rows = response.json()
     if not isinstance(rows, list) or len(rows) < 2:
         return []
-    return [(str(row[1]), str(row[0])) for row in rows[1:]
-            if len(row) >= 2 and str(row[0]).startswith("http")]
+    return [(str(row[0]), str(row[1])) for row in rows[1:]
+            if len(row) >= 2 and str(row[1]).startswith("http")]
 
 
 def _commoncrawl_urls(seed):
     # Common Crawl's free CDX index is queried across a small set of recent crawl indexes.
     info = requests.get("https://index.commoncrawl.org/collinfo.json", headers=HEADERS, timeout=TIMEOUT)
     info.raise_for_status()
-    indexes = info.json()[:4]
+    all_indexes = info.json()
+    indexes_by_year = {}
+    for item in all_indexes:
+        match = re.search(r"CC-MAIN-(20\\d{2})", str(item.get("id", "")))
+        if match and int(match.group(1)) >= dt.date.today().year - 5:
+            indexes_by_year.setdefault(match.group(1), item)
+    indexes = list(indexes_by_year.values())
     found = []
     for index in indexes:
         api = index.get("cdx-api")
