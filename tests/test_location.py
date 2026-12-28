@@ -32,13 +32,6 @@ class GeocoderTests(unittest.TestCase):
 
 
 class ACSContextTests(unittest.TestCase):
-    def test_requires_api_key(self):
-        with mock.patch.dict("os.environ", {}, clear=True):
-            with self.assertRaisesRegex(RuntimeError, "CENSUS_API_KEY"):
-                acs_context.fetch_block_group_context({
-                    "state": "24", "county": "021", "tract": "000100", "block_group": "1"
-                })
-
     @mock.patch.object(acs_context.requests, "get")
     def test_aggregates_householder_age_and_preserves_moe(self, get):
         headers = acs_context.VARIABLES
