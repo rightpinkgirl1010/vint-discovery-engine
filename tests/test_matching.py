@@ -3,7 +3,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from matching import calibrated_similarity, item_type, rank_pin_matches
+from matching import calibrated_similarity, item_type, is_mystery_bundle, rank_pin_matches
 
 
 PINS = [
@@ -14,6 +14,25 @@ PINS = [
 
 
 class MatchingTests(unittest.TestCase):
+    def test_mystery_bundles_are_rejected_but_vague_item_titles_are_allowed(self):
+        rejected = [
+            {"title": "Mystery clothing bundle"},
+            {"title": "Surprise box of vintage accessories"},
+            {"title": "Grab bag - contents are a surprise"},
+            {"title": "Random shoes lot", "description": "You get what you get"},
+        ]
+        accepted = [
+            {"title": "Purse"},
+            {"title": "Black shoes"},
+            {"title": "Oxblood jacket"},
+            {"title": "Vintage clothing lot", "description": "Includes the pictured jacket, skirt and blouse"},
+            {"title": "Random House - vintage leather purse"},
+        ]
+        for row in rejected:
+            self.assertTrue(is_mystery_bundle(row), row)
+        for row in accepted:
+            self.assertFalse(is_mystery_bundle(row), row)
+
     def test_legacy_sort_threshold_and_limit_without_listing_context(self):
         matches = rank_pin_matches([0.81, 0.95, 0.90], PINS)
         self.assertEqual([m["board"] for m in matches],
