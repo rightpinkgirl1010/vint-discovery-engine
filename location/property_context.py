@@ -31,7 +31,7 @@ HOME_BANDS = [
 def _json_get(session, url, params, timeout):
     """Retry transient Census/TIGER failures and surface non-JSON response details."""
     last = None
-    for attempt in range(3):
+    for attempt in range(2):
         try:
             response = session.get(url, params=params, timeout=timeout)
             if getattr(response, "status_code", 200) in (429, 500, 502, 503, 504):
@@ -48,8 +48,8 @@ def _json_get(session, url, params, timeout):
                     ) from exc
         except Exception as exc:
             last = exc
-        if attempt < 2:
-            time.sleep(2 ** attempt)
+        if attempt < 1:
+            time.sleep(1)
     raise RuntimeError(f"Request failed after retries for {url}: {last}")
 
 
@@ -147,7 +147,7 @@ def _fetch_boundaries(session, timeout):
     return features
 
 
-def collect_property_context(output_path="data/property_context.json", session=None, timeout=45):
+def collect_property_context(output_path="data/property_context.json", session=None, timeout=12):
     """Fetch aggregate housing context; preserve the last good snapshot on source failure."""
     session = session or requests.Session()
     path = pathlib.Path(output_path)
