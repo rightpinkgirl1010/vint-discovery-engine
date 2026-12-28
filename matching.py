@@ -292,6 +292,7 @@ def rank_pin_matches(scores, pins, limit=5, threshold=0.0, listing=None, exact_i
             "item_type": item_type(pin), "listing_type": item_type(listing) if listing is not None else "unknown",
             "exact": False, "image_reuse_warning": reused, "same_model_evidence": identity,
             "evidence": evidence,
+            "qualified_visual_match": bool(identity or sum(evidence.get(k) == "match" for k in ("color", "material", "silhouette")) >= 1),
             "match_reason": _evidence_summary(evidence, identity, conflict)
                 if listing is not None else "Image resemblance · listing details unavailable",
         })
