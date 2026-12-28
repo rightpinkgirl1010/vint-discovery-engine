@@ -151,7 +151,7 @@
     {
       "id": "newspaperarchive-frederick-1980-06-21-thurmont-yard-sale",
       "title": "Thurmont Community Ambulance Service fundraising yard sale",
-      "description": "Newspaper notice advertises a five-acre lot beside Thurmont Shoe Company on Apples Church Road, one block off East Main Street. The source does not provide a street number, so this record is retained as an unpinned historical discovery rather than assigned a guessed address.",
+      "description": "Newspaper notice advertises a five-acre lot beside Thurmont Shoe Company on Apples Church Road, one block off East Main Street. The source does not provide a street number, so this record is retained as an unpinned historical discovery rather than assigned a guessed address or geocoded.",
       "event_type": "yard_sale",
       "sale_type": "Fundraising yard sale",
       "event_date": "1980-06-21",
