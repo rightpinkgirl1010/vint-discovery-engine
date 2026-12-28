@@ -346,7 +346,7 @@ else:
         for q in LOCAL:
             search(q, local=True, page=0)
         extra_page = int(previous_shop_all.get("next_search_page", 1) or 1)
-        if extra_page <= 9:
+        if extra_page <= 49:
             for q in QUERIES:
                 if q in search_more:
                     search(q, page=extra_page)
@@ -493,7 +493,7 @@ else:
     shop_state["next_search_page"] = next_search_page(checked_page, shop_state["pinterest_matched_active"])
     shop_state["search_expansion_status"] = (
         "target_met" if shop_state["target_met"] else
-        "expanding" if HEAD and checked_page <= 9 else
+        "expanding" if HEAD and checked_page <= 49 else
         "source_limited" if not HEAD else "search_depth_exhausted"
     )
     broken = [x["name"] for x in sources if x["status"] == "error"]
