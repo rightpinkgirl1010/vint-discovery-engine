@@ -264,7 +264,7 @@ try:
     PAGES = max(1, min(10, int(os.environ.get("EBAY_PAGES") or 2)))
 except ValueError:
     PAGES = 2
-MATCH_LIMIT = 600  # new photos compared per run, so the job stays inside its time limit
+MATCH_LIMIT = 120  # cap new photo comparisons so collection reliably reaches deployment
 
 
 def search(q=None, img=None, local=False, page=0):
@@ -426,6 +426,11 @@ if pins and with_photo:
                 row.pop("pinUrl", None)
                 if matches:
                     row["pin"], row["pinUrl"] = matches[0]["src"], matches[0]["url"]
+            print(
+                f"Visual matching progress: {min(start + len(batch), len(with_photo))}/"
+                f"{len(with_photo)} listing photos processed",
+                flush=True,
+            )
     except Exception as e:
         print("::warning::Photo comparison failed; publishing listings without new match scores:", e)
 
