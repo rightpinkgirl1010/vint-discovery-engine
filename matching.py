@@ -277,6 +277,9 @@ def rank_pin_matches(scores, pins, limit=5, threshold=0.0, listing=None, exact_i
             left_type, right_type = item_type(listing), item_type(pin)
             if left_type == "unknown" or right_type == "unknown" or left_type != right_type:
                 continue
+            _, category_evidence, _, _, _ = _evidence(listing, pin, raw)
+            if category_evidence.get("category") != "match":
+                continue
             if raw < 0.20 and not reused:
                 continue
         similarity = raw if listing is None else calibrated_similarity(raw, listing, pin, exact=reused)
