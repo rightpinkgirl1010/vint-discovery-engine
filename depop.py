@@ -78,21 +78,55 @@ def parse_products(data, checked):
     return rows
 
 
+def _save_rate_state(path, state):
+    """Persist rolling request timestamps and the UTC daily count across Actions runs."""
+    import json
+    import os
+    import pathlib
+    path = pathlib.Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(state), encoding="utf-8")
+    os.replace(temporary, path)
+
+
 def collect(config, previous, now):
-    """Collect configured Depop searches; preserve old results on source failures."""
+    """Collect public Depop search results under a persisted, serialized request budget."""
+    import datetime
+    import json
+    import pathlib
+    import threading
+    import time
+    from urllib.parse import urlsplit
+
     old = [row for row in previous if row.get("source") == "Depop"]
     status = {
-        "name": "Depop",
-        "status": "off",
-        "count": len(old),
-        "message": "Disabled in sources.json",
-        "checked": now,
+        "name": "Depop", "status": "off", "count": len(old),
+        "message": "Disabled in sources.json", "checked": now,
     }
-
     if not isinstance(config, dict):
         status.update(status="error", message="Depop configuration must be an object")
         return old, status
     if not config.get("enabled", False):
+        return old, status
+    if config.get("test_mode", True) is not True:
+        status.update(status="off", message="Depop test mode is not enabled")
+        return old, status
+    if config.get("robots_txt_exception") is not True:
+        status.update(status="error", message="Explicit Depop robots.txt authorization setting is required")
+        return old, status
+
+    limits = config.get("limits") or {}
+    requests_per_minute = int(limits.get("requests_per_minute", 6))
+    requests_per_hour = int(limits.get("requests_per_hour", 180))
+    requests_per_day = int(limits.get("requests_per_day", 1000))
+    min_delay = float(limits.get("minimum_delay_seconds", 10))
+    max_searches = min(int(limits.get("max_searches_per_run", 25)), 25)
+    max_pages = min(int(limits.get("max_pages_per_search", 3)), 3)
+    retry_delay = float(limits.get("retry_delay_seconds", 60))
+    max_retries = min(int(limits.get("max_retries_per_request", 2)), 2)
+    if min(requests_per_minute, requests_per_hour, requests_per_day, max_searches, max_pages) < 1 or min_delay < 10:
+        status.update(status="error", message="Invalid Depop limits; minimum request delay cannot be below 10 seconds")
         return old, status
 
     queries = config.get("queries")
@@ -102,32 +136,67 @@ def collect(config, previous, now):
         status.update(status="error", message="queries must be a non-empty list of search terms")
         return old, status
 
-    max_scrolls = config.get("max_scrolls", 3)
-    if isinstance(max_scrolls, bool) or not isinstance(max_scrolls, int) or not 0 <= max_scrolls <= MAX_SCROLLS:
-        status.update(status="error", message=f"max_scrolls must be an integer from 0 to {MAX_SCROLLS}")
-        return old, status
+    queries = queries[:max_searches]
+    state_path = pathlib.Path(config.get("rate_state_path", "data/depop_rate_state.json"))
+    try:
+        state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
+    except Exception:
+        state = {}
+    utc_day = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    if state.get("day") != utc_day:
+        state = {"day": utc_day, "day_count": 0, "timestamps": [], "last_request": 0}
+    state.setdefault("timestamps", [])
+    state.setdefault("day_count", 0)
+    state.setdefault("last_request", 0)
+
+    found = {}
+    failures = []
+    gate_lock = threading.Lock()
+    gate_state = {"limited": False, "count": 0}
+
+    def guarded_request(route):
+        """Serialize first-party GETs and enforce rolling minute/hour/day budgets."""
+        request = route.request
+        host = (urlsplit(request.url).hostname or "").lower()
+        if host != "depop.com" and not host.endswith(".depop.com"):
+            route.abort()
+            return
+        if request.method != "GET":
+            route.abort()
+            return
+
+        with gate_lock:
+            while True:
+                current = time.time()
+                timestamps = [stamp for stamp in state["timestamps"] if current - stamp < 3600]
+                minute = [stamp for stamp in timestamps if current - stamp < 60]
+                state["timestamps"] = timestamps
+                if state["day_count"] >= requests_per_day:
+                    gate_state["limited"] = True
+                    route.abort()
+                    return
+                waits = [max(0, state["last_request"] + min_delay - current)]
+                if len(minute) >= requests_per_minute:
+                    waits.append(max(0, minute[0] + 60 - current))
+                if len(timestamps) >= requests_per_hour:
+                    waits.append(max(0, timestamps[0] + 3600 - current))
+                wait_for = max(waits)
+                if wait_for <= 0:
+                    break
+                time.sleep(wait_for)
+
+            stamp = time.time()
+            state["timestamps"].append(stamp)
+            state["last_request"] = stamp
+            state["day_count"] += 1
+            gate_state["count"] += 1
+            _save_rate_state(state_path, state)
+        route.continue_()
 
     urls = [
         "https://www.depop.com/search/?" + urllib.parse.urlencode({"q": query.strip()})
         for query in queries
     ]
-    found = {}
-    failures = []
-    allowed_urls = []
-    for url in urls:
-        try:
-            if not connectors.allowed(url):
-                failures.append("Depop robots.txt does not permit automated search access")
-            else:
-                allowed_urls.append(url)
-        except Exception as exc:
-            failures.append(f"Could not verify Depop robots.txt: {str(exc)[:120]}")
-
-    if not allowed_urls:
-        message = failures[0] if failures else "No permitted Depop searches"
-        status.update(status="error", message=message)
-        return old, status
-
     try:
         from playwright.sync_api import sync_playwright
 
@@ -151,36 +220,56 @@ def collect(config, previous, now):
                     viewport={"width": 1280, "height": 800},
                     user_agent=connectors.AGENT,
                 )
+                page.route("**/*", guarded_request)
                 page.on("response", handle_response)
-                for url in allowed_urls:
-                    try:
-                        page.goto(url, wait_until="domcontentloaded", timeout=60000)
-                        for _ in range(max_scrolls):
-                            page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
-                            page.wait_for_timeout(1800)
-                    except Exception as exc:
-                        failures.append(f"Depop search failed: {str(exc)[:140]}")
+
+                for url in urls:
+                    if gate_state["limited"]:
+                        failures.append("Depop request budget reached; remaining searches stopped")
+                        break
+                    succeeded = False
+                    for attempt in range(max_retries + 1):
+                        try:
+                            page.goto(url, wait_until="domcontentloaded", timeout=60000)
+                            # Initial navigation is page 1. At most max_pages - 1 scroll pages.
+                            for _ in range(max_pages - 1):
+                                if gate_state["limited"]:
+                                    break
+                                page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+                                page.wait_for_timeout(1000)
+                            succeeded = True
+                            break
+                        except Exception as exc:
+                            if attempt >= max_retries:
+                                failures.append(f"Depop search failed after retries: {str(exc)[:140]}")
+                            else:
+                                time.sleep(retry_delay)
+                    if not succeeded and gate_state["limited"]:
+                        break
             finally:
                 browser.close()
 
+        if gate_state["limited"]:
+            failures.append("A configured Depop request ceiling was reached; collection stopped safely")
         if not response_count:
             raise RuntimeError(
-                "No Depop search data was returned. The site may have changed its "
-                "response format or may require a permitted access method."
+                "No Depop search data was returned. The site may have changed its response format "
+                "or may require a different permitted integration."
             )
-
         fresh = connectors.dedupe(list(found.values()))[:MAX_RESULTS]
         if not fresh:
             raise RuntimeError("Depop returned search responses but no valid listings could be parsed")
 
         merged = connectors.dedupe(fresh + old)[:MAX_RESULTS]
-        state = "partial" if failures else "ok"
-        message = f"{len(fresh)} listings collected from {len(allowed_urls)} permitted searches"
+        state_name = "partial" if failures else "ok"
+        message = (
+            f"{len(fresh)} listings collected; {gate_state['count']} first-party GET requests; "
+            f"{min(len(urls), max_searches)} searches maximum; {max_pages} pages/search maximum"
+        )
         if failures:
-            message += f"; {len(failures)} search/access issue(s)"
-        status.update(status=state, count=len(merged), message=message)
+            message += f"; {len(failures)} issue(s), with prior listings preserved"
+        status.update(status=state_name, count=len(merged), message=message)
         return merged, status
-
     except Exception as exc:
         status.update(status="error", message=str(exc)[:200])
         return old, status

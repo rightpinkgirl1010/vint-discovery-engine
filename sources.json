@@ -34,6 +34,21 @@
       "90s clothes",
       "y2k clothing"
     ],
-    "max_scrolls": 3
+    "max_scrolls": 3,
+    "test_mode": true,
+    "robots_txt_exception": true,
+    "rate_state_path": "data/depop_rate_state.json",
+    "limits": {
+      "requests_per_minute": 6,
+      "requests_per_hour": 180,
+      "requests_per_day": 1000,
+      "minimum_delay_seconds": 10,
+      "max_searches_per_run": 25,
+      "max_pages_per_search": 3,
+      "maximum_concurrent_requests": 1,
+      "collection_frequency_minutes": 60,
+      "retry_delay_seconds": 60,
+      "max_retries_per_request": 2
+    }
   }
 }

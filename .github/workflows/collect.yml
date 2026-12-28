@@ -1,7 +1,7 @@
 name: collect
 on:
   schedule:
-    - cron: "17 */5 * * *"  # UTC; eBay asks that listing data be refreshed within 6 hours
+    - cron: "17 * * * *"  # Hourly collection cadence; Depop test limits are enforced in depop.py
   workflow_dispatch:
   push:
     branches: [main]
@@ -41,6 +41,7 @@ jobs:
         with:
           path: |
             data/listings.json
+            data/depop_rate_state.json
             data/historical_sales.json
             data/property_context.json
             data/research.json
@@ -61,6 +62,7 @@ jobs:
         with:
           path: |
             data/listings.json
+            data/depop_rate_state.json
             data/historical_sales.json
             data/property_context.json
             data/research.json
