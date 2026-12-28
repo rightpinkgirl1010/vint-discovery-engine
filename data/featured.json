@@ -4,6 +4,36 @@
   "note": "Curated public listing snapshots. Prices and availability can change; open the seller page to verify. New records are deduplicated by ID and URL.",
   "listings": [
     {
+      "id": "web-poshmark-babyphat-mini-crossbody-6aa69c1e83b26cf1aa2b27f0",
+      "title": "Baby Phat Y2K mini canvas logo crossbody",
+      "description": "Brown and tan mini canvas logo crossbody with gold-tone chain and hardware. Seller listing describes the Y2K bag and shows multiple product photos. Check current condition and availability on the seller page.",
+      "price": 50,
+      "platform": "Poshmark",
+      "source": "Poshmark · public listing snapshot",
+      "category": "handbag",
+      "url": "https://poshmark.com/listing/Baby-Phat-Vintage-Y2K-Mini-Canvas-Logo-Crossbody-Bag-Gold-Tone-Chain-6aa69c1e83b26cf1aa2b27f0",
+      "checked": "2026-12-28T23:59:00Z",
+      "condition": "Seller listing · confirm current condition",
+      "brand": "Baby Phat",
+      "size": "One size",
+      "image": "https://di2ponv0v5otw.cloudfront.net/posts/2026/09/13/6aa69c1e83b26cf1aa2b27f0/l_6af5bf54a1bf20cb1c4db24b.jpg"
+    },
+    {
+      "id": "web-poshmark-babyphat-red-shoulder-6b132b4c571a7e9b121766e1",
+      "title": "Baby Phat vintage 2002 red shoulder bag",
+      "description": "Red leather Baby Phat shoulder bag with gold-tone buckles and rhinestone logo detail. Seller describes it as pre-loved in great vintage condition. One size.",
+      "price": 85,
+      "platform": "Poshmark",
+      "source": "Poshmark · public listing snapshot",
+      "category": "handbag",
+      "url": "https://poshmark.com/listing/BABY-PHAT-Vintage-Y2K-2002-Shoulder-Bag-Iconic-6b132b4c571a7e9b121766e1",
+      "checked": "2026-12-28T23:59:00Z",
+      "condition": "Good · seller-described",
+      "brand": "Baby Phat",
+      "size": "One size",
+      "image": "https://di2ponv0v5otw.cloudfront.net/posts/2026/12/04/6b132b4c571a7e9b121766e1/l_6b132b5ff00c55507424d233.jpg"
+    },
+    {
       "id": "web-poshmark-rocawear-shirt-6abb53d69f31946d21f56993",
       "title": "Rocawear Y2K acid-wash denim button-down",
       "description": "Blue acid-wash Rocawear shirt with Western-style shoulder yoke and dual chest flap pockets. Seller describes it as like new, size medium.",
