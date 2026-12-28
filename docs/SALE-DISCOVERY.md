@@ -1,7 +1,8 @@
 # Sale discovery and mapping
 
 ## No-key functionality in this release
-- Leaflet + OpenStreetMap tiles render the sale map without a map API key. Keep visible attribution and follow the tile policy.
+- Leaflet + OpenStreetMap tiles render the sale map without a map API key. Keep visible attribution, use the official tile URL, respect browser caching, and do not prefetch or bulk-download tiles. See https://operations.osmfoundation.org/policies/tiles/.
+- An optional heat layer visualizes the density of the geocoded public sale events currently shown on the map. It does not use resident attributes or infer household contents.
 - The U.S. Census Bureau Geocoder geocodes full, publicly advertised street addresses without an API key.
 - The collector classifies sale-event records, geocodes only explicit street addresses, caches results using a one-way SHA-256 address key, and measures distance from Frederick, Maryland. Default radius: 50 miles.
 - The map links directly to local estate-sale, yard-sale, classified and auction search pages. These are user-operated searches, not automatic crawlers.
@@ -34,6 +35,7 @@ Example placeholder:
 
 | Provider / feature | Credential or approval | How to obtain | No-key alternative |
 |---|---|---|---|
+| Map tiles (Leaflet + OpenStreetMap) | No API key. Public tiles are best-effort, not an SLA. | Use Leaflet with the official OSM tile endpoint and visible attribution; follow the tile policy. | No-key option already integrated. For higher traffic or guaranteed service, select a tile provider under its own terms or self-host. |
 | Pinterest API | OAuth token and app access | Apply for a Pinterest developer app, request read scopes, authorize your account, then store the token as Actions secret `PINTEREST_ACCESS_TOKEN`. | Local `Pins/` folders and direct Pinterest board links remain available. |
 | eBay Browse API | Production keyset and Buy API eligibility | Create a developer account and apply for production Buy API access; save `EBAY_ID` and `EBAY_SECRET` as Actions secrets. Approval is not guaranteed. | Direct eBay search links and permitted RSS feeds. |
 | Apify marketplace actor (Poshmark, Mercari, Depop, Vinted) | Apify account token; actor/proxy usage can cost money | Create an Apify account, review actor terms/pricing, save `APIFY_TOKEN`, and enable `ENABLE_APIFY_COLLECTION` only after checking per-run costs. | Direct marketplace search pages. |
