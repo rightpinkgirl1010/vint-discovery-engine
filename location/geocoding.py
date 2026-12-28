@@ -45,5 +45,4 @@ def geocode_public_address(address, city="Frederick", state="MD", timeout=20):
         "tract": tract.zfill(6),
         "block_group": block[0],
         "geoid": state_fips.zfill(2) + county_fips.zfill(3) + tract.zfill(6) + block[0],
-        "matched_address": match.get("matchedAddress", ""),
     }
