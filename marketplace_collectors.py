@@ -165,6 +165,10 @@ def collect(config, previous, now):
                     raise PermissionError(errors[0])
                 raise RuntimeError(errors[0] if errors else "No search page could be loaded")
             if not found:
+                if errors and any(("HTTP 401" in issue or "HTTP 403" in issue or
+                                   "HTTP 429" in issue or "HTTP 503" in issue or
+                                   "challenge appeared" in issue) for issue in errors):
+                    raise PermissionError(errors[-1])
                 raise RuntimeError("Search pages loaded, but no valid visible listing cards were extracted")
             fresh = connectors.dedupe(list(found.values()))[:MAX_RESULTS]
             merged = connectors.dedupe(fresh + old)[:MAX_RESULTS]
