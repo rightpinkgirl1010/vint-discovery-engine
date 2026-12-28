@@ -366,9 +366,20 @@ else:
     
     # eBay: fresh results if the search worked, otherwise keep the last ones for up to 24 hours
     updated = NOW if succeeded else previous_updated
-    ebay = list(found.values()) if succeeded else [
-        {**x, "active": False, "availability_status": "unverified"}
-        for x in previous if x["id"].startswith("v1|") and recent(x.get("checked") or previous_updated)]
+    if succeeded:
+        fresh_ebay_ids = set(found)
+        ebay = list(found.values()) + [
+            x for x in previous
+            if x.get("id", "").startswith("v1|")
+            and x.get("id") not in fresh_ebay_ids
+            and recent(x.get("checked") or previous_updated, hours=36)
+            and x.get("active") is not False
+        ]
+    else:
+        ebay = [
+            {**x, "active": False, "availability_status": "unverified"}
+            for x in previous if x["id"].startswith("v1|") and recent(x.get("checked") or previous_updated)
+        ]
     state = "ok" if succeeded and not failed else "partial" if succeeded else "error" if problem else "off"
     message = problem or (f"{failed} of {succeeded + failed} searches failed" if failed else
                           "Searched" if succeeded else "No API keys set; use the eBay search links")
