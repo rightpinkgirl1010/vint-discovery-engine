@@ -129,7 +129,10 @@ def _commoncrawl_urls(seed):
             indexes_by_year.setdefault(match.group(1), item)
     indexes = list(indexes_by_year.values())
     found = []
+    per_index_limit = max(1, MAX_PAGES // max(1, len(indexes)))
     for index in indexes:
+        if len(found) >= MAX_PAGES:
+            break
         api = index.get("cdx-api")
         if not api:
             continue
@@ -138,7 +141,7 @@ def _commoncrawl_urls(seed):
                 "filter": "status:200", "collapse": "urlkey", "pageSize": "1"},
                 headers=HEADERS, timeout=TIMEOUT)
             if response.ok:
-                for line in response.text.splitlines()[:MAX_PAGES]:
+                for line in response.text.splitlines()[:per_index_limit]:
                     try:
                         row = json.loads(line)
                         found.append((str(row.get("timestamp", "")), str(row.get("url", "")),
