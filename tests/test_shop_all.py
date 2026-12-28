@@ -49,6 +49,19 @@ class ShopAllTests(unittest.TestCase):
         self.assertEqual(state["pinterest_matched_active"], 0)
         self.assertEqual(state["listings"][0]["shop_all_match_tier"], "unverified")
 
+    def test_unqualified_high_score_cannot_inflate_qualified_match_score(self):
+        row = self.listing(
+            sim=0.98,
+            visual_similarity=0.98,
+            pinMatches=[
+                {"sim": 0.98, "qualified_visual_match": False},
+                {"sim": 0.54, "qualified_visual_match": True},
+            ],
+        )
+        state = progress([row], self.now)
+        self.assertEqual(state["pinterest_matched_active"], 1)
+        self.assertEqual(state["listings"][0]["visual_similarity"], 0.54)
+
     def test_unsubstantiated_image_similarity_does_not_count_as_pinterest_match(self):
         state = progress([self.listing(pinMatches=[{"sim": 0.62, "qualified_visual_match": False}])], self.now)
         self.assertEqual(state["pinterest_matched_active"], 0)
