@@ -339,15 +339,15 @@ else:
     pins = load_pins()
     print(len(pins), "pins loaded")
     if HEAD:
-        # Refresh page one across every query, then advance one deeper page per hourly run
-        # while fewer than 200 fresh listings have a calibrated Pinterest match of 50%+.
+        # Refresh page one across every query and rotate one deeper result page each run.
+        # This expands the pool until the 200-match goal is met, then keeps deeper pages fresh.
         for q in QUERIES:
             search(q, page=0)
         for q in LOCAL:
             search(q, local=True, page=0)
         previous_qualified = int(previous_shop_all.get("pinterest_matched_active", 0) or 0)
         extra_page = int(previous_shop_all.get("next_search_page", 1) or 1)
-        if previous_qualified < TARGET_MATCHED and extra_page <= 9:
+        if extra_page <= 9:
             for q in QUERIES:
                 if q in search_more:
                     search(q, page=extra_page)
