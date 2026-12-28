@@ -8,6 +8,16 @@ import depop
 
 
 class DepopTests(unittest.TestCase):
+    def test_query_window_rotates_and_wraps_without_repeating_a_batch(self):
+        queries = ["one", "two", "three", "four", "five"]
+        first, offset = depop._query_window(queries, 0, 2)
+        second, offset = depop._query_window(queries, offset, 2)
+        third, offset = depop._query_window(queries, offset, 2)
+        self.assertEqual(first, ["one", "two"])
+        self.assertEqual(second, ["three", "four"])
+        self.assertEqual(third, ["five", "one"])
+        self.assertEqual(offset, 2)
+
     def test_parse_products_uses_shared_listing_shape(self):
         [listing] = depop.parse_products({
             "products": [{
