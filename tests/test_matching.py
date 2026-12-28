@@ -30,11 +30,29 @@ class MatchingTests(unittest.TestCase):
         self.assertEqual(item_type({"title": "Gold pendant necklace"}), "jewelry")
 
     def test_high_clip_score_alone_cannot_create_a_high_match(self):
-        listing = {"title": "Vintage brown leather shoulder bag"}
-        pin = {"title": "Vintage brown leather shoulder bag"}
+        listing = {"title": "Vintage shoulder bag"}
+        pin = {"title": "Vintage shoulder bag"}
         score = calibrated_similarity(.99, listing, pin)
         # Category + broad CLIP resemblance are not enough without distinct visual overlap.
         self.assertLess(score, .50)
+
+    def test_image_predicted_category_can_classify_untitled_pins(self):
+        self.assertEqual(item_type({"title": "", "visual_attributes": {"category": ["outerwear"]}}), "outerwear")
+
+    def test_image_predicted_attributes_are_used_as_evidence(self):
+        listing = {"title": "Vintage coat", "visual_attributes": {
+            "color": ["red", "blue"], "material": ["knit"], "silhouette": ["oversized"],
+            "style": ["70s"]
+        }}
+        pin = {"title": "Vintage coat", "visual_attributes": {
+            "color": ["red", "blue"], "material": ["knit"], "silhouette": ["oversized"],
+            "style": ["70s"]
+        }}
+        result = rank_pin_matches([.80], [{"src": "visual", **pin}], listing=listing)[0]
+        self.assertEqual(result["match_evidence"]["color"], "match")
+        self.assertEqual(result["match_evidence"]["material"], "match")
+        self.assertEqual(result["match_evidence"]["silhouette"], "match")
+        self.assertEqual(result["match_evidence"]["style"], "match")
 
     def test_color_material_pattern_overlap_improves_score(self):
         listing = {"title": "Vintage red blue tan striped knit shirt dress"}
