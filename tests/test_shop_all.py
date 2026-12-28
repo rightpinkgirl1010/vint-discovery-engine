@@ -56,7 +56,7 @@ class ShopAllTests(unittest.TestCase):
 
     def test_reused_photo_does_not_count_as_genuine_pinterest_match(self):
         state = progress([self.listing(pinMatches=[{
-            "sim": 0.62, "image_reuse_warning": True
+            "sim": 0.62, "image_reuse_warning": True, "qualified_visual_match": True
         }])], self.now)
         self.assertEqual(state["pinterest_matched_active"], 0)
 
