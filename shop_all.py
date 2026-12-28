@@ -94,4 +94,4 @@ def next_search_page(current_page, qualified_count):
         page = max(1, int(current_page))
     except (TypeError, ValueError):
         page = 1
-    return page if qualified_count >= TARGET_MATCHED else min(9, page + 1)
+    return page if qualified_count >= TARGET_MATCHED else min(10, page + 1)
