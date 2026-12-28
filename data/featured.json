@@ -1,0 +1,113 @@
+{
+  "updated": "2026-12-28T23:00:00Z",
+  "mode": "curated_snapshot",
+  "note": "A manually curated snapshot of publicly indexed listings. Prices and availability can change; open the original listing to verify. This is not an automatically refreshed marketplace feed.",
+  "listings": [
+    {
+      "id": "web-etsy-978855138",
+      "title": "Vintage graphic tee mystery bundle",
+      "description": "Pre-loved graphic T-shirt bundle. Unisex sizing from XS/S through L/XL; check seller measurements and exact bundle contents.",
+      "price": 19,
+      "platform": "Etsy",
+      "source": "Etsy · public listing snapshot",
+      "category": "clothing",
+      "url": "https://www.etsy.com/listing/978855138/mystery-graphic-t-shirt-thrift-style-y2k",
+      "checked": "2026-12-28T23:00:00Z",
+      "condition": "Pre-loved bundle"
+    },
+    {
+      "id": "web-etsy-4546489046",
+      "title": "Vintage 1980s Esprit black leather handbag",
+      "description": "Original 1980s leather handbag with multiple compartments and checked lining; listing describes good vintage condition.",
+      "price": 19.06,
+      "platform": "Etsy",
+      "source": "Etsy · public listing snapshot",
+      "category": "handbag",
+      "url": "https://www.etsy.com/listing/4546489046/vintage-esprit-leather-handbag-black",
+      "checked": "2026-12-28T23:00:00Z",
+      "condition": "Vintage"
+    },
+    {
+      "id": "web-etsy-957760649",
+      "title": "Mystery thrifted retro graphic tee bundle",
+      "description": "Pre-loved vintage/modern graphic T-shirts; seller lists sizes XS–3X and bundle quantities from 1–10 shirts.",
+      "price": 21,
+      "platform": "Etsy",
+      "source": "Etsy · public listing snapshot",
+      "category": "clothing",
+      "url": "https://www.etsy.com/listing/957760649/graphic-t-shirt-surprise-mystery-thrift",
+      "checked": "2026-12-28T23:00:00Z",
+      "condition": "Pre-loved bundle"
+    },
+    {
+      "id": "web-etsy-4334793563",
+      "title": "Vintage 1970s–80s black leather shoulder bag",
+      "description": "Black leather shoulder bag made in Italy, described as 1970s/1980s with adjustable strap and textured flap.",
+      "price": 50.23,
+      "platform": "Etsy",
+      "source": "Etsy · public listing snapshot",
+      "category": "handbag",
+      "url": "https://www.etsy.com/listing/4334793563/vintage-70s80s-simpsons-black-leather",
+      "checked": "2026-12-28T23:00:00Z",
+      "condition": "Vintage"
+    },
+    {
+      "id": "web-etsy-1294329985",
+      "title": "Vintage 1940s purple leather clasp-top handbag",
+      "description": "Vintage purple leather shoulder bag with brass-tone clasp and compartmented interior; review dimensions and condition in listing.",
+      "price": 100.37,
+      "platform": "Etsy",
+      "source": "Etsy · public listing snapshot",
+      "category": "handbag",
+      "url": "https://www.etsy.com/listing/1294329985/purple-leather-handbag-1940s-dolly-clasp",
+      "checked": "2026-12-28T23:00:00Z",
+      "condition": "Vintage"
+    },
+    {
+      "id": "web-etsy-4593684813",
+      "title": "Dark-core grunge vintage/Y2K mystery bundle",
+      "description": "Curated dark grunge bundle described as including tops, tees, skirts and accessories in black, brown, olive, grey and white.",
+      "price": 39.06,
+      "platform": "Etsy",
+      "source": "Etsy · public listing snapshot",
+      "category": "clothing",
+      "url": "https://www.etsy.com/listing/4593684813/dark-core-grunge-core-core-mystery",
+      "checked": "2026-12-28T23:00:00Z",
+      "condition": "Curated bundle"
+    }
+  ],
+  "searches": [
+    {
+      "name": "eBay",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=vintage+clothing+lot+y2k+graphic+tee"
+    },
+    {
+      "name": "Poshmark",
+      "url": "https://poshmark.com/search?query=vintage%20y2k%20clothing%20bundle"
+    },
+    {
+      "name": "Mercari",
+      "url": "https://www.mercari.com/search/?keyword=vintage%20y2k%20clothing%20lot"
+    },
+    {
+      "name": "Depop",
+      "url": "https://www.depop.com/search/?q=vintage%20y2k%20clothing%20bundle"
+    },
+    {
+      "name": "Vinted",
+      "url": "https://www.vinted.com/catalog?search_text=vintage%20y2k%20clothing%20lot"
+    },
+    {
+      "name": "Etsy",
+      "url": "https://www.etsy.com/search?q=preloved+vintage+y2k+clothing+bundle"
+    },
+    {
+      "name": "Grailed",
+      "url": "https://www.grailed.com/shop?query=vintage%20y2k%20streetwear"
+    },
+    {
+      "name": "Vestiaire Collective",
+      "url": "https://www.vestiairecollective.com/search/?q=vintage%20leather%20handbag"
+    }
+  ]
+}
