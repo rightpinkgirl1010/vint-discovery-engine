@@ -9,6 +9,21 @@ import historical_sales
 
 
 class HistoricalSalesTests(unittest.TestCase):
+    def test_curated_newspaper_seed_records_have_dates_and_provenance(self):
+        seed_path = pathlib.Path(__file__).resolve().parent.parent / "data" / "newspaper_sales_seed.json"
+        import json
+        rows = json.loads(seed_path.read_text(encoding="utf-8"))["events"]
+        self.assertGreaterEqual(len(rows), 8)
+        for row in rows:
+            self.assertTrue(row.get("historical"))
+            self.assertRegex(row.get("event_date", ""), r"^\\d{4}-\\d{2}-\\d{2}$")
+            self.assertTrue(row.get("source_issue_date"))
+            self.assertTrue(row.get("url", "").startswith("https://newspaperarchive.com/"))
+            self.assertTrue(row.get("date_evidence"))
+        thurmont = next(x for x in rows if x["id"].endswith("1980-06-21-thurmont-yard-sale"))
+        self.assertNotRegex(thurmont.get("address", ""), r"^\\d+ ")
+        self.assertIn("not geocoded", thurmont["description"])
+
     def test_sale_dates_require_explicit_labeled_dates(self):
         self.assertEqual(
             historical_sales._event_dates("Estate Sale. Sale Dates: December 28, 2026 - December 29, 2026"),
