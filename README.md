@@ -132,3 +132,10 @@ The map's **Public-data context** section displays parcel summaries, NWS forecas
 
 All integrations are best-effort and isolated. A provider outage must not stop the site from publishing. The app makes no paid API calls and requires no new secrets. Free public services still have usage limits and terms; automated access is limited to the documented public endpoints.
 
+
+
+## Depop: compliant manual URL intake
+
+The Discoveries page has a **Depop link intake** form. It accepts direct HTTPS product URLs on `depop.com/products/…`, checks for duplicates, and saves the link in this browser's manual-find storage. You can also enter a title, brand, price, category, notes and a photo URL yourself. User-entered details are labelled as such; a URL-only record is clearly marked **Link saved · details not imported**.
+
+This is not an automatic Depop importer: it does not request Depop pages, scrape HTML, extract seller data, or download listing images. Depop's Selling API is not generally open to the public. Automated access should only be added after Depop grants the required API access and written permission for the intended use, including any visual-matching/ML use. Until then, use the URL intake and manually supplied details. Depop entries remain browser-local and separate from the scheduled eBay and RSS/Atom collector.
