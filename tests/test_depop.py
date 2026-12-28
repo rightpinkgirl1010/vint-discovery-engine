@@ -58,6 +58,11 @@ class DepopTests(unittest.TestCase):
         self.assertEqual(listings, previous)
         self.assertEqual(status["status"], "error")
 
+    def test_explicit_robots_exception_is_required_and_scoped_to_depop(self):
+        with mock.patch("connectors.allowed", return_value=False):
+            self.assertTrue(depop._robots_allowed({"robots_txt_exception": True}))
+            self.assertFalse(depop._robots_allowed({}))
+
     def test_robots_refusal_preserves_previous_without_launching_browser(self):
         previous = [{"id": "depop|old", "source": "Depop"}]
         with mock.patch("connectors.allowed", return_value=False):
