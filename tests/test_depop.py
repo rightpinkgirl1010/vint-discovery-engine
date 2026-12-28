@@ -25,6 +25,17 @@ class DepopTests(unittest.TestCase):
         self.assertEqual(listing["url"], "https://www.depop.com/products/vintage-jacket/")
         self.assertEqual(listing["size"], "M, L")
 
+    def test_parses_wrapped_product_response_and_alternate_image_fields(self):
+        [listing] = depop.parse_products({
+            "data": {"results": [{"product_id": 456, "name": "Vintage boots",
+                "permalink": "vintage-boots", "price": {"amount": "35", "currency": "USD"},
+                "images": [{"url": "//images.example/boots.jpg"}], "brand": {"name": "Archive"}}]}
+        }, "now")
+        self.assertEqual(listing["id"], "depop|456")
+        self.assertEqual(listing["image"], "https://images.example/boots.jpg")
+        self.assertEqual(listing["brand"], "Archive")
+        self.assertEqual(listing["price"], "35")
+
     def test_rejects_external_product_url(self):
         self.assertEqual(depop.parse_products({
             "products": [{
@@ -55,7 +66,7 @@ class DepopTests(unittest.TestCase):
                 previous, "now"
             )
         self.assertEqual(listings, previous)
-        self.assertEqual(status["status"], "error")
+        self.assertEqual(status["status"], "blocked")
         self.assertIn("robots.txt", status["message"])
 
 
