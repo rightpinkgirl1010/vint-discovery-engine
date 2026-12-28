@@ -466,7 +466,7 @@ else:
             model = SentenceTransformer("clip-ViT-B-32")
             pin_vectors = model.encode([p["img"] for p in pins], normalize_embeddings=True)
             # Reuse earlier scores while the listing photo and the pin set are unchanged
-            pin_key = hashlib.sha1(("product-identity-v5|" + "|".join(
+            pin_key = hashlib.sha1(("product-identity-v6|" + "|".join(
                 p["src"] + ":" + p.get("fingerprint", "") for p in pins
             )).encode()).hexdigest()[:8]
             old = {x["id"]: x for x in previous if x.get("pinKey") == pin_key}
