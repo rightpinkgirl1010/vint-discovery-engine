@@ -3,9 +3,6 @@ on:
   schedule:
     - cron: "17 * * * *"  # Hourly collection cadence; Depop test limits are enforced in depop.py
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ["index.html", "map.html", "privacy.html", "collector.py", "depop.py", "historical_sales.py", "matching.py", "connectors.py", "sources.json", "research.py", "research_sources.json", "data/featured.json", "data/historical_sales.json", "data/local_sales.json", "data/local_directory.json", "data/listings.json", "data/research.json", "data/public_sources.json", "location/public_sources.py", "tests/**", "requirements.txt", "pins/**", "Pins/**", "resale_live_app/**", "location/**", "pinterest/**", ".github/workflows/collect.yml"]
 permissions:
   contents: write
   pages: write
