@@ -97,7 +97,7 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
             if section_name.strip().casefold() in EXCLUDED_SECTION_NAMES:
                 global_excluded.update(_pin_key(pin) for pin in section_pins if _pin_key(pin))
             else:
-                section_items.extend(section_pins)
+                section_items.extend({**pin, "_section_name": section_name} for pin in section_pins)
 
         # Board-level endpoint also returns unsectioned pins. Deduplication below
         # protects against APIs/accounts that include section pins in this response.
