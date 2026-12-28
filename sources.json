@@ -44,6 +44,56 @@
       "name": "Black Shag Vintage",
       "url": "https://blackshagvintage.com/collections/all.atom",
       "enabled": true
+    },
+    {
+      "name": "Christine's Y2K",
+      "url": "https://shop.christinesy2k.com/collections/all.atom",
+      "enabled": true
+    },
+    {
+      "name": "Holy Thrift",
+      "url": "https://holythrift.com/collections/all.atom",
+      "enabled": true
+    },
+    {
+      "name": "Flying Apple Vintage",
+      "url": "https://www.flyingapplevintage.com/collections/all.atom",
+      "enabled": true
+    },
+    {
+      "name": "Hella Thrifty",
+      "url": "https://www.hellathrifty.com/collections/new-arrivals.atom",
+      "enabled": true
+    },
+    {
+      "name": "Agent Thrift",
+      "url": "https://agentthrift.com/collections/new-arrivals.atom",
+      "enabled": true
+    },
+    {
+      "name": "Vintage Rare USA",
+      "url": "https://www.vintagerareusa.com/collections/all.atom",
+      "enabled": true
+    },
+    {
+      "name": "Kindan Boulevard",
+      "url": "https://kindanboulevard.com/collections/all.atom",
+      "enabled": true
+    },
+    {
+      "name": "Vangie Vintage",
+      "url": "https://vangie.co/collections/all.atom",
+      "enabled": true
+    },
+    {
+      "name": "Stylaphile Vintage",
+      "url": "https://shopstylaphile.com/collections/all.atom",
+      "enabled": true
+    },
+    {
+      "name": "Style Paradise Vintage",
+      "url": "https://www.styleparadise.com/collections/all.atom",
+      "enabled": true
     }
   ],
   "depop": {
