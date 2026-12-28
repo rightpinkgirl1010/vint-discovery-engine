@@ -9,7 +9,7 @@ from pinterest.api import load_board_pins
 from location.sales import enrich_sale_events
 from historical_sales import collect_historical_sales
 from location.public_sources import collect_public_sources
-from shop_all import TARGET_MATCHED, progress as shop_all_progress, next_search_page
+from shop_all import TARGET_MATCHED, progress as shop_all_progress, next_search_page, balanced_match_batch
 
 FEEDS = ["https://www.pinterest.com/rightpinkgirl10/outfits.rss"]
 # Broad, plain-language searches deliberately lead. Many good finds are listed
@@ -432,7 +432,7 @@ else:
                     row.update({k: was[k] for k in ("sim", "pinMatches", "pin", "pinUrl", "pinKey") if k in was})
                 else:
                     todo.append(row)
-            with_photo = todo[:MATCH_LIMIT]
+            with_photo = balanced_match_batch(todo, MATCH_LIMIT)
             for start in range(0, len(with_photo), 64):  # small batches keep memory low
                 batch_rows = with_photo[start:start + 64]
                 batch, images = [], []
