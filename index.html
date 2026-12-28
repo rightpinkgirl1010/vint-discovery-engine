@@ -83,7 +83,8 @@ function card(x){
   const match=m.mark||(x.sim==null?'Not compared with pins':x.sim>=.93?'Possible exact match, please verify':x.sim>=.82?'Strong visual match':x.sim>=.74?'Some resemblance':'Weak visual match');
   const flags=[days>=60&&`Listed ${days} days`,x.offers&&'Takes offers',x.local&&'Local pickup',isLot(x)&&'Lot',x.ship===null&&'Shipping cost not stated',x.id.startsWith('f|')&&health.some(h=>h.name===x.source&&h.status==='ok'&&h.checked!==x.checked)&&'No longer in the feed, may be sold'].filter(Boolean);
   return `<article class="tag"><div class="pics">${[x.pin,x.image].filter(safe).map(u=>`<img src="${safe(u)}" alt="" loading="lazy">`).join('')}</div>
-  ${x.pin?'<small>Your pin is on the left, the listing on the right.</small>':''}
+  ${x.pin?'<small>Your best visual match is shown on the left; other matches are listed below.</small>':''}
+  ${Array.isArray(x.pinMatches)&&x.pinMatches.length?'<small>Visual matches: '+x.pinMatches.map(m=>esc(m.board)+' ('+Math.round(m.sim*100)+'%)').join(', ')+'</small>':''}
   <h3>${esc(x.title)}</h3><div><span class="score">${x.total}/100</span> ${esc(match)}${x.sim!=null?` (similarity ${Math.round(x.sim*100)}%)`:''}</div>
   <p>${x.price==null?'<b>Price not listed</b>':`<b>$${esc(x.price)}</b> asking`}${+x.ship?` plus $${esc(x.ship)} shipping`:''}, ${esc(x.platform)}${x.listed?`, listed ${esc(x.listed.slice(0,10))}`:''}<br><small>${esc(flags.join(', '))}</small></p>
   <div class="row">${link(x.url,'Open listing')} ${x.pinUrl?link(x.pinUrl,'Open pin'):''} ${link('https://www.ebay.com/sch/i.html?LH_Sold=1&LH_Complete=1&_nkw='+encodeURIComponent(x.title),'Check sold prices')}</div>
