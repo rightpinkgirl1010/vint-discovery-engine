@@ -62,11 +62,15 @@ async function load(){
    fetch('./data/listings.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('listings.json HTTP '+r.status);return r.json()}),
    fetch('./data/featured.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('featured.json HTTP '+r.status);return r.json()}),
    fetch('./data/research.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('research.json HTTP '+r.status);return r.json()}),
-   fetch('./data/local_sales.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('local_sales.json HTTP '+r.status);return r.json()}),\n   fetch('./data/local_directory.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('local_directory.json HTTP '+r.status);return r.json()})
+   fetch('./data/local_sales.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('local_sales.json HTTP '+r.status);return r.json()}),
+   fetch('./data/local_directory.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('local_directory.json HTTP '+r.status);return r.json()})
   ]);
   const livePayload=results[0].status==='fulfilled'?results[0].value:{listings:[],sources:[],updated:null};
   const featuredPayload=results[1].status==='fulfilled'?results[1].value:{listings:[],searches:[],updated:null};
-  const researchPayload=results[2].status==='fulfilled'?results[2].value:{articles:[],sources:[]};\n  const localSalesPayload=results[3].status==='fulfilled'?results[3].value:{events:[]};\n  const directoryPayload=results[4].status==='fulfilled'?results[4].value:{shops:[]};\n  localShops=Array.isArray(directoryPayload.shops)?directoryPayload.shops:[];
+  const researchPayload=results[2].status==='fulfilled'?results[2].value:{articles:[],sources:[]};
+  const localSalesPayload=results[3].status==='fulfilled'?results[3].value:{events:[]};
+  const directoryPayload=results[4].status==='fulfilled'?results[4].value:{shops:[]};
+  localShops=Array.isArray(directoryPayload.shops)?directoryPayload.shops:[];
   const liveItems=Array.isArray(livePayload)?livePayload:first(livePayload,['listings','items','results','data'],[]);
   const featuredItems=Array.isArray(featuredPayload.listings)?featuredPayload.listings:[];
   const seen=new Set();
