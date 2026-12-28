@@ -89,9 +89,9 @@ def progress(rows, now=None):
 
 
 def next_search_page(current_page, qualified_count):
-    """Advance one eBay result page per hourly run until the target is met."""
+    """Rotate deeper eBay pages so active results stay fresh after the target is met."""
     try:
         page = max(1, int(current_page))
     except (TypeError, ValueError):
         page = 1
-    return page if qualified_count >= TARGET_MATCHED else min(10, page + 1)
+    return 1 if page >= 9 else page + 1
