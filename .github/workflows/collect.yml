@@ -40,6 +40,7 @@ jobs:
           path: |
             data/listings.json
             data/historical_sales.json
+            data/property_context.json
             data/research.json
             .cache/geocode_cache.json
           key: listings-${{ github.run_id }}
@@ -57,6 +58,7 @@ jobs:
           path: |
             data/listings.json
             data/historical_sales.json
+            data/property_context.json
             data/research.json
             .cache/geocode_cache.json
           key: listings-${{ github.run_id }}-${{ github.run_attempt }}

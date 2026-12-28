@@ -317,6 +317,16 @@ try:
 except Exception as exc:
     print("::warning::Historical archive cache could not be updated:", str(exc)[:180])
 sale_events = enrich_sale_events(sale_candidates + historical_events)
+# Census housing context is collected independently of sale listings and never waits for a sale pin.
+try:
+    from location.property_context import collect_property_context
+    property_context, property_status = collect_property_context()
+    from location.property_context import attach_sale_observations
+    property_context = attach_sale_observations(property_context, sale_events)
+    sources.append(property_status)
+except Exception as exc:
+    print("::warning::Census property context unavailable:", str(exc)[:180])
+    property_context = None
 print(len(sale_events), "sale events classified;", sum(1 for x in sale_events if x.get("latitude") is not None and x.get("longitude") is not None), "mapped")
 write(keep, updated, sources, sales=sale_events)
 print(len(keep), "listings found this run")

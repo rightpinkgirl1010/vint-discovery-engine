@@ -138,3 +138,10 @@ Collection is **off by default**. No paid provider is called unless its matching
 **Cost warning:** Each Apify query starts an actor run. With the default ten queries, enabling Apify can start ten actor runs every scheduled collection (about every five hours). Facebook similarly makes one SearchAPI request per query. Check current provider pricing, actor compute/proxy charges, and account limits before enabling either variable. Keep the variables unset or set to `false` to leave collection disabled. The code never calls providers during tests.
 
 The collector keeps the previous results for a marketplace when its provider errors or returns no usable listings. When a provider returns new usable listings, those replace that marketplace's prior collected set. Results are deduplicated and retain the original listing URL. Automated access can be blocked or restricted; the collector does not bypass logins, CAPTCHAs, robots rules, or platform access controls.
+
+
+### Independent neighborhood property context
+
+The map can shade Census block-group polygons even when no sale is currently listed. The free 2024 ACS/TIGERweb layer includes the most common owner-occupied home-value band, the most common housing construction period, and owner-occupied share. Select a metric and switch **Property context** on in the map toolbar. This is neighborhood-level housing-stock context, not an appraisal or a prediction of what a home contains.
+
+Dated, geocoded sale updates are counted separately by block group and selected date range. The observed-sale metric can show where listings have appeared over time, but does not alter ACS property-value estimates.
