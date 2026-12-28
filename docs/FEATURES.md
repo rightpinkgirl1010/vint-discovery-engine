@@ -1,6 +1,6 @@
 # Attic Radar expansion: implementation status
 
-These features are being integrated through `integration/attic-radar-features` before merging into `main`. The deployment workflow runs only from `main`.
+The Pinterest, visual matching and Census context foundations described here are already in `main`. The sale discovery and mapping expansion is in a separate review pull request and is not live until merged and deployed.
 
 ## Implemented in this branch
 
