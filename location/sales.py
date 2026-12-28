@@ -6,7 +6,7 @@ import pathlib
 import re
 import time
 
-from location.geocoding import geocode_public_address
+from location.geocoding import geocode_public_address, geocode_neighborhood
 
 CENTER = (39.4143, -77.4105)
 DEFAULT_RADIUS_MILES = 50
@@ -43,8 +43,16 @@ def _cache_key(parts):
     return hashlib.sha256("|".join(parts).lower().encode("utf-8")).hexdigest()
 
 
+def _neighborhood_parts(row):
+    neighborhood = str(row.get("neighborhood") or row.get("neighbourhood") or row.get("district") or row.get("subdivision") or "").strip()
+    city = str(row.get("city") or "Frederick").strip()
+    state = str(row.get("state") or "MD").strip()
+    zipcode = str(row.get("zip") or row.get("postal_code") or "").strip()
+    return (neighborhood, city, state, zipcode) if neighborhood else None
+
+
 def enrich_sale_events(rows, cache_path=".cache/geocode_cache.json", radius_miles=DEFAULT_RADIUS_MILES):
-    """Attach cached coordinates only to events with explicitly advertised street addresses."""
+    """Geocode exact public addresses or approximate explicitly named neighborhoods."""
     cache_file = pathlib.Path(cache_path)
     try:
         cache = json.loads(cache_file.read_text(encoding="utf-8"))
@@ -68,17 +76,21 @@ def enrich_sale_events(rows, cache_path=".cache/geocode_cache.json", radius_mile
             except (TypeError, ValueError):
                 pass
         parts = _address_parts(row)
+        precision = "address_range"
         if not parts:
-            row["geocode_status"] = "address_not_published"
+            parts = _neighborhood_parts(row)
+            precision = "neighborhood"
+        if not parts:
+            row["geocode_status"] = "location_not_specific"
             row["within_search_radius"] = None
             output.append(row)
             continue
-        key = _cache_key(parts)
+        key = precision + ":" + _cache_key(parts)
         if key in cache:
             geo = cache[key]
         else:
             try:
-                geo = geocode_public_address(*parts)
+                geo = geocode_public_address(*parts) if precision == 'address_range' else geocode_neighborhood(*parts)
                 cache[key] = geo
                 changed = True
                 time.sleep(0.25)
@@ -88,11 +100,12 @@ def enrich_sale_events(rows, cache_path=".cache/geocode_cache.json", radius_mile
                 geo = None
         if geo:
             row.update({k: v for k, v in geo.items() if v is not None})
-            row["geocode_status"] = "matched"
+            row["geocode_status"] = "matched" if precision == "address_range" else "neighborhood_approximate"
+            row["map_precision"] = precision
             row["distance_miles"] = round(distance_miles(CENTER[0], CENTER[1], geo["latitude"], geo["longitude"]), 1)
             row["within_search_radius"] = row["distance_miles"] <= radius_miles
         else:
-            row.setdefault("geocode_status", "not_found")
+            row.setdefault("geocode_status", "not_found" if precision == "address_range" else "neighborhood_not_found")
             row["within_search_radius"] = None
         output.append(row)
     if changed:
