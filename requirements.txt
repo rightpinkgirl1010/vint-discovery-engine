@@ -1,0 +1,4 @@
+# torch is installed separately in the workflow (CPU-only build)
+requests>=2.32,<3
+pillow>=11
+sentence-transformers>=6,<7

@@ -1,0 +1,66 @@
+name: collect
+on:
+  schedule:
+    - cron: "17 */5 * * *"  # UTC; eBay asks that listing data be refreshed within 6 hours
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["index.html", "collector.py", "requirements.txt", "pins/**", ".github/workflows/collect.yml"]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: collect
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/huggingface
+          key: clip-ViT-B-32
+      - run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.txt
+      - id: collect
+        run: python collector.py
+        continue-on-error: true  # the site still publishes; the last step reports the failure
+        env:
+          EBAY_ID: ${{ secrets.EBAY_ID }}
+          EBAY_SECRET: ${{ secrets.EBAY_SECRET }}
+      - name: Assemble the website (only what visitors need)
+        run: |
+          mkdir -p _site
+          cp -r index.html data _site/
+          if [ -d pins ]; then cp -r pins _site/; fi
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v5
+      - name: Commit listings (off unless the COMMIT_LISTINGS variable is "true")
+        if: steps.collect.outcome == 'success' && vars.COMMIT_LISTINGS == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/listings.json
+          if ! git diff --cached --quiet; then
+            git commit -m "New finds"
+            git pull --rebase
+            git push
+          fi
+      - name: Report a failed search
+        if: steps.collect.outcome == 'failure'
+        run: |
+          echo "::error::The site was published, but the eBay search failed. Open the 'collect' step above."
+          exit 1
