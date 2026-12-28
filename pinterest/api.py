@@ -73,7 +73,13 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
             break
         board_id = str(board.get("id") or "")
         board_name = str(board.get("name") or "Pinterest")
-        if not board_id or board_name.strip().casefold() in EXCLUDED_SECTION_NAMES:
+        board_url = str(board.get("url") or "")
+        board_slug = board_url.rstrip("/").rsplit("/", 1)[-1].casefold()
+        # The user's Outfits board contains the clothing/accessory sections used
+        # as style references. Ignore unrelated Pinterest boards on the account.
+        if (not board_id or
+                (board_name.strip().casefold() not in {"outfits", "outfit"}
+                 and board_slug not in {"outfits", "outfit"})):
             continue
 
         section_items = []

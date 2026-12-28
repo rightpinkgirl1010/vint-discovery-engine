@@ -19,12 +19,20 @@
   "depop": {
     "enabled": true,
     "queries": [
+      "vintage clothes",
+      "used clothes",
+      "closet cleanout",
+      "wardrobe clearout",
+      "clothing bundle",
+      "clothes lot",
+      "old purse",
+      "vintage purse",
+      "jewelry lot",
+      "shoes lot",
       "vintage jacket",
       "vintage leather bag",
-      "90s graphic tee",
-      "y2k clothing",
-      "vintage boots",
-      "vintage handbag"
+      "90s clothes",
+      "y2k clothing"
     ],
     "max_scrolls": 3
   }
