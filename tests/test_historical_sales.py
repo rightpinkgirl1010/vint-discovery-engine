@@ -51,11 +51,11 @@ class HistoricalSalesTests(unittest.TestCase):
         self.assertIn("web.archive.org", row["archive_url"])
 
     @mock.patch.object(historical_sales.requests, "get")
-    def test_wayback_does_not_retry_temporary_503(self, get):
+    def test_wayback_retries_temporary_503_with_bounded_attempts(self, get):
         get.side_effect = historical_sales.requests.HTTPError("503 Service Unavailable")
-        with self.assertRaisesRegex(RuntimeError, "one 5s attempt"):
+        with self.assertRaisesRegex(RuntimeError, r"3 attempts \(15s timeout each\)"):
             historical_sales._wayback_urls("https://www.estatesales.net/MD/Frederick")
-        self.assertEqual(get.call_count, 1)
+        self.assertEqual(get.call_count, historical_sales.MAX_RETRIES + 1)
 
     @mock.patch.object(historical_sales.requests, "get")
     def test_wayback_cdx_uses_original_url_column(self, get):
