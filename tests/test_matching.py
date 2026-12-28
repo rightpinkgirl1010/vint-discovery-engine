@@ -76,6 +76,12 @@ class MatchingTests(unittest.TestCase):
         self.assertEqual(result[0]["match_evidence"]["silhouette"], "match")
         self.assertEqual(result[0]["match_evidence"]["color"], "match")
 
+    def test_image_category_conflict_overrules_matching_listing_titles(self):
+        listing = {"title": "Vintage red dress", "visual_attributes": {"category": ["dress"]}}
+        pin = {"title": "Vintage red dress", "visual_attributes": {"category": ["outerwear"]}}
+        self.assertEqual(rank_pin_matches([.99], [{"src": "wrong-image", **pin}], listing=listing), [])
+        self.assertEqual(calibrated_similarity(.99, listing, pin), 0.0)
+
     def test_cross_category_match_is_suppressed(self):
         listing = {"title": "Brown leather shoulder bag"}
         pin = {"title": "Brown leather wide leg pants", "section": "Bottom Bitches"}
