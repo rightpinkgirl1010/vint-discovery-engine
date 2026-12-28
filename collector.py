@@ -327,6 +327,11 @@ else:
     previous_updated, previous = read_previous()
     pins = load_pins()
     print(len(pins), "pins loaded")
+    pinterest_status = {"name": "Pinterest reference boards", "category": "Visual inspiration",
+                        "status": "ok" if pins else "empty", "count": len(pins),
+                        "message": (f"{len(pins)} unique reference images loaded from local boards and connected feeds."
+                                    if pins else "No reference images loaded. Check board exports and optional Pinterest connection."),
+                        "checked": NOW}
     if HEAD:
         for q in QUERIES:
             search(q)
@@ -360,6 +365,7 @@ else:
         feed_status = [{"name": "sources.json", "status": "error", "count": len(feed_listings),
                         "message": str(e)[:200], "checked": NOW}]
     sources += feed_status
+    sources.append(pinterest_status)
     
     # Depop: enabled public-site collection, with last-good snapshot preservation.
     try:
@@ -513,6 +519,9 @@ try:
 except Exception as exc:
     print("::warning::Census property context unavailable:", str(exc)[:180])
     property_context = None
+    sources.append({"name": "Census property context", "category": "Neighborhood context",
+                    "status": "unavailable", "count": 0, "message": str(exc)[:180],
+                    "checked": NOW})
 print(len(sale_events), "sale events classified;", sum(1 for x in sale_events if x.get("latitude") is not None and x.get("longitude") is not None), "mapped")
 write(keep, updated, sources, sales=sale_events)
 print(len(keep), "listings found this run")
