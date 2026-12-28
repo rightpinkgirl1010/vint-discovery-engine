@@ -33,8 +33,10 @@ def allowed(url):
     """Follow the site's robots.txt. If it cannot be read, do not fetch."""
     root = "{0.scheme}://{0.netloc}".format(urllib.parse.urlsplit(url))
     r = requests.get(root + "/robots.txt", headers={"User-Agent": AGENT}, timeout=20)
-    if 400 <= r.status_code < 500 and r.status_code != 429:
-        return True  # no robots.txt
+    if r.status_code in (404, 410):
+        return True  # robots.txt does not exist
+    if r.status_code in (401, 403):
+        raise PermissionError("robots.txt could not be accessed; automated collection is blocked")
     r.raise_for_status()
     rules = urllib.robotparser.RobotFileParser()
     rules.parse(r.text.splitlines())
