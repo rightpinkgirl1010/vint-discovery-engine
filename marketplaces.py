@@ -12,9 +12,16 @@ from resale_live_app.providers import FOUR, apify_search, facebook_search
 
 MARKETPLACES = FOUR + ("Facebook",)
 DEFAULT_QUERIES = (
-    "vintage streetwear clothing lot",
-    "vintage leather handbags purses",
-    "vintage shoes boots estate jewelry",
+    "FUBU Phat Farm Akademiks Rocawear vintage streetwear",
+    "Wu Wear Wu Tang vintage graphic shirts",
+    "90s Y2K vintage graphic tee clothing lots",
+    "Y2K baggy jeans denim streetwear vintage",
+    "vintage Coach Dooney Bourke leather handbags",
+    "Etienne Aigner Brighton vintage leather purses",
+    "vintage leather shoulder bags pocketbooks",
+    "vintage boots leather shoes size 10",
+    "vintage sneakers shoes size 11 12",
+    "vintage clothing mystery bundles lots",
 )
 
 
@@ -64,9 +71,9 @@ def _queries():
     configured = os.getenv("RESALE_QUERIES", "").strip()
     queries = [q.strip() for q in configured.split("|") if q.strip()] if configured else list(DEFAULT_QUERIES)
     try:
-        limit = max(1, min(10, int(os.getenv("RESALE_QUERY_LIMIT", "3"))))
+        limit = max(1, min(10, int(os.getenv("RESALE_QUERY_LIMIT", "10"))))
     except ValueError:
-        limit = 3
+        limit = 10
     return queries[:limit]
 
 
