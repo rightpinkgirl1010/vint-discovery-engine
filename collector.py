@@ -4,11 +4,10 @@ import xml.etree.ElementTree as ET
 import requests
 from PIL import Image, ImageOps
 import connectors
-from marketplaces import collect_marketplaces
 from matching import rank_pin_matches
 from pinterest.api import load_board_pins
 from location.sales import enrich_sale_events
-from estate_sales import collect_estatesales
+from historical_sales import collect_historical_sales
 
 FEEDS = ["https://www.pinterest.com/rightpinkgirl10/outfits.rss"]
 QUERIES = [
@@ -246,10 +245,7 @@ except Exception as e:  # a typo in sources.json must not erase anything
     feed_status = [{"name": "sources.json", "status": "error", "count": len(feed_listings),
                     "message": str(e)[:200], "checked": NOW}]
 sources += feed_status
-marketplace_listings, marketplace_status = collect_marketplaces(previous, NOW)
-sources += marketplace_status
-estate_sales, estate_sales_status = collect_estatesales(NOW)
-sources.append(estate_sales_status)
+# Paid collection providers (Scavio, Apify, SearchAPI and paid marketplace scrapers) are intentionally disabled.
 featured_listings, featured_status = load_featured()
 sources.append(featured_status)
 # Research articles are stored separately and never enter the product listing count.
@@ -260,9 +256,9 @@ try:
 except Exception as e:
     print("::warning::Research feed collection failed:", str(e)[:200])
     research_articles, research_status = [], []
-if any(x.get('status') == 'ok' for x in marketplace_status) or featured_listings:
+if featured_listings:
     updated = NOW
-listings = connectors.dedupe(ebay + feed_listings + marketplace_listings + featured_listings)
+listings = connectors.dedupe(ebay + feed_listings + featured_listings)
 
 with_photo = [x for x in listings if x.get("image")]
 if pins and with_photo:
@@ -307,8 +303,20 @@ if pins and with_photo:
 
 keep = sorted(listings, key=lambda x: x.get("sim", 0), reverse=True)
 broken = [x["name"] for x in sources if x["status"] == "error"]
-sale_candidates = [x for x in keep if x.get("event_type") or x.get("sale_date") or x.get("event_date")] + estate_sales
-sale_events = enrich_sale_events(sale_candidates)
+sale_candidates = [x for x in keep if x.get("event_type") or x.get("sale_date") or x.get("event_date")]
+historical_events, archive_status = collect_historical_sales(NOW)
+sources.extend(archive_status)
+try:
+    archive_file = pathlib.Path("data/historical_sales.json")
+    old_archive = json.loads(archive_file.read_text(encoding="utf-8")) if archive_file.exists() else {"events": []}
+    archive_by_id = {x.get("id"): x for x in old_archive.get("events", []) if x.get("id")}
+    archive_by_id.update({x.get("id"): x for x in historical_events if x.get("id")})
+    historical_events = list(archive_by_id.values())
+    archive_file.parent.mkdir(exist_ok=True)
+    archive_file.write_text(json.dumps({"updated": NOW, "events": historical_events}, ensure_ascii=False), encoding="utf-8")
+except Exception as exc:
+    print("::warning::Historical archive cache could not be updated:", str(exc)[:180])
+sale_events = enrich_sale_events(sale_candidates + historical_events)
 print(len(sale_events), "sale events classified;", sum(1 for x in sale_events if x.get("latitude") is not None and x.get("longitude") is not None), "mapped")
 write(keep, updated, sources, sales=sale_events)
 print(len(keep), "listings found this run")
