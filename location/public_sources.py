@@ -1,0 +1,198 @@
+"""Free public-data integrations for Attic Radar.
+
+No keys, scraping credits, owner names, or individual parcel records are published.
+LOC publication dates remain publication dates, never sale dates. NWS is forecast-only.
+"""
+import datetime as dt
+import json
+import pathlib
+import re
+import statistics
+import urllib.parse
+
+import requests
+
+CENTER = (39.4143, -77.4105)
+RADIUS = 0.75
+HEADERS = {"User-Agent": "AtticRadar/1.0 (free public-data research; https://github.com/rightpinkgirl1010/vint-discovery-engine)"}
+TIMEOUT = 25
+OUT = pathlib.Path("data/public_sources.json")
+
+
+def _get(url, params=None):
+    response = requests.get(url, params=params, headers=HEADERS, timeout=TIMEOUT)
+    response.raise_for_status()
+    return response.json()
+
+
+def _parcel_summary(service_url, name, layer_id=None):
+    """Query only value-like fields and publish aggregate statistics, never parcel rows."""
+    try:
+        root = _get(service_url, {"f": "json"})
+        layers = root.get("layers", [])
+        if layer_id is None:
+            candidates = [x for x in layers if re.search(r"parcel|property", x.get("name", ""), re.I)]
+            if not candidates:
+                return {"name": name, "status": "unavailable", "count": 0,
+                        "message": "No parcel/property layer was advertised by this service."}
+            layer_id = candidates[0]["id"]
+        layer_url = service_url.rstrip("/") + "/" + str(layer_id)
+        meta = _get(layer_url, {"f": "json"})
+        fields = meta.get("fields", [])
+        value_fields = [f["name"] for f in fields if re.search(
+            r"(total|assessed|assessment|market|fullcash|justvalue).*?(value|amt)|^(totalvalue|assessedvalue|marketvalue)$",
+            f.get("name", ""), re.I)]
+        if not value_fields:
+            return {"name": name, "status": "unavailable", "count": 0,
+                    "message": "No clearly identified assessment-value field was exposed."}
+        # Only request numeric assessment fields. Never request owner names or street addresses.
+        query_url = layer_url + "/query"
+        params = {
+            "where": "1=1",
+            "geometry": f"{CENTER[1]-RADIUS},{CENTER[0]-RADIUS},{CENTER[1]+RADIUS},{CENTER[0]+RADIUS}",
+            "geometryType": "esriGeometryEnvelope", "inSR": 4326,
+            "spatialRel": "esriSpatialRelIntersects", "outFields": ",".join(value_fields),
+            "returnGeometry": "false", "returnDistinctValues": "false",
+            "resultRecordCount": 2000, "f": "json",
+        }
+        payload = _get(query_url, params)
+        values = []
+        for feature in payload.get("features", []):
+            attrs = feature.get("attributes", {})
+            # Prefer the first explicitly labeled total/assessed/market value field.
+            for field in value_fields:
+                try:
+                    value = float(attrs.get(field))
+                    if 0 < value < 100_000_000:
+                        values.append(value)
+                        break
+                except (TypeError, ValueError):
+                    continue
+        if not values:
+            return {"name": name, "status": "empty", "count": 0,
+                    "message": "No assessment values returned in the local query area."}
+        return {"name": name, "status": "ok", "count": len(values),
+                "median_assessed_value": round(statistics.median(values)),
+                "min_assessed_value": round(min(values)), "max_assessed_value": round(max(values)),
+                "message": "Aggregate only; parcel addresses, IDs, geometries, and owner fields are not published.",
+                "source_url": service_url}
+    except Exception as exc:
+        return {"name": name, "status": "unavailable", "count": 0, "message": str(exc)[:180]}
+
+
+def collect_parcels():
+    county = _parcel_summary(
+        "https://fcgis.frederickcountymd.gov/server_pub/rest/services/Basemap/Parcels/MapServer",
+        "Frederick County GIS parcels")
+    maryland = _parcel_summary(
+        "https://mdgeodata.md.gov/imap/rest/services/PlanningCadastre/MD_PropertyData/MapServer",
+        "Maryland Open Data parcels")
+    return [county, maryland]
+
+
+def collect_loc():
+    """Historic newspaper discovery. Publication date is not represented as a sale date."""
+    queries = [
+        '"Frederick" "estate sale" Maryland',
+        '"Frederick County" "public sale" Maryland',
+        '"Frederick" "yard sale" OR "garage sale" Maryland',
+    ]
+    rows, errors = [], []
+    for query in queries:
+        try:
+            data = _get("https://www.loc.gov/newspapers/", {
+                "fo": "json", "q": query, "c": 30,
+                "dates": "1900-2026",
+            })
+            for item in data.get("results", []):
+                title = (item.get("title") or item.get("description") or ["Historic newspaper item"])
+                if isinstance(title, list):
+                    title = title[0] if title else "Historic newspaper item"
+                description = item.get("description") or []
+                if isinstance(description, str):
+                    description = [description]
+                text = " ".join([str(title)] + [str(x) for x in description])
+                if not re.search(r"estate sale|public sale|yard sale|garage sale|auction|classified", text, re.I):
+                    continue
+                url = item.get("id") or item.get("url") or ""
+                if url and url.startswith("/"):
+                    url = "https://www.loc.gov" + url
+                if not url:
+                    continue
+                date = item.get("date") or item.get("date_issued") or ""
+                rows.append({
+                    "id": "loc:" + str(item.get("id") or url),
+                    "title": str(title)[:220],
+                    "description": "Historic newspaper discovery. Verify the original issue; publication date is not a sale date.",
+                    "publication_date": str(date)[:40],
+                    "source": "Library of Congress Chronicling America",
+                    "url": url,
+                    "image": "",
+                    "event_type": "archive_discovery",
+                    "historical": True,
+                })
+        except Exception as exc:
+            errors.append(str(exc)[:150])
+    unique = {x["id"]: x for x in rows}
+    result = list(unique.values())[:100]
+    return result, {"name": "Library of Congress newspapers", "status": "ok" if result else "unavailable" if errors else "empty",
+                    "count": len(result), "message": f"{len(result)} newspaper discoveries; publication dates are not sale dates." if result else (errors[-1] if errors else "No matching indexed items." )}
+
+
+def collect_weather():
+    """Fetch current/near-term Frederick forecast; no historical weather is fabricated."""
+    try:
+        point = _get(f"https://api.weather.gov/points/{CENTER[0]},{CENTER[1]}")
+        forecast_url = point.get("properties", {}).get("forecast")
+        if not forecast_url:
+            raise RuntimeError("NWS did not return a forecast URL.")
+        forecast = _get(forecast_url)
+        periods = []
+        for p in forecast.get("properties", {}).get("periods", [])[:14]:
+            periods.append({
+                "start": p.get("startTime"), "end": p.get("endTime"),
+                "name": p.get("name"), "temperature": p.get("temperature"),
+                "temperature_unit": p.get("temperatureUnit"),
+                "wind": p.get("windSpeed"), "wind_direction": p.get("windDirection"),
+                "precipitation_probability": (p.get("probabilityOfPrecipitation") or {}).get("value"),
+                "short_forecast": p.get("shortForecast"),
+                "detailed_forecast": p.get("detailedForecast"),
+            })
+        return {"name": "National Weather Service", "status": "ok", "count": len(periods),
+                "checked": dt.datetime.now(dt.timezone.utc).isoformat(),
+                "forecast_url": forecast_url, "periods": periods,
+                "message": "Forecast only; historical weather is not supplied by this endpoint."}
+    except Exception as exc:
+        return {"name": "National Weather Service", "status": "unavailable", "count": 0,
+                "checked": dt.datetime.now(dt.timezone.utc).isoformat(), "message": str(exc)[:180]}
+
+
+def collect_public_sources():
+    now = dt.datetime.now(dt.timezone.utc).isoformat()
+    parcels = collect_parcels()
+    newspaper_rows, newspaper_status = collect_loc()
+    weather = collect_weather()
+    result = {
+        "updated": now,
+        "center": {"latitude": CENTER[0], "longitude": CENTER[1]},
+        "coverage_note": "Frederick-centered public-data lookup. Parcel values are aggregate sample summaries only.",
+        "parcel_summaries": parcels,
+        "newspaper_discoveries": newspaper_rows,
+        "weather": weather,
+        "sources": [
+            {"name": "Frederick County GIS", "url": "https://gis-fcgmd.opendata.arcgis.com/"},
+            {"name": "Maryland Open Data", "url": "https://opendata.maryland.gov/"},
+            {"name": "Library of Congress API", "url": "https://www.loc.gov/apis/"},
+            {"name": "Common Crawl", "url": "https://commoncrawl.org/get-started"},
+            {"name": "National Weather Service API", "url": "https://www.weather.gov/documentation/services-web-api"},
+        ],
+    }
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    tmp = OUT.with_suffix(".tmp")
+    tmp.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(OUT)
+    status = [
+        {"name": x["name"], "status": x["status"], "count": x["count"], "message": x["message"], "checked": now}
+        for x in parcels
+    ] + [newspaper_status, {k: weather[k] for k in ("name", "status", "count", "message", "checked")}]
+    return result, status
