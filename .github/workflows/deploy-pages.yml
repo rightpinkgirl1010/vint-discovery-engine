@@ -1,0 +1,43 @@
+name: deploy-pages
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "map.html"
+      - "privacy.html"
+      - "data/**"
+      - "pins/**"
+      - "Pins/**"
+      - ".github/workflows/deploy-pages.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: collect
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Assemble the published site
+        run: |
+          mkdir -p _site
+          cp -r index.html map.html privacy.html data _site/
+          rm -f _site/data/geocode_cache.json
+          for d in pins Pins; do
+            if [ -d "$d" ]; then cp -r "$d" _site/; fi
+          done
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+          name: static-pages
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
