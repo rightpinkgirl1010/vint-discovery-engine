@@ -60,6 +60,15 @@ def item_type(record):
     for kind, pattern in _TYPE_RULES:
         if re.search(pattern, text):
             return kind
+    if isinstance(record, dict):
+        visual = record.get("visual_attributes") or {}
+        category = record.get("visual_category") or (
+            visual.get("category") if isinstance(visual, dict) else None
+        )
+        if isinstance(category, (list, tuple)):
+            category = category[0] if category else None
+        if category in {kind for kind, _ in _TYPE_RULES}:
+            return category
     return "unknown"
 
 
@@ -122,7 +131,12 @@ def _extract_terms(record, field_names, aliases):
     fields = _record_fields(record)
     explicit = " ".join(fields.get(name, "") for name in field_names if fields.get(name))
     descriptive = " ".join(fields.get(k, "") for k in ("title", "name", "description", "category"))
-    text = explicit + " " + descriptive
+    visual = record.get("visual_attributes") if isinstance(record, dict) else {}
+    visual_key = "style" if "aesthetic" in field_names else field_names[0]
+    visual_value = visual.get(visual_key, "") if isinstance(visual, dict) else ""
+    if isinstance(visual_value, (list, tuple, set)):
+        visual_value = " ".join(str(value) for value in visual_value)
+    text = explicit + " " + descriptive + " " + str(visual_value or "")
     normalized = _norm(text)
     found = set()
     for canonical, variants in aliases.items():
