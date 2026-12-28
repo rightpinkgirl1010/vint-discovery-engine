@@ -48,13 +48,21 @@ def is_active(row, now=None):
     return datetime.timedelta(0) <= age <= datetime.timedelta(hours=ACTIVE_MAX_AGE_HOURS)
 
 
+def has_pinterest_match(row):
+    qualifying_refs = [
+        match for match in (row.get("pinMatches") or [])
+        if isinstance(match, dict) and float(match.get("sim", 0) or 0) >= MIN_PINTEREST_MATCH
+    ]
+    return bool(qualifying_refs) and any(not match.get("image_reuse_warning") for match in qualifying_refs)
+
+
 def annotate(row, now=None):
     row = dict(row)
     row["active"] = is_active(row, now)
     score = visual_score(row)
     row["visual_similarity"] = round(score, 3)
     row["shop_all_match_tier"] = (
-        "pinterest" if row["active"] and score >= MIN_PINTEREST_MATCH
+        "pinterest" if row["active"] and score >= MIN_PINTEREST_MATCH and has_pinterest_match(row)
         else "search" if row["active"] and row.get("search_fit")
         else "unverified" if not row["active"]
         else "below_threshold"
@@ -65,16 +73,7 @@ def annotate(row, now=None):
 def progress(rows, now=None):
     current = [annotate(row, now) for row in rows]
     active = [row for row in current if row["active"]]
-    matched = []
-    for row in active:
-        if row["visual_similarity"] < MIN_PINTEREST_MATCH:
-            continue
-        qualifying_refs = [
-            match for match in row.get("pinMatches", [])
-            if isinstance(match, dict) and float(match.get("sim", 0) or 0) >= MIN_PINTEREST_MATCH
-        ]
-        if not qualifying_refs or any(not match.get("image_reuse_warning") for match in qualifying_refs):
-            matched.append(row)
+    matched = [row for row in active if row["shop_all_match_tier"] == "pinterest"]
     fallback = [row for row in active if row["shop_all_match_tier"] == "search"]
     return {
         "target": TARGET_MATCHED,
