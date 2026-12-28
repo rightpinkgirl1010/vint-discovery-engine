@@ -467,8 +467,10 @@ except Exception as e:
     print("::warning::Research feed collection failed:", str(e)[:200], flush=True)
     research_articles, research_status = [], []
 
+print("Starting historical sale archive lookup (bounded to four pages per archive index).", flush=True)
 sale_candidates = [x for x in keep if x.get("event_type") or x.get("sale_date") or x.get("event_date")]
 historical_events, archive_status = collect_historical_sales(NOW)
+print(f"Historical archive lookup finished: {len(historical_events)} dated events.", flush=True)
 sources.extend(archive_status)
 try:
     archive_file = pathlib.Path("data/historical_sales.json")
@@ -484,7 +486,9 @@ sale_events = enrich_sale_events(sale_candidates + historical_events)
 # Free local/state parcel summaries, historic newspaper discoveries, and NWS forecast.
 # Each provider fails independently; prior data is retained when a request fails.
 try:
+    print("Starting public-data integrations.", flush=True)
     public_data, public_status = collect_public_sources()
+    print("Public-data integrations finished.", flush=True)
     sources.extend(public_status)
 except Exception as exc:
     print("::warning::Public-data integrations unavailable:", str(exc)[:180])
@@ -495,7 +499,9 @@ except Exception as exc:
 # Census housing context is collected independently of sale listings and never waits for a sale pin.
 try:
     from location.property_context import collect_property_context
+    print("Starting Census property-context refresh (12-second per-request timeout).", flush=True)
     property_context, property_status = collect_property_context()
+    print("Census property-context refresh finished.", flush=True)
     from location.property_context import attach_sale_observations
     property_context = attach_sale_observations(property_context, sale_events)
     sources.append(property_status)
