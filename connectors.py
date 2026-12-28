@@ -35,7 +35,7 @@ def allowed(url):
     r = requests.get(root + "/robots.txt", headers={"User-Agent": AGENT}, timeout=8)
     if r.status_code in (404, 410):
         return True  # robots.txt does not exist
-    if r.status_code in (401, 403):
+    if r.status_code in (401, 403, 423):
         raise PermissionError("robots.txt could not be accessed; automated collection is blocked")
     r.raise_for_status()
     rules = urllib.robotparser.RobotFileParser()
