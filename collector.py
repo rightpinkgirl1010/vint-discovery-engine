@@ -1,5 +1,5 @@
 """Searches eBay (if keys are set) and your feeds, compares photos with your pins, writes data/listings.json."""
-import base64, datetime, io, json, os, pathlib, re, sys, urllib.parse
+import base64, datetime, html, io, json, os, pathlib, re, sys, urllib.parse
 import xml.etree.ElementTree as ET
 import requests
 from PIL import Image, ImageOps
@@ -50,6 +50,45 @@ def recent(stamp, hours=24):
         return datetime.datetime.now(datetime.timezone.utc) - then < datetime.timedelta(hours=hours)
     except (AttributeError, TypeError, ValueError):
         return False
+
+
+
+def load_featured():
+    """Load manually curated public listing snapshots and resolve missing photos."""
+    path = pathlib.Path("data/featured.json")
+    if not path.exists():
+        return [], {"name": "Curated public listings", "status": "off", "count": 0,
+                    "message": "No curated snapshot is configured.", "checked": NOW}
+    try:
+        snapshot = json.loads(path.read_text(encoding="utf-8-sig"))
+        rows = []
+        for original in snapshot.get("listings", []):
+            row = dict(original)
+            if not (row.get("id") and row.get("title") and row.get("url")):
+                continue
+            if not row.get("image"):
+                try:
+                    page = requests.get(row["url"], headers={"User-Agent": "Mozilla/5.0 AtticRadar/1.0"},
+                                        timeout=15)
+                    if page.ok:
+                        match = re.search(r'property="og:image"[^>]*content="([^"]+)', page.text, re.I)
+                        if not match:
+                            match = re.search(r'content="([^"]+)"[^>]*property="og:image"', page.text, re.I)
+                        if match:
+                            row["image"] = html.unescape(match.group(1))
+                except Exception as exc:
+                    print("Featured image lookup skipped:", row["id"], str(exc)[:120])
+            row.setdefault("source", row.get("platform", "Curated listing"))
+            row.setdefault("checked", snapshot.get("updated") or NOW)
+            row["featured"] = True
+            rows.append(row)
+        return rows, {"name": "Curated public listings", "status": "ok" if rows else "empty",
+                      "count": len(rows),
+                      "message": "Public listing snapshots; verify price and availability on the seller page.",
+                      "checked": NOW}
+    except Exception as exc:
+        return [], {"name": "Curated public listings", "status": "error", "count": 0,
+                    "message": str(exc)[:180], "checked": NOW}
 
 
 def rgb(source):
@@ -197,9 +236,11 @@ except Exception as e:  # a typo in sources.json must not erase anything
 sources += feed_status
 marketplace_listings, marketplace_status = collect_marketplaces(previous, NOW)
 sources += marketplace_status
-if any(x.get('status') == 'ok' for x in marketplace_status):
+featured_listings, featured_status = load_featured()
+sources.append(featured_status)
+if any(x.get('status') == 'ok' for x in marketplace_status) or featured_listings:
     updated = NOW
-listings = connectors.dedupe(ebay + feed_listings + marketplace_listings)
+listings = connectors.dedupe(ebay + feed_listings + marketplace_listings + featured_listings)
 
 with_photo = [x for x in listings if x.get("image")]
 if pins and with_photo:
