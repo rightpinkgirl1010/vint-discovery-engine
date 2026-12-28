@@ -27,12 +27,13 @@ def _normalize(item):
     title = str(_first(item, "title", "name") or "Estate sale")
     url = str(_first(item, "url", "sale_url", "link") or (f"https://www.estatesales.net/{sale_id}" if sale_id else "https://www.estatesales.net/MD/Frederick"))
     start = _first(item, "starts_at_local", "start_date", "start") or _first(first_date, "date", "starts_at_local")
+    location_release = _first(item, "location_release_at", "address_release_at", "address_available_at", "location_available_at", "address_reveal_at") or _first(location, "location_release_at", "address_release_at", "address_available_at", "location_available_at", "address_reveal_at")
     return {
         "id": "estatesales|" + (sale_id or url), "title": title,
         "description": str(_first(item, "description", "summary")), "event_type": "public_sale",
         "sale_type": str(_first(item, "type_name", "type")), "event_date": str(start),
         "start_date": str(start), "end_date": str(_first(item, "ends_at_local", "end_date", "end")),
-        "address": str(address), "neighborhood": str(_first(item, "neighborhood", "neighbourhood", "district") or _first(location, "neighborhood", "neighbourhood", "district")), "city": str(_first(item, "city") or _first(location, "city") or "Frederick"),
+        "address": str(address), "location_release_at": str(location_release), "neighborhood": str(_first(item, "neighborhood", "neighbourhood", "district") or _first(location, "neighborhood", "neighbourhood", "district")), "city": str(_first(item, "city") or _first(location, "city") or "Frederick"),
         "state": str(_first(item, "state", "state_code") or _first(location, "state", "state_code") or "MD"),
         "zip": str(_first(item, "zip", "postal_code") or _first(location, "zip", "postal_code")),
         "latitude": float(latitude) if latitude not in (None, "") else None,
