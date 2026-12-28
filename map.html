@@ -78,7 +78,7 @@ function render(){
   const stops=[[33,102,172],[103,169,207],[247,247,247],[239,138,98],[178,24,43]];
   const incomeColor=value=>{
    if(value===null||value===undefined||!Number.isFinite(Number(value))||!incomes.length)return'#888888';
-   const t=maxIncome===minIncome?.5:Math.max(0,Math.min(1,(Number(value)-minIncome)/(maxIncome-minIncome)))*4;
+   const t = maxIncome === minIncome ? 0.5 : Math.max(0,Math.min(1,(Number(value)-minIncome)/(maxIncome-minIncome)))*4;
    const i=Math.min(3,Math.floor(t)),f=t-i,a=stops[i],b=stops[i+1];
    return'rgb('+a.map((v,k)=>Math.round(v+(b[k]-v)*f)).join(',')+')';
   };
