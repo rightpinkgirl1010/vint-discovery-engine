@@ -4,8 +4,8 @@
 - The dashboard provides a working in-page navigation handler and a direct map link. The map can show a sale-density overlay when geocoded sale events are present; it cannot render a meaningful heatmap from an empty event set.
 - Leaflet + OpenStreetMap tiles render the sale map without a map API key. Keep visible attribution, use the official tile URL, respect browser caching, and do not prefetch or bulk-download tiles. See https://operations.osmfoundation.org/policies/tiles/.
 - An optional heat layer visualizes the density of the geocoded public sale events currently shown on the map. It does not use resident attributes or infer household contents.
-- The U.S. Census Bureau Geocoder geocodes full, publicly advertised street addresses without an API key.
-- The collector classifies sale-event records, geocodes only explicit street addresses, caches results using a one-way SHA-256 address key, and measures distance from Frederick, Maryland. Default radius: 50 miles.
+- The U.S. Census Bureau Geocoder geocodes full, publicly advertised street addresses without an API key. When the street address is withheld but the advertiser supplies a named neighborhood, OpenStreetMap Nominatim is used to find an explicitly labeled approximate neighborhood center. The map renders that as a bullseye, not an address pin, and refreshes it to an address-level pin when the listing later publishes the street address. City- or ZIP-only records are never assigned a guessed point. Neighborhood lookups are cached and throttled to comply with Nominatim's public-service usage expectations.
+- The collector classifies sale-event records, geocodes explicit street addresses or named neighborhoods, caches results using one-way SHA-256 keys, and measures distance from Frederick, Maryland. Address-level and neighborhood-level precision are stored separately. Default radius: 50 miles.
 - The map links directly to local estate-sale, yard-sale, classified and auction search pages. These are user-operated searches, not automatic crawlers.
 
 ## Source restrictions and direct alternatives
@@ -50,6 +50,6 @@ EstateSales.net has no buyer-facing public API. Its public sales can be queried 
 ## Privacy and interpretation
 - Frederick center is the search origin; the default radius is 50 miles.
 - Census Geocoder coordinates are interpolated address-range matches, not parcel centroids or survey-grade coordinates.
-- Only public sale addresses are geocoded. The cache key is a one-way hash; the input address is not copied into the cache.
+- Only publicly supplied location information is geocoded. A named-neighborhood bullseye is an approximate neighborhood center, not the sale address or a parcel location. City/ZIP-only records remain unpinned. The cache key is a one-way hash; the input address/neighborhood is not copied into the cache.
 - ACS, if enabled later, must remain aggregate block-group context with published ranges and margins of error. Structure age uses Census year-built bands, household income uses B19001 income bands, owner-occupied home value uses B25075 value bands, and householder age uses 55–59, 60–64, 65–74, 75–84 and 85+ bands split by tenure. No neighborhood medians are used. It must not be used to infer the possessions, age, wealth or value of any individual household.
 - OpenStreetMap tiles require attribution and must not be bulk-downloaded.
