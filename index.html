@@ -58,7 +58,7 @@ const safe=u=>/^(https?:\/\/|pins\/)/i.test(u||'')?esc(u):'';
 const opts=(a,v)=>a.map(o=>`<option value="${esc(o)}" ${o==v?'selected':''}>${esc(o||'Rate this match')}</option>`).join('');
 const link=(u,t)=>`<a href="${safe(u)}" target="_blank" rel="noopener">${esc(t)}</a>`;
 const BRANDS='wu-wear,wu wear,phat farm,rocawear,sean john,ecko,akademiks,fubu,southpole,karl kani,enyce,pelle pelle,baby phat,apple bottoms,girbaud,coogi,triple five soul,mecca,avirex,cross colours,tommy hilfiger,nautica,ralph lauren,guess,diesel,g-star,von dutch,ed hardy,affliction,brighton,etienne aigner,coach,dooney,brahmin,tignanello,cole haan,lucky brand,fossil,patricia nash,hobo,the sak,longchamp,furla,mandarina duck,etro,escada,max mara,gucci,prada,fendi,ferragamo,celine,loewe,bottega,balenciaga,miu miu,saint laurent,marc jacobs,mulberry,juicy couture,kate spade,michael kors collection,betsey johnson,kathy van zeeland,liz claiborne,nine west,louboutin,jimmy choo,manolo,margiela,mcqueen,martens,westwood,jeffrey campbell,stuart weitzman';
-let S={finds:[],sales:[],marks:{},brands:BRANDS,radius:25};
+let S={finds:[],sales:[],marks:{},brands:BRANDS,radius:50};
 try{Object.assign(S,JSON.parse(localStorage.attic||'{}'))}catch{}
 const save=()=>{try{localStorage.attic=JSON.stringify(S)}catch{alert('This browser would not save your change.')}};
 const mark=id=>S.marks[id]||(S.marks[id]={});
