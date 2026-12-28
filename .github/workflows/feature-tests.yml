@@ -1,7 +1,7 @@
 name: feature-tests
 on:
   push:
-    branches: ["integration/attic-radar-features"]
+    branches: ["main", "integration/attic-radar-features"]
     paths:
       - "collector.py"
       - "estate_sales.py"
