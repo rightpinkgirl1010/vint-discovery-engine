@@ -26,5 +26,23 @@ class SaleMapTests(unittest.TestCase):
             sales.enrich_sale_events(rows, cache_path=path)
             self.assertEqual(geocode.call_count, 1)
 
+    @mock.patch.object(sales, 'geocode_neighborhood')
+    def test_uses_neighborhood_bullseye_when_street_address_is_withheld(self, geocode):
+        geocode.return_value = {'latitude': 39.42, 'longitude': -77.39, 'geocode_precision': 'neighborhood_centroid'}
+        with tempfile.TemporaryDirectory() as folder:
+            path = pathlib.Path(folder) / 'cache.json'
+            row = {'title': 'Estate Sale', 'city': 'Frederick', 'state': 'MD', 'neighborhood': 'Downtown'}
+            result = sales.enrich_sale_events([row], cache_path=path)
+            self.assertEqual(result[0]['geocode_status'], 'neighborhood_approximate')
+            self.assertEqual(result[0]['map_precision'], 'neighborhood')
+            self.assertEqual(result[0]['latitude'], 39.42)
+            geocode.assert_called_once_with('Downtown', 'Frederick', 'MD', '')
+
+    def test_city_only_listing_does_not_get_a_guessed_pin(self):
+        with tempfile.TemporaryDirectory() as folder:
+            result = sales.enrich_sale_events([{'title': 'Yard Sale', 'city': 'Frederick', 'state': 'MD'}], cache_path=pathlib.Path(folder) / 'cache.json')
+            self.assertEqual(result[0]['geocode_status'], 'location_not_specific')
+            self.assertNotIn('latitude', result[0])
+
 if __name__ == "__main__":
     unittest.main()
