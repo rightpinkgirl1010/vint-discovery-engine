@@ -97,7 +97,7 @@
     }
   ],
   "depop": {
-    "enabled": true,
+    "enabled": false,
     "queries": [
       "vintage goth clothing",
       "gothic lace tops",
@@ -137,7 +137,7 @@
     ],
     "max_scrolls": 3,
     "test_mode": true,
-    "robots_txt_exception": true,
+    "robots_txt_exception": false,
     "rate_state_path": "data/depop_rate_state.json",
     "limits": {
       "requests_per_minute": 6,
@@ -150,10 +150,11 @@
       "collection_frequency_minutes": 60,
       "retry_delay_seconds": 60,
       "max_retries_per_request": 2
-    }
+    },
+    "authorization_note": "Disabled pending verifiable written authorization for automated search-page collection."
   },
   "poshmark": {
-    "enabled": true,
+    "enabled": false,
     "queries": [
       "vintage goth clothing",
       "Y2K black lace top",
@@ -161,10 +162,11 @@
     ],
     "max_searches_per_run": 3,
     "minimum_delay_seconds": 10,
-    "authorized_website_search_permission": true
+    "authorized_website_search_permission": false,
+    "authorization_note": "Disabled pending verifiable written authorization for automated search-page collection."
   },
   "mercari": {
-    "enabled": true,
+    "enabled": false,
     "queries": [
       "vintage goth clothing",
       "Y2K faux fur jacket",
@@ -172,10 +174,11 @@
     ],
     "max_searches_per_run": 3,
     "minimum_delay_seconds": 10,
-    "authorized_website_search_permission": true
+    "authorized_website_search_permission": false,
+    "authorization_note": "Disabled pending verifiable written authorization for automated search-page collection."
   },
   "vinted": {
-    "enabled": true,
+    "enabled": false,
     "queries": [
       "vintage goth clothing",
       "Y2K mini skirt",
@@ -183,6 +186,7 @@
     ],
     "max_searches_per_run": 3,
     "minimum_delay_seconds": 10,
-    "authorized_website_search_permission": true
+    "authorized_website_search_permission": false,
+    "authorization_note": "Disabled pending verifiable written authorization for automated search-page collection."
   }
 }

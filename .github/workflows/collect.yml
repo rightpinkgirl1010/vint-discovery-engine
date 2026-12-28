@@ -18,7 +18,7 @@ permissions:
 concurrency:
   group: collect
   # A newer main-branch collector supersedes an older run that has not reached its checkpoint.
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -64,6 +64,44 @@ jobs:
           EBAY_SECRET: ${{ secrets.EBAY_SECRET }}
           PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN }}
           GEOAPIFY_API_KEY: ${{ secrets.GEOAPIFY_API_KEY }}
+      - id: persist_marketplace
+        name: Persist non-empty marketplace listings immediately
+        if: steps.collect.outcome == 'success'
+        run: |
+          set -euo pipefail
+          count=$(python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("data/listings.json").read_text(encoding="utf-8-sig"))
+          listings = data.get("listings")
+          if not isinstance(listings, list):
+              raise SystemExit("data/listings.json has no listings array")
+          print(len(listings))
+          PY
+          )
+          if [ "$count" -eq 0 ]; then
+            echo "::warning::Marketplace checkpoint is empty; keeping the previous saved listings."
+            exit 0
+          fi
+          echo "Persisting $count marketplace listings before research begins."
+          git fetch origin main
+          persist_dir="$(mktemp -d)"
+          git worktree add "$persist_dir" origin/main
+          mkdir -p "$persist_dir/data"
+          cp data/listings.json "$persist_dir/data/listings.json"
+          git -C "$persist_dir" config user.name "github-actions[bot]"
+          git -C "$persist_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$persist_dir" add data/listings.json
+          if git -C "$persist_dir" diff --cached --quiet; then
+            echo "Saved listings are already current; no commit needed."
+            exit 0
+          fi
+          git -C "$persist_dir" commit -m "Checkpoint marketplace listings"
+          if ! git -C "$persist_dir" push origin HEAD:main; then
+            git -C "$persist_dir" fetch origin main
+            git -C "$persist_dir" rebase origin/main
+            git -C "$persist_dir" push origin HEAD:main
+          fi
       - name: Assemble marketplace checkpoint
         run: |
           mkdir -p _site
@@ -109,17 +147,6 @@ jobs:
         uses: actions/deploy-pages@v5
         with:
           artifact_name: completed-pages
-      - name: Persist collected listings for future deployments
-        if: steps.collect.outcome == 'success'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/listings.json
-          if ! git diff --cached --quiet; then
-            git commit -m "New finds"
-            git pull --rebase
-            git push
-          fi
       - name: Report a failed search
         if: steps.collect.outcome == 'failure'
         run: |

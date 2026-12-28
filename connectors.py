@@ -168,3 +168,31 @@ def collect_feeds(feeds, previous, now):
         status.append({"name": name, "status": state, "count": len(merged), "message": message, "checked": now})
         print(f"[{number}/{len(feeds)}] {name}: {state}, {message}; {len(merged)} kept", flush=True)
     return listings, status
+
+
+def preserve_last_good_listings(candidate, previous):
+    """Never replace a non-empty saved inventory with an empty collector result."""
+    return candidate if candidate else previous
+
+
+def add_source_history(statuses, previous_statuses, now):
+    """Attach each source's most recent success and a separate current error field."""
+    prior = {
+        str(item.get("name") or ""): item
+        for item in (previous_statuses or [])
+        if isinstance(item, dict)
+    }
+    output = []
+    for original in statuses or []:
+        item = dict(original)
+        old = prior.get(str(item.get("name") or ""), {})
+        state = item.get("status")
+        if state in ("ok", "partial"):
+            item["last_success"] = now
+        else:
+            item["last_success"] = old.get("last_success") or (
+                old.get("checked") if old.get("status") in ("ok", "partial") else None
+            )
+        item["error"] = item.get("message") if state in ("error", "blocked", "unavailable", "partial") else None
+        output.append(item)
+    return output
