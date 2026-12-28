@@ -28,7 +28,7 @@ class PublicSourceTests(unittest.TestCase):
         }
         with patch.object(public_sources, "_get", return_value={"results": [item]}):
             rows, status = public_sources.collect_loc()
-        self.assertEqual(len(rows), 3)  # one result per three targeted search queries
+        self.assertEqual(len(rows), 1)  # repeated search hits are deduplicated
         self.assertEqual(rows[0]["publication_date"], "1924-04-12")
         self.assertNotIn("event_date", rows[0])
         self.assertEqual(rows[0]["event_type"], "archive_discovery")
