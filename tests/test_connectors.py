@@ -50,6 +50,13 @@ class Feeds(unittest.TestCase):
         with mock.patch.object(connectors.requests, "get", return_value=reply):
             _, status = connectors.collect_feeds([{"name": "A", "url": "https://example.test/f"}], [], "now")
         self.assertIn("robots.txt", status[0]["message"])
+        self.assertEqual(status[0]["status"], "blocked")
+
+    def test_forbidden_robots_file_fails_closed(self):
+        reply = mock.Mock(status_code=403, text="Forbidden")
+        with mock.patch.object(connectors.requests, "get", return_value=reply):
+            _, status = connectors.collect_feeds([{"name": "A", "url": "https://example.test/f"}], [], "now")
+        self.assertEqual(status[0]["status"], "blocked")
 
 
 if __name__ == "__main__":
