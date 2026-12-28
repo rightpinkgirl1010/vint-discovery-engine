@@ -2,4 +2,3 @@
 requests>=2.32,<3
 pillow>=11
 sentence-transformers>=6,<7
-apify-client>=2,<3

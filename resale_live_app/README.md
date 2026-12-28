@@ -1,16 +1,11 @@
 # Resale Live Finder
 
-This Flask + pandas application combines authorized live listings from Poshmark,
-Mercari, Depop, Vinted, and Facebook Marketplace. It does not create or display
-sample listings. Provider access, blocking, and result quality are reported by
-the source status panel.
+This Flask + pandas application is now in $0 manual-search mode. Paid automated scrapers and search APIs are disabled. It retains marketplace search links, filtering, CSV export, and local comparison workflows; it does not fabricate listings.
 
 ## Requirements
 
 - Python 3.10 or newer
 - Network access
-- An Apify account token for Poshmark, Mercari, Depop, and Vinted
-- A SearchAPI.io account key for Facebook Marketplace
 
 ## Setup
 
@@ -20,14 +15,6 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 cp .env.example .env
-```
-
-Edit `.env`:
-
-```dotenv
-APIFY_TOKEN=your_apify_token
-SEARCHAPI_KEY=your_searchapi_key
-FACEBOOK_LOCATION=frederick
 ```
 
 Start the app:
@@ -47,36 +34,9 @@ export FACEBOOK_LOCATION='frederick'
 python app.py
 ```
 
-## API keys
+## $0 operating policy
 
-- Create an Apify token in your Apify account settings and keep it private.
-- Create a SearchAPI.io key in your SearchAPI.io account and keep it private.
-- `.env` is ignored by Git. Never put a key in HTML, JavaScript, `app.py`,
-  commit history, screenshots, or chat logs.
-- The backend sends keys in server-side API requests only.
-
-## Integrations
-
-The backend calls:
-
-- Apify actor `brilliant_gum/reseller-market-scraper` for Poshmark, Mercari,
-  Depop, and Vinted.
-- SearchAPI.io `facebook_marketplace` for Facebook Marketplace.
-
-No integration is reported as working unless the provider returns usable listing
-records. `not_configured`, `empty_or_blocked`, and `error` are shown separately.
-Marketplace access may change, and login/CAPTCHA restrictions must be respected.
-The app does not bypass access controls.
-
-Use `FACEBOOK_LOCATION` for the SearchAPI.io Facebook location parameter.
-
-## Costs
-
-Apify and SearchAPI.io generally use paid usage credits after free/trial limits.
-Check their current pricing and actor cost calculation before running. Apify
-can also charge for actor compute and proxy usage. SearchAPI.io charges based on
-returned API searches. The app makes one Facebook search and one Apify actor run
-per website search.
+Automated Apify and SearchAPI.io calls are disabled in code, and their SDK dependency has been removed. Do not add a paid API, paid scraper, proxy pool, metered search endpoint, or subscription service to this project. Use the built-in marketplace search links and free public sources instead. No credentials are needed for this app's manual-search mode.
 
 ## Features
 

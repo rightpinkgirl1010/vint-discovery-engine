@@ -23,7 +23,7 @@ pins/                       optional: your own pin images (.jpg .png .webp)
 
 1. **eBay may refuse live searches.** eBay says live use of its Buy APIs (which include the Browse search this uses) is for approved partners, applied for through the eBay Partner Network, and approval is not guaranteed: https://developer.ebay.com/api-docs/buy/static/buy-requirements.html. Photo search may be refused too. The run log shows exactly what eBay answered.
 2. **The repository must be public** for free GitHub Pages. The website, your pin images and the listing data are visible to anyone with the address.
-3. **Default:** eBay is the only automatically searched marketplace until optional Apify or SearchAPI collection is configured below. Other sites remain search links and manual entry while those switches are off. Property values, the neighborhood heat map and alerts are not built.
+3. **Default:** eBay is optional and uses its official developer API; public RSS/Atom feeds and free archive indexes are also collected. Paid scraping and metered search providers are disabled and must not be reintroduced. The sale map includes address/neighborhood precision and a five-year date filter.
 
 ## Setup
 
@@ -34,7 +34,7 @@ pins/                       optional: your own pin images (.jpg .png .webp)
 4. Your computer may hide `.github`. If it does not upload, use **Add file > Create new file**, type `.github/workflows/collect.yml` as the name, and paste the contents.
 5. Use `main` as the branch name.
 
-The first run publishes the site and then shows a red failure because the eBay keys are not there yet. That is expected.
+Without eBay keys, eBay is simply marked off; this is normal and does not require a paid plan. Archive providers may return no historical pages, which is also nonfatal.
 
 ### 2. eBay developer account and account deletion notices
 1. Register at https://developer.ebay.com and create a **Production** keyset. eBay keeps it disabled until step 8 below is done.
@@ -98,7 +98,7 @@ Type `/embed` in Notion and paste your site address. Ratings, saves and manual f
 This section replaces the older notes above where they differ.
 
 - **eBay keys are optional.** Without them the run succeeds, eBay shows as `off`, and the eBay search links still work. The account deletion Worker is unchanged.
-- **Feeds:** add RSS or Atom feeds to `sources.json`. Only add a feed whose site lets you read it automatically. The collector also follows each site's robots.txt.
+- **Feeds:** add RSS or Atom feeds to `sources.json`. Only add a feed whose site lets you read it automatically. The collector also follows each site's robots.txt. Google Alerts can be used as a free manual discovery aid; email alerts are not automatically ingested unless Google exposes a public RSS feed URL.
 
 ```json
 {
@@ -110,7 +110,9 @@ This section replaces the older notes above where they differ.
 
 (That address is a placeholder.) `include` is optional and keeps only items mentioning one of those words. `"enabled": false` pauses a feed and keeps its listings. Removing a feed removes its listings at the next run.
 
-- **Optional marketplace collection:** Poshmark, Mercari, Depop and Vinted can be collected through Apify; Facebook Marketplace can be queried separately through SearchAPI.io. Craigslist, ShopGoodwill and Etsy remain search links unless you add permitted feeds.
+- **Zero-cost policy:** no Scavio, Apify, SearchAPI.io, paid scraping credits, paid proxies, or subscription search services. The collector has no secrets or code paths for those services. The standalone Resale Live Finder uses manual marketplace search links; automated paid providers are hard-disabled.
+- **Historical sales:** the collector checks the Internet Archive Wayback Machine and Common Crawl for public Frederick-area listing pages. Only records with an explicit sale date are added as dated historical events. Archive capture dates are kept separately and are never mistaken for sale dates. See [docs/FREE_COLLECTION_POLICY.md](docs/FREE_COLLECTION_POLICY.md).
+- **Map dates:** the map defaults to a five-year range. **Today** narrows it to today through the next 30 days; **Last 5 years** restores the broad range. Upcoming pins are blue, ongoing pins green, and completed pins gray. Completed pins disappear when the selected range no longer includes their sale dates.
 - **History:** feed listings are carried between runs in the GitHub Actions cache (up to 500 per feed). GitHub can clear that cache, so it is not a permanent archive.
 - **If a feed fails:** its earlier listings stay, the site still deploys, and the run shows red. Details are under **Sources** on the site.
 - **Pin photos:** the `Pins` folder is read with any capitalisation.
