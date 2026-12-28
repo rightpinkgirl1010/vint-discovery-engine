@@ -26,6 +26,20 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      - name: Restore the latest collected listings and research cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            data/listings.json
+            data/depop_rate_state.json
+            data/historical_sales.json
+            data/property_context.json
+            data/research.json
+            data/public_sources.json
+            .cache/geocode_cache.json
+          key: listings-static-${{ github.run_id }}
+          restore-keys: |
+            listings-
       - name: Assemble the published site
         run: |
           mkdir -p _site
