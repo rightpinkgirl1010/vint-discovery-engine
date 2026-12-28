@@ -143,7 +143,7 @@ def _commoncrawl_urls(seed):
         if match and int(match.group(1)) >= dt.date.today().year - 5:
             indexes_by_year.setdefault(match.group(1), item)
     indexes = list(indexes_by_year.values())
-    found = []
+    found, index_errors = [], []
     per_index_limit = max(1, MAX_PAGES // max(1, len(indexes)))
     for index in indexes:
         if len(found) >= MAX_PAGES:
@@ -164,8 +164,11 @@ def _commoncrawl_urls(seed):
                                       int(row.get("length", 0))))
                     except (ValueError, TypeError):
                         continue
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            index_errors.append(str(exc)[:140])
             continue
+    if not found and index_errors:
+        raise RuntimeError(index_errors[-1])
     return found
 
 
