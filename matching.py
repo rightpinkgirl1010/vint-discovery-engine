@@ -12,7 +12,7 @@ def _record_text(record):
     if isinstance(record, str):
         return record.lower()
     fields = [record.get(k, "") for k in
-              ("title", "description", "category", "board", "src", "name", "type",
+              ("title", "description", "category", "board", "section", "src", "name", "type",
                "brand", "model", "mpn", "sku", "product_id", "color", "material")]
     aspects = record.get("item_aspects") or record.get("localizedAspects") or {}
     if isinstance(aspects, dict):
@@ -114,7 +114,7 @@ def calibrated_similarity(raw_score, listing, pin, exact=False):
     return raw * (0.55 / 0.74)
 
 
-def rank_pin_matches(scores, pins, limit=5, threshold=0.74, listing=None, exact_indices=None):
+def rank_pin_matches(scores, pins, limit=5, threshold=0.0, listing=None, exact_indices=None):
     if limit <= 0:
         return []
     reused_indices = set(exact_indices or ())
