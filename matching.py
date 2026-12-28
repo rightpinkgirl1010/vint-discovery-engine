@@ -13,8 +13,8 @@ def _record_fields(record):
     fields = {}
     for key in ("title", "name", "description", "category", "product_type", "item_type",
                 "garment_type", "type", "brand", "manufacturer", "model", "model_name",
-                "color", "colour", "material", "fabric", "upper_material", "pattern",
-                "style", "era"):
+                "color", "colour", "material", "fabric", "fabric_type", "upper_material",
+                "pattern", "print", "silhouette", "fit", "cut", "style", "aesthetic", "vibe", "era"):
         if record.get(key):
             fields[key] = str(record[key])
     aspects = record.get("item_aspects") or record.get("localizedAspects") or {}
