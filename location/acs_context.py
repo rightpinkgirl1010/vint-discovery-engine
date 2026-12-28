@@ -44,7 +44,7 @@ def _combined_moe(values):
 
 
 def fetch_block_group_context(geography, api_key=None, timeout=30):
-    """Fetch one block group's aggregate ACS profile; no API key is needed for this low-volume public request."""
+    """Fetch one block group's aggregate ACS profile; no key is required for low-volume public requests."""
     required = ("state", "county", "tract", "block_group")
     if not isinstance(geography, dict) or not all(str(geography.get(k, "")).strip() for k in required):
         raise ValueError("A complete Census block-group geography is required.")
