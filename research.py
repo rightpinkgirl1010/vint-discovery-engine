@@ -72,7 +72,7 @@ def collect():
                     raise ValueError("feed URL must use HTTPS")
                 if not connectors.allowed(url):
                     raise PermissionError("robots.txt does not allow automated reading")
-                response = requests.get(url, headers={"User-Agent": connectors.AGENT, "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml"}, timeout=30)
+                response = requests.get(url, headers={"User-Agent": connectors.AGENT, "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml"}, timeout=12)
                 response.raise_for_status()
                 if len(response.content) > MAX_BYTES:
                     raise ValueError("feed exceeds 5 MB")
