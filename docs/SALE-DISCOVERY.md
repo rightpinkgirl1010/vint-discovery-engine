@@ -1,6 +1,7 @@
 # Sale discovery and mapping
 
 ## No-key functionality in this release
+- The dashboard provides a working in-page navigation handler and a direct map link. The map can show a sale-density overlay when geocoded sale events are present; it cannot render a meaningful heatmap from an empty event set.
 - Leaflet + OpenStreetMap tiles render the sale map without a map API key. Keep visible attribution, use the official tile URL, respect browser caching, and do not prefetch or bulk-download tiles. See https://operations.osmfoundation.org/policies/tiles/.
 - An optional heat layer visualizes the density of the geocoded public sale events currently shown on the map. It does not use resident attributes or infer household contents.
 - The U.S. Census Bureau Geocoder geocodes full, publicly advertised street addresses without an API key.
@@ -33,6 +34,9 @@ Example placeholder:
 
 ## Credentials and alternatives
 
+EstateSales.net has no buyer-facing public API. Its public sales can be queried through the separate Scavio EstateSales.net API integration. This is optional and requires a Scavio API key; it is not an official EstateSales.net API. The connector requests the nearest regional sales for ZIP 21701 by default (override with the `ESTATESALES_ZIP` Actions variable). It stores only public sale information returned by that service. Private listings may provide only city/ZIP and therefore cannot receive a map pin; company sale addresses and coordinates are only present when EstateSales.net has released them. See https://scavio.dev/docs/estatesales-sales.
+
+
 | Provider / feature | Credential or approval | How to obtain | No-key alternative |
 |---|---|---|---|
 | Map tiles (Leaflet + OpenStreetMap) | No API key. Public tiles are best-effort, not an SLA. | Use Leaflet with the official OSM tile endpoint and visible attribution; follow the tile policy. | No-key option already integrated. For higher traffic or guaranteed service, select a tile provider under its own terms or self-host. |
@@ -41,7 +45,7 @@ Example placeholder:
 | Apify marketplace actor (Poshmark, Mercari, Depop, Vinted) | Apify account token; actor/proxy usage can cost money | Create an Apify account, review actor terms/pricing, save `APIFY_TOKEN`, and enable `ENABLE_APIFY_COLLECTION` only after checking per-run costs. | Direct marketplace search pages. |
 | SearchAPI Facebook Marketplace | SearchAPI.io key and paid quota | Create an account, select the Facebook Marketplace engine, save `SEARCHAPI_KEY`, then enable `ENABLE_FACEBOOK_COLLECTION`. | Direct Facebook Marketplace browser search; login may be required. |
 | Census ACS Data API | API key required for ACS data queries as of 2026 | Request a key at https://api.census.gov/data/key_signup.html and store it as Actions secret `CENSUS_API_KEY`. | Download published ACS 5-year block-group tables and process locally, or omit demographic context. |
-| EstateSales.NET / YardSales.com / HiBid | No public listing API is currently integrated; automated access restrictions apply to some sources. | Ask each provider for written API/feed permission or a licensed data agreement. | Direct search links are included; no unauthorized scraping. |
+| EstateSales.NET | Optional Scavio API key (`SCAVIO_API_KEY`); this is a third-party data API, not an official EstateSales.NET buyer API. | Create a Scavio account and store the key as an Actions secret. Review quota and pricing before enabling. | Direct EstateSales.net search link remains available. |\n| YardSales.com / HiBid | Automated access restrictions apply; no permitted feed integrated. | Ask each provider for written API/feed permission or a licensed data agreement. | Direct search links are included; no unauthorized scraping. |
 
 ## Privacy and interpretation
 - Frederick center is the search origin; the default radius is 50 miles.
