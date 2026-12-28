@@ -34,7 +34,7 @@ def _image_url(media):
     return candidates[0] if candidates else ""
 
 
-def load_board_pins(token=None, max_boards=100, max_pins_per_board=250):
+def load_board_pins(token=None, max_boards=100, max_pins_per_board=150, max_total_pins=150):
     """Return normalized board pin image records; no writes or token persistence."""
     token = (token or os.getenv("PINTEREST_ACCESS_TOKEN", "")).strip()
     if not token:
@@ -51,6 +51,8 @@ def load_board_pins(token=None, max_boards=100, max_pins_per_board=250):
             break
     output = []
     for board in boards[:max_boards]:
+        if len(output) >= max_total_pins:
+            break
         board_id = str(board.get("id") or "")
         board_name = str(board.get("name") or "Pinterest")
         if not board_id:
@@ -58,12 +60,14 @@ def load_board_pins(token=None, max_boards=100, max_pins_per_board=250):
         bookmark = None
         count = 0
         while count < max_pins_per_board:
-            params = {"page_size": min(100, max_pins_per_board - count)}
+            params = {"page_size": min(100, max_pins_per_board - count, max_total_pins - len(output))}
             if bookmark:
                 params["bookmark"] = bookmark
             payload = _request(f"/boards/{board_id}/pins", token, params)
             pins = payload.get("items") or []
             for pin in pins:
+                if len(output) >= max_total_pins:
+                    break
                 src = _image_url(pin.get("media"))
                 if src:
                     output.append({
