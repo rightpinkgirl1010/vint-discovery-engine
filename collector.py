@@ -310,6 +310,21 @@ except Exception as e:  # a typo in sources.json must not erase anything
     feed_status = [{"name": "sources.json", "status": "error", "count": len(feed_listings),
                     "message": str(e)[:200], "checked": NOW}]
 sources += feed_status
+
+# Depop: enabled public-site collection, with last-good snapshot preservation.
+try:
+    import depop
+    depop_config = connectors.load_full_config().get("depop", {})
+    depop_listings, depop_status = depop.collect(depop_config, previous, NOW)
+except Exception as exc:
+    print("::warning::Depop collection failed:", str(exc)[:200])
+    depop_listings = [row for row in previous if row.get("source") == "Depop"]
+    depop_status = {
+        "name": "Depop", "status": "error", "count": len(depop_listings),
+        "message": str(exc)[:200], "checked": NOW,
+    }
+sources.append(depop_status)
+
 # Paid collection providers (Scavio, Apify, SearchAPI and paid marketplace scrapers) are intentionally disabled.
 featured_listings, featured_status = load_featured()
 sources.append(featured_status)
@@ -323,7 +338,7 @@ except Exception as e:
     research_articles, research_status = [], []
 if featured_listings:
     updated = NOW
-listings = connectors.dedupe(ebay + feed_listings + featured_listings)
+listings = connectors.dedupe(ebay + feed_listings + depop_listings + featured_listings)
 
 with_photo = [x for x in listings if x.get("image")]
 if pins and with_photo:
