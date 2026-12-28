@@ -60,7 +60,8 @@ class PropertyContextTests(unittest.TestCase):
             self.assertEqual(len(data["features"]), 1)
             self.assertEqual(status["status"], "stale")
 
-    def test_fetch_uses_free_acs_and_tigerweb_without_api_key(self):
+    @mock.patch.dict("os.environ", {"CENSUS_API_KEY": "test-key"})
+    def test_fetch_uses_free_acs_and_tigerweb_with_api_key(self):
         with tempfile.TemporaryDirectory() as folder:
             session = mock.Mock()
             session.get.side_effect = RuntimeError("offline")
