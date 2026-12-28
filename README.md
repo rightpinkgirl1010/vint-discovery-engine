@@ -23,7 +23,7 @@ pins/                       optional: your own pin images (.jpg .png .webp)
 
 1. **eBay may refuse live searches.** eBay says live use of its Buy APIs (which include the Browse search this uses) is for approved partners, applied for through the eBay Partner Network, and approval is not guaranteed: https://developer.ebay.com/api-docs/buy/static/buy-requirements.html. Photo search may be refused too. The run log shows exactly what eBay answered.
 2. **The repository must be public** for free GitHub Pages. The website, your pin images and the listing data are visible to anyone with the address.
-3. **Only eBay is searched automatically.** Other sites are search links and manual entry. Property values, the neighborhood heat map and alerts are not built.
+3. **Default:** eBay is the only automatically searched marketplace until optional Apify or SearchAPI collection is configured below. Other sites remain search links and manual entry while those switches are off. Property values, the neighborhood heat map and alerts are not built.
 
 ## Setup
 
