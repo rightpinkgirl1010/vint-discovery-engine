@@ -55,6 +55,15 @@ class Feeds(unittest.TestCase):
         self.assertIn("robots.txt", status[0]["message"])
         self.assertEqual(status[0]["status"], "blocked")
 
+    def test_locked_robots_file_is_classified_as_blocked(self):
+        reply = mock.Mock(status_code=423, text="Locked")
+        with mock.patch.object(connectors.requests, "get", return_value=reply):
+            kept, status = connectors.collect_feeds(
+                [{"name": "Locked shop", "url": "https://example.test/f"}], [], "now"
+            )
+        self.assertEqual(status[0]["status"], "blocked")
+        self.assertEqual(status[0]["count"], 0)
+
     def test_forbidden_robots_file_fails_closed(self):
         reply = mock.Mock(status_code=403, text="Forbidden")
         with mock.patch.object(connectors.requests, "get", return_value=reply):
