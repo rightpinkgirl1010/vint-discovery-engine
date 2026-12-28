@@ -47,7 +47,7 @@ jobs:
           key: listings-${{ github.run_id }}
           restore-keys: listings-
       - id: collect
-        run: python collector.py
+        run: python -u collector.py
         continue-on-error: true
         env:
           EBAY_ID: ${{ secrets.EBAY_ID }}

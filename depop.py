@@ -271,7 +271,8 @@ def collect(config, previous, now):
                 page.route("**/*", guarded_request)
                 page.on("response", handle_response)
 
-                for url in urls:
+                for query_number, url in enumerate(urls, 1):
+                    print(f"Depop search {query_number}/{len(urls)}: starting", flush=True)
                     if gate_state["limited"]:
                         failures.append("Depop request budget reached; remaining searches stopped")
                         break
@@ -286,11 +287,14 @@ def collect(config, previous, now):
                                 page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
                                 page.wait_for_timeout(1000)
                             succeeded = True
+                            print(f"Depop search {query_number}/{len(urls)}: completed; {len(found)} unique listings so far", flush=True)
                             break
                         except Exception as exc:
                             if attempt >= max_retries:
                                 failures.append(f"Depop search failed after retries: {str(exc)[:140]}")
+                                print(f"Depop search {query_number}/{len(urls)}: failed after retries", flush=True)
                             else:
+                                print(f"Depop search {query_number}/{len(urls)}: retrying after an error", flush=True)
                                 time.sleep(retry_delay)
                     if not succeeded and gate_state["limited"]:
                         break

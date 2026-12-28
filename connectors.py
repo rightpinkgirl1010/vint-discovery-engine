@@ -136,6 +136,7 @@ def collect_feeds(feeds, previous, now):
         old = [x for x in previous if x.get("source") == name]
         new, state, message = [], "off", "Switched off in sources.json"
         if feed.get("enabled", True):
+            print(f"[{number}/{len(feeds)}] Checking {name}...", flush=True)
             try:
                 url = feed["url"]
                 if not web(url):
@@ -155,5 +156,5 @@ def collect_feeds(feeds, previous, now):
         merged = dedupe(new + old)[:KEEP_PER_FEED]
         listings += merged
         status.append({"name": name, "status": state, "count": len(merged), "message": message, "checked": now})
-        print(f"{name}: {state}, {message}; {len(merged)} kept")
+        print(f"[{number}/{len(feeds)}] {name}: {state}, {message}; {len(merged)} kept", flush=True)
     return listings, status
