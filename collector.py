@@ -437,12 +437,27 @@ else:
         }
     sources.append(depop_status)
     
+    # Poshmark, Mercari, and Vinted: bounded visible public-search collection.
+    try:
+        import marketplace_collectors
+        raw_sources = json.loads(pathlib.Path("sources.json").read_text(encoding="utf-8-sig"))
+        marketplace_listings, marketplace_status = marketplace_collectors.collect(raw_sources, previous, NOW)
+    except Exception as exc:
+        print("::warning::Additional marketplace collection failed:", str(exc)[:200])
+        marketplace_listings = [row for row in previous if row.get("source") in {"Poshmark", "Mercari", "Vinted"}]
+        marketplace_status = [
+            {"name": name, "status": "error", "count": sum(1 for row in marketplace_listings if row.get("source") == name),
+             "message": str(exc)[:180], "checked": NOW}
+            for name in ("Poshmark", "Mercari", "Vinted")
+        ]
+    sources.extend(marketplace_status)
+
     # Paid collection providers (Scavio, Apify, SearchAPI and paid marketplace scrapers) are intentionally disabled.
     featured_listings, featured_status = load_featured()
     sources.append(featured_status)
     if featured_listings:
         updated = NOW
-    listings = connectors.dedupe(ebay + feed_listings + depop_listings + featured_listings)
+    listings = connectors.dedupe(ebay + feed_listings + depop_listings + marketplace_listings + featured_listings)
     
     with_photo = [x for x in listings if x.get("image")]
     if pins and with_photo:
