@@ -112,8 +112,12 @@ def collect(config, previous, now):
     if config.get("test_mode", True) is not True:
         status.update(status="off", message="Depop test mode is not enabled")
         return old, status
-    if config.get("robots_txt_exception") is not True:
-        status.update(status="error", message="Explicit Depop robots.txt authorization setting is required")
+    try:
+        if not connectors.allowed("https://www.depop.com/search/"):
+            status.update(status="blocked", message="Depop robots.txt does not permit automated search; use direct search links.")
+            return old, status
+    except Exception as exc:
+        status.update(status="unavailable", message=f"Could not verify Depop robots.txt safely: {str(exc)[:140]}")
         return old, status
 
     limits = config.get("limits") or {}
@@ -204,12 +208,20 @@ def collect(config, previous, now):
 
         def handle_response(response):
             nonlocal response_count
-            if "api/v3/search/products" not in response.url and "api/v2/search/products" not in response.url:
+            route_name = response.url.lower()
+            if "search" not in route_name or not any(token in route_name for token in ("product", "listing")):
                 return
-            response_count += 1
+            if not response.ok:
+                failures.append(f"Depop search endpoint returned HTTP {response.status}")
+                return
             try:
-                for row in parse_products(response.json(), now):
-                    found[row["id"]] = row
+                parsed_rows = parse_products(response.json(), now)
+                if parsed_rows:
+                    response_count += 1
+                    for row in parsed_rows:
+                        found[row["id"]] = row
+                else:
+                    failures.append("Depop search response contained no recognizable product records")
             except Exception as exc:
                 failures.append(f"Could not parse Depop search response: {str(exc)[:120]}")
 
@@ -253,8 +265,9 @@ def collect(config, previous, now):
             failures.append("A configured Depop request ceiling was reached; collection stopped safely")
         if not response_count:
             raise RuntimeError(
-                "No Depop search data was returned. The site may have changed its response format "
-                "or may require a different permitted integration."
+                "No supported Depop product data was exposed by the public search page. "
+                "The response format may have changed or automated search may be restricted; "
+                "direct Depop search links remain available."
             )
         fresh = connectors.dedupe(list(found.values()))[:MAX_RESULTS]
         if not fresh:
@@ -271,5 +284,7 @@ def collect(config, previous, now):
         status.update(status=state_name, count=len(merged), message=message)
         return merged, status
     except Exception as exc:
-        status.update(status="error", message=str(exc)[:200])
+        message = str(exc)[:200]
+        status.update(status="unavailable" if "No supported Depop product data" in message else "error",
+                      message=message)
         return old, status
