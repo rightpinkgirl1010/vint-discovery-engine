@@ -39,3 +39,8 @@ The branch's `.github/workflows/feature-tests.yml` runs:
 - `python -m compileall -q ...`
 
 A green run verifies offline tests and syntax only. It does not prove Pinterest authorization, Census live API access, provider permissions, or production deployment. Those require separate live checks after configuration.
+
+
+## Sale discovery and mapping
+
+See [SALE-DISCOVERY.md](SALE-DISCOVERY.md) for the source-by-source implementation matrix, mapping design, key requirements and permitted no-key alternatives. The new `map.html` page reads the collector's `sales` array. The collector classifies sale-event records, geocodes only explicitly advertised full street addresses, caches results and measures distance from Frederick against the 50-mile search radius. The map is a separate view so the existing inventory dashboard remains intact.

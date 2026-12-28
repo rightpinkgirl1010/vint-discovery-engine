@@ -5,6 +5,7 @@ of error are retained together; these are contextual statistics, not evidence
 about any particular household or its possessions.
 """
 import math
+import os
 import requests
 
 ACS_YEAR = 2024
@@ -48,7 +49,11 @@ def fetch_block_group_context(geography, api_key=None, timeout=30):
     required = ("state", "county", "tract", "block_group")
     if not isinstance(geography, dict) or not all(str(geography.get(k, "")).strip() for k in required):
         raise ValueError("A complete Census block-group geography is required.")
+    api_key = (api_key or os.getenv("CENSUS_API_KEY", "")).strip()
+    if not api_key:
+        raise RuntimeError("CENSUS_API_KEY is required for ACS data queries. The Census Geocoder remains keyless.")
     params = {
+        "key": api_key,
         "get": ",".join(VARIABLES),
         "for": f"block group:{str(geography['block_group']).zfill(1)}",
         "in": f"state:{str(geography['state']).zfill(2)} county:{str(geography['county']).zfill(3)} tract:{str(geography['tract']).zfill(6)}",

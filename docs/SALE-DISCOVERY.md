@@ -1,0 +1,49 @@
+# Sale discovery and mapping
+
+## No-key functionality in this release
+- Leaflet + OpenStreetMap tiles render the sale map without a map API key. Keep visible attribution and follow the tile policy.
+- The U.S. Census Bureau Geocoder geocodes full, publicly advertised street addresses without an API key.
+- The collector classifies sale-event records, geocodes only explicit street addresses, caches results using a one-way SHA-256 address key, and measures distance from Frederick, Maryland. Default radius: 50 miles.
+- The map links directly to local estate-sale, yard-sale, classified and auction search pages. These are user-operated searches, not automatic crawlers.
+
+## Source restrictions and direct alternatives
+- EstateSales.NET is for traditional estate sales and liquidation auctions; its FAQ says it does not accept ordinary yard/garage sales: https://www.estatesales.net/help/frequently-asked-questions
+- YardSales.com terms prohibit automated access, scripts and crawlers: https://www.yardsales.com/signup/
+- HiBid terms prohibit scraping, harvesting and automated extraction: https://hibid.com/home/termsofuse
+- Craigslist is a direct search link only in this release. RSS availability has changed over time; do not assume a feed endpoint is stable.
+- EstateSales.org, AuctionZip, Yard Sale Search and Yard Sale Sleuth are direct search destinations, not automated connectors.
+
+## Adding a permitted RSS source
+The existing RSS/Atom connector can be configured for calendars whose owners permit automated feed consumption. Add a feed only after checking the source's terms and robots rules. Prefer feed records that expose explicit event date and street-address fields. Do not infer an address from a city, ZIP code, map center or vague location text.
+
+Example placeholder:
+```json
+{
+  "feeds": [
+    {
+      "name": "Permitted local sale calendar",
+      "url": "https://example.org/public-sales.rss",
+      "kind": "sale",
+      "include": ["estate sale", "yard sale", "garage sale", "auction"]
+    }
+  ]
+}
+```
+
+## Credentials and alternatives
+
+| Provider / feature | Credential or approval | How to obtain | No-key alternative |
+|---|---|---|---|
+| Pinterest API | OAuth token and app access | Apply for a Pinterest developer app, request read scopes, authorize your account, then store the token as Actions secret `PINTEREST_ACCESS_TOKEN`. | Local `Pins/` folders and direct Pinterest board links remain available. |
+| eBay Browse API | Production keyset and Buy API eligibility | Create a developer account and apply for production Buy API access; save `EBAY_ID` and `EBAY_SECRET` as Actions secrets. Approval is not guaranteed. | Direct eBay search links and permitted RSS feeds. |
+| Apify marketplace actor (Poshmark, Mercari, Depop, Vinted) | Apify account token; actor/proxy usage can cost money | Create an Apify account, review actor terms/pricing, save `APIFY_TOKEN`, and enable `ENABLE_APIFY_COLLECTION` only after checking per-run costs. | Direct marketplace search pages. |
+| SearchAPI Facebook Marketplace | SearchAPI.io key and paid quota | Create an account, select the Facebook Marketplace engine, save `SEARCHAPI_KEY`, then enable `ENABLE_FACEBOOK_COLLECTION`. | Direct Facebook Marketplace browser search; login may be required. |
+| Census ACS Data API | API key required for ACS data queries as of 2026 | Request a key at https://api.census.gov/data/key_signup.html and store it as Actions secret `CENSUS_API_KEY`. | Download published ACS 5-year block-group tables and process locally, or omit demographic context. |
+| EstateSales.NET / YardSales.com / HiBid | No public listing API is currently integrated; automated access restrictions apply to some sources. | Ask each provider for written API/feed permission or a licensed data agreement. | Direct search links are included; no unauthorized scraping. |
+
+## Privacy and interpretation
+- Frederick center is the search origin; the default radius is 50 miles.
+- Census Geocoder coordinates are interpolated address-range matches, not parcel centroids or survey-grade coordinates.
+- Only public sale addresses are geocoded. The cache key is a one-way hash; the input address is not copied into the cache.
+- ACS, if enabled later, must remain aggregate block-group context with margins of error. It must not be used to infer the possessions, age, wealth or value of any individual household.
+- OpenStreetMap tiles require attribution and must not be bulk-downloaded.
