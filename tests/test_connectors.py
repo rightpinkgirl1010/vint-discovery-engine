@@ -55,6 +55,23 @@ class Feeds(unittest.TestCase):
         self.assertIn("robots.txt", status[0]["message"])
         self.assertEqual(status[0]["status"], "blocked")
 
+    def test_empty_result_preserves_last_good_listings(self):
+        previous = [{"id": "saved", "title": "Saved listing", "url": "https://example.test/saved"}]
+        self.assertEqual(connectors.preserve_last_good_listings([], previous), previous)
+        self.assertEqual(connectors.preserve_last_good_listings([{"id": "new"}], previous), [{"id": "new"}])
+
+    def test_source_history_keeps_last_success_and_separates_errors(self):
+        previous = [{"name": "A", "status": "ok", "checked": "2026-12-27T00:00:00Z", "count": 2}]
+        current = [
+            {"name": "A", "status": "blocked", "count": 2, "message": "HTTP 423", "checked": "now"},
+            {"name": "B", "status": "ok", "count": 3, "message": "3 new", "checked": "now"},
+        ]
+        result = connectors.add_source_history(current, previous, "now")
+        self.assertEqual(result[0]["last_success"], "2026-12-27T00:00:00Z")
+        self.assertEqual(result[0]["error"], "HTTP 423")
+        self.assertEqual(result[1]["last_success"], "now")
+        self.assertIsNone(result[1]["error"])
+
     def test_forbidden_robots_file_fails_closed(self):
         reply = mock.Mock(status_code=403, text="Forbidden")
         with mock.patch.object(connectors.requests, "get", return_value=reply):
