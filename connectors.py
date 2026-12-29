@@ -6,6 +6,18 @@ import requests
 AGENT = "AtticRadar/1.0 (personal feed reader)"
 MAX_BYTES, KEEP_PER_FEED = 5_000_000, 500
 TRACKING = re.compile(r"^(utm_|fbclid$|gclid$|mc_cid$|mc_eid$|_trk)")
+# Explicit user exclusions: Sean and the Sean John label, plus Akademiks spelling variants.
+BLOCKED_BRAND_TERMS = re.compile(r"\\bsean\\b|\\bakademik(?:s)?\\b|\\bakademic(?:s)?\\b", re.I)
+
+
+def contains_blocked_terms(*values):
+    """Return True when listing or Pinterest metadata contains an excluded name/brand."""
+    return bool(BLOCKED_BRAND_TERMS.search(" ".join(str(value or "") for value in values)))
+
+
+def is_blocked_listing(row):
+    """Apply exclusions to every text field so aliases and source titles cannot slip through."""
+    return isinstance(row, dict) and contains_blocked_terms(*row.values())
 
 
 def canonical(url):
@@ -20,6 +32,8 @@ def dedupe(listings):
     """Drop repeats by ID, by page address, or by identical title, price and photo. First one wins."""
     seen, out = set(), []
     for x in listings:
+        if is_blocked_listing(x):
+            continue
         keys = [("id", x["id"]), ("url", canonical(x["url"]))]
         if x.get("image"):
             keys.append(("same", x["title"].strip().lower(), str(x.get("price")), x["image"]))
