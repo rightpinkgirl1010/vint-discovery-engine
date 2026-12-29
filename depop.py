@@ -351,7 +351,7 @@ def collect(config, previous, now):
                             else:
                                 print(f"Depop search {query_number}: retry {attempt + 1}/{max_retries}: {detail}", flush=True)
                                 time.sleep(retry_delay)
-                    if blocked_reason or (not succeeded and gate_state["limited"]:)
+                    if blocked_reason or (not succeeded and gate_state["limited"]):
                         break
             finally:
                 browser.close()
