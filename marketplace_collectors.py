@@ -12,6 +12,7 @@ import urllib.parse
 from urllib.parse import urlsplit
 
 import connectors
+from listing_filters import filter_ambiguous_bundles
 
 PLATFORMS = {
     "Poshmark": {
@@ -249,4 +250,7 @@ def collect(config, previous, now):
             all_rows.extend(old)
         statuses.append(status)
         print(f"{platform}: {status['status']} — {status['message']}", flush=True)
+    all_rows, excluded_bundles = filter_ambiguous_bundles(all_rows)
+    if excluded_bundles:
+        print(f"Excluded {excluded_bundles} opaque mystery/ambiguous bundle listings.", flush=True)
     return all_rows, statuses
