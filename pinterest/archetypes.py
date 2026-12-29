@@ -48,8 +48,14 @@ DETAIL_PATTERNS = {
     "studs": r"\b(stud|studded|spiked|spikes)\b",
     "rhinestone": r"\b(rhinestone|rhinestones|crystal)\b",
     "sequin": r"\b(sequin|sequins|sequinned)\b",
-    "metallic": r"\b(metallic|chrome|silver-tone|gold-tone)\b",
-    "lace trim": r"\b(lace trim|lace-trim)\b",
+    "metallic": r"\b(metallic|chrome|silver tone|gold tone)\b",
+    "lace trim": r"\b(lace trim)\b",
+}
+
+EXTRA_MATERIAL_PATTERNS = {
+    "chiffon": r"\bchiffon\b",
+    "linen": r"\blinen\b",
+    "flannel": r"\bflannel\b",
 }
 
 VIBE_PRIORITY = (
@@ -62,21 +68,31 @@ VIBE_PRIORITY = (
 
 def _normalize_pin(pin):
     normalized = dict(pin)
-    for field in ("title", "description", "category", "subcategory", "name", "type"):
+    for field in (
+        "title", "description", "category", "subcategory", "name", "type",
+        "color", "colour", "material", "fabric", "upper_material", "model", "model_name",
+    ):
         value = str(normalized.get(field) or "")
         value = re.sub(r"https?://\S+", " ", value)
-        value = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", value)
+        value = re.sub(r"\bY2K(?=[A-Z][a-z])", "Y2K ", value)
+        value = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", value)
+        value = re.sub(r"(?<=[0-9])(?=[A-Z][a-z])", " ", value)
         value = re.sub(r"[_/\\-]+", " ", value)
-        value = re.sub(r"\s+", " ", value).strip()
+        value = re.sub(r"\s+", " ", value).strip().lower()
         normalized[field] = value
     return normalized
+
+
+def _normalize_section(pin):
+    raw_section = str(pin.get("section") or pin.get("board") or "Unsectioned").strip()
+    return re.sub(r"\s+", " ", re.sub(r"[_-]+", " ", raw_section)).strip() or "Unsectioned"
 
 
 def _features(pin):
     normalized = _normalize_pin(pin)
     category = item_type(normalized)
     colors = _extract(normalized, _COLOR_PATTERNS)
-    materials = _extract(normalized, _MATERIAL_PATTERNS)
+    materials = _extract(normalized, _MATERIAL_PATTERNS) | _extract(normalized, EXTRA_MATERIAL_PATTERNS)
     silhouettes = _extract(normalized, _SILHOUETTE_PATTERNS)
     explicit_styles = (
         _extract(normalized, _STYLE_PATTERNS)
@@ -201,8 +217,7 @@ def build_visual_archetypes(pins, embeddings, max_archetypes=3):
     for index, pin in enumerate(pins):
         if not isinstance(pin, dict):
             continue
-        raw_section = str(pin.get("section") or pin.get("board") or "Unsectioned").strip()
-        section = re.sub(r"[_-]+", " ", raw_section)
+        section = _normalize_section(pin)
         features = _features(pin)
         if features:
             grouped[section].append((index, pin, features))
@@ -272,8 +287,7 @@ def build_section_archetypes(pins, max_archetypes=3):
     for pin in pins or []:
         if not isinstance(pin, dict):
             continue
-        raw_section = str(pin.get("section") or pin.get("board") or "Unsectioned").strip()
-        section = re.sub(r"[_-]+", " ", raw_section)
+        section = _normalize_section(pin)
         features = _features(pin)
         if not features:
             continue
@@ -290,13 +304,15 @@ def build_section_archetypes(pins, max_archetypes=3):
             members = [features for _, features in records]
             aggregate = _aggregate(members)
             descriptor = _describe(vibe, aggregate)
+            vibe_words = set(vibe.split())
             label_parts = [vibe]
-            if aggregate["colors"]:
-                label_parts.append(aggregate["colors"][0])
-            if aggregate["materials"]:
-                label_parts.append(aggregate["materials"][0])
-            if aggregate["category"] not in ("fashion item", "fashion items"):
-                label_parts.append(aggregate["category"])
+            for term in (
+                aggregate["colors"][0] if aggregate["colors"] else "",
+                aggregate["materials"][0] if aggregate["materials"] else "",
+                aggregate["category"] if aggregate["category"] not in ("fashion item", "fashion items") else "",
+            ):
+                if term and term not in vibe_words and term not in label_parts:
+                    label_parts.append(term)
             label = " ".join(label_parts[:4])
             pin_ids = sorted({
                 str(pin.get("pin_id") or pin.get("src") or pin.get("title") or "")
