@@ -1,5 +1,9 @@
 name: Pinterest matching
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/match-pinterest.yml"
   schedule:
     - cron: "47 * * * *" # Resume the matching queue between hourly collection runs.
   workflow_dispatch:
