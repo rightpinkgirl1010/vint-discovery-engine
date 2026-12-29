@@ -121,7 +121,7 @@ def parse_products(data, checked):
             brand = brand.get("name") or brand.get("title") or ""
         rows.append({
             "id": f"depop|{product_id}", "title": title,
-            "price": str(price) if price != "" else None, "currency": str(currency or ""),
+            "price": str(price) if price is not None and price != "" else None, "currency": str(currency or ""),
             "brand": str(brand), "size": size, "ship": None, "image": image,
             "images": image_candidates,
             "url": str(url), "platform": "Depop", "source": "Depop", "condition": "",
@@ -287,7 +287,7 @@ def collect(config, previous, now):
                 page.on("requestfailed", lambda request: print(
                     f"Depop request failed: {urlsplit(request.url).hostname or 'unknown'} "
                     f"{urlsplit(request.url).path[:90]}; {request.failure or 'unknown reason'}",
-                    flush=True) if (urlsplit(request.url).hostname or "").lower().endswith("depop.com") else None)
+                    flush=True) if (lambda host: host == "depop.com" or host.endswith(".depop.com"))((urlsplit(request.url).hostname or "").lower()) else None)
 
                 for query_number, url in enumerate(urls, 1):
                     print(f"Depop search {query_number}/{len(urls)}: starting", flush=True)
