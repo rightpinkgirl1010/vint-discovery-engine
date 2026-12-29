@@ -113,14 +113,25 @@ def parse_rss(xml_bytes):
 
 def merge_rss_cache(existing, incoming):
     old = existing if isinstance(existing, list) else (existing.get("pins", []) if isinstance(existing, dict) else [])
-    merged, seen = [], set()
+    merged, seen = [], {}
     for item in list(old) + list(incoming):
         if not isinstance(item, dict): continue
         pid = str(item.get("pin_id") or item.get("id") or "").strip()
         metadata = " ".join(str(item.get(k,"")) for k in ("title","url","description","filename","file"))
-        if not pid or pid in seen or excluded(metadata): continue
-        seen.add(pid)
-        merged.append(dict(item, id=pid, pin_id=pid, category="Outfits", source="pinterest-rss"))
+        if not pid or excluded(metadata): continue
+        normalized = dict(item, id=pid, pin_id=pid, category="Outfits", source="pinterest-rss")
+        desc = html.unescape(str(normalized.get("description") or ""))
+        if not normalized.get("image_url"):
+            match = re.search(r'<img\\b[^>]*\\bsrc=["\\']([^"\\']+)', desc, re.I)
+            if match: normalized["image_url"] = html.unescape(match.group(1))
+        if pid in seen:
+            prior = merged[seen[pid]]
+            for key, value in normalized.items():
+                if (prior.get(key) in (None, "") or key == "image_url") and value not in (None, ""):
+                    prior[key] = value
+            continue
+        seen[pid] = len(merged)
+        merged.append(normalized)
     return merged
 
 def fetch_allowed_rss(url=ALLOWED_RSS_URL, timeout=20, user_agent="AtticRadarPinSync/1.0"):
