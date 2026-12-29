@@ -28,11 +28,14 @@ RETRY_ATTEMPTS = 5
 
 def access_tokens():
     """Return every configured Actions token candidate, preserving secret priority."""
-    return [
-        (name, os.getenv(name, "").strip())
-        for name in TOKEN_ENV_VARS
-        if os.getenv(name, "").strip()
-    ]
+    candidates, seen = [], set()
+    for name in TOKEN_ENV_VARS:
+        value = os.getenv(name, "").strip()
+        if not value or value in seen:
+            continue
+        seen.add(value)
+        candidates.append((name, value))
+    return candidates
 
 
 def access_token():
@@ -60,6 +63,8 @@ def _request(path, token, params=None, timeout=25):
                 continue
             response.raise_for_status()
             return response.json()
+        except (requests.exceptions.JSONDecodeError, ValueError):
+            raise
         except requests.RequestException as exc:
             response = getattr(exc, "response", None)
             if attempt == RETRY_ATTEMPTS - 1 or (
@@ -85,7 +90,7 @@ def _image_url(media):
 
 def _paged_items(path, token, limit):
     """Read a paginated Pinterest collection, respecting a hard per-collection cap."""
-    items, bookmark = [], None
+    items, bookmark, seen_bookmarks = [], None, set()
     while len(items) < limit:
         params = {"page_size": min(100, limit - len(items))}
         if bookmark:
@@ -94,8 +99,9 @@ def _paged_items(path, token, limit):
         page = payload.get("items") or []
         items.extend(page[:limit - len(items)])
         bookmark = payload.get("bookmark")
-        if not bookmark or not page:
+        if not bookmark or not page or bookmark in seen_bookmarks:
             break
+        seen_bookmarks.add(bookmark)
     return items
 
 
@@ -152,11 +158,9 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
             "Pinterest API authenticated but none of the configured original boards "
             "were found. Check the account and board names."
         )
-    output, seen, global_excluded = [], set(), set()
+    output, seen, global_excluded, board_batches = [], set(), set(), []
 
     for board in selected:
-        if len(output) >= max_total_pins:
-            break
         board_id = str(board.get("id") or "")
         board_name = str(board.get("name") or "Pinterest")
         board_url = str(board.get("url") or "")
@@ -171,7 +175,7 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
             sections = _paged_items(f"/boards/{board_id}/sections", token, max_pins_per_board)
         except requests.HTTPError as exc:
             # Some older/limited board permissions may not expose sections.
-            if getattr(exc.response, "status_code", None) != 404:
+            if getattr(exc.response, "status_code", None) not in {403, 404}:
                 raise
             sections = []
 
@@ -180,10 +184,15 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
             section_name = str(section.get("name") or "")
             if not section_id:
                 continue
-            section_pins = _paged_items(
-                f"/boards/{board_id}/sections/{section_id}/pins",
-                token, max_pins_per_board,
-            )
+            try:
+                section_pins = _paged_items(
+                    f"/boards/{board_id}/sections/{section_id}/pins",
+                    token, max_pins_per_board,
+                )
+            except requests.HTTPError as exc:
+                if getattr(exc.response, "status_code", None) not in {403, 404}:
+                    raise
+                continue
             if section_name.strip().casefold() in EXCLUDED_SECTION_NAMES:
                 global_excluded.update(_pin_key(pin) for pin in section_pins if _pin_key(pin))
             else:
@@ -191,8 +200,17 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
 
         # Board-level endpoint also returns unsectioned pins. Deduplication below
         # protects against APIs/accounts that include section pins in this response.
-        board_pins = _paged_items(f"/boards/{board_id}/pins", token, max_pins_per_board)
-        candidates = section_items + board_pins
+        try:
+            board_pins = _paged_items(f"/boards/{board_id}/pins", token, max_pins_per_board)
+        except requests.HTTPError as exc:
+            if getattr(exc.response, "status_code", None) not in {403, 404}:
+                raise
+            board_pins = []
+        board_batches.append((board_name, section_items + board_pins))
+
+    for board_name, candidates in board_batches:
+        if len(output) >= max_total_pins:
+            break
         board_seen = set()
         for pin in candidates:
             if len(output) >= max_total_pins:
