@@ -7,6 +7,15 @@ class CollectorSyntaxTests(unittest.TestCase):
         source = pathlib.Path(__file__).resolve().parent.parent / "collector.py"
         compile(source.read_text(encoding="utf-8"), str(source), "exec")
 
+    def test_matching_workflow_writes_only_named_outputs_to_github_output(self):
+        workflow = (pathlib.Path(__file__).resolve().parent.parent /
+                    ".github" / "workflows" / "match-pinterest.yml").read_text(encoding="utf-8")
+        self.assertNotIn('python - <<\'PY\' >> "$GITHUB_OUTPUT"', workflow)
+        self.assertIn('Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8")', workflow)
+        self.assertIn('output.write(f"should_run={should_run_value}\\n")', workflow)
+        self.assertIn('print(f"Photo listings: {photo_count}")', workflow)
+
+
     def test_dedicated_match_stage_is_present_and_skips_marketplace_collection(self):
         source = (pathlib.Path(__file__).resolve().parent.parent / "collector.py").read_text(encoding="utf-8")
         self.assertIn('if STAGE == "match":', source)
