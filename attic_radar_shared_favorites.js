@@ -13,7 +13,7 @@
   const APP_NAME = "attic-radar-shared-favorites";
   const DOCUMENT_PATH = ["publicData", "sharedFavorites"];
   const MAX_IDS = 1000;
-  const MAX_ID_LENGTH = 160;
+  const MAX_ID_LENGTH = 1024;
 
   function normalizeIds(values) {
     if (!Array.isArray(values)) return [];
