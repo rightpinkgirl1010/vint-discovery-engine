@@ -179,32 +179,6 @@ jobs:
       - name: Enrich marketplace checkpoint with historical and public research
         run: COLLECT_STAGE=research python -u collector.py
         continue-on-error: true
-      - name: Keep these listings for the next run
-        uses: actions/cache/save@v6
-        with:
-          path: |
-            data/listings.json
-            data/depop_rate_state.json
-            data/historical_sales.json
-            data/property_context.json
-            data/research.json
-            data/public_sources.json
-            .cache/geocode_cache.json
-          key: listings-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Assemble the website (only what visitors need)
-        run: |
-          mkdir -p _site
-          cp -r index.html map.html privacy.html data _site/
-          rm -f _site/data/geocode_cache.json
-          for d in pins Pins; do if [ -d "$d" ]; then cp -r "$d" _site/; fi; done
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: _site
-          name: completed-pages
-      - id: deploy
-        uses: actions/deploy-pages@v5
-        with:
-          artifact_name: completed-pages
       - id: pinterest_match
         name: Match the remaining Pinterest listing photos
         if: steps.collect.outcome == 'success'
@@ -235,6 +209,32 @@ jobs:
             git -C "$persist_dir" rebase origin/main
             git -C "$persist_dir" push origin HEAD:main
           fi
+      - name: Keep these listings for the next run
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            data/listings.json
+            data/depop_rate_state.json
+            data/historical_sales.json
+            data/property_context.json
+            data/research.json
+            data/public_sources.json
+            .cache/geocode_cache.json
+          key: listings-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Assemble the website (only what visitors need)
+        run: |
+          mkdir -p _site
+          cp -r index.html map.html privacy.html data _site/
+          rm -f _site/data/geocode_cache.json
+          for d in pins Pins; do if [ -d "$d" ]; then cp -r "$d" _site/; fi; done
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+          name: completed-pages
+      - id: deploy
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: completed-pages
       - name: Report a failed search
         if: steps.collect.outcome == 'failure'
         run: |
