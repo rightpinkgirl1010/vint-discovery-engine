@@ -24,7 +24,7 @@ class ListingModelTests(unittest.TestCase):
             self.assertIsNone(safe_http_url(url))
 
     def test_manual_import_rejects_opaque_mystery_bundle(self):
-        row = listing_model.normalize_listing({
+        row = normalize_listing({
             "title": "Mystery vintage clothing bundle",
             "description": "Random items chosen by seller.",
             "url": "https://example.com/listing/1",
@@ -33,7 +33,7 @@ class ListingModelTests(unittest.TestCase):
         self.assertIsNone(row)
 
     def test_manual_import_keeps_documented_bulk_lot(self):
-        row = listing_model.normalize_listing({
+        row = normalize_listing({
             "title": "Lot of 10 vintage graphic tees",
             "description": "Ten shirts shown in the listing photos.",
             "url": "https://example.com/listing/2",
