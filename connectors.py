@@ -7,7 +7,7 @@ AGENT = "AtticRadar/1.0 (personal feed reader)"
 MAX_BYTES, KEEP_PER_FEED = 5_000_000, 500
 TRACKING = re.compile(r"^(utm_|fbclid$|gclid$|mc_cid$|mc_eid$|_trk)")
 # Explicit user exclusions: Sean and the Sean John label, plus Akademiks spelling variants.
-BLOCKED_BRAND_TERMS = re.compile(r"\\bsean\\b|\\bakademik(?:s)?\\b|\\bakademic(?:s)?\\b", re.I)
+BLOCKED_BRAND_TERMS = re.compile(r"\bsean\b|\bakademik(?:s)?\b|\bakademic(?:s)?\b", re.I)
 
 
 def contains_blocked_terms(*values):
