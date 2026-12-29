@@ -51,6 +51,8 @@ jobs:
           key: clip-ViT-B-32
       - run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -r requirements.txt
+      - name: Install Chromium for visible marketplace collectors
+        run: python -m playwright install --with-deps chromium
       - name: Tests (a failure stops the deployment)
         run: python -m unittest discover -s tests -v
       - name: Restore the last collected listings
@@ -73,6 +75,8 @@ jobs:
         env:
           PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN }}
           GEOAPIFY_API_KEY: ${{ secrets.GEOAPIFY_API_KEY }}
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
       - id: persist_marketplace
         name: Persist non-empty marketplace listings immediately
         if: steps.collect.outcome == 'success'
