@@ -14,7 +14,7 @@ class FrontendSyntaxTests(unittest.TestCase):
             self.skipTest("Node.js is not installed in this test environment")
         html_path = pathlib.Path(__file__).resolve().parent.parent / "index.html"
         document = html_path.read_text(encoding="utf-8")
-        script = re.findall(r"<script(?:\s[^>]*)?>([\s\S]*?)</script>", document, re.IGNORECASE)[0]
+        script = next((item for item in re.findall(r"<script(?:\s[^>]*)?>([\s\S]*?)</script>", document, re.IGNORECASE) if item.strip()), "")
         category_start = script.index("cat=x=>")
         category_end = script.index(",score=x=>", category_start)
         category = script[category_start + len("cat="):category_end]
