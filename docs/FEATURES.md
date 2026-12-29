@@ -16,11 +16,11 @@ For the intended product and the acceptance standard, see [PRODUCT_VISION.md](PR
 - Listing filters enforce configured name/brand exclusions and the documented opaque mystery-bundle rules before publishing/matching.
 
 ### Pinterest references and visual matching
-- The local image index recognizes the five named folders (Outfits, Twinkle Toes, Bags Baby, On Top, Bottom Bitches) and the WrightCountryQue folder group.
+- The local image index recognizes direct images in the five original board folders plus the WrightCountryQue folder, and verifies nested gallery-dl account paths against the expected account.
 - Folder scanning supports direct board folders and nested gallery-dl account paths, hashes images for de-duplication, ignores non-image files, and excludes Baby Me paths/metadata.
 - `sync_pins.ps1` targets those five board URLs plus the WrightCountryQue profile URL. It relies on a local gallery-dl installation; it does not bypass access restrictions.
-- `pinterest_pin_sync.py` builds a manifest from images actually present under `Pins/` and one scoped public Outfits RSS feed after checking robots.txt.
-- The read-only Pinterest API importer reads boards visible to its configured OAuth token. It expects the configured token to belong to WrightCountryQue; the code cannot independently verify that account identity.
+- `pinterest_pin_sync.py` builds a manifest from approved images actually present under `Pins/` and one scoped public Outfits RSS feed after checking robots.txt. Its shared path parser is also used by the collector when manifest entries are missing.
+- The read-only Pinterest API importer is restricted to the five named original boards visible to the configured OAuth token. WrightCountryQue is handled by the dedicated local folder and gallery-dl path, not by importing every board on the API account.
 - The matching pipeline supports a preliminary visual-archetype lane and a separate full image-to-image lane. Only qualified image-to-image results are eligible to count as confirmed Pinterest matches.
 - Listing match records can retain the board name, reference image, source URL, similarity, and evidence/quality flags.
 - Matching is batched and resumable. The matching workflow runs on a schedule and can be started manually.
@@ -52,7 +52,7 @@ For the intended product and the acceptance standard, see [PRODUCT_VISION.md](PR
 
 | Feature | What is still required |
 |---|---|
-| Pinterest API board import | A valid read-only OAuth access token with the right board permissions for the intended WrightCountryQue account. |
+| Pinterest API board import | A valid read-only OAuth access token with permission to read the account containing the five allowlisted original boards. |
 | Local Pinterest photo matching on Pages | The approved reference images must exist in the Git repository under `Pins/` or `pins/`. A folder that exists only on someone's laptop is invisible to GitHub Actions. Committed images are public. |
 | Full image-match coverage | A successful collector/matching run, usable listing photos, usable reference photos, and enough runtime/batch runs to process the queue. |
 | eBay Browse API | Approved production access plus `EBAY_CLIENT_ID` and `EBAY_CLIENT_SECRET` secrets. Without them, the source remains not configured or blocked. |
