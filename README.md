@@ -143,6 +143,7 @@ The public website's marketplace radar contains 305 curated vintage/resale searc
 These links open the marketplaces' live search pages. They are not represented as scraped product cards and do not imply that a listing was imported into Attic Radar.
 
 - The visible search directory and its term/link data live in `index.html` and `data/featured.json`.
-- Depop and Mercari automated collection remain disabled until verifiable permission for automated collection is available.
+- **Depop:** its Help Centre says the API is not currently open to the public, and its API terms restrict automated scraping unless expressly authorised in writing. Attic Radar uses live search links and keeps automated collection off unless written permission is granted. See [Depop API access guidance](https://depophelp.zendesk.com/hc/en-gb/articles/4411154329233-Selling-as-a-charity-or-business) and [API terms](https://partnerapi.depop.com/api-docs/terms/).
+- **Mercari:** its Prohibited Conduct policy bars robots, spiders, crawlers, scrapers, and other automated means not provided by Mercari from accessing the service or extracting data. Attic Radar uses live search links and keeps automated collection off. See [Mercari Prohibited Conduct](https://www.mercari.com/us/help_center/topics/account/policies/prohibited-conduct/).
 - eBay collection remains limited to the official Browse API and requires production access plus repository credentials.
 - Marketplace challenges, blocks, and rate limits are respected. No login automation, access-control bypass, paid scraping provider, or required paid API is used.
