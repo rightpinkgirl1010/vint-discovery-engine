@@ -446,17 +446,23 @@ img {
   transition: transform 0.3s ease;
 }
 
-.listing-card img,
-.item-card img,
-.card img {
-  aspect-ratio: 4 / 5;
+.listing-card > .photo > img,
+.item-card > .photo > img,
+.card > .photo > img {
   object-fit: contain;
   background: var(--ar-matte);
 }
 
-.ar-fit-fill .listing-card img,
-.ar-fit-fill .item-card img,
-.ar-fit-fill .card img {
+.ar-fit-fill .listing-card > .photo > img,
+.ar-fit-fill .item-card > .photo > img,
+.ar-fit-fill .card > .photo > img {
+  object-fit: cover;
+}
+
+.card .pin-match img {
+  width: 58px;
+  height: 58px;
+  aspect-ratio: 1 / 1;
   object-fit: cover;
 }
 
