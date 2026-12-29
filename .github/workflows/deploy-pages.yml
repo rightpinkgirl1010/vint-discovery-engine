@@ -19,7 +19,9 @@ jobs:
         with:
           ref: main
       - name: Set aside the committed snapshot
-        run: cp data/listings.json "$RUNNER_TEMP/committed-listings.json" || true
+        run: |
+          cp data/listings.json "$RUNNER_TEMP/committed-listings.json" || true
+          cp data/property_context.json "$RUNNER_TEMP/committed-property-context.json" || true
       - name: Restore the latest collected listings and research cache
         uses: actions/cache/restore@v6
         with:
@@ -36,10 +38,24 @@ jobs:
             listings-
       - name: Keep whichever snapshot has the newest matching progress
         run: python3 pick_snapshot.py "$RUNNER_TEMP/committed-listings.json" data/listings.json
+      - name: Keep whichever property context has more Census tracts
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, shutil
+          committed = pathlib.Path("${{ runner.temp }}/committed-property-context.json")
+          current = pathlib.Path("data/property_context.json")
+          def count(p):
+              try: return len(json.loads(p.read_text(encoding="utf-8")).get("features") or [])
+              except Exception: return -1
+          if committed.exists() and count(committed) >= count(current):
+              shutil.copy2(committed, current)
+          print("property_context features kept:", count(current))
+          PY
       - name: Assemble the published site
         run: |
           mkdir -p _site
           cp -r index.html map.html privacy.html data _site/
+          for f in attic_radar_ui_v2.css attic_radar_ui_v2.js map_ui_v2.css map_ui_v2.js; do [ -f "$f" ] && cp "$f" _site/; done
           rm -f _site/data/geocode_cache.json
           for d in pins Pins; do
             if [ -d "$d" ]; then cp -r "$d" _site/; fi
