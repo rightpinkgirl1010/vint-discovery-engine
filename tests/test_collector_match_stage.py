@@ -40,6 +40,11 @@ class CollectorSyntaxTests(unittest.TestCase):
         self.assertIn("  workflow_dispatch:", static_deploy)
         self.assertNotIn("  push:", static_deploy)
 
+    def test_collection_does_not_install_browser_for_disabled_page_collectors(self):
+        root = pathlib.Path(__file__).resolve().parent.parent
+        collect = (root / ".github" / "workflows" / "collect.yml").read_text(encoding="utf-8")
+        self.assertNotIn("playwright install", collect)
+
 
 if __name__ == "__main__":
     unittest.main()
