@@ -11,12 +11,15 @@ vint-discovery-engine/
   requirements.txt            Python packages (torch is installed by the workflow)
   README.md
   data/
-    listings.json             starts empty
+    listings.json             collected public listings
+    favorites.json            one public shared saved-finds list
   .github/workflows/
     collect.yml               schedule, collector and Pages deployment
+    update-favorites.yml      commits save/remove requests to favorites.json
+  scripts/
+    process_favorite_requests.py validates and commits shared save requests
   worker/
-    ebay-deletion.js          goes to Cloudflare, not to the website
-    favorites.mjs             optional Cloudflare D1 shared-favorites Worker
+    ebay-deletion.js          optional eBay account-deletion endpoint
   pins/                       optional: your own pin images (.jpg .png .webp)
 ```
 
@@ -66,8 +69,6 @@ See `docs/shared-favorites-setup.md` for the request flow and limitations.
 - `EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET` (`ebay_api.py`, GitHub Actions): OAuth `client_credentials` credentials for the official eBay Browse API.
 - `PIN_MATCH_BATCH_LIMIT` (`collector.py`): Optional integer controlling how many listing photos are processed per Pinterest image-matching batch run (defaults to `240`, clamped `1`–`1000`).
 - `COLLECT_STAGE` (`collector.py`): Optional pipeline stage selector (defaults to `all`, case-insensitive). Supported values: `all`, `marketplace`, `match`, `research`.
-- `DB` (`worker/favorites.mjs`, optional Cloudflare Worker): D1 database binding storing the `favorites` table (required for `/api/health` and `/api/favorites`; returns HTTP `503` if missing).
-- `ALLOWED_ORIGINS` (`worker/favorites.mjs`, optional Cloudflare Worker): Comma-separated allowed CORS origins; defaults to the project's GitHub Pages origin (`rightpinkgirl1010.github.io` over HTTPS). Disallowed origins receive HTTP `403`.
 - `VERIFICATION_TOKEN` (`worker/ebay-deletion.js`, optional Cloudflare Worker): Secret concatenated with `challenge_code` and `ENDPOINT_URL` for SHA-256 GET challenge verification.
 - `ENDPOINT_URL` (`worker/ebay-deletion.js`, optional Cloudflare Worker): Public URL of the eBay Marketplace Account Deletion Worker endpoint used in SHA-256 GET challenge verification.
 - `EBAY_ID`, `EBAY_SECRET` (`worker/ebay-deletion.js`, optional Cloudflare Worker): eBay app credentials used by the Worker to request an OAuth token and fetch notification public keys for ECDSA signature verification (separate from `EBAY_CLIENT_ID` / `EBAY_CLIENT_SECRET`).
@@ -92,7 +93,7 @@ The collector keeps the top five Pinterest similarities even when a score is bel
 
 ## Notion
 
-Type `/embed` in Notion and paste your site address. Ratings, saves and manual finds are stored in the browser, and the embedded view may keep them separately from the direct site. Use **Sources > Download backup** to move them.
+Type `/embed` in Notion and paste your site address. Shared saved finds are stored in the repository's `data/favorites.json` file. Ratings and manual entries remain browser-local, and may be separate in an embedded view.
 
 ## Listing transparency and bulk lots
 
