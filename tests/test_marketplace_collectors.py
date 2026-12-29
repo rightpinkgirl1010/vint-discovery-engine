@@ -1,4 +1,7 @@
+import pathlib
+import sys
 import unittest
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 import marketplace_collectors as mc
 import marketplace_catalog as catalog
 
