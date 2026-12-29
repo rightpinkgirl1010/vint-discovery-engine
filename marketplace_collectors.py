@@ -18,16 +18,19 @@ from listing_filters import filter_ambiguous_bundles
 PLATFORMS = {
     "Poshmark": {
         "host": "poshmark.com",
+        "currency": "USD",
         "search": "https://poshmark.com/search?query={query}",
         "paths": ("/listing/",),
     },
     "Mercari": {
         "host": "mercari.com",
+        "currency": "USD",
         "search": "https://www.mercari.com/search/?keyword={query}",
         "paths": ("/us/item/",),
     },
     "Vinted": {
         "host": "vinted.com",
+        "currency": "USD",
         "search": "https://www.vinted.com/catalog?search_text={query}",
         "paths": ("/items/",),
     },
@@ -84,7 +87,7 @@ def parse_cards(cards, platform, checked):
         identity = hashlib.sha1(connectors.canonical(url).encode()).hexdigest()[:18]
         rows.append({
             "id": platform.lower() + "|" + identity,
-            "title": title[:240], "price": price, "ship": None,
+            "title": title[:240], "price": price, "price_currency": str(card.get("currency") or config.get("currency") or "").upper() if price is not None else None, "ship": None,
             "image": image, "url": url, "platform": platform,
             "condition": "", "listed": "", "offers": False, "local": False,
             "source": platform, "checked": checked, "active": True,
