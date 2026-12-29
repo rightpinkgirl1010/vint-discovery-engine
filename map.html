@@ -47,7 +47,7 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script><script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
 <script>
 (()=>{
-const center=[39.4143,-77.4105],map=L.map('map').setView(center,9),markers=L.layerGroup().addTo(map);map.createPane('propertyContextPane');map.getPane('propertyContextPane').style.zIndex=450;map.getPane('propertyContextPane').style.pointerEvents='auto';let heatLayer=null,propertyLayer=null,parcelLayer=null,propertyFeatures=[],events=[],heatEnabled=true,parcelEnabled=false;
+const center=[39.4143,-77.4105],map=L.map('map').setView(center,9),markers=L.layerGroup().addTo(map);map.createPane('propertyContextPane');map.getPane('propertyContextPane').style.zIndex=450;map.getPane('propertyContextPane').style.pointerEvents='auto';let heatLayer=null,propertyLayer=null,parcelLayer=null,propertyFeatures=[],events=[],heatEnabled=true,parcelEnabled=false,parcelRequestId=0;
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const metricControl=document.createElement('label'),metricSelect=document.createElement('select');
@@ -129,24 +129,42 @@ function render(){
  $('mapStatus').textContent=selected.length+' mapped event(s) · '+counts.upcoming+' upcoming · '+counts.ongoing+' ongoing · '+counts.past+' completed · '+inDate.length+' dated event(s) in selected range. Pins require a verified address or named neighborhood.';
 }
 function setToday(){const n=today();$('dateFrom').value=iso(n);$('dateTo').value=iso(addDays(n,30));render();}
-function setFiveYears(){const n=today();$('dateFrom').value='1900-01-01';$('dateTo').value=iso(addDays(n,30));render();}
+function setFiveYears(){const n=today();$('dateFrom').value=iso(addYears(n,-5));$('dateTo').value=iso(addDays(n,30));render();}
 $('radius').addEventListener('change',render);$('kind').addEventListener('change',render);
 $('heatToggle').addEventListener('click',()=>{heatEnabled=!heatEnabled;syncContextControls();render();});
 $('contextHeaderToggle').addEventListener('click',()=>{heatEnabled=!heatEnabled;syncContextControls();render();});
 $('contextMetric').addEventListener('change',render);
 $('parcelToggle').addEventListener('click',async()=>{
- parcelEnabled=!parcelEnabled;$('parcelToggle').setAttribute('aria-pressed',String(parcelEnabled));$('parcelToggle').textContent='Parcel boundaries: '+(parcelEnabled?'On':'Off');
- if(!parcelEnabled){if(parcelLayer){map.removeLayer(parcelLayer);parcelLayer=null;}return;}
+ parcelEnabled=!parcelEnabled;
+ const requestId=++parcelRequestId;
+ $('parcelToggle').setAttribute('aria-pressed',String(parcelEnabled));
+ $('parcelToggle').textContent='Parcel boundaries: '+(parcelEnabled?'On':'Off');
+ if(!parcelEnabled){
+  if(parcelLayer){map.removeLayer(parcelLayer);parcelLayer=null;}
+  $('mapStatus').textContent='Parcel boundaries are off. Sale-map layers remain available.';
+  return;
+ }
  $('mapStatus').textContent='Loading Frederick County parcel outlines…';
  try{
   const bbox=[-77.95,39.05,-76.85,39.8].join(',');
   const endpoint='https://fcgis.frederickcountymd.gov/server/rest/services/Basemap/Parcels/MapServer/0/query?where=1%3D1&geometry='+encodeURIComponent(bbox)+'&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=OBJECTID&returnGeometry=true&outSR=4326&resultRecordCount=1000&f=geojson';
-  const response=await fetch(endpoint);if(!response.ok)throw new Error('County GIS returned '+response.status);
-  const geo=await response.json();if(!geo.features||!geo.features.length)throw new Error('No parcel outlines returned for this map extent.');
+  const response=await fetch(endpoint);
+  if(requestId!==parcelRequestId||!parcelEnabled)return;
+  if(!response.ok)throw new Error('County GIS returned '+response.status);
+  const geo=await response.json();
+  if(requestId!==parcelRequestId||!parcelEnabled)return;
+  if(!geo.features||!geo.features.length)throw new Error('No parcel outlines returned for this map extent.');
+  if(parcelLayer)map.removeLayer(parcelLayer);
   parcelLayer=L.geoJSON(geo,{style:{color:'#8b6244',weight:.55,opacity:.65,fillOpacity:.025}}).addTo(map);
   $('mapStatus').textContent='Showing '+geo.features.length+' public parcel outlines (maximum 1,000 returned per request). Parcel shapes are boundaries, not sale listings.';
- }catch(error){parcelEnabled=false;$('parcelToggle').setAttribute('aria-pressed','false');$('parcelToggle').textContent='Parcel boundaries: Off';$('mapStatus').textContent='Parcel layer unavailable: '+error.message+'. Use Frederick County GIS source link below.';}
-});
+ }catch(error){
+  if(requestId!==parcelRequestId||!parcelEnabled)return;
+  parcelEnabled=false;
+  $('parcelToggle').setAttribute('aria-pressed','false');
+  $('parcelToggle').textContent='Parcel boundaries: Off';
+  $('mapStatus').textContent='Parcel layer unavailable: '+error.message+'. Use Frederick County GIS source link below.';
+ }
+});});
 $('dateFrom').addEventListener('change',render);$('dateTo').addEventListener('change',render);$('todayView').addEventListener('click',setToday);$('fiveYearView').addEventListener('click',setFiveYears);setInterval(updateCountdowns,1000);
 const n=today();$('dateFrom').value=iso(addYears(n,-5));$('dateTo').value=iso(addDays(n,30));
 fetch('./data/public_sources.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(data=>{
