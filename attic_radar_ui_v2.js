@@ -452,8 +452,8 @@
     var tier = getOpportunityTier(item.opportunityScore);
     var matchPct = item.matchScore != null ? Math.round(Number(item.matchScore) * (item.matchScore <= 1 ? 100 : 1)) : null;
     var below = Boolean(item.belowThreshold);
-    var favs = readJson(STORAGE_KEYS.favorites, {});
-    var isFav = Boolean(favs && favs[item.id]);
+    var favs = readJson(STORAGE_KEYS.favorites, []);
+    var isFav = Array.isArray(favs) ? favs.includes(item.id) : Boolean(favs && favs[item.id]);
     var cleanTitle = humanizeTitle(item.title || "Untitled listing");
 
     return (
