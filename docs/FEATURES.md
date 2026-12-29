@@ -33,8 +33,9 @@ For the intended product and the acceptance standard, see [PRODUCT_VISION.md](PR
 
 ### Saved finds
 - One public shared favorites list in `data/favorites.json`.
-- A heart opens a prefilled GitHub issue. A visitor must confirm **Create issue** while signed in to GitHub; the action validates the request, commits the JSON file, and triggers republishing.
-- Save/remove requests are shared after the file update and site publication. This is not anonymous one-click database storage.
+- A heart click uses Firebase Anonymous Authentication and Cloud Firestore. Visitors do not see a login or GitHub issue form.
+- Firestore `onSnapshot` keeps the shared list synchronized for all visitors; save/remove writes apply without a site redeployment.
+- The live database requires one-time Firebase project configuration in `firebase-config.js` and publishing the included `firestore.rules`.
 - Manual browser-only entries cannot be added to the public list unless they become part of the public inventory.
 
 ### Sales map and public context
@@ -63,7 +64,7 @@ For the intended product and the acceptance standard, see [PRODUCT_VISION.md](PR
 | Full image-match coverage | A successful collector/matching run, usable listing photos, usable reference photos, and enough runtime/batch runs to process the queue. |
 | eBay Browse API | Approved production access plus `EBAY_CLIENT_ID` and `EBAY_CLIENT_SECRET` secrets. Without them, the source remains not configured or blocked. |
 | Geoapify fallback | Optional `GEOAPIFY_API_KEY`; Census geocoding is attempted first. |
-| Shared saved finds | GitHub issue creation by each visitor and successful Actions processing/deployment. |
+| Shared saved finds | One-time Firebase project, anonymous sign-in enabled, Firestore database/rules published, and public web config in `firebase-config.js`. |
 | Current local sales | Fresh, public, dated events from configured feeds or records; manual directory links are not collected events. |
 
 ## Intentionally manual or not guaranteed
