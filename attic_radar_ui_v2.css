@@ -465,3 +465,147 @@ img {
   aspect-ratio: 1 / 1;
   object-fit: cover;
 }
+
+/* Local sale map link contrast fix */
+a.map-quick-link,
+a.map-quick-link:visited,
+a.map-quick-link:hover,
+a.map-quick-link:focus-visible {
+  color: #ffffff !important;
+  background: #50563d;
+  border-color: #50563d;
+  text-decoration: none;
+}
+a.map-quick-link:hover {
+  background: #3f452f;
+  border-color: #3f452f;
+}
+
+/* Topbar crowding & Refresh button clipping */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+.topbar > div:first-child {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.topbar h1 {
+  line-height: 1.08;
+  overflow-wrap: normal;
+}
+.top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: 100%;
+}
+#refreshBtn,
+.top-actions .pill-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Left sidebar cropping prevention */
+.sidebar,
+.sidebar .nav {
+  box-sizing: border-box;
+  overflow-x: visible;
+  min-width: 0;
+}
+.sidebar .nav button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+  padding-left: 12px;
+  padding-right: 12px;
+  white-space: nowrap;
+}
+.sidebar .nav button .ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+}
+.sidebar .nav button .ico svg,
+.search svg,
+.map-quick-link svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+  flex-shrink: 0;
+}
+
+/* Hide listings-only toolbar on non-listings tabs */
+body[data-active-view="refs"] .ar-v2-toolbar,
+body[data-active-view="sales"] .ar-v2-toolbar,
+body[data-active-view="collection"] .ar-v2-toolbar {
+  display: none !important;
+}
+
+/* Deduplicate redundant search/map controls when primary header controls already exist */
+body.ar-has-primary-map #ar-v2-map-pill,
+body.ar-has-primary-map .ar-map-pill {
+  display: none !important;
+}
+
+/* Pinterest reference photos tab polish */
+#refsCategoryTabs,
+#refs .filters {
+  display: flex;
+  flex-wrap: wrap;
+  overflow: visible;
+  gap: 8px;
+  padding: 2px 0 14px;
+}
+#refs .filter {
+  white-space: nowrap;
+}
+#syncRssBtn,
+.refs-actions .pill-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Footer links, event card footer alignment, and responsive spacing */
+.card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+.card-bottom {
+  margin: auto 0 0;
+}
+.footer a,
+.footer a:visited {
+  color: var(--olive-dark, #2f412f) !important;
+}
+#salesGrid,
+#localDirectory {
+  gap: 16px;
+}
+@media (max-width: 720px) {
+  #salesGrid,
+  #localDirectory {
+    gap: 12px;
+  }
+}
+.card[hidden],
+.card.ar-filtered-out,
+.card.ar-hidden,
+.card.is-hidden,
+[data-listing-card][hidden],
+.ar-v2-card[hidden],
+[hidden] {
+  display: none !important;
+}
