@@ -19,12 +19,16 @@ import requests
 def _get_retry(url, **kwargs):
     """Make one short, bounded public-archive request; the next scheduled run can retry."""
     last = None
-    try:
-        response = requests.get(url, **kwargs)
-        response.raise_for_status()
-        return response
-    except requests.RequestException as exc:
-        raise RuntimeError(f"Archive request skipped after one {TIMEOUT}s attempt: {exc}") from exc
+    for attempt in range(MAX_RETRIES + 1):
+        try:
+            response = requests.get(url, **kwargs)
+            response.raise_for_status()
+            return response
+        except requests.RequestException as exc:
+            last = exc
+            if attempt < MAX_RETRIES:
+                time.sleep(1.0 * (attempt + 1))
+    raise RuntimeError(f"Archive request failed after {MAX_RETRIES + 1} attempts ({TIMEOUT}s timeout each): {last}") from last
 
 START = (dt.date.today() - dt.timedelta(days=365 * 5)).strftime("%Y%m%d")
 END = dt.date.today().strftime("%Y%m%d")
@@ -49,6 +53,7 @@ SEEDS = (
     "https://www.yardsalesearch.com/yard-sales-md-frederick.html",
 )
 HEADERS = {"User-Agent": "AtticRadar/1.0 (public archive research; contact via project repository)"}
+MAX_RETRIES = 2
 MAX_PAGES = 3
 TIMEOUT = 5
 STATE_CODES = {"DC", "MD", "VA"}

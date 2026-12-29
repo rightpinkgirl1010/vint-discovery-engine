@@ -15,7 +15,7 @@ import requests
 CENTER = (39.4143, -77.4105)
 RADIUS = 0.75
 HEADERS = {"User-Agent": "AtticRadar/1.0 (free public-data research; https://github.com/rightpinkgirl1010/vint-discovery-engine)"}
-TIMEOUT = 10
+TIMEOUT = 20
 OUT = pathlib.Path("data/public_sources.json")
 
 
@@ -59,7 +59,7 @@ def _parcel_summary(service_url, name, layer_id=None):
         meta = _get(layer_url, {"f": "json"})
         fields = meta.get("fields", [])
         value_fields = [f["name"] for f in fields if re.search(
-            r"(total|assessed|assessment|market|fullcash|justvalue).*?(value|amt)|^(totalvalue|assessedvalue|marketvalue)$",
+            r"(total|assessed|assessment|market|fullcash|justvalue).*?(value|amt)|^(totalvalue|assessedvalue|marketvalue|nfmttlvl)$",
             f.get("name", ""), re.I)]
         if not value_fields:
             return {"name": name, "status": "unavailable", "count": 0,
