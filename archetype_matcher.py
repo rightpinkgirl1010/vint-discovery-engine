@@ -19,7 +19,7 @@ from PIL import Image, ImageOps
 from sentence_transformers import SentenceTransformer
 
 from pinterest.api import load_board_pins
-from pinterest.archetypes import build_section_archetypes
+from pinterest.archetypes import build_section_archetypes, build_visual_archetypes
 from shop_all import balanced_match_batch, pin_image_key
 
 
@@ -107,7 +107,7 @@ def _open_image(source):
 
 def _archetype_key(archetypes):
     payload = json.dumps(archetypes, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(("pinterest-archetypes-v3|" + payload).encode("utf-8")).hexdigest()[:16]
+    return hashlib.sha256(("pinterest-archetypes-v4|" + payload).encode("utf-8")).hexdigest()[:16]
 
 
 def run():
@@ -122,13 +122,49 @@ def run():
         return 0
 
     pins = _load_reference_metadata()
-    archetypes = build_section_archetypes(pins, max_archetypes=3)
+    if not pins:
+        print("No Pinterest reference metadata available; archetype lane skipped.", flush=True)
+        return 0
+
+    model = SentenceTransformer("clip-ViT-B-32")
+    reference_images, valid_pins = [], []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
+        futures = {pool.submit(_open_image, pin.get("src")): pin for pin in pins}
+        for future in concurrent.futures.as_completed(futures):
+            pin = futures[future]
+            try:
+                reference_images.append(future.result())
+                valid_pins.append(pin)
+            except Exception as exc:
+                print("Pinterest reference image skipped:", pin.get("src", ""), str(exc)[:120], flush=True)
+
+    if reference_images:
+        reference_vectors = model.encode(
+            reference_images, normalize_embeddings=True, batch_size=24, show_progress_bar=False,
+        )
+        archetypes, archetype_vectors = build_visual_archetypes(
+            valid_pins, reference_vectors, max_archetypes=3,
+        )
+        reference_count = len(valid_pins)
+        clustering_method = "clip-image-centroid"
+    else:
+        # Metadata-only fallback keeps the lane useful if reference image hosts
+        # are temporarily unavailable. It remains preliminary and never qualifies.
+        archetypes = build_section_archetypes(pins, max_archetypes=3)
+        archetype_vectors = model.encode(
+            [item["descriptor"] for item in archetypes],
+            normalize_embeddings=True, batch_size=64, show_progress_bar=False,
+        ) if archetypes else []
+        reference_count = len(pins)
+        clustering_method = "metadata-text-fallback"
+
     if not archetypes:
-        print("No usable Pinterest section descriptors; full matching queue remains unchanged.", flush=True)
+        print("No usable Pinterest section archetypes; full matching queue remains unchanged.", flush=True)
         shop_all = data.setdefault("shop_all", {})
         shop_all["archetype_matching"] = {
             "status": "waiting_for_references",
-            "reference_count": 0,
+            "version": 4,
+            "reference_count": reference_count,
             "photo_listings": len(photo_rows),
             "processed": 0,
             "pending": len(photo_rows),
@@ -161,13 +197,6 @@ def run():
         flush=True,
     )
     if selected:
-        model = SentenceTransformer("clip-ViT-B-32")
-        descriptor_vectors = model.encode(
-            [item["descriptor"] for item in archetypes],
-            normalize_embeddings=True,
-            batch_size=64,
-            show_progress_bar=False,
-        )
         completed = 0
         for start in range(0, len(selected), 48):
             rows = selected[start:start + 48]
@@ -186,7 +215,7 @@ def run():
             image_vectors = model.encode(
                 images, normalize_embeddings=True, batch_size=24, show_progress_bar=False,
             )
-            scores = image_vectors @ descriptor_vectors.T
+            scores = image_vectors @ archetype_vectors.T
             for row, row_scores in zip(valid_rows, scores):
                 order = sorted(range(len(archetypes)), key=lambda i: float(row_scores[i]), reverse=True)[:3]
                 row["pinArchetypeMatches"] = [
@@ -202,7 +231,7 @@ def run():
                     for index in order
                 ]
                 row["pinArchetypeKey"] = reference_key
-                row["pinArchetypeVersion"] = 3
+                row["pinArchetypeVersion"] = 4
                 row["pinArchetypeImageKey"] = pin_image_key(row.get("image"))
                 completed += 1
             print(
@@ -213,7 +242,7 @@ def run():
 
     processed = sum(
         1 for row in photo_rows
-        if row.get("pinArchetypeVersion") == 3
+        if row.get("pinArchetypeVersion") == 4
         and row.get("pinArchetypeKey") == reference_key
         and row.get("pinArchetypeImageKey") == pin_image_key(row.get("image"))
         and isinstance(row.get("pinArchetypeMatches"), list)
@@ -223,9 +252,10 @@ def run():
     shop_all = data.setdefault("shop_all", {})
     shop_all["archetype_matching"] = {
         "status": "complete" if pending == 0 else "pending",
-        "version": 3,
+        "version": 4,
         "reference_key": reference_key,
-        "reference_count": len(pins),
+        "reference_count": reference_count,
+        "clustering_method": clustering_method,
         "archetype_count": len(archetypes),
         "photo_listings": len(photo_rows),
         "processed": processed,
@@ -241,7 +271,7 @@ def run():
         "status": "ok" if pending == 0 else "partial",
         "count": processed,
         "message": (
-            f"{processed}/{len(photo_rows)} listing photos have preliminary section-archetype hints; "
+            f"{processed}/{len(photo_rows)} listing photos have preliminary visual-cluster hints; "
             f"{pending} still queued across {len(archetypes)} descriptors. These are not qualified matches."
         ),
         "checked": checked,
