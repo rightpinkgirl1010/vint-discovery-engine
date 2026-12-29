@@ -470,7 +470,8 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
             self.assertIn("0 mapped event", self.page.locator("#mapStatus").inner_text())
 
             self.page.locator("#fiveYearView").click()
-            self.assertEqual(self.page.locator("#dateFrom").input_value(), "1900-01-01")
+            expected_year = date.today().year - 5
+            self.assertEqual(date.fromisoformat(self.page.locator("#dateFrom").input_value()).year, expected_year)
             self.page.locator("#todayView").click()
             start = self.page.locator("#dateFrom").input_value()
             through = self.page.locator("#dateTo").input_value()
