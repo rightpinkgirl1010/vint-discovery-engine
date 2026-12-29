@@ -28,9 +28,9 @@ vint-discovery-engine/
 
 ## Saved finds
 
-By default (PR #88), Attic Radar stores saved finds locally in your browser using `localStorage` with zero Cloudflare setup required. Open tabs in the same browser stay in sync automatically via the native `storage` event, and saved items persist across refreshes and browser restarts on the same browser and device. Because the default list is browser-local, it does not sync across separate browsers, devices, or unrelated visitors.
+Attic Radar uses the optional Cloudflare D1 + Worker backend for a single public saved-finds list when `data/favorites_config.json` contains the deployed Worker URL. Every visitor can add or remove items, and all visitors see the same list. This is intentionally public and editable, not private.
 
-If you later want a public shared list across visitors and devices, the optional Cloudflare D1 + Worker setup (`worker/favorites.mjs`) remains in the repo and is documented in `docs/shared-favorites-setup.md`.
+If the Worker is not configured, the site clearly labels saves as **device-only** and stores them in browser `localStorage`. Those saves do not sync across visitors or devices. The site does not pretend a local save is shared. See `docs/shared-favorites-setup.md` for setup and live checks.
 
 ## Setup
 
