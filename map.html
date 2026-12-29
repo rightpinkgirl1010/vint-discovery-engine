@@ -129,7 +129,7 @@ function render(){
  $('mapStatus').textContent=selected.length+' mapped event(s) · '+counts.upcoming+' upcoming · '+counts.ongoing+' ongoing · '+counts.past+' completed · '+inDate.length+' dated event(s) in selected range. Pins require a verified address or named neighborhood.';
 }
 function setToday(){const n=today();$('dateFrom').value=iso(n);$('dateTo').value=iso(addDays(n,30));render();}
-function setFiveYears(){const n=today();$('dateFrom').value='1900-01-01';$('dateTo').value=iso(addDays(n,30));render();}
+function setFiveYears(){const n=today();$('dateFrom').value=iso(addYears(n,-5));$('dateTo').value=iso(addDays(n,30));render();}
 $('radius').addEventListener('change',render);$('kind').addEventListener('change',render);
 $('heatToggle').addEventListener('click',()=>{heatEnabled=!heatEnabled;syncContextControls();render();});
 $('contextHeaderToggle').addEventListener('click',()=>{heatEnabled=!heatEnabled;syncContextControls();render();});
