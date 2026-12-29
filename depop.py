@@ -358,10 +358,10 @@ def collect(config, previous, now):
 
         if gate_state["limited"]:
             failures.append("A configured Depop request ceiling was reached; collection stopped safely")
-       if blocked_reason:
-           status.update(status="blocked", message=blocked_reason)
-           return old, status
-       if not response_count:
+        if blocked_reason:
+            status.update(status="blocked", message=blocked_reason)
+            return old, status
+        if not response_count:
             raise RuntimeError("No valid product records were found in Depop JSON responses. Check navigation status, request failures, and endpoint diagnostics above.")
         fresh = connectors.dedupe(list(found.values()))[:MAX_RESULTS]
         if not fresh:
