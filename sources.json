@@ -126,8 +126,8 @@
     },
     {
       "name": "Bad Moon Vintage",
-      "url": null,
-      "enabled": false,
+      "url": "https://shopbadmoon.com/collections/all.atom",
+      "enabled": true,
       "include": [
         "vintage",
         "secondhand",
@@ -145,8 +145,7 @@
         "dress",
         "top",
         "jacket"
-      ],
-      "note": "Etsy-only storefront; no verified public Shopify Atom feed."
+      ]
     },
     {
       "name": "Ragstock Vintage",
