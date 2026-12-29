@@ -352,7 +352,7 @@
         var isBelow = card.classList.contains("is-below-threshold") || card.getAttribute("data-below-threshold") === "true";
         if (isBelow) belowCount++;
         var show = (!q || text.indexOf(q) !== -1) && (includeBelow || !isBelow || inProtectedGrid);
-        card.style.display = show ? "" : "none";
+        if (show) { card.hidden = false; card.style.removeProperty("display"); } else { card.hidden = true; card.style.setProperty("display", "none", "important"); }
         if (show) visible++;
       }
       var countEl = document.getElementById("ar-v2-count");
