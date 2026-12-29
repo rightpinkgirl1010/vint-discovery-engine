@@ -288,8 +288,10 @@
       ICONS.search +
       '<input type="search" id="ar-v2-search" placeholder="Search listings, styles, makers…" value="' + escapeHtml(cfg.query || "") + '">' +
       '<select id="ar-v2-sort" aria-label="Sort listings">' +
-        '<option value="opportunity">Sort: Opportunity</option>' +
         '<option value="match">Sort: Pinterest match</option>' +
+        '<option value="deal">Sort: Best deals</option>' +
+        '<option value="newest">Sort: Newest</option>' +
+        '<option value="opportunity">Sort: Opportunity</option>' +
         '<option value="price-asc">Sort: Price low–high</option>' +
         '<option value="price-desc">Sort: Price high–low</option>' +
       '</select>' +
@@ -350,13 +352,13 @@
         var inProtectedGrid = Boolean(card.closest && card.closest("#savedGrid, #salesGrid"));
         var text = (card.textContent || "").toLowerCase();
         var isBelow = card.classList.contains("is-below-threshold") || card.getAttribute("data-below-threshold") === "true";
-        if (isBelow) belowCount++;
+        if (isBelow && card.closest(".view.active")) belowCount++;
         var show = (!q || text.indexOf(q) !== -1) && (includeBelow || !isBelow || inProtectedGrid);
         if (show) { card.hidden = false; card.style.removeProperty("display"); } else { card.hidden = true; card.style.setProperty("display", "none", "important"); }
-        if (show) visible++;
+        if (show && card.closest(".view.active")) visible++;
       }
       var countEl = document.getElementById("ar-v2-count");
-      if (countEl) countEl.textContent = visible + " / " + (cards.length || TOTAL_ACTIVE_ITEMS) + " items";
+      if (countEl) countEl.textContent = visible + " shown on this page";
       var belowLabel = belowBtn.querySelector("span");
       if (belowLabel) belowLabel.textContent = (includeBelow ? "Showing" : "Show") + " below-threshold (" + belowCount + ")";
     }
@@ -384,6 +386,8 @@
     var sortMap = {
       opportunity: "score",
       match: "pinterest",
+      deal: "deal",
+      newest: "newest",
       "price-asc": "price-low",
       "price-desc": "price-high"
     };
@@ -440,6 +444,7 @@
     });
 
     filterCards();
+    document.addEventListener("click", function () { setTimeout(filterCards, 0); });
     if (typeof MutationObserver !== "undefined") {
       var grids = ["recentGrid", "allGrid", "matchesGrid", "savedGrid", "salesGrid"];
       var observer = new MutationObserver(filterCards);
