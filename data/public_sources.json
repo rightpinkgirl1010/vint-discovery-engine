@@ -1,0 +1,19 @@
+{
+  "updated": "",
+  "center": {
+    "latitude": 39.4143,
+    "longitude": -77.4105
+  },
+  "coverage_note": "",
+  "parcel_summaries": [],
+  "newspaper_discoveries": [],
+  "weather": {
+    "name": "National Weather Service",
+    "status": "unavailable",
+    "count": 0,
+    "checked": "",
+    "periods": [],
+    "message": "No weather data collected yet."
+  },
+  "sources": []
+}
