@@ -68,6 +68,27 @@ class PinterestAPITests(unittest.TestCase):
         self.assertEqual(request.call_count, 4)
 
     @mock.patch.object(api, "_request")
+    def test_imports_all_original_reference_boards_and_ignores_unrelated_boards(self, request):
+        request.side_effect = [
+            {"items": [
+                {"id": "outfits", "name": "Outfits"},
+                {"id": "toes", "name": "Twinkle Toes"},
+                {"id": "bags", "name": "Bags Baby"},
+                {"id": "tops", "name": "On Top"},
+                {"id": "bottoms", "name": "Bottom Bitches"},
+                {"id": "recipes", "name": "Recipes"},
+            ]},
+            *[{"items": []} for _ in range(5)],
+            *[{"items": [pin(board_id)]} for board_id in
+              ["outfits", "toes", "bags", "tops", "bottoms"]],
+        ]
+        pins = api.load_board_pins(token="secret", max_total_pins=100)
+        self.assertEqual({p["board"] for p in pins}, {
+            "Outfits", "Twinkle Toes", "Bags Baby", "On Top", "Bottom Bitches"
+        })
+        self.assertEqual(len(pins), 5)
+
+    @mock.patch.object(api, "_request")
     def test_excludes_baby_me_section_but_keeps_other_sections(self, request):
         request.side_effect = [
             {"items": [{"id": "outfits", "name": "Outfits"}]},
