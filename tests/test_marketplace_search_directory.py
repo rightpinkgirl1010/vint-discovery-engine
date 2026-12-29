@@ -15,7 +15,7 @@ EXPECTED_HOSTS = {
     "Depop": {"www.depop.com", "depop.com"},
 }
 QUERY_KEYS = {"eBay": "_nkw", "Mercari": "keyword", "Depop": "q"}
-EXCLUDED = re.compile(r"\\b(?:sean|akademiks)\\b", re.IGNORECASE)
+EXCLUDED = re.compile(r"\b(?:sean|akademiks)\b", re.IGNORECASE)
 
 
 class MarketplaceSearchDirectoryTests(unittest.TestCase):
