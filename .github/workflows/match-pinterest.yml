@@ -42,7 +42,12 @@ jobs:
               if folder.exists()
               for path in folder.rglob("*")
           )
-          has_references = os.environ.get("HAS_PIN_TOKEN", "").lower() == "true" or local_pins
+          pinterest_rss = "https://www.pinterest.com/rightpinkgirl10/outfits.rss" in Path("collector.py").read_text(encoding="utf-8")
+          has_references = (
+              os.environ.get("HAS_PIN_TOKEN", "").lower() == "true"
+              or local_pins
+              or pinterest_rss
+          )
           manual = os.environ.get("EVENT_NAME") == "workflow_dispatch"
           should_run = manual or (int(pending or 0) > 0 and has_references)
 
