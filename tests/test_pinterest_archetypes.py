@@ -44,7 +44,7 @@ class PinterestArchetypeTests(unittest.TestCase):
     def test_camel_case_reference_filenames_are_normalized_into_product_categories(self):
         archetypes = build_section_archetypes([
             {"section": "Twinkle Toes", "title": "Black-Leather-KneeHigh-Boots"},
-            {"section": "Bags Baby", "title": "Black-Dior-ShoulderBag-ContrastStiching"},
+            {"section": "Bags Baby", "title": "Black-Leather-Dior-ShoulderBag-ContrastStiching"},
         ])
         shoe = next(item for item in archetypes if item["section"] == "Twinkle Toes")
         bag = next(item for item in archetypes if item["section"] == "Bags Baby")
