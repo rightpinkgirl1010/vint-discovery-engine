@@ -1,4 +1,5 @@
 import unittest
+from pathlib import Path
 
 from pinterest.archetypes import build_section_archetypes
 from matching import item_type
@@ -62,6 +63,11 @@ class PinterestArchetypeTests(unittest.TestCase):
     def test_archetype_labels_are_attribute_based_not_numbered(self):
         archetypes = build_section_archetypes(self.pins)
         self.assertTrue(all(item["label"] and not item["label"].startswith("Archetype") for item in archetypes))
+
+    def test_fast_matcher_marks_hints_as_version_two(self):
+        source = (Path(__file__).resolve().parent.parent / "archetype_matcher.py").read_text(encoding="utf-8")
+        self.assertIn('row["pinArchetypeVersion"] = 2', source)
+        self.assertIn('"version": 2', source)
 
     def test_invalid_or_empty_metadata_does_not_create_fake_section_matches(self):
         self.assertEqual(build_section_archetypes([{}, None, "not a pin"]), [])
