@@ -125,6 +125,14 @@ class Feeds(unittest.TestCase):
         self.assertEqual(kept, [])
 
 
+    def test_listing_availability_classifier_only_marks_explicit_status(self):
+        self.assertEqual(connectors.listing_availability_from_page('<p>Sold out</p>'), "sold")
+        self.assertEqual(connectors.listing_availability_from_page('<p>Out of stock</p>'), "unavailable")
+        self.assertEqual(connectors.listing_availability_from_page('<p>Beautiful vintage jacket</p>'), "unknown")
+        self.assertEqual(connectors.listing_availability_from_page(
+            '<script type="application/ld+json">{"offers":{"availability":"https://schema.org/InStock"}}</script>'
+        ), "active")
+
     def test_shipping_classifier_requires_explicit_us_evidence(self):
         self.assertEqual(
             connectors.us_shipping_status_from_page("<p>We ship to the United States.</p>"),
@@ -142,6 +150,21 @@ class Feeds(unittest.TestCase):
     def test_shipping_classifier_reads_jsonld_destination(self):
         page = '''<script type="application/ld+json">{"@type":"OfferShippingDetails","shippingDestination":{"@type":"DefinedRegion","addressCountry":"US"}}</script>'''
         self.assertEqual(connectors.us_shipping_status_from_page(page), "ships_to_us")
+
+    def test_availability_verifier_marks_only_explicit_sold_and_keeps_unknown(self):
+        rows = [
+            {"id": "sold", "url": "https://shop.test/sold", "active": True, "availability_status": "active"},
+            {"id": "unknown", "url": "https://shop.test/unknown", "active": True, "availability_status": "active"},
+        ]
+        with mock.patch.object(connectors, "check_listing_availability", side_effect=[
+            ("sold", "product_page"), ("unknown", "no_explicit_status")
+        ]):
+            counts = connectors.verify_listing_availability(rows, limit=2, checked_at="now")
+        self.assertEqual(rows[0]["availability_status"], "sold")
+        self.assertFalse(rows[0]["active"])
+        self.assertEqual(rows[1]["availability_status"], "active")
+        self.assertTrue(rows[1]["active"])
+        self.assertEqual(counts["sold_confirmed"], 1)
 
     def test_inventory_policy_excludes_foreign_currency_and_unverified_shipping(self):
         rows = [
