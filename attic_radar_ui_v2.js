@@ -492,6 +492,34 @@
     enhanceImages();
     injectToolbarIfMissing();
     updateSavedBadge();
+    if (document.getElementById("searchInput")) {
+      document.body.classList.add("ar-has-primary-search");
+    }
+    if (document.querySelector('a.map-quick-link[href="map.html"]')) {
+      document.body.classList.add("ar-has-primary-map");
+    }
+    syncActiveView();
+    if (!enhanceExistingDom._viewSyncBound) {
+      enhanceExistingDom._viewSyncBound = true;
+      document.addEventListener("click", function (ev) {
+        var target = ev.target && ev.target.closest ? ev.target.closest("[data-view]") : null;
+        if (target) setTimeout(syncActiveView, 0);
+      });
+      if (typeof MutationObserver !== "undefined") {
+        var viewEls = document.querySelectorAll(".view");
+        var observer = new MutationObserver(syncActiveView);
+        for (var i = 0; i < viewEls.length; i++) {
+          observer.observe(viewEls[i], { attributes: true, attributeFilter: ["class"] });
+        }
+      }
+    }
+  }
+
+  function syncActiveView() {
+    if (typeof document === "undefined" || !document.body) return;
+    var active = document.querySelector(".view.active");
+    var activeId = active && active.id ? active.id : "overview";
+    document.body.dataset.activeView = activeId;
   }
 
   var api = {
