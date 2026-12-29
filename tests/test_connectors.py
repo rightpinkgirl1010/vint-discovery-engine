@@ -223,8 +223,9 @@ class Feeds(unittest.TestCase):
         kept, counts = connectors.apply_listing_policy(rows, {
             "allowed_currencies": ["USD"], "require_us_shipping": False,
         })
-        self.assertEqual([row["id"] for row in kept], ["usd"])
+        self.assertEqual([row["id"] for row in kept], [])
         self.assertEqual(counts["excluded_non_us_currency"], 2)
+        self.assertEqual(counts["excluded_unknown_currency"], 1)
 
     def test_inventory_policy_excludes_unknown_currency_instead_of_assuming_usd(self):
         rows = [
