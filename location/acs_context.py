@@ -110,7 +110,7 @@ def _band_rows(values, bands, table, *, include_moe=True):
 def fetch_block_group_context(geography, api_key=None, timeout=30):
     """Fetch one block group's aggregate ACS profile; requires CENSUS_API_KEY."""
     required = ("state", "county", "tract", "block_group")
-    if not isinstance(geography, dict) or not all(str(geography.get(k, "")).strip() for k in required):
+    if not isinstance(geography, dict) or not all(str(geography.get(k) or "").strip() for k in required):
         raise ValueError("A complete Census block-group geography is required.")
     api_key = (api_key or os.getenv("CENSUS_API_KEY", "")).strip()
     if not api_key:
@@ -130,8 +130,11 @@ def fetch_block_group_context(geography, api_key=None, timeout=30):
     }
     response = requests.get(ACS_URL, params=params, timeout=timeout)
     response.raise_for_status()
-    rows = response.json()
-    if len(rows) < 2:
+    try:
+        rows = response.json()
+    except ValueError as exc:
+        raise ValueError("The Census API returned invalid JSON.") from exc
+    if not isinstance(rows, list) or len(rows) < 2 or not isinstance(rows[0], list) or not isinstance(rows[1], list):
         raise ValueError("The Census API returned no block-group estimate.")
     _, values = rows[0], dict(zip(rows[0], rows[1]))
 

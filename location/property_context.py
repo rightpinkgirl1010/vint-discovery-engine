@@ -62,7 +62,7 @@ BUILD_BANDS = [
 def _distance(lat1, lon1, lat2, lon2):
     rad = math.pi / 180
     a = math.sin((lat2-lat1)*rad/2)**2 + math.cos(lat1*rad)*math.cos(lat2*rad)*math.sin((lon2-lon1)*rad/2)**2
-    return 3958.7613 * 2 * math.asin(math.sqrt(a))
+    return 3958.7613 * 2 * math.asin(math.sqrt(min(1.0, max(0.0, a))))
 
 
 def _coords(geometry):
