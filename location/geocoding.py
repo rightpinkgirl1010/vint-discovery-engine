@@ -18,18 +18,27 @@ def _census_geocode(address, city="Frederick", state="MD", zipcode="", timeout=2
         timeout=timeout,
     )
     response.raise_for_status()
-    matches = response.json().get("result", {}).get("addressMatches", [])
-    if not matches:
+    payload = response.json()
+    result_obj = payload.get("result") if isinstance(payload, dict) else None
+    matches = result_obj.get("addressMatches") if isinstance(result_obj, dict) else None
+    if not isinstance(matches, list) or not matches:
         return None
     match = matches[0]
-    coords = match.get("coordinates") or {}
-    geos = match.get("geographies") or {}
-    census = (geos.get("Census Blocks") or [{}])[0]
-    block = str(census.get("BLOCK", ""))
-    state_fips, county_fips, tract = (str(census.get(k, "")) for k in ("STATE", "COUNTY", "TRACT"))
+    if not isinstance(match, dict):
+        return None
+    coords = match.get("coordinates") if isinstance(match.get("coordinates"), dict) else {}
+    geos = match.get("geographies") if isinstance(match.get("geographies"), dict) else {}
+    blocks = geos.get("Census Blocks")
+    census = blocks[0] if isinstance(blocks, list) and blocks and isinstance(blocks[0], dict) else {}
+    block = str(census.get("BLOCK") or "").strip()
+    state_fips, county_fips, tract = (str(census.get(k) or "").strip() for k in ("STATE", "COUNTY", "TRACT"))
     if coords.get("x") is None or coords.get("y") is None:
         return None
-    result = {"longitude": float(coords["x"]), "latitude": float(coords["y"]),
+    try:
+        lon, lat = float(coords["x"]), float(coords["y"])
+    except (TypeError, ValueError):
+        return None
+    result = {"longitude": lon, "latitude": lat,
               "geocoder": "U.S. Census Bureau Geocoder", "geocode_precision": "address_range"}
     if all((state_fips, county_fips, tract, block)):
         state_fips, county_fips, tract, block = state_fips.zfill(2), county_fips.zfill(3), tract.zfill(6), block.zfill(4)
@@ -87,7 +96,7 @@ def geocode_public_address(address, city="Frederick", state="MD", zipcode="", ti
         census = _census_geocode(address, city, state, zipcode, timeout)
         if census:
             return census
-    except requests.RequestException:
+    except (requests.RequestException, ValueError, TypeError, KeyError, AttributeError):
         pass
     return _geoapify_geocode(address, city, state, zipcode, min(timeout, 15))
 
@@ -105,9 +114,17 @@ def geocode_neighborhood(neighborhood, city='Frederick', state='MD', zipcode='',
         timeout=timeout,
     )
     response.raise_for_status()
+    try:
+        matches = response.json()
+    except ValueError:
+        return None
+    if not isinstance(matches, list):
+        return None
     allowed = {'neighbourhood', 'suburb', 'quarter', 'borough', 'residential', 'hamlet'}
-    for match in response.json():
-        address = match.get('address') or {}
+    for match in matches:
+        if not isinstance(match, dict):
+            continue
+        address = match.get('address') if isinstance(match.get('address'), dict) else {}
         feature_type = str(match.get('type') or '').lower()
         named = str(address.get('neighbourhood') or address.get('suburb') or address.get('quarter') or '').strip().lower()
         if feature_type in allowed and named:

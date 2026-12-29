@@ -1,5 +1,5 @@
 """Local resale search dashboard backed only by authorized live providers."""
-import os, json, io
+import os, json, io, re
 from urllib.parse import quote_plus
 import requests
 import pandas as pd
@@ -15,7 +15,7 @@ COLUMNS = ['platform','title','price','currency','image','url','description','br
 
 BRANDS = (
     'Nike','Adidas','Gucci','Louis Vuitton','Prada','Chanel','Burberry','Coach',
-    'Levi\'s','Levis','Carhartt','North Face','The North Face','Patagonia','Fendi',
+    'Levi\'s','Levis','Carhartt','The North Face','North Face','Patagonia','Fendi',
     'Versace','Balenciaga','Converse','Jordan','New Balance','Supreme','Vans',
     'Dior','Ralph Lauren','Tommy Hilfiger','Lululemon','Polo','Puma','Reebok',
 )
@@ -35,15 +35,14 @@ CATEGORIES = (
 def infer_brand(title):
     text=title.lower()
     for brand in BRANDS:
-        if brand.lower() in text:
+        if re.search(rf'(?<!\w){re.escape(brand.lower())}(?!\w)',text):
             return brand
     return 'Unknown'
 
 def infer_category(title,description=''):
     text=f'{title} {description}'.lower()
-    import re
     for category, pattern in CATEGORIES:
-        if re.search(pattern,text):
+        if re.search(rf'\b(?:{pattern})\b',text):
             return category
     return 'Other'
 
@@ -51,22 +50,21 @@ def parse_price(value):
     text=str(value or '').strip()
     if not text:
         return None,''
-    import re
     found=re.search(r'[-+]?(?:\d{1,3}(?:,\d{3})*|\d+)(?:\.\d+)?',text)
     number=float(found.group(0).replace(',','')) if found else None
     currency=''
     upper=text.upper()
-    if '$' in text:
-        currency='CAD' if 'CAD' in upper else 'USD'
+    if 'CAD' in upper or upper.startswith('C' + '$'):
+        currency='CAD'
+    elif 'AUD' in upper or upper.startswith('A' + '$'):
+        currency='AUD'
+    elif 'USD' in upper or upper.startswith('US' + '$'):
+        currency='USD'
     elif '€' in text or 'EUR' in upper:
         currency='EUR'
     elif '£' in text or 'GBP' in upper:
         currency='GBP'
-    else:
-        for code in ('USD','CAD','EUR','GBP','AUD'):
-            if code in upper:
-                currency=code
-                break
+    # A bare dollar sign is ambiguous across USD, CAD, AUD, and other currencies.
     return number,currency
 
 def normalize(platform, records):
@@ -79,9 +77,17 @@ def normalize(platform, records):
         image=r.get('image') or r.get('image_url') or r.get('thumbnail') or ''
         if isinstance(image,dict): image=image.get('url','')
         price=r.get('price','')
-        if isinstance(price,dict): price=price.get('amount',price.get('value',''))
-        out.append(dict(platform=platform,title=title,price=str(price),currency=str(r.get('currency') or ''),image=str(image),url=url,description=str(r.get('description') or '')))
+        currency=r.get('currency') or ''
+        if isinstance(price,dict):
+            currency=price.get('currency') or currency
+            price=price.get('amount',price.get('value',''))
+        out.append(dict(platform=platform,title=title,price=str(price),currency=str(currency),image=str(image),url=url,description=str(r.get('description') or '')))
     return out
+
+def _csv_safe(value):
+    if isinstance(value,str) and value and value[0] in ('=','+','-','@','\t','\r'):
+        return "'"+value
+    return value
 
 def clean(rows):
     df=pd.DataFrame(rows,columns=COLUMNS)
@@ -98,7 +104,7 @@ def clean(rows):
         axis=1
     )
     df['price']=df.apply(
-        lambda r: str(r['price_numeric']).rstrip('0').rstrip('.') if pd.notna(r['price_numeric']) else '',
+        lambda r: f"{r['price_numeric']:.2f}" if pd.notna(r['price_numeric']) else '',
         axis=1
     )
     df=df.sort_values(['price_numeric','platform','title'],na_position='last',kind='stable')
@@ -120,8 +126,11 @@ def health():
 def search():
     query=request.args.get('q','').strip()[:120]
     if not query: return jsonify(error='Enter a search term'),400
-    raw, statuses = apify_search(query)
-    fb, fb_status = facebook_search(query)
+    try:
+        raw, statuses = apify_search(query)
+        fb, fb_status = facebook_search(query)
+    except Exception as exc:
+        return jsonify(error=f'Provider search failed: {exc}'),500
     statuses.append(fb_status)
     rows=[]
     for platform in PLATFORMS:
@@ -135,7 +144,19 @@ def export():
     if not isinstance(rows,list) or len(rows)>1000: return jsonify(error='Invalid listings'),400
     cleaned=clean([r for r in rows if isinstance(r,dict)])
     df=pd.DataFrame(cleaned,columns=COLUMNS+['price_numeric'])
+    for col in COLUMNS:
+        df[col]=df[col].apply(_csv_safe)
     return Response(df.to_csv(index=False),mimetype='text/csv',headers={'Content-Disposition':'attachment; filename=resale_listings.csv'})
 
+def get_port(default=5000):
+    raw=os.getenv('PORT','').strip()
+    if not raw:
+        return default
+    try:
+        port=int(raw)
+    except ValueError:
+        return default
+    return port if 1 <= port <= 65535 else default
+
 if __name__=='__main__':
-    app.run(host='127.0.0.1',port=int(os.getenv('PORT','5000')),debug=False)
+    app.run(host='127.0.0.1',port=get_port(),debug=False)

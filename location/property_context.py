@@ -1,8 +1,7 @@
-"""Free, sale-independent neighborhood property context for Attic Radar.
+"""Free, sale-independent neighborhood housing context for Attic Radar.
 
 Uses public 2024 ACS 5-year estimates and Census TIGERweb block-group
-boundaries. Population, median resident age, income and housing statistics are
-aggregate area context, not individual household profiles or property appraisals.
+boundaries. Statistics describe areas, not individual households or properties.
 """
 import datetime as dt
 import json
@@ -14,7 +13,7 @@ import time
 import requests
 
 CENTER = (39.4143, -77.4105)
-RADIUS_MILES = 55  # include block groups near the edge; browser applies 10/25/50 mi
+RADIUS_MILES = 100  # match the map's widest radius selector
 ACS_URL = "https://api.census.gov/data/2024/acs/acs5"
 TIGER_URL = "https://tigerweb.geo.census.gov/arcgis/rest/services/Generalized_ACS2024/Tracts_Blocks/MapServer/6/query"
 HOME_BANDS = [
@@ -64,7 +63,7 @@ BUILD_BANDS = [
 def _distance(lat1, lon1, lat2, lon2):
     rad = math.pi / 180
     a = math.sin((lat2-lat1)*rad/2)**2 + math.cos(lat1*rad)*math.cos(lat2*rad)*math.sin((lon2-lon1)*rad/2)**2
-    return 3958.7613 * 2 * math.asin(math.sqrt(a))
+    return 3958.7613 * 2 * math.asin(math.sqrt(min(1.0, max(0.0, a))))
 
 
 def _coords(geometry):
@@ -91,14 +90,6 @@ def _safe_int(value):
         return n if n >= 0 else None
     except (TypeError, ValueError):
         return None
-
-def _safe_float(value):
-    try:
-        n = float(value)
-        return n if math.isfinite(n) and n >= 0 else None
-    except (TypeError, ValueError):
-        return None
-
 
 def _mean_build_year(values):
     """Estimate average housing construction year from ACS decade-band counts."""
@@ -183,7 +174,7 @@ def collect_property_context(output_path="data/property_context.json", session=N
             by_county.setdefault((state, county), set()).add(geoid)
 
         estimates = {}
-        variables = ["NAME", "B01002_001E", "B01003_001E", "B19013_001E", "B25003_001E", "B25003_002E", "B25003_003E"]
+        variables = ["NAME", "B19013_001E", "B25077_001E"]
         variables += [f"B25075_{n:03d}E" for _, n in HOME_BANDS]
         variables += [f"B25034_{n:03d}E" for _, n in BUILD_BANDS]
         for (state, county), wanted in sorted(by_county.items()):
@@ -213,29 +204,19 @@ def collect_property_context(output_path="data/property_context.json", session=N
             home_label, home_count = _dominant(values, HOME_BANDS, "B25075")
             build_label, build_count = _dominant(values, BUILD_BANDS, "B25034")
             median_income = _safe_int(values.get("B19013_001E"))
-            median_age = _safe_float(values.get("B01002_001E"))
-            population = _safe_int(values.get("B01003_001E"))
             mean_build_year = _mean_build_year(values)
-            total = _safe_int(values.get("B25003_001E"))
-            owner = _safe_int(values.get("B25003_002E"))
-            renter = _safe_int(values.get("B25003_003E"))
             item_props = {
                 "geoid": geoid,
                 "name": props.get("NAME") or values.get("NAME") or "Census block group",
                 "distance_miles": item["distance"],
                 "median_household_income": median_income,
-                "median_age_estimate": median_age,
-                "total_population_estimate": population,
+                "median_owner_home_value_estimate": _safe_int(values.get("B25077_001E")),
                 "estimated_mean_year_built": mean_build_year,
-                "occupied_housing_units_estimate": total,
-                "owner_occupied_units_estimate": owner,
-                "renter_occupied_units_estimate": renter,
-                "owner_occupied_share": round(owner / total, 4) if owner is not None and total else None,
                 "dominant_owner_home_value_band": home_label,
                 "dominant_owner_home_value_band_units": home_count,
                 "dominant_structure_year_built_band": build_label,
                 "dominant_structure_year_built_band_units": build_count,
-                "source": "U.S. Census Bureau, 2024 ACS 5-year estimates (B01002, B01003, B19013, B25034, B25075, B25003)",
+                "source": "U.S. Census Bureau, 2024 ACS 5-year estimates (B19013, B25034, B25075, B25077)",
             }
             output.append({"type": "Feature", "geometry": item["feature"]["geometry"], "properties": item_props})
         if not output:
@@ -248,10 +229,9 @@ def collect_property_context(output_path="data/property_context.json", session=N
             "source": "U.S. Census Bureau 2024 ACS 5-year estimates and TIGERweb 2024 generalized block-group boundaries",
             "feature_count": len(output),
             "interpretation": (
-                "Aggregate Census block-group context only. Population and median resident age describe "
-                "the area, not individuals. Home values are owner-occupied value bands, not individual "
-                "property appraisals or sale prices. Structure age and tenure describe the area's "
-                "housing stock, not any specific sale or household. Median household income is an area-level estimate, not an individual household attribute."
+                "Aggregate Census block-group context only. Median household income, median owner-occupied "
+                "home value, and structure age describe area-level estimates, not individuals, households, "
+                "or specific properties. Home values are not individual property appraisals or sale prices."
             ),
             "features": output,
         }

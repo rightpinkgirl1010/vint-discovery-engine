@@ -5,14 +5,15 @@
 - Leaflet + OpenStreetMap tiles render the sale map without a map API key. Keep visible attribution, use the official tile URL, respect browser caching, and do not prefetch or bulk-download tiles. See https://operations.osmfoundation.org/policies/tiles/.
 - An optional heat layer visualizes the density of the geocoded public sale events currently shown on the map. It does not use resident attributes or infer household contents.
 - The U.S. Census Bureau Geocoder geocodes full, publicly advertised street addresses without an API key. When the street address is withheld but the advertiser supplies a named neighborhood, OpenStreetMap Nominatim is used to find an explicitly labeled approximate neighborhood center. The map renders that as a bullseye, not an address pin, and refreshes it to an address-level pin when the listing later publishes the street address. City- or ZIP-only records are never assigned a guessed point. Neighborhood lookups are cached and throttled to comply with Nominatim's public-service usage expectations.
-- The collector classifies sale-event records, geocodes explicit street addresses or named neighborhoods, caches results using one-way SHA-256 keys, and measures distance from Frederick, Maryland. Address-level and neighborhood-level precision are stored separately. Default radius: 50 miles.
-- The map links directly to local estate-sale, yard-sale, classified and auction search pages. These are user-operated searches, not automatic crawlers.
+- The collector classifies sale-event records, geocodes explicit street addresses or named neighborhoods, caches results using one-way SHA-256 keys, and measures distance from Frederick, Maryland. Address-level and neighborhood-level precision are stored separately.
+- The map defaults to a 75-mile search radius and supports 10, 25, 50, 75 and 100 miles. It links to local estate-sale search pages and manual garage/moving classifieds across Frederick, Baltimore, Washington, western and central Maryland, and Northern Virginia.
+- Search and classified links are user-operated pages, not collected events or automatic crawlers. Only dated events with a source-backed address or named neighborhood can become map pins.
 
 ## Source restrictions and direct alternatives
 - EstateSales.NET is for traditional estate sales and liquidation auctions; its FAQ says it does not accept ordinary yard/garage sales: https://www.estatesales.net/help/frequently-asked-questions
 - YardSales.com terms prohibit automated access, scripts and crawlers: https://www.yardsales.com/signup/
 - HiBid terms prohibit scraping, harvesting and automated extraction: https://hibid.com/home/termsofuse
-- Craigslist is a direct search link only in this release. RSS availability has changed over time; do not assume a feed endpoint is stable.
+- Craigslist is a direct search link only in this release. RSS availability has changed over time; do not assume a feed endpoint is stable or automate collection without confirming current terms and permissions.
 - EstateSales.org, AuctionZip, Yard Sale Search and Yard Sale Sleuth are direct search destinations, not automated connectors.
 
 ## Adding a permitted RSS source
@@ -34,22 +35,12 @@ Example placeholder:
 
 ## Credentials and alternatives
 
-EstateSales.net has no buyer-facing public API. Its public sales can be queried through the separate Scavio EstateSales.net API integration. This is optional and requires a Scavio API key; it is not an official EstateSales.net API. The connector requests the nearest regional sales for ZIP 21701 by default (override with the `ESTATESALES_ZIP` Actions variable). It stores only public sale information returned by that service. Private listings may provide only city/ZIP and therefore cannot receive a map pin; company sale addresses and coordinates are only present when EstateSales.net has released them. See https://scavio.dev/docs/estatesales-sales.
-
-
-| Provider / feature | Credential or approval | How to obtain | No-key alternative |
-|---|---|---|---|
-| Map tiles (Leaflet + OpenStreetMap) | No API key. Public tiles are best-effort, not an SLA. | Use Leaflet with the official OSM tile endpoint and visible attribution; follow the tile policy. | No-key option already integrated. For higher traffic or guaranteed service, select a tile provider under its own terms or self-host. |
-| Pinterest API | OAuth token and app access | Apply for a Pinterest developer app, request read scopes, authorize your account, then store the token as Actions secret `PINTEREST_ACCESS_TOKEN`. | Local `Pins/` folders and direct Pinterest board links remain available. |
-| eBay Browse API | Production keyset and Buy API eligibility | Create a developer account and apply for production Buy API access; save `EBAY_ID` and `EBAY_SECRET` as Actions secrets. Approval is not guaranteed. | Direct eBay search links and permitted RSS feeds. |
-| Apify marketplace actor (Poshmark, Mercari, Depop, Vinted) | Apify account token; actor/proxy usage can cost money | Create an Apify account, review actor terms/pricing, save `APIFY_TOKEN`, and enable `ENABLE_APIFY_COLLECTION` only after checking per-run costs. | Direct marketplace search pages. |
-| SearchAPI Facebook Marketplace | SearchAPI.io key and paid quota | Create an account, select the Facebook Marketplace engine, save `SEARCHAPI_KEY`, then enable `ENABLE_FACEBOOK_COLLECTION`. | Direct Facebook Marketplace browser search; login may be required. |
-| Census ACS Data API | API key required for ACS data queries as of 2026 | Request a key at https://api.census.gov/data/key_signup.html and store it as Actions secret `CENSUS_API_KEY`. | Download published ACS 5-year block-group tables and process locally, or omit demographic context. |
-| EstateSales.NET | Optional Scavio API key (`SCAVIO_API_KEY`); this is a third-party data API, not an official EstateSales.NET buyer API. | Create a Scavio account and store the key as an Actions secret. Review quota and pricing before enabling. | Direct EstateSales.net search link remains available. |\n| YardSales.com / HiBid | Automated access restrictions apply; no permitted feed integrated. | Ask each provider for written API/feed permission or a licensed data agreement. | Direct search links are included; no unauthorized scraping. |
+The collection policy is deliberately zero-cost: the collector does not use paid scraping services, paid APIs, proxies, or subscription search endpoints. See [FREE_COLLECTION_POLICY.md](FREE_COLLECTION_POLICY.md). Optional Pinterest and geocoding credentials are documented with their respective integrations; classified searches remain manual unless a source publishes a permitted RSS/Atom feed.
 
 ## Privacy and interpretation
-- Frederick center is the search origin; the default radius is 50 miles.
+- Frederick center is the search origin; the map defaults to 75 miles and supports up to 100 miles.
 - Census Geocoder coordinates are interpolated address-range matches, not parcel centroids or survey-grade coordinates.
 - Only publicly supplied location information is geocoded. A named-neighborhood bullseye is an approximate neighborhood center, not the sale address or a parcel location. City/ZIP-only records remain unpinned. The cache key is a one-way hash; the input address/neighborhood is not copied into the cache.
-- ACS, if enabled later, must remain aggregate block-group context with published ranges and margins of error. Structure age uses Census year-built bands, household income uses B19001 income bands, owner-occupied home value uses B25075 value bands, and householder age uses 55–59, 60–64, 65–74, 75–84 and 85+ bands split by tenure. No neighborhood medians are used. It must not be used to infer the possessions, age, wealth or value of any individual household.
+- The map's ACS context is aggregate block-group data only: median household income, median owner-occupied home value, and estimated housing construction year. It is not an individual appraisal or a profile of residents; resident age and age-related sale predictions are not collected or displayed.
+- Do not derive sale leads from obituaries or identify bereaved households. Reddit and other community content are not crawled; only explicit, public sale advertisements may be considered through an authorized source or user-operated search.
 - OpenStreetMap tiles require attribution and must not be bulk-downloaded.

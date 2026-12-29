@@ -100,8 +100,8 @@
         if (marketplace && row.platform !== marketplace) return false;
         if (brand && row.brand !== brand) return false;
         if (category && row.category !== category) return false;
-        if (min !== null && (row.price_numeric === null || row.price_numeric < min)) return false;
-        if (max !== null && (row.price_numeric === null || row.price_numeric > max)) return false;
+           if (min !== null && (!Number.isFinite(row.price_numeric) || row.price_numeric < min)) return false;
+        if (max !== null && (!Number.isFinite(row.price_numeric) || row.price_numeric > max)) return false;
         return true;
       });
     }
@@ -126,7 +126,7 @@
 
         card.append(element('div', row.platform));
         card.append(element('h3', row.title));
-        const price = row.price && row.currency ? `${row.currency} ${row.price}` : (row.price || 'Price unavailable');
+        const price = row.price && row.currency ? `${row.currency} ${row.price}` : (row.price ? `${row.price} (currency unverified)` : 'Price unavailable');
         card.append(element('p', price));
         const meta = element('div');
         meta.className = 'meta';
@@ -140,11 +140,13 @@
           const description = row.description.length > 180 ? row.description.slice(0, 177) + '...' : row.description;
           card.append(element('p', description));
         }
-        const link = element('a', 'View listing ↗');
-        link.href = row.url;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        card.append(link);
+        if (row.url && /^https?:\/\//i.test(row.url)) {
+          const link = element('a', 'View listing ↗');
+          link.href = row.url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          card.append(link);
+        }
         $('results').append(card);
       });
     }
@@ -169,7 +171,7 @@
         fillSelect('brand', brands);
         fillSelect('category', categories);
 
-        data.sources.forEach(source => {
+        (data.sources || []).forEach(source => {
           const card = element('div');
           card.className = 'panel ' + (
             source.status === 'ok' ? 'source-ok' :
@@ -180,7 +182,7 @@
             ? `${source.count || 0} listings`
             : `${source.status}: ${source.message || 'No details available'}`;
           card.append(element('p', detail));
-          if (searchLinks[source.platform]) {
+          if (searchLinks[source.platform] && /^https?:\/\//i.test(searchLinks[source.platform])) {
             const link = element('a', 'Open marketplace search ↗');
             link.href = searchLinks[source.platform];
             link.target = '_blank';
@@ -213,21 +215,25 @@
         $('message').textContent = 'No listings to export.';
         return;
       }
-      const response = await fetch('/api/export', {
-        method: 'POST',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({ listings: visible })
-      });
-      if (!response.ok) {
-        $('message').textContent = 'CSV export failed.';
-        return;
+      try {
+        const response = await fetch('/api/export', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ listings: visible })
+        });
+        if (!response.ok) {
+          $('message').textContent = 'CSV export failed.';
+          return;
+        }
+        const url = URL.createObjectURL(await response.blob());
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'resale_listings.csv';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (error) {
+        $('message').textContent = error.message || 'CSV export failed.';
       }
-      const url = URL.createObjectURL(await response.blob());
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'resale_listings.csv';
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
 
     run();

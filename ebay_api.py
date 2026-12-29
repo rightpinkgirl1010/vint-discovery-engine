@@ -1,0 +1,162 @@
+"""Official eBay Browse API collector.
+
+Uses application OAuth credentials only. It does not scrape eBay pages, use
+browser automation, or retry access-denied/rate-limit responses.
+"""
+import base64
+import datetime
+import hashlib
+import json
+import os
+import urllib.error
+import urllib.parse
+import urllib.request
+
+import connectors
+
+TOKEN_URL = "https://api.ebay.com/identity/v1/oauth2/token"
+SEARCH_URL = "https://api.ebay.com/buy/browse/v1/item_summary/search"
+SCOPE = "https://api.ebay.com/oauth/api_scope"
+MAX_QUERIES = 8
+MAX_RESULTS = 180
+
+
+class EbayApiError(RuntimeError):
+    def __init__(self, message, status=None):
+        super().__init__(message)
+        self.status = status
+
+
+def _json_request(url, headers, data=None, timeout=25):
+    request = urllib.request.Request(url, data=data, headers=headers, method="POST" if data is not None else "GET")
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")[:240]
+        raise EbayApiError(f"eBay API HTTP {exc.code}: {detail}", exc.code) from exc
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+        raise EbayApiError(f"eBay API request failed: {str(exc)[:180]}") from exc
+
+
+def _token(client_id, client_secret):
+    encoded = base64.b64encode(f"{client_id}:{client_secret}".encode()).decode("ascii")
+    payload = urllib.parse.urlencode({
+        "grant_type": "client_credentials",
+        "scope": SCOPE,
+    }).encode("ascii")
+    result = _json_request(TOKEN_URL, {
+        "Authorization": "Basic " + encoded,
+        "Content-Type": "application/x-www-form-urlencoded",
+    }, data=payload)
+    token = result.get("access_token")
+    if not token:
+        raise EbayApiError("eBay OAuth response did not include an access token")
+    return token
+
+
+def _rotate(queries, limit, now):
+    if len(queries) <= limit:
+        return list(queries)
+    try:
+        stamp = datetime.datetime.fromisoformat(str(now).replace("Z", "+00:00"))
+        hour = int(stamp.timestamp() // 3600)
+    except (TypeError, ValueError, OverflowError):
+        hour = 0
+    start = (hour * limit) % len(queries)
+    return [queries[(start + index) % len(queries)] for index in range(limit)]
+
+
+def _listing(item, checked, query):
+    item_id = str(item.get("itemId") or "").strip()
+    url = str(item.get("itemWebUrl") or "").strip()
+    if not item_id or not url.startswith("https://www.ebay.com/itm/"):
+        return None
+    title = " ".join(str(item.get("title") or "").split()).strip()
+    if len(title) < 3:
+        return None
+    price = item.get("price") or {}
+    image = item.get("image") or {}
+    shipping = (item.get("shippingOptions") or [{}])[0] or {}
+    shipping_cost = shipping.get("shippingCost") or {}
+    location = item.get("itemLocation") or {}
+    identity = hashlib.sha1(item_id.encode("utf-8")).hexdigest()[:18]
+    return {
+        "id": "ebay|" + identity,
+        "title": title[:240],
+        "price": str(price.get("value")) if price.get("value") is not None else None,
+        "currency": price.get("currency") or "USD",
+        "ship": str(shipping_cost.get("value")) if shipping_cost.get("value") is not None else None,
+        "image": str(image.get("imageUrl") or ""),
+        "url": url,
+        "platform": "eBay",
+        "source": "eBay",
+        "condition": str(item.get("condition") or ""),
+        "listed": str(item.get("itemCreationDate") or ""),
+        "location": ", ".join(str(location.get(k) or "").strip() for k in ("city", "stateOrProvince") if location.get(k)),
+        "offers": False,
+        "local": False,
+        "checked": checked,
+        "active": True,
+        "availability_status": "active",
+        "search_fit": True,
+        "search_queries": [query],
+    }
+
+
+def collect(settings, previous, now, environ=None):
+    """Return fresh API results and a source-health record; preserve old rows on failure."""
+    env = os.environ if environ is None else environ
+    old = [{**row, "active": False, "availability_status": "unverified"}
+           for row in previous if row.get("source") == "eBay"]
+    settings = settings if isinstance(settings, dict) else {}
+    if not settings.get("enabled", False):
+        return old, {"name": "eBay", "status": "off", "count": len(old),
+                     "message": "Disabled in sources.json", "checked": now}
+    client_id = str(env.get("EBAY_CLIENT_ID") or "").strip()
+    client_secret = str(env.get("EBAY_CLIENT_SECRET") or "").strip()
+    if not client_id or not client_secret:
+        return old, {"name": "eBay", "status": "not_configured", "count": len(old),
+                     "message": "Official Browse API is enabled but EBAY_CLIENT_ID / EBAY_CLIENT_SECRET are not configured.",
+                     "checked": now}
+    queries = settings.get("queries", [])
+    if not isinstance(queries, list) or not queries or not all(isinstance(q, str) and q.strip() for q in queries):
+        return old, {"name": "eBay", "status": "error", "count": len(old),
+                     "message": "Search queries must be a non-empty list", "checked": now}
+    try:
+        max_queries = min(MAX_QUERIES, max(1, int(settings.get("max_searches_per_run", MAX_QUERIES))))
+        selected = _rotate([q.strip() for q in queries], max_queries, now)
+        token = _token(client_id, client_secret)
+        found = {}
+        errors = []
+        for query in selected:
+            params = urllib.parse.urlencode({"q": query, "limit": "50"})
+            payload = _json_request(SEARCH_URL + "?" + params, {
+                "Authorization": "Bearer " + token,
+                "X-EBAY-C-MARKETPLACE-ID": "EBAY_US",
+                "Accept": "application/json",
+            })
+            for item in payload.get("itemSummaries", []) or []:
+                row = _listing(item, now, query)
+                if row:
+                    prior = found.get(row["id"])
+                    if prior:
+                        prior["search_queries"].append(query)
+                    else:
+                        found[row["id"]] = row
+        fresh = list(found.values())[:MAX_RESULTS]
+        if not fresh:
+            return old, {"name": "eBay", "status": "empty", "count": len(old),
+                         "message": f"Browse API completed {len(selected)} searches but returned no valid listing summaries; previous rows retained as unverified.",
+                         "checked": now}
+        merged = connectors.dedupe(fresh + old)[:MAX_RESULTS]
+        return merged, {"name": "eBay", "status": "ok", "count": len(merged),
+                        "message": f"{len(fresh)} listings from {len(selected)} official Browse API searches",
+                        "checked": now}
+    except EbayApiError as exc:
+        status = "blocked" if exc.status in (401, 403, 429) else "unavailable"
+        return old, {"name": "eBay", "status": status, "count": len(old),
+                     "message": str(exc)[:220], "checked": now}
+    except (TypeError, ValueError, OverflowError) as exc:
+        return old, {"name": "eBay", "status": "error", "count": len(old),
+                     "message": str(exc)[:220], "checked": now}

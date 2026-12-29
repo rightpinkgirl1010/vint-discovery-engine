@@ -9,19 +9,42 @@ const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, 
 
 // eBay sends a DER-encoded ECDSA signature; Web Crypto wants the two 32-byte numbers joined.
 function derToRaw(der) {
-  let i = der[1] & 0x80 ? 2 + (der[1] & 0x7f) : 2;
+  if (!(der instanceof Uint8Array) || der.length < 8 || der[0] !== 0x30) {
+    throw new Error("Invalid DER signature");
+  }
+  let i = 2;
+  if (der[1] & 0x80) {
+    const lenCount = der[1] & 0x7f;
+    if (lenCount === 0 || 2 + lenCount > der.length) {
+      throw new Error("Invalid DER length");
+    }
+    i = 2 + lenCount;
+  }
   const out = new Uint8Array(64);
   for (const offset of [0, 32]) {
+    if (i + 2 > der.length || der[i] !== 0x02) {
+      throw new Error("Invalid DER integer tag");
+    }
     const len = der[i + 1];
+    if (len === 0 || i + 2 + len > der.length) {
+      throw new Error("Invalid DER integer length");
+    }
     let part = der.slice(i + 2, i + 2 + len);
-    while (part.length > 32) part = part.slice(1);
+    while (part.length > 32 && part[0] === 0) part = part.slice(1);
+    if (part.length > 32) {
+      throw new Error("Invalid DER integer size");
+    }
     out.set(part, offset + 32 - part.length);
     i += 2 + len;
+  }
+  if (i !== der.length) {
+    throw new Error("Trailing bytes in DER signature");
   }
   return out;
 }
 
 async function publicKey(kid, env) {
+  if (!env.EBAY_ID || !env.EBAY_SECRET) throw new Error("missing eBay credentials");
   const hit = keys.get(kid);
   if (hit && hit.until > Date.now()) return hit.key;
   const t = await fetch(`${API}/identity/v1/oauth2/token`, {
@@ -48,24 +71,38 @@ export default {
     if (request.method === "GET") {
       const code = new URL(request.url).searchParams.get("challenge_code");
       if (!code) return new Response("eBay notification endpoint");
+      if (!env.VERIFICATION_TOKEN || !env.ENDPOINT_URL) {
+        console.error("Missing VERIFICATION_TOKEN or ENDPOINT_URL");
+        return new Response(null, { status: 500 });
+      }
       const data = new TextEncoder().encode(code + env.VERIFICATION_TOKEN + env.ENDPOINT_URL);
       return Response.json({ challengeResponse: hex(await crypto.subtle.digest("SHA-256", data)) });
     }
     if (request.method !== "POST") return new Response(null, { status: 405 });
-    let message, header;
+    const sigHeader = request.headers.get("x-ebay-signature");
+    if (!sigHeader) return new Response(null, { status: 412 });
+    let header, sigBytes, rawBody;
     try {
-      header = JSON.parse(atob(request.headers.get("x-ebay-signature")));
-      message = JSON.parse(await request.text());
+      header = JSON.parse(atob(sigHeader));
+      if (
+        !header ||
+        typeof header.kid !== "string" || !header.kid.trim() ||
+        typeof header.signature !== "string" || !header.signature.trim()
+      ) {
+        return new Response(null, { status: 412 });
+      }
+      sigBytes = derToRaw(b64(header.signature));
+      rawBody = await request.text();
     } catch {
       return new Response(null, { status: 412 });
     }
     try {
       const ok = await crypto.subtle.verify(
         { name: "ECDSA", hash: "SHA-1" }, await publicKey(header.kid, env),
-        derToRaw(b64(header.signature)), new TextEncoder().encode(JSON.stringify(message)));
+        sigBytes, new TextEncoder().encode(rawBody));
       return new Response(null, { status: ok ? 204 : 412 });
     } catch (e) {
-      console.log("Could not verify:", e.message);
+      console.error("Could not verify:", e.message);
       return new Response(null, { status: 500 }); // eBay will retry
     }
   },

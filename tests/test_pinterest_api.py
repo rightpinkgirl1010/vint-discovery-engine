@@ -1,6 +1,10 @@
+import pathlib
+import sys
 import unittest
 from unittest import mock
 
+import requests
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from pinterest import api
 
 
@@ -18,6 +22,32 @@ class PinterestAPITests(unittest.TestCase):
         with mock.patch.dict("os.environ", {}, clear=True), mock.patch.object(api, "_request") as request:
             self.assertEqual(api.load_board_pins(), [])
             request.assert_not_called()
+
+    def test_supported_secret_names_resolve_to_the_api_access_token(self):
+        for name in api.TOKEN_ENV_VARS:
+            with self.subTest(name=name), mock.patch.dict("os.environ", {name: "test-token"}, clear=True):
+                self.assertEqual(api.access_token(), "test-token")
+
+    def test_retries_rate_limit_and_transient_server_errors(self):
+        responses = [
+            mock.Mock(status_code=503, headers={}, json=mock.Mock(return_value={})),
+            mock.Mock(status_code=200, headers={}, json=mock.Mock(return_value={"items": []})),
+        ]
+        with mock.patch.object(api.requests, "get", side_effect=responses) as get, \
+                mock.patch.object(api.time, "sleep") as sleep:
+            self.assertEqual(api._request("/boards", "test-token"), {"items": []})
+        self.assertEqual(get.call_count, 2)
+        sleep.assert_called_once()
+
+    def test_does_not_retry_invalid_credentials(self):
+        response = mock.Mock(status_code=401, headers={})
+        response.raise_for_status.side_effect = requests.HTTPError(response=response)
+        with mock.patch.object(api.requests, "get", return_value=response) as get, \
+                mock.patch.object(api.time, "sleep") as sleep:
+            with self.assertRaises(requests.HTTPError):
+                api._request("/boards", "test-token")
+        get.assert_called_once()
+        sleep.assert_not_called()
 
     def test_extracts_original_image_url(self):
         media = {"images": {
@@ -39,6 +69,29 @@ class PinterestAPITests(unittest.TestCase):
         self.assertEqual(pins[0]["board"], "Outfits")
         self.assertEqual(pins[0]["src"], "https://img.example/p1.jpg")
         self.assertEqual(request.call_count, 4)
+
+    @mock.patch.object(api, "_request")
+    def test_imports_all_original_reference_boards_and_ignores_unrelated_boards(self, request):
+        request.side_effect = [
+            {"items": [
+                {"id": "outfits", "name": "Outfits"},
+                {"id": "toes", "name": "Twinkle Toes"},
+                {"id": "bags", "name": "Bags Baby"},
+                {"id": "tops", "name": "On Top"},
+                {"id": "bottoms", "name": "Bottom Bitches"},
+                {"id": "recipes", "name": "Recipes"},
+            ]},
+            {"items": []}, {"items": [pin("outfits")]},
+            {"items": []}, {"items": [pin("toes")]},
+            {"items": []}, {"items": [pin("bags")]},
+            {"items": []}, {"items": [pin("tops")]},
+            {"items": []}, {"items": [pin("bottoms")]},
+        ]
+        pins = api.load_board_pins(token="secret", max_total_pins=100)
+        self.assertEqual({p["board"] for p in pins}, {
+            "Outfits", "Twinkle Toes", "Bags Baby", "On Top", "Bottom Bitches"
+        })
+        self.assertEqual(len(pins), 5)
 
     @mock.patch.object(api, "_request")
     def test_excludes_baby_me_section_but_keeps_other_sections(self, request):
@@ -67,6 +120,67 @@ class PinterestAPITests(unittest.TestCase):
         ]
         pins = api.load_board_pins(token="secret", max_total_pins=250)
         self.assertEqual(len(pins), 250)
+
+
+    @mock.patch.object(api, "_request")
+    def test_falls_back_to_next_configured_secret_after_401(self, request):
+        unauthorized = requests.HTTPError(
+            response=mock.Mock(status_code=401)
+        )
+        request.side_effect = [
+            unauthorized,
+            {"items": [{"id": "123", "name": "Outfits"}]},
+            {"items": []},
+            {"items": [pin("fallback-pin")]},
+        ]
+        env = {
+            "PINTEREST_ACCESS_TOKEN": "expired-token",
+            "PINTEREST_API_KEY_TOKEN": "valid-token",
+        }
+        with mock.patch.dict("os.environ", env, clear=True):
+            pins = api.load_board_pins()
+        self.assertEqual([item["pin_id"] for item in pins], ["fallback-pin"])
+        self.assertEqual(request.call_count, 4)
+        self.assertEqual(request.call_args_list[1].args[1], "valid-token")
+
+    @mock.patch.object(api, "_request")
+    def test_missing_or_non_http_link_and_none_metadata_normalize_to_empty_strings(self, request):
+        p_missing = {"id": "p-missing", "title": None, "description": None, "media": {"images": {"originals": {"url": "http" + "s://testsite/m.jpg"}}}}
+        p_bad = {"id": "p-bad", "link": "javascript:alert(1)", "title": None, "description": None, "media": {"images": {"originals": {"url": "http" + "s://testsite/b.jpg"}}}}
+        request.side_effect = [
+            {"items": [{"id": "123", "name": "Outfits"}]},
+            {"items": []},
+            {"items": [p_missing, p_bad]},
+        ]
+        pins = api.load_board_pins(token="secret")
+        self.assertEqual(len(pins), 2)
+        for item in pins:
+            self.assertEqual(item["url"], "")
+            self.assertEqual(item["title"], "")
+            self.assertEqual(item["description"], "")
+
+    @mock.patch.object(api, "_request")
+    def test_excludes_normalized_baby_me_section_variants(self, request):
+        request.side_effect = [
+            {"items": [{"id": "outfits", "name": "Outfits"}]},
+            {"items": [
+                {"id": "s1", "name": "Outerwear"},
+                {"id": "s2", "name": "Baby  Me"},
+                {"id": "s3", "name": "baby-me"},
+            ]},
+            {"items": [pin("keep-1")]},
+            {"items": [pin("drop-1")]},
+            {"items": [pin("drop-2")]},
+            {"items": [pin("keep-1"), pin("drop-1"), pin("drop-2"), pin("keep-2")]},
+        ]
+        pins = api.load_board_pins(token="secret", max_total_pins=3000)
+        self.assertEqual({p["pin_id"] for p in pins}, {"keep-1", "keep-2"})
+
+    def test_load_board_pins_default_caps_are_three_thousand(self):
+        import inspect
+        sig = inspect.signature(api.load_board_pins)
+        self.assertEqual(sig.parameters["max_pins_per_board"].default, 3000)
+        self.assertEqual(sig.parameters["max_total_pins"].default, 3000)
 
 
 if __name__ == "__main__":
