@@ -45,8 +45,8 @@ class CollectorSyntaxTests(unittest.TestCase):
         self.assertIn("COLLECT_STAGE=match python -u collector.py", collect)
         self.assertIn('PIN_MATCH_BATCH_LIMIT: "1000"', collect)
         self.assertIn("Persist Pinterest matching progress to main", collect)
-        self.assertLess(collect.index("Enrich marketplace checkpoint with historical and public research"),
-                        collect.index("Match the remaining Pinterest listing photos"))
+        self.assertLess(collect.index("Match the remaining Pinterest listing photos"),
+                        collect.index("Enrich marketplace checkpoint with historical and public research"))
         self.assertLess(collect.index("Match the remaining Pinterest listing photos"),
                         collect.index("Keep these listings for the next run"))
         self.assertIn("  workflow_dispatch:", static_deploy)
