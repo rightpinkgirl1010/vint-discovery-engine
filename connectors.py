@@ -590,6 +590,19 @@ def collect_feeds(feeds, previous, now):
 
 
 
+
+def preserve_snapshot_state(listings, updated, previous_data, shop_all=None, sales=None):
+    """Keep the last good listing, match-progress, and sale snapshots on empty runs."""
+    previous_data = previous_data if isinstance(previous_data, dict) else {}
+    if not listings and previous_data.get("listings"):
+        listings = preserve_last_good_listings([], previous_data["listings"])
+        updated = previous_data.get("updated") or updated
+        shop_all = previous_data.get("shop_all") or shop_all
+    if not sales and previous_data.get("sales"):
+        sales = previous_data["sales"]
+    return listings, updated, shop_all, sales or []
+
+
 def reconcile_source_counts(statuses, before_policy, after_policy):
     """Report eligible inventory counts separately from pre-policy discoveries."""
     source_names = {
