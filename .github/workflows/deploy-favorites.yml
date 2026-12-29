@@ -1,0 +1,186 @@
+name: deploy-public-favorites
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/deploy-favorites.yml"
+      - "worker/favorites.mjs"
+      - "worker/wrangler.toml"
+      - "worker/migrations/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: deploy-public-favorites
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Check Cloudflare deployment secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID under Settings > Secrets and variables > Actions, then rerun this workflow."
+            exit 1
+          fi
+
+      - name: Find or create the shared favorites database
+        id: cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+
+          account = os.environ["CLOUDFLARE_ACCOUNT_ID"]
+          token = os.environ["CLOUDFLARE_API_TOKEN"]
+          base = f"https://api.cloudflare.com/client/v4/accounts/{account}"
+
+          def api(method, path, body=None):
+              data = None if body is None else json.dumps(body).encode("utf-8")
+              request = urllib.request.Request(
+                  base + path,
+                  data=data,
+                  method=method,
+                  headers={
+                      "Authorization": "Bearer " + token,
+                      "Content-Type": "application/json",
+                      "Accept": "application/json",
+                  },
+              )
+              try:
+                  with urllib.request.urlopen(request, timeout=30) as response:
+                      payload = json.loads(response.read().decode("utf-8"))
+              except urllib.error.HTTPError as error:
+                  detail = error.read().decode("utf-8", "replace")[:500]
+                  raise SystemExit(f"Cloudflare API returned HTTP {error.code}: {detail}")
+              if not payload.get("success"):
+                  raise SystemExit("Cloudflare API error: " + json.dumps(payload.get("errors", []))[:700])
+              return payload.get("result")
+
+          database_name = "attic-radar-favorites"
+          matches = []
+          page = 1
+          while page <= 10:
+              query = urllib.parse.urlencode({"per_page": 100, "page": page})
+              result = api("GET", "/d1/database?" + query) or []
+              matches.extend(row for row in result if row.get("name") == database_name)
+              if len(result) < 100:
+                  break
+              page += 1
+
+          if matches:
+              database_id = matches[0]["uuid"]
+              print("Using existing shared favorites database.")
+          else:
+              created = api("POST", "/d1/database", {
+                  "name": database_name,
+                  "primary_location_hint": "enam",
+              })
+              database_id = created["uuid"]
+              print("Created shared favorites database.")
+
+          subdomain_result = api("GET", "/workers/subdomain") or {}
+          subdomain = subdomain_result.get("subdomain")
+          if not subdomain:
+              raise SystemExit("This Cloudflare account has no workers.dev subdomain enabled. Enable it in Workers & Pages, then rerun.")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"database_id={database_id}\n")
+              output.write(f"subdomain={subdomain}\n")
+          PY
+
+      - name: Add the live D1 database ID to the deployment config
+        env:
+          D1_DATABASE_ID: ${{ steps.cloudflare.outputs.database_id }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          path = Path("worker/wrangler.toml")
+          content = path.read_text(encoding="utf-8")
+          content = content.replace("__D1_DATABASE_ID__", os.environ["D1_DATABASE_ID"])
+          if "__D1_DATABASE_ID__" in content:
+              raise SystemExit("The D1 database ID placeholder was not replaced.")
+          path.write_text(content, encoding="utf-8")
+          PY
+
+      - name: Apply shared favorites database migration
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          command: d1 migrations apply attic-radar-favorites --remote
+
+      - name: Deploy shared favorites API
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          command: deploy
+
+      - name: Verify the public favorites API
+        env:
+          WORKERS_SUBDOMAIN: ${{ steps.cloudflare.outputs.subdomain }}
+        run: |
+          set -euo pipefail
+          url="https://attic-radar-favorites.$WORKERS_SUBDOMAIN.workers.dev/api/health"
+          for attempt in $(seq 1 10); do
+            if curl --fail --silent --show-error "$url"; then
+              echo
+              exit 0
+            fi
+            echo "Waiting for the Worker endpoint to become available (attempt $attempt/10)."
+            sleep 5
+          done
+          echo "::error::The shared favorites Worker did not pass its health check."
+          exit 1
+
+      - name: Publish the Worker URL to GitHub Pages
+        env:
+          WORKERS_SUBDOMAIN: ${{ steps.cloudflare.outputs.subdomain }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          git checkout -B publish-shared-favorites-config origin/main
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          url = "https://attic-radar-favorites." + os.environ["WORKERS_SUBDOMAIN"] + ".workers.dev"
+          Path("data/favorites_config.json").write_text(
+              json.dumps({"api_url": url}, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/favorites_config.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Configure the public shared favorites API"
+            git push origin HEAD:main
+          else
+            echo "The published favorites API URL is already current."
+          fi
+          gh workflow run deploy-pages.yml --ref main
