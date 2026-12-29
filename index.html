@@ -757,7 +757,24 @@ window.addEventListener('storage',event=>{
 });
 function setView(name){const target=document.getElementById(name);if(!target||!target.classList.contains('view'))return;$$('.view').forEach(v=>v.classList.toggle('active',v===target));document.body.dataset.activeView=name;$$('[data-view]').forEach(b=>{const active=b.dataset.view===name;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});const meta=viewInfo[name]||["Attic Radar","Discover"];$('#pageEyebrow').textContent=meta[0];$('#pageTitle').textContent=meta[1];if(name==='refs')loadPinterestRefs();window.scrollTo({top:0,behavior:'smooth'});}
 manualListings=manualListings.filter(x=>!isExcludedListing(x));try{localStorage.setItem('attic-radar-manual',JSON.stringify(manualListings));}catch(e){}
-function empty(head,body){return '<div class="empty"><strong>'+esc(head)+'</strong>'+esc(body)+'</div>'}function grid(el,items,head,body){if(!el)return;const max=Number(el.dataset.max)||96;el.innerHTML=items.length?items.slice(0,max).map(card).join('')+(items.length>max?'<button type="button" class="details-btn" data-more="'+el.id+'">Show more ('+(items.length-max)+' left)</button>':''):empty(head,body)}
+function empty(head,body){return '<div class="empty"><strong>'+esc(head)+'</strong>'+esc(body)+'</div>}
+function eventDate(value,options){if(!value)return '';const d=new Date(value);if(Number.isNaN(d.getTime()))return '';return new Intl.DateTimeFormat(undefined,options).format(d);}
+function eventCard(x){
+ const key=id(x),titleText=title(x)||'Local sale',start=x.start_date||x.event_date||x.sale_date,end=x.end_date;
+ const date=eventDate(start,{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+ const startTime=eventDate(start,{hour:'numeric',minute:'2-digit'}),endTime=end?eventDate(end,{hour:'numeric',minute:'2-digit'}):'';
+ const endDate=end?eventDate(end,{month:'short',day:'numeric',year:'numeric'}):'',startDay=start?eventDate(start,{month:'short',day:'numeric',year:'numeric'}):'';
+ const timeLabel=startTime?(endTime?' '+startTime+'–'+endTime:' '+startTime):'Time not supplied';
+ const dateLabel=date||'Date not supplied',dateRange=endDate&&startDay&&endDate!==startDay?' through '+endDate:'';
+ const city=[x.city,x.state].filter(Boolean).join(', '),address=x.address?String(x.address):'Street address not yet released';
+ const release=x.location_release_at||x.address_release_at,releaseLabel=release?'Expected release: '+eventDate(release,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'';
+ const source=txt(first(x,['platform','source']),'Original source'),sourceUrl=href(x)||txt(first(x,['source_url','url']));
+ const kind=txt(first(x,['sale_type','event_type']),'Public sale'),description=desc(x),photo=img(x);
+ const photoHtml=photo?'<img loading="lazy" decoding="async" src="'+esc(photo)+'" alt="'+esc(titleText)+'">':'<div class="sale-event-art"><span>✳</span><small>Source photo unavailable</small></div>';
+ const savedNow=saved.has(key);
+ return '<article class="sale-event-card" data-sale-id="'+esc(key)+'"><div class="sale-event-media">'+photoHtml+'<span class="sale-event-kind">'+esc(kind)+'</span><button class="save" data-save="'+esc(key)+'" aria-label="'+(savedNow?'Request removal from shared saved finds':'Request save to shared saved finds')+'" aria-pressed="'+(savedNow?'true':'false')+'">'+(savedNow?'♥':'♡')+'</button></div><div class="sale-event-body"><div class="sale-event-date">'+esc(dateLabel)+esc(dateRange)+'</div><div class="sale-event-time">'+esc(timeLabel)+'</div><div class="card-kicker">'+esc(source)+'</div><h3>'+esc(titleText)+'</h3><p class="sale-event-description">'+esc(description)+'</p><div class="sale-event-location"><b>'+esc(city||'Location not supplied')+'</b><span>'+esc(address)+'</span>'+(releaseLabel?'<small>'+esc(releaseLabel)+'</small>':'')+'</div><div class="sale-event-actions">'+(sourceUrl?'<a class="sale-event-primary" href="'+esc(sourceUrl)+'" target="_blank" rel="noopener noreferrer">Open original sale ↗</a>':'')+'<a class="sale-event-secondary" href="map.html">Sale map</a></div></div></article>';
+}
+function grid(el,items,head,body){if(!el)return;const max=Number(el.dataset.max)||96;const renderer=el.id==='salesGrid'?eventCard:card;el.innerHTML=items.length?items.slice(0,max).map(renderer).join('')+(items.length>max?'<button type="button" class="details-btn" data-more="'+el.id+'">Show more ('+(items.length-max)+' left)</button>':''):empty(head,body)}
 function renderMarketplace(){
  const q=($('#marketSearchFilter')?.value||'').trim().toLowerCase(),platformFilter=$('#marketPlatform')?.value||'all';
  const filtered=marketSearches.filter(s=>!isExcludedSearch(s)&&(platformFilter==='all'||String(s.name).startsWith(platformFilter+' · '))&&(!q||String(s.name).toLowerCase().includes(q)));
