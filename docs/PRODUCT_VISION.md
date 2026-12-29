@@ -81,7 +81,7 @@ Historical newspaper discoveries are not current sales. A newspaper publication 
 
 ## Shared saved finds
 
-Saved Finds should be one public, shared list for all visitors. The list is stored in `data/favorites.json` and updated through the GitHub issue/action flow. Because the site is static, visitors must sign in to GitHub and confirm the request. The UI must explain this before someone clicks a heart; it must not imply an anonymous save has already succeeded.
+Saved Finds should be one public, shared list for all visitors. The list is one public shared list backed by Firebase Anonymous Authentication and Cloud Firestore. A visitor clicks a heart once; the browser silently authenticates anonymously, writes the save/remove operation, and receives real-time updates. Visitors do not sign in to GitHub or see an issue form. `data/favorites.json` is only the initial seed for an empty Firebase project.
 
 Browser-only manual entries and local search settings remain local to that browser unless explicitly promoted into the public repository data.
 
