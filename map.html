@@ -111,11 +111,11 @@ function render(){
    layer.bindTooltip(details,{sticky:true,direction:'auto',opacity:1,className:'context-hover-tooltip'});
    layer.bindPopup(details+'<br><b>Approx. distance from Frederick:</b> '+esc(p.distance_miles)+' mi<br><b>Data source:</b> U.S. Census Bureau, 2024 ACS 5-year block-group estimates.');
    layer.on('mouseover',()=>{layer.setStyle({color:'#080d14',weight:2.4,dashArray:'1 3',opacity:1,fillOpacity:Math.min(.96,ageOpacity(p.estimated_mean_year_built)+.08)});if(layer.bringToFront)layer.bringToFront();layer.openTooltip();});
-   layer.on('mouseout',()=>{propertyLayer.resetStyle(layer);layer.closeTooltip();});
+   layer.on('mouseout',()=>{if(propertyLayer)propertyLayer.resetStyle(layer);layer.closeTooltip();});
   }}).addTo(map);
   $('contextLegend').classList.add('visible');
   $('contextLegend').innerHTML='<strong>Neighborhood heat map · '+inRadius.length+' block groups shown</strong><div>'+metricName+'</div><div class="context-scale"></div><div class="context-scale-labels"><span>Blue · lower'+(values.length?' · $'+Math.round(minValue).toLocaleString():'')+'</span><span>Higher · red'+(values.length?' · $'+Math.round(maxValue).toLocaleString():'')+'</span></div><div class="context-opacity-samples"><span><i class="newer"></i> Newer homes · lighter</span><span><i class="older"></i> Older homes · darker</span></div><small>Color shows '+metricName.toLowerCase()+'; fill strength shows estimated housing construction age. Hover or click a dotted block-group area for its area-level estimate.</small>';
-  document.querySelector('#mapContextNote span').textContent='Blue = lower '+metricName.toLowerCase()+' · Red = higher.';
+  const noteSpan=document.querySelector('#mapContextNote span');if(noteSpan)noteSpan.textContent='Blue = lower '+metricName.toLowerCase()+' · Red = higher.';
   $('mapContextNote').hidden=false;
   markers.eachLayer(layer=>{if(layer.bringToFront)layer.bringToFront();});
  }else if(heatEnabled){
@@ -129,7 +129,7 @@ function render(){
  $('mapStatus').textContent=selected.length+' mapped event(s) · '+counts.upcoming+' upcoming · '+counts.ongoing+' ongoing · '+counts.past+' completed · '+inDate.length+' dated event(s) in selected range. Pins require a verified address or named neighborhood.';
 }
 function setToday(){const n=today();$('dateFrom').value=iso(n);$('dateTo').value=iso(addDays(n,30));render();}
-function setFiveYears(){const n=today();$('dateFrom').value='1900-01-01';$('dateTo').value=iso(addDays(n,30));render();}
+function setFiveYears(){const n=today();$('dateFrom').value=iso(addYears(n,-5));$('dateTo').value=iso(addDays(n,30));render();}
 $('radius').addEventListener('change',render);$('kind').addEventListener('change',render);
 $('heatToggle').addEventListener('click',()=>{heatEnabled=!heatEnabled;syncContextControls();render();});
 $('contextHeaderToggle').addEventListener('click',()=>{heatEnabled=!heatEnabled;syncContextControls();render();});
@@ -143,7 +143,7 @@ $('parcelToggle').addEventListener('click',async()=>{
   const endpoint='https://fcgis.frederickcountymd.gov/server/rest/services/Basemap/Parcels/MapServer/0/query?where=1%3D1&geometry='+encodeURIComponent(bbox)+'&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=OBJECTID&returnGeometry=true&outSR=4326&resultRecordCount=1000&f=geojson';
   const response=await fetch(endpoint);if(!response.ok)throw new Error('County GIS returned '+response.status);
   const geo=await response.json();if(!geo.features||!geo.features.length)throw new Error('No parcel outlines returned for this map extent.');
-  parcelLayer=L.geoJSON(geo,{style:{color:'#8b6244',weight:.55,opacity:.65,fillOpacity:.025}}).addTo(map);
+  if(!parcelEnabled)return;parcelLayer=L.geoJSON(geo,{style:{color:'#8b6244',weight:.55,opacity:.65,fillOpacity:.025}}).addTo(map);
   $('mapStatus').textContent='Showing '+geo.features.length+' public parcel outlines (maximum 1,000 returned per request). Parcel shapes are boundaries, not sale listings.';
  }catch(error){parcelEnabled=false;$('parcelToggle').setAttribute('aria-pressed','false');$('parcelToggle').textContent='Parcel boundaries: Off';$('mapStatus').textContent='Parcel layer unavailable: '+error.message+'. Use Frederick County GIS source link below.';}
 });
