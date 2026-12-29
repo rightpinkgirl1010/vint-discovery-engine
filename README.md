@@ -139,7 +139,7 @@ All integrations are best-effort and isolated. A provider outage must not stop t
 
 ## Attic Radar marketplace search directory
 
-The public website's marketplace radar contains 305 curated vintage/resale search terms, linked across **eBay, Mercari, and Depop** (915 live search shortcuts). It includes streetwear labels, bags, shoes, clothing, bundles, and estate-sale wording. The Marketplace radar panel sits at the top of its workspace, shows 48 results by default, supports filtering and a show-all toggle, and lets visitors launch a custom query on all three sites.
+The public website's marketplace radar contains 311 curated vintage/resale search terms, linked across **eBay, Mercari, and Depop** (933 live search shortcuts). It includes streetwear labels, bags, shoes, clothing, bundles, and estate-sale wording. The Marketplace radar panel sits at the top of its workspace, shows 48 results by default, supports filtering and a show-all toggle, and lets visitors launch a custom query on all three sites.
 
 These are live marketplace search links, not scraped product cards. Search query URLs use the cleaned product phrase, while category labels remain visible in the directory.
 
