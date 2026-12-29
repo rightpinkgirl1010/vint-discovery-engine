@@ -46,16 +46,16 @@ export default {
     }
 
     if (request.method === "OPTIONS") {
-      return new Response(null, {
-        status: 204,
-        headers: {
-          "Access-Control-Allow-Origin": origin,
-          "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-          "Access-Control-Allow-Headers": "Content-Type",
-          "Access-Control-Max-Age": "86400",
-          "Vary": "Origin",
-        },
+      const headers = new Headers({
+        "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type",
+        "Access-Control-Max-Age": "86400",
+        "Vary": "Origin",
       });
+      if (origin && corsAllowed) {
+        headers.set("Access-Control-Allow-Origin", origin);
+      }
+      return new Response(null, { status: 204, headers });
     }
 
     if (url.pathname === "/api/health" && request.method === "GET") {
@@ -64,6 +64,7 @@ export default {
         const row = await env.DB.prepare("SELECT COUNT(*) AS count FROM favorites").first();
         return jsonResponse({ ok: true, favorites_count: Number(row?.count || 0) }, 200, origin, true);
       } catch (error) {
+        console.error("Health check D1 error:", error);
         return jsonResponse({ ok: false, error: "Favorites database is not ready." }, 503, origin, true);
       }
     }
@@ -84,6 +85,7 @@ export default {
         const favorites = (result.results || []).map((row) => String(row.item_id));
         return jsonResponse({ ok: true, favorites, count: favorites.length }, 200, origin, true);
       } catch (error) {
+        console.error("Failed to read favorites from D1:", error);
         return jsonResponse({ ok: false, error: "Could not read the shared favorites list." }, 503, origin, true);
       }
     }
@@ -92,9 +94,15 @@ export default {
       return jsonResponse({ ok: false, error: "Method not allowed." }, 405, origin, true);
     }
 
-    const declaredLength = Number(request.headers.get("Content-Length") || 0);
-    if (declaredLength > MAX_BODY_BYTES) {
-      return jsonResponse({ ok: false, error: "Request is too large." }, 413, origin, true);
+    const rawContentLength = request.headers.get("Content-Length");
+    if (rawContentLength !== null && rawContentLength !== "") {
+      const declaredLength = Number(rawContentLength);
+      if (!Number.isFinite(declaredLength) || declaredLength < 0) {
+        return jsonResponse({ ok: false, error: "Invalid Content-Length header." }, 400, origin, true);
+      }
+      if (declaredLength > MAX_BODY_BYTES) {
+        return jsonResponse({ ok: false, error: "Request is too large." }, 413, origin, true);
+      }
     }
 
     let body;
@@ -127,6 +135,7 @@ export default {
       }
       return jsonResponse({ ok: true, id: body.id, saved: body.saved }, 200, origin, true);
     } catch (error) {
+      console.error("Failed to update favorites in D1:", error);
       return jsonResponse({ ok: false, error: "Could not update the shared favorites list." }, 503, origin, true);
     }
   },
