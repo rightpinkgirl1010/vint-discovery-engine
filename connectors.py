@@ -165,7 +165,7 @@ def _shipping_destinations(payload):
 def us_shipping_status_from_page(page):
     """Return ships_to_us, does_not_ship_to_us, or unknown from explicit evidence."""
     scripts = re.findall(
-        r'<script[^>]+type=["\\']application/ld\\+json["\\'][^>]*>(.*?)</script>',
+        r"""<script[^>]+type=["']application/ld\+json["'][^>]*>(.*?)</script>""",
         page, re.I | re.S,
     )
     destinations = []
