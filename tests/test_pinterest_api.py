@@ -78,9 +78,11 @@ class PinterestAPITests(unittest.TestCase):
                 {"id": "bottoms", "name": "Bottom Bitches"},
                 {"id": "recipes", "name": "Recipes"},
             ]},
-            *[{"items": []} for _ in range(5)],
-            *[{"items": [pin(board_id)]} for board_id in
-              ["outfits", "toes", "bags", "tops", "bottoms"]],
+            {"items": []}, {"items": [pin("outfits")]},
+            {"items": []}, {"items": [pin("toes")]},
+            {"items": []}, {"items": [pin("bags")]},
+            {"items": []}, {"items": [pin("tops")]},
+            {"items": []}, {"items": [pin("bottoms")]},
         ]
         pins = api.load_board_pins(token="secret", max_total_pins=100)
         self.assertEqual({p["board"] for p in pins}, {
