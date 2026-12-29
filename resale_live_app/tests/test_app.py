@@ -1,4 +1,5 @@
 import unittest
+import pathlib
 from unittest.mock import patch
 
 import app
@@ -55,6 +56,10 @@ class ResaleAppTests(unittest.TestCase):
         }])
         self.assertEqual(rows[0]["currency"], "CAD")
         self.assertEqual(app.clean(rows)[0]["currency"], "CAD")
+
+    def test_frontend_labels_prices_without_currency_as_unverified(self):
+        source = (pathlib.Path(__file__).resolve().parents[1] / "static" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("(currency unverified)", source)
 
     def test_search_requires_query(self):
         response = self.client.get("/api/search")
