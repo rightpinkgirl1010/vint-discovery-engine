@@ -202,6 +202,7 @@ def run():
                     for index in order
                 ]
                 row["pinArchetypeKey"] = reference_key
+                row["pinArchetypeVersion"] = 2
                 row["pinArchetypeImageKey"] = pin_image_key(row.get("image"))
                 completed += 1
             print(
@@ -212,7 +213,8 @@ def run():
 
     processed = sum(
         1 for row in photo_rows
-        if row.get("pinArchetypeKey") == reference_key
+        if row.get("pinArchetypeVersion") == 2
+        and row.get("pinArchetypeKey") == reference_key
         and row.get("pinArchetypeImageKey") == pin_image_key(row.get("image"))
         and isinstance(row.get("pinArchetypeMatches"), list)
     )
@@ -221,6 +223,7 @@ def run():
     shop_all = data.setdefault("shop_all", {})
     shop_all["archetype_matching"] = {
         "status": "complete" if pending == 0 else "pending",
+        "version": 2,
         "reference_key": reference_key,
         "reference_count": len(pins),
         "archetype_count": len(archetypes),
