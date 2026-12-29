@@ -41,9 +41,14 @@ class CollectorSyntaxTests(unittest.TestCase):
         self.assertIn('"index.html"', collect)
         self.assertIn('"map.html"', collect)
         self.assertIn('"privacy.html"', collect)
-        self.assertIn("  actions: write", collect)
-        self.assertIn("Queue Pinterest matching for the latest saved listings", collect)
-        self.assertIn("gh workflow run match-pinterest.yml --ref main", collect)
+        self.assertIn("Match the remaining Pinterest listing photos", collect)
+        self.assertIn("COLLECT_STAGE=match python -u collector.py", collect)
+        self.assertIn('PIN_MATCH_BATCH_LIMIT: "1000"', collect)
+        self.assertIn("Persist Pinterest matching progress to main", collect)
+        self.assertLess(collect.index("Enrich marketplace checkpoint with historical and public research"),
+                        collect.index("Match the remaining Pinterest listing photos"))
+        self.assertLess(collect.index("Match the remaining Pinterest listing photos"),
+                        collect.index("Keep these listings for the next run"))
         self.assertIn("  workflow_dispatch:", static_deploy)
         self.assertNotIn("  push:", static_deploy)
 
