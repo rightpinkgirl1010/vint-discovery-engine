@@ -166,7 +166,7 @@ def load_pins():
         if not token:
             raise LookupError("Pinterest API token is not configured")
         board_pins = load_board_pins(
-            token=token,
+            token=None,
             max_boards=100, max_pins_per_board=MAX_PIN_REFERENCES,
             max_total_pins=MAX_PIN_REFERENCES,
         )
