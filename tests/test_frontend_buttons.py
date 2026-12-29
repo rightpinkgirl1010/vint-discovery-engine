@@ -475,7 +475,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
           window.L = {
             map() { return {
               setView() { return this; }, createPane() {},
-              getPane() { return { style: {} }; }, removeLayer() {},
+              getPane() { return { style: {} }; }, removeLayer() {}, hasLayer() { return true; }, fitBounds() { return this; }, panBy() { return this; },
             }; },
             tileLayer() { return layer(); },
             layerGroup() { return {
