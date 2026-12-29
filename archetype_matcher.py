@@ -19,7 +19,7 @@ import requests
 from PIL import Image, ImageOps
 from sentence_transformers import SentenceTransformer
 
-from pinterest.api import load_board_pins
+from pinterest.api import access_token, load_board_pins
 from pinterest.archetypes import build_section_archetypes, build_visual_archetypes
 from shop_all import balanced_match_batch, pin_image_key
 
@@ -54,6 +54,11 @@ def _load_reference_metadata():
         ))
     except Exception as exc:
         print("Pinterest API metadata unavailable:", str(exc)[:180], flush=True)
+        if access_token():
+            raise RuntimeError(
+                "Configured Pinterest API credentials were rejected or the original "
+                "boards could not be read. See the API diagnostic above."
+            ) from exc
 
     for feed in FEEDS:
         try:
