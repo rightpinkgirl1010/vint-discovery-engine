@@ -327,6 +327,19 @@ else:
         listings, excluded_bundles = filter_ambiguous_bundles(listings)
         if excluded_bundles:
             print(f"Excluded {excluded_bundles} opaque mystery/ambiguous bundle listings from the combined inventory.", flush=True)
+        try:
+            source_config = json.loads(pathlib.Path("sources.json").read_text(encoding="utf-8-sig"))
+            eligibility_policy = source_config.get("filters", {})
+        except Exception:
+            eligibility_policy = {}
+        listings, eligibility_counts = connectors.apply_listing_policy(listings, eligibility_policy)
+        print(
+            "Inventory eligibility: "
+            f"{eligibility_counts['excluded_non_us_currency']} non-USD listings and "
+            f"{eligibility_counts['excluded_non_us_shipping']} listings without verified US shipping excluded; "
+            f"{eligibility_counts['shipping_unknown']} unknown-shipping listings retained.",
+            flush=True,
+        )
     
     with_photo = [x for x in listings if x.get("image")]
     prior_pin_progress = previous_shop_all.get("pinterest_matching") or {}
