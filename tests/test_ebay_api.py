@@ -199,7 +199,7 @@ class EbayBrowseApiTests(unittest.TestCase):
         ]
         rows, status = ebay_api.collect(
             {"enabled": True, "queries": ["vintage jacket", "vintage coat"]},
-            [None, {"source": "eBay", "id": "old", "title": "Old", "active": True}],
+            [None, {"source": "eBay", "id": "old", "title": "Old","url": "https://www.ebay.com/itm/999",  "active": True}],
             "2026-12-29T00:00:00Z",
         )
         self.assertEqual(status["status"], "ok")
