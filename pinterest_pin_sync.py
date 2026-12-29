@@ -40,18 +40,30 @@ def pin_id(value):
     return None
 
 def category_for_path(path, root):
-    try: parts = path.relative_to(root).parts
-    except ValueError: return None
-    folded = [p.casefold() for p in parts]
-    if "pinterest" not in folded: return None
-    if "wrightcountryque" in folded: return "WrightCountryQue"
-    if "rightpinkgirl10" not in folded: return None
-    before = parts[:folded.index("pinterest")]
-    norm = [re.sub(r"[_-]+", " ", p).casefold() for p in before]
-    for name in ("On Top", "Bottom Bitches", "Bags Baby", "Twinkle Toes"):
-        if name.casefold() in norm: return name
-    return "Outfits"
-
+    try:
+        parts = path.relative_to(root).parts
+    except ValueError:
+        return None
+    folded = [part.casefold() for part in parts]
+    if "pinterest" not in folded:
+        return None
+    pinterest_index = folded.index("pinterest")
+    prefix = tuple(re.sub(r"[_-]+", " ", part).casefold() for part in parts[:pinterest_index])
+    account_parts = folded[pinterest_index + 1:]
+    if not account_parts:
+        return None
+    if prefix == ("wrightcountryque",) and "wrightcountryque" in account_parts:
+        return "WrightCountryQue"
+    if "rightpinkgirl10" not in account_parts:
+        return None
+    allowed = {
+        ("outfits",): "Outfits",
+        ("on top",): "On Top",
+        ("bottom bitches",): "Bottom Bitches",
+        ("bags baby",): "Bags Baby",
+        ("twinkle toes",): "Twinkle Toes",
+    }
+    return allowed.get(prefix)
 def sha256(path):
     h = hashlib.sha256()
     with path.open("rb") as f:
@@ -104,8 +116,9 @@ def parse_rss(xml_bytes):
         if p.netloc and p.netloc.casefold() not in ("pinterest.com","www.pinterest.com"): continue
         pid = pin_id(link) or pin_id(fields.get("guid",""))
         if not pid: continue
-        image_match = re.search(r'<img\\b[^>]*\\bsrc=["\\']([^"\\']+)', html.unescape(desc), re.I)
+        image_match = re.search(r'<img\b[^>]*\bsrc=["\']([^"\']+)', html.unescape(desc), re.I)
         image_url = html.unescape(image_match.group(1)) if image_match else None
+        if image_url and excluded(image_url):
         entries.append({"id":pid,"pin_id":pid,"category":"Outfits","source":"pinterest-rss",
                         "title":title,"url":link,"description":desc,"image_url":image_url,
                         "published":fields.get("pubdate") or fields.get("published") or fields.get("updated")})
@@ -118,7 +131,8 @@ def merge_rss_cache(existing, incoming):
         if not isinstance(item, dict): continue
         pid = str(item.get("pin_id") or item.get("id") or "").strip()
         metadata = " ".join(str(item.get(k,"")) for k in ("title","url","description","filename","file"))
-        if not pid or excluded(metadata): continue
+        metadata = " ".join(str(value) for value in item.values())
+        if not pid or excluded(metadata):
         normalized = dict(item, id=pid, pin_id=pid, category="Outfits", source="pinterest-rss")
         desc = html.unescape(str(normalized.get("description") or ""))
         if not normalized.get("image_url"):
@@ -127,7 +141,7 @@ def merge_rss_cache(existing, incoming):
         if pid in seen:
             prior = merged[seen[pid]]
             for key, value in normalized.items():
-                if (prior.get(key) in (None, "") or key == "image_url") and value not in (None, ""):
+                if prior.get(key) in (None, "") and value not in (None, ""):
                     prior[key] = value
             continue
         seen[pid] = len(merged)
