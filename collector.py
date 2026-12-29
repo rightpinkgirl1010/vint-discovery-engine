@@ -348,7 +348,7 @@ else:
     with_photo = [x for x in listings if x.get("image")]
     prior_pin_progress = previous_shop_all.get("pinterest_matching") or {}
     carry_match_results(listings, previous)
-    pin_key = hashlib.sha1(("product-identity-v9|" + "|".join(
+    pin_key = hashlib.sha1(("product-identity-v10|" + "|".join(
         ":".join((p.get("src", ""), p.get("fingerprint", ""), p.get("title", ""),
                   p.get("description", ""), p.get("section", ""))) for p in pins
     )).encode()).hexdigest()[:12] if pins else (
@@ -416,7 +416,21 @@ else:
                         s, pins, limit=5, threshold=0.0,
                         listing=row, exact_indices=exact_indices,
                     )
-                    row["sim"] = max((match["sim"] for match in matches), default=0.0)
+                    # If no category-compatible match exists, still show the closest
+                    # Pinterest images as clearly unconfirmed visual suggestions.
+                    if not matches:
+                        matches = rank_pin_matches(s, pins, limit=3, threshold=0.0, listing=None)
+                        for suggestion in matches:
+                            suggestion["qualified_visual_match"] = False
+                            suggestion["match_reason"] = (
+                                "Closest image-model reference only; category and item details "
+                                "were not corroborated"
+                            )
+                    row["sim"] = max(
+                        (match["sim"] for match in matches
+                         if match.get("qualified_visual_match") and not match.get("image_reuse_warning")),
+                        default=0.0,
+                    )
                     row["visual_similarity"] = row["sim"]
                     row["pinMatches"] = matches
                     row["pinKey"] = pin_key
