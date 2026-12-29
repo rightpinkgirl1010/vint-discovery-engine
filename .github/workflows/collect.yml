@@ -23,6 +23,7 @@ on:
       - "archetype_matcher.py"
       - "pinterest/archetypes.py"
       - "marketplace_collectors.py"
+      - "pinterest_pin_sync.py"
       - "marketplace_catalog.py"
       - "sources.json"
       - "depop.py"
@@ -100,6 +101,37 @@ jobs:
               shutil.copy2(committed, current)
           print("property_context features kept:", count(current))
           PY
+      - id: pinterest_manifest
+        name: Build scoped Pinterest reference manifest
+        run: python -u pinterest_pin_sync.py --pins Pins
+        continue-on-error: true
+      - name: Persist cumulative Pinterest RSS archive and manifest
+        if: steps.pinterest_manifest.outcome == 'success'
+        run: |
+          set -euo pipefail
+          if [ ! -f data/pinterest_rss_cache.json ] || [ ! -f data/pinterest_manifest.json ]; then
+            echo "::warning::Pinterest cache or manifest was not produced; keeping the previous committed files."
+            exit 0
+          fi
+          git fetch origin main
+          persist_dir="$(mktemp -d)"
+          git worktree add "$persist_dir" origin/main
+          mkdir -p "$persist_dir/data"
+          cp data/pinterest_rss_cache.json "$persist_dir/data/pinterest_rss_cache.json"
+          cp data/pinterest_manifest.json "$persist_dir/data/pinterest_manifest.json"
+          git -C "$persist_dir" config user.name "github-actions[bot]"
+          git -C "$persist_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$persist_dir" add data/pinterest_rss_cache.json data/pinterest_manifest.json
+          if git -C "$persist_dir" diff --cached --quiet; then
+            echo "Pinterest cache and manifest are already current."
+            exit 0
+          fi
+          git -C "$persist_dir" commit -m "Update Pinterest reference pin archive"
+          if ! git -C "$persist_dir" push origin HEAD:main; then
+            git -C "$persist_dir" fetch origin main
+            git -C "$persist_dir" rebase origin/main
+            git -C "$persist_dir" push origin HEAD:main
+          fi
       - id: collect
         name: Collect marketplace listings and publish first checkpoint
         run: COLLECT_STAGE=marketplace python -u collector.py
