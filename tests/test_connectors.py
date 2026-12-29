@@ -172,7 +172,11 @@ class Feeds(unittest.TestCase):
             {"id": "unknown", "price": "20", "price_currency": "USD", "active": True, "url": "https://shop.test/item"},
             {"id": "us", "price": "30", "price_currency": "USD", "active": True, "us_shipping_status": "ships_to_us"},
         ]
-        with mock.patch.object(connectors, "check_us_shipping", return_value="unknown"):
+        with mock.patch.object(connectors, "check_us_shipping", return_value="unknown"), \
+             mock.patch.object(connectors, "verify_listing_availability", return_value={
+                 "availability_checked": 0, "sold_confirmed": 0,
+                 "unavailable_confirmed": 0, "availability_not_checked": 0,
+             }):
             kept, counts = connectors.apply_listing_policy(rows, {
                 "allowed_currencies": ["USD"], "require_us_shipping": True,
                 "exclude_unverified_shipping": True, "shipping_check_limit": 10,
@@ -183,10 +187,14 @@ class Feeds(unittest.TestCase):
 
     def test_inventory_policy_can_retain_unknown_shipping_when_configured(self):
         rows = [{"id": "unknown", "price": "20", "price_currency": "USD", "active": True}]
-        kept, counts = connectors.apply_listing_policy(rows, {
-            "allowed_currencies": ["USD"], "require_us_shipping": True,
-            "exclude_unverified_shipping": False, "shipping_check_limit": 0,
-        })
+        with mock.patch.object(connectors, "verify_listing_availability", return_value={
+            "availability_checked": 0, "sold_confirmed": 0,
+            "unavailable_confirmed": 0, "availability_not_checked": 0,
+        }):
+            kept, counts = connectors.apply_listing_policy(rows, {
+                "allowed_currencies": ["USD"], "require_us_shipping": True,
+                "exclude_unverified_shipping": False, "shipping_check_limit": 0,
+            })
         self.assertEqual(len(kept), 1)
         self.assertEqual(counts["shipping_unknown"], 1)
 
