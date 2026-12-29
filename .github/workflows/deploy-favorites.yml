@@ -159,7 +159,7 @@ jobs:
       - name: Publish the Worker URL to GitHub Pages
         env:
           WORKERS_SUBDOMAIN: ${{ steps.cloudflare.outputs.subdomain }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           git fetch origin main
