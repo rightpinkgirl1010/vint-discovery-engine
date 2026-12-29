@@ -111,7 +111,11 @@ def enrich_sale_events(rows, cache_path=".cache/geocode_cache.json", radius_mile
             continue
         row["is_sale_event"] = True
         # A withheld address must remain visible as an event, but must never be geocoded or pinned.
-        if row.get("address_withheld") is True or (
+        address_text = str(row.get("address") or "").strip().casefold()
+        placeholder_address = any(marker in address_text for marker in (
+            "address withheld", "address to be released", "address will be released",
+        ))
+        if row.get("address_withheld") is True or placeholder_address or (
             row.get("address") is None and (row.get("address_release_at") or row.get("location_release_at"))
         ):
             row["address"] = None
