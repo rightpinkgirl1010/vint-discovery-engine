@@ -77,8 +77,32 @@ class SaleMapTests(unittest.TestCase):
                 self.assertEqual(by_id["full"]["geocode_status"], "matched")
                 self.assertEqual(by_id["full"]["map_precision"], "address_range")
                 self.assertEqual(by_id["withheld"]["geocode_status"], "location_not_specific")
-                self.assertNotIn("latitude", by_id["withheld"])
+                self.assertIsNone(by_id["withheld"].get("latitude"))
+                self.assertIsNone(by_id["withheld"].get("address"))
+                self.assertTrue(by_id["withheld"]["address_withheld"])
                 geocode.assert_called_once()
+
+    def test_withheld_address_placeholder_is_normalized_and_release_time_preserved(self):
+        row = {
+            "id": "withheld-release",
+            "title": "Estate Sale",
+            "event_type": "public_sale",
+            "address": "Address withheld by advertiser, Finksburg, MD 21048, USA",
+            "city": "Finksburg",
+            "state": "MD",
+            "zip": "21048",
+            "location_release_at": "2027-01-01T09:00:00-05:00",
+            "url": "https://example.com/sale",
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            result = sales.enrich_sale_events([row], cache_path=pathlib.Path(folder) / "cache.json")[0]
+        self.assertIsNone(result["address"])
+        self.assertIsNone(result["latitude"])
+        self.assertIsNone(result["longitude"])
+        self.assertTrue(result["address_withheld"])
+        self.assertEqual(result["address_release_at"], "2027-01-01T09:00:00-05:00")
+        self.assertEqual(result["source_url"], "https://example.com/sale")
+        self.assertEqual(result["geocode_status"], "location_not_specific")
 
     def test_geocoded_sale_snapshot_round_trips_coordinates_and_precision(self):
         rows = [{
