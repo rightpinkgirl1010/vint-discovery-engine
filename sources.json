@@ -185,7 +185,7 @@
     },
     {
       "name": "The Vintage Twin",
-      "url": "https://www.thevintagetwin.com/collections/all.atom",
+      "url": "https://www.thevintagetwin.com/collections/all-clothing.atom",
       "enabled": true,
       "include": [
         "vintage",
@@ -206,6 +206,32 @@
         "bag",
         "top",
         "sweater"
+      ]
+    },
+    {
+      "name": "Good Style Shop Vintage",
+      "url": "https://goodstyleshop.com/collections/all.atom",
+      "enabled": true,
+      "include": [
+        "vintage",
+        "1930",
+        "1940",
+        "1950",
+        "1960",
+        "1970",
+        "1980",
+        "1990",
+        "y2k",
+        "denim",
+        "leather",
+        "silk",
+        "dress",
+        "skirt",
+        "jacket",
+        "coat",
+        "sweater",
+        "top",
+        "bag"
       ]
     }
   ],
