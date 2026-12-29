@@ -412,9 +412,11 @@ else:
             eligibility_policy = source_config.get("filters", {})
         except Exception:
             eligibility_policy = {}
+        eligibility_policy = {**eligibility_policy, "shipping_cache_path": ".cache/shipping_cache.json"}
         before_policy_listings = listings
         listings, eligibility_counts = connectors.apply_listing_policy(listings, eligibility_policy)
         sources = connectors.reconcile_source_counts(sources, before_policy_listings, listings)
+        listings = connectors.keep_liked(listings, before_policy_listings, previous, connectors.liked_ids())
         print(
             "Inventory eligibility: "
             f"{eligibility_counts['excluded_non_us_currency']} non-USD listings and "
