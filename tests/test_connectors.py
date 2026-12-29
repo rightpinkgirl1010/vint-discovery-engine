@@ -168,5 +168,18 @@ class Feeds(unittest.TestCase):
         self.assertEqual(counts["shipping_unknown"], 1)
 
 
+    def test_inventory_policy_detects_foreign_currency_symbols_without_metadata(self):
+        rows = [
+            {"id": "pound", "price": "£224.99", "active": False},
+            {"id": "euro", "price": "€80.00", "active": False},
+            {"id": "usd", "price": "$45.00", "active": False},
+        ]
+        kept, counts = connectors.apply_listing_policy(rows, {
+            "allowed_currencies": ["USD"], "require_us_shipping": False,
+        })
+        self.assertEqual([row["id"] for row in kept], ["usd"])
+        self.assertEqual(counts["excluded_non_us_currency"], 2)
+
+
 if __name__ == "__main__":
     unittest.main()
