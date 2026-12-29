@@ -120,6 +120,136 @@ def product_page_price(url):
     return value, currency.upper()
 
 
+
+US_SHIPPING_YES = re.compile(
+    r"\b(?:ships?|deliver(?:s|y)?)\s+(?:to|within)\s+(?:the\s+)?(?:u\.?s\.?a?\.?|united states)\b"
+    r"|\b(?:worldwide|international)\s+shipping\b|\bships?\s+worldwide\b",
+    re.I,
+)
+US_SHIPPING_NO = re.compile(
+    r"\b(?:do not|don't|does not|doesn't|cannot|can't|unable to)\s+"
+    r"(?:ship|deliver)\s+(?:to\s+)?(?:the\s+)?(?:u\.?s\.?a?\.?|united states)\b"
+    r"|\b(?:no|unavailable)\s+(?:shipping|delivery)\s+to\s+(?:the\s+)?(?:u\.?s\.?a?\.?|united states)\b",
+    re.I,
+)
+
+
+def _country_code(value):
+    value = str(value or "").strip().casefold()
+    return "US" if value in {"us", "usa", "united states", "united states of america"} else value.upper()
+
+
+def _shipping_destinations(payload):
+    """Find explicit schema.org shipping destinations in nested JSON-LD."""
+    found, stack = [], payload if isinstance(payload, list) else [payload]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, dict):
+            destination = item.get("shippingDestination")
+            destinations = destination if isinstance(destination, list) else [destination]
+            for target in destinations:
+                if isinstance(target, dict):
+                    address = target.get("addressCountry") or target.get("address")
+                    if isinstance(address, dict):
+                        address = address.get("addressCountry") or address.get("name")
+                    if address:
+                        found.append(_country_code(address))
+                elif target:
+                    found.append(_country_code(target))
+            stack.extend(v for v in item.values() if isinstance(v, (dict, list)))
+        elif isinstance(item, list):
+            stack.extend(item)
+    return found
+
+
+def us_shipping_status_from_page(page):
+    """Return ships_to_us, does_not_ship_to_us, or unknown from explicit evidence."""
+    scripts = re.findall(
+        r'<script[^>]+type=["\\']application/ld\\+json["\\'][^>]*>(.*?)</script>',
+        page, re.I | re.S,
+    )
+    destinations = []
+    for script in scripts:
+        try:
+            destinations.extend(_shipping_destinations(json.loads(html.unescape(script))))
+        except (TypeError, ValueError):
+            continue
+    if "US" in destinations:
+        return "ships_to_us"
+    if destinations:
+        return "does_not_ship_to_us"
+    visible = html.unescape(re.sub(r"<[^>]+>", " ", page))
+    visible = re.sub(r"\s+", " ", visible)
+    if US_SHIPPING_NO.search(visible):
+        return "does_not_ship_to_us"
+    if US_SHIPPING_YES.search(visible):
+        return "ships_to_us"
+    return "unknown"
+
+
+def check_us_shipping(url):
+    """Check a public product page for explicit US shipping evidence; never guess."""
+    parsed = urllib.parse.urlsplit(str(url or ""))
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        return "unknown"
+    try:
+        if not allowed(url):
+            return "unknown"
+        response = requests.get(url, headers={"User-Agent": AGENT}, timeout=12)
+        response.raise_for_status()
+        return us_shipping_status_from_page(response.text)
+    except (requests.RequestException, PermissionError, ValueError):
+        return "unknown"
+
+
+def apply_listing_policy(listings, policy=None):
+    """Enforce USD-only pricing and optional strict US-shipping verification."""
+    policy = policy or {}
+    allowed_currencies = {
+        str(code).upper() for code in policy.get("allowed_currencies", ["USD"])
+    }
+    require_us = bool(policy.get("require_us_shipping", True))
+    exclude_unknown = bool(policy.get("exclude_unverified_shipping", True))
+    check_limit = max(0, int(policy.get("shipping_check_limit", 600)))
+    candidates, excluded_currency = [], 0
+    for row in listings:
+        amount = row.get("price")
+        currency = str(row.get("price_currency") or row.get("currency") or ("USD" if amount not in (None, "") else "")).upper()
+        if amount not in (None, "") and currency not in allowed_currencies:
+            excluded_currency += 1
+            continue
+        row["price_currency"] = currency or None
+        candidates.append(row)
+
+    if not require_us:
+        return candidates, {"excluded_non_us_currency": excluded_currency,
+                            "excluded_non_us_shipping": 0, "shipping_unknown": 0}
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    to_check = [row for row in candidates if row.get("active") is not False
+                and row.get("us_shipping_status") not in {"ships_to_us", "does_not_ship_to_us"}]
+    uncached = to_check[:check_limit]
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        futures = {pool.submit(check_us_shipping, row.get("url", "")): row for row in uncached}
+        for future in as_completed(futures):
+            row = futures[future]
+            row["us_shipping_status"] = future.result()
+    kept, excluded_shipping, unknown = [], 0, 0
+    for row in candidates:
+        status = row.get("us_shipping_status", "unknown")
+        if row.get("active") is False:
+            # Retained inactive records are not surfaced as purchasable inventory.
+            kept.append(row)
+        elif status == "ships_to_us":
+            kept.append(row)
+        elif status == "does_not_ship_to_us" or exclude_unknown:
+            excluded_shipping += 1
+        else:
+            unknown += 1
+            kept.append(row)
+    return kept, {"excluded_non_us_currency": excluded_currency,
+                  "excluded_non_us_shipping": excluded_shipping,
+                  "shipping_unknown": unknown}
+
 def parse(content, name, include=(), now="", kind=""):
     """Turn RSS or Atom into listings. A price is used only if the feed states one."""
     root = ET.fromstring(content)
