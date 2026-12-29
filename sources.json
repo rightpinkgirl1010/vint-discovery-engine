@@ -288,8 +288,7 @@
     "authorization_note": "Disabled pending verifiable written authorization for automated search-page collection."
   },
   "ebay": {
-    "enabled": false,
-    "authorized_website_search_permission": false,
+    "enabled": true,
     "queries": [
       "estate sale clothing",
       "estate cleanout clothing lot",
@@ -347,6 +346,7 @@
     "maximum_concurrent_requests": 1,
     "collection_frequency_minutes": 60,
     "stop_on_access_challenge": true,
-    "authorization_note": "Disabled after the public search page returned HTTP 403. Do not retry or bypass the block; use the official eBay API if configured in a future change."
+    "authorization_note": "Official eBay Buy Browse API only. Requires EBAY_CLIENT_ID and EBAY_CLIENT_SECRET GitHub Actions secrets and any production approval required by eBay. No rendered search-page collection or block bypass.",
+    "collection_method": "official_browse_api"
   }
 }
