@@ -42,9 +42,9 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: collect
-  # Serialize all listing writes; newer refreshes supersede stale running or queued work.
-  cancel-in-progress: true
+  group: attic-radar-pipeline
+  # These workflows share listings.json and the GitHub Pages target. Queue them instead of cancelling an active run.
+  cancel-in-progress: false
 jobs:
   run:
     runs-on: ubuntu-latest
