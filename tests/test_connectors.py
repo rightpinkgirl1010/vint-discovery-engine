@@ -34,6 +34,19 @@ class Feeds(unittest.TestCase):
     def test_keyword_filter(self):
         self.assertEqual(connectors.parse(ATOM, "B", ["purse"]), [])
 
+    def test_blocked_names_and_brands_are_removed(self):
+        allowed = {"id": "ok", "title": "Vintage Coogi sweater", "url": "https://example.test/ok"}
+        blocked = [
+            {"id": "s", "title": "Sean John logo tee", "url": "https://example.test/s"},
+            {"id": "a", "title": "Akademiks baggy jeans", "url": "https://example.test/a"},
+            {"id": "b", "title": "Akademics vintage shirt", "url": "https://example.test/b"},
+            {"id": "c", "title": "Vintage tee", "brand": "Sean John", "url": "https://example.test/c"},
+        ]
+        self.assertEqual(connectors.dedupe([allowed] + blocked), [allowed])
+        self.assertTrue(connectors.contains_blocked_terms("Sean"))
+        self.assertTrue(connectors.contains_blocked_terms("Akademiks"))
+        self.assertFalse(connectors.contains_blocked_terms("Wu Wear"))
+
     def test_duplicates(self):
         [a] = connectors.parse(RSS, "A")
         b = dict(a, id="other", url="https://EXAMPLE.test/a/", image="")
