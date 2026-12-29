@@ -1,111 +1,172 @@
-﻿# Attic Radar
+# Attic Radar
 
-Live address: `https://rightpinkgirl1010.github.io/vint-discovery-engine/` (REPO is your repository name).
+Attic Radar is a free vintage and resale discovery dashboard for finding clothing, accessories, estate sales, and local sale opportunities. It combines configured marketplace feeds, historical public archives, public-data context, and optional Pinterest visual matching in a static GitHub Pages site.
 
-## Folder structure
+**Live site:** [https://rightpinkgirl1010.github.io/vint-discovery-engine/](https://rightpinkgirl1010.github.io/vint-discovery-engine/)
+
+## Features
+
+- Marketplace discovery from configured RSS and Atom feeds
+- Deal-focused listings with search, filters, saved finds, ratings, and browser-local notes
+- Pinterest references from a read-only API token, local image folders, and a public RSS feed
+- Preliminary style hints kept separate from qualified image-to-image matches
+- A persistent Pinterest matching queue that resumes through GitHub Actions
+- A local and historical sale map with date-range controls
+- Historical sale research through the Internet Archive and Common Crawl
+- Public-data context from the U.S. Census, Frederick County GIS, Maryland Open Data, the Library of Congress, and the National Weather Service
+- Browser-local preferences, saved items, and manual finds
+- A $0 collection policy: no paid scraping credits, paid proxies, or subscription search providers
+
+## Project layout
 
 ```
-vint-discovery-engine/
-index.html                  the website (its CSS and JavaScript are inside it)
-collector.py                searches eBay and writes data/listings.json
-requirements.txt            Python packages (torch is installed by the workflow)
- README.md
- data/
-istings.json           starts empty
-.github/workflows/
- collect.yml             schedule, collector and Pages deployment
- worker/
- ebay-deletion.js        goes to Cloudflare, not to the website
-pins/                       optional: your own pin images (.jpg .png .webp)
+index.html                         Main discovery dashboard
+map.html                           Local and historical sales map
+privacy.html                       Privacy policy
+sources.json                       Configured RSS/Atom feeds and source settings
+collector.py                       Collection entry point and staged workflow
+marketplace_collectors.py          Marketplace and feed collectors
+marketplace_catalog.py             Listing catalog and normalization helpers
+connectors.py                      Source normalization and shared filtering
+depop.py                           Depop collector module (disabled pending authorization)
+archetype_matcher.py                Preliminary Pinterest style-hint matching
+matching.py                         Image-to-image matching
+pinterest/                          Pinterest API and archetype integrations
+listing_model.py                    Listing normalization and ranking models
+historical_sales.py                 Wayback and Common Crawl historical discovery
+location/                           Geocoding and public-data helpers
+data/                               Generated listings and public-data snapshots
+Pins/ or pins/                      Optional local Pinterest reference images
+resale_live_app/                    Standalone resale discovery interface
+.github/workflows/                  Collection, matching, testing, and Pages workflows
+tests/                              Python unit and integration tests
+docs/FREE_COLLECTION_POLICY.md      $0 collection and archive policy
 ```
 
-## Before you start
+## Data flow
 
-1. The website and published listing data are public because the project uses free GitHub Pages.
-2. eBay rendered search-page collection is disabled after an HTTP 403 response. The collector does not retry or bypass the block. eBay's official Browse API production access is restricted to approved partners; developer credentials alone do not guarantee production access.
-3. If a marketplace refuses a request or presents an access challenge, the collector stops that source and retains its previous successful listings.
+1. GitHub Actions runs `collector.py` hourly and when relevant project files change on `main`.
+2. The marketplace stage refreshes configured RSS/Atom feeds and any separately enabled source whose automated access is authorized.
+3. A successful, non-empty marketplace snapshot is saved before the slower research stage begins. An empty checkpoint does not replace the previous saved inventory.
+4. The marketplace checkpoint is published to GitHub Pages so refreshed listings can appear before the rest of the work finishes.
+5. The fast Pinterest lane creates preliminary style hints from listing attributes and Pinterest reference descriptors. These are suggestions, not confirmed visual matches.
+6. The research stage adds eligible historical-archive and public-data context.
+7. The image-matching stage compares listing photos with Pinterest reference photos and saves progress so unfinished work can resume.
+8. The completed snapshot is published to GitHub Pages. A separate hourly Pinterest workflow can also advance the remaining matching queue.
 
-## Setup
+A successful workflow run means the workflow completed. It does not mean every source returned new listings or that every listing has a photo or Pinterest match. Check the site's source status and matching progress for those details.
 
-### 1. GitHub
-1. Use the existing public vint-discovery-engine repository.
-2. In **Settings > Pages**, set **Source** to **GitHub Actions**. Do this before adding files.
-3. The project files are added through the existing local Git clone, keeping the folders.
-4. Your computer may hide `.github`. If it does not upload, use **Add file > Create new file**, type `.github/workflows/collect.yml` as the name, and paste the contents.
-5. Use `main` as the branch name.
+## Source status and collection limits
 
-### 2. Run the marketplace collector
+The project keeps previous successful data when a source is unavailable or blocked. Source failures are isolated where possible and reported in the collection status; a failed source must not be treated as an empty successful result.
 
-1. Open **Actions > collect > Run workflow**.
-2. Open the latest run and inspect **Collect marketplace listings and publish first checkpoint**.
-3. eBay search terms remain available for direct search links, but automated eBay collection is not active. Existing eBay snapshots are unverified until a permitted source refreshes them.
-4. Do not re-enable rendered eBay collection unless access is explicitly permitted and no challenge is returned. Prefer an approved official integration if one becomes available.
-5. A source status of `blocked` or `unavailable` means that source did not refresh. Its previous listings are retained as unverified rather than being replaced with an empty result.
+Automated marketplace search-page collection is not enabled by default. In the current `sources.json` configuration:
 
-No `EBAY_ID` or `EBAY_SECRET` repository secrets are used by this workflow. The old account-deletion Worker under `worker/` is not part of marketplace collection.
+- **Depop, Poshmark, Mercari, and Vinted** are disabled pending verifiable written authorization for automated search-page collection.
+- **eBay** automated search-page collection is disabled after the public search page returned HTTP 403. The collector must not retry or bypass that block. No eBay collection is enabled in the current source configuration.
+- Configured RSS/Atom shop feeds are the primary active marketplace collection sources.
 
-## Committing listings to the repository (optional, off)
-To turn it on: **Settings > Secrets and variables > Actions > Variables**, add `COMMIT_LISTINGS` with the value `true`.
-It is off because Git history keeps every old listing, including ended ones, which conflicts with the deletion rule. The website does not need it. If the commit step is refused, set **Settings > Actions > General > Workflow permissions** to **Read and write**.
+No paid scraping, proxy, or subscription search service is configured. Free public services still have usage limits and terms. The collector must not bypass authentication, robots restrictions, access challenges, or published terms.
 
-## Schedule
-GitHub turns off scheduled workflows in a public repository after 60 days without repository activity. If GitHub emails you about it, open **Actions > collect** and choose **Enable workflow**.
+See [docs/FREE_COLLECTION_POLICY.md](docs/FREE_COLLECTION_POLICY.md) for the full collection policy and source requirements.
 
-## Pinterest outfit references
-Add `PINTEREST_ACCESS_TOKEN` as a GitHub Actions repository secret. The read-only Pinterest API importer reads the **Outfits** board and its sections (including Bags Baby, Twinkle Toes, On-Top, Bottom Bitches and other sections), while excluding the explicitly excluded Baby Me section. It loads up to 500 reference photos per run. Unrelated boards on the account are not used.
+## Pinterest matching
 
-The marketplace checkpoint is deployed before visual matching begins. A fast preliminary lane groups pin metadata into up to three aggregated vibe archetypes per Pinterest section, using the shared color, material, silhouette, garment and aesthetic evidence across pins. It compares listing photos against those section-level descriptors and publishes clearly labeled style hints. The dashboard reports this preliminary queue separately. These are discovery suggestions only: they do not write qualified `pinMatches`, raise visual-match scores, or count toward the 200-match target. The separate slower image-to-image lane compares listing photos with the full reference-photo set in batches of 240; only that lane can qualify a Pinterest match.
+Pinterest references can come from:
 
-Every listing photo with a usable source image is queued for CLIP comparison against the same stable, sorted Pinterest reference set. The matcher handles up to 240 new listing photos per batch, records a per-photo fingerprint, and resumes from the next unfinished listing on the next run. A dedicated matching workflow runs hourly between marketplace collection runs and can also be started manually. The overview page shows completed and remaining photos and links to **Run Pinterest matching** in GitHub Actions. The link opens the workflow page; choose **Run workflow** to start a batch immediately. The scheduled queue also resumes hourly without a manual click. Search-page collection does not perform reverse-image searches against eBay. GitHub-uploaded reference images in `pins/` or `Pins/` and the RSS feed remain supplemental sources; exact duplicate image fingerprints are deduplicated.
+- A read-only Pinterest API token stored as the GitHub Actions secret `PINTEREST_ACCESS_TOKEN`
+- GitHub-hosted reference images in `Pins/` or `pins/`
+- The configured public Pinterest RSS feed as a supplemental source
 
-The collector keeps the top five Pinterest similarities even when a score is below 10%; those low scores remain visible as weak similarities and contribute very little to deal ranking. Similarity is not proof of authenticity or an exact product match. Reused seller/reference photos are flagged for verification.
+The matching process has two distinct lanes:
 
-## Notion
-Type `/embed` in Notion and paste your site address. Ratings, saves and manual finds are stored in the browser, and the embedded view may keep them separately from the direct site. Use **Sources > Download backup** to move them.
+**Preliminary style hints**
 
-## Changing things
-- Marketplace query terms and per-run limits: the platform sections in `sources.json`; search shortcuts: `SEARCHES` in `index.html`.
-- Brands: the **Sources** tab (this browser), or `BRANDS` in `index.html`.
-- Board feeds: `FEEDS` in `collector.py`.
-- New search sites: `SITES` in `index.html`.
+The fast lane groups Pinterest pin metadata into section-level style descriptors and compares listing attributes with those descriptors. These hints help with discovery, but they do not create qualified `pinMatches`, count as image-to-image matches, or prove that an item is the same product as a reference.
 
+**Image-to-image matching**
 
-## Multi-marketplace update
+The slower lane uses CLIP image embeddings to compare listing photos with the available Pinterest reference photos. It processes work in bounded batches, records per-photo progress and fingerprints, and resumes unfinished photos on a later scheduled or manual run. The dedicated `match-pinterest.yml` workflow runs hourly when work and references are available, and can also be started manually from GitHub Actions.
 
-This section replaces the older notes above where they differ.
+Similarity scores are not proof of authenticity, brand identity, or an exact product match. Reused seller or reference images should be checked manually. A reference image with no readable matching text may not be identifiable by a text-based exclusion rule.
 
-- **eBay page collection is disabled after HTTP 403.** The collector does not retry or bypass the block. eBay Browse API production access is restricted to approved partners; credentials alone are not enough. The old account-deletion Worker is not called by the collector.
-- **Feeds:** add RSS or Atom feeds to `sources.json`. Only add a feed whose site lets you read it automatically. The collector follows each site's robots.txt. Six additional alternative/vintage feeds are configured and have each returned 25 listings in a live collection: Goth With Glitter Preloved, Bad Moon Vintage, Ragstock, Thrifted, The Vintage Twin and Good Style Shop Vintage. Google Alerts can be used as a free manual discovery aid; email alerts are not automatically ingested unless Google exposes a public RSS feed URL.
+## Local development
 
-```json
-{
-  "feeds": [
-    { "name": "Shop name", "url": "https://the-shop.example/feed", "include": ["purse", "bag", "boots"] }
-  ]
-}
+### Prerequisites
+
+- Python 3.12
+- `pip`
+- Optional CPU PyTorch and sentence-transformer dependencies for visual matching
+
+### Install and test
+
+```bash
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
 ```
 
-(That address is a placeholder.) `include` is optional and keeps only items mentioning one of those words. `"enabled": false` pauses a feed and keeps its listings. Removing a feed removes its listings at the next run.
+Serve the static site locally:
 
-- **Zero-cost policy:** no Scavio, Apify, SearchAPI.io, paid scraping credits, paid proxies, or subscription search services. The standalone Resale Live Finder uses manual marketplace search links; automated paid providers are hard-disabled.
-- **Historical sales:** the collector checks the Internet Archive Wayback Machine and Common Crawl for public Frederick-area listing pages. Only records with an explicit sale date are added as dated historical events. Archive capture dates are kept separately and are never mistaken for sale dates. See [docs/FREE_COLLECTION_POLICY.md](docs/FREE_COLLECTION_POLICY.md).
-- **Map dates:** the map defaults to a five-year range. **Today** narrows it to today through the next 30 days; **Last 5 years** restores the broad range. Upcoming pins are blue, ongoing pins green, and completed pins gray. Completed pins disappear when the selected range no longer includes their sale dates.
-- **History:** feed listings are carried between runs in the GitHub Actions cache (up to 500 per feed). GitHub can clear that cache, so it is not a permanent archive.
-- **If a feed fails:** its earlier listings stay, the site still deploys, and the run shows red. Details are under **Sources** on the site.
-- **Pin photos:** the `Pins` folder is read with any capitalisation.
-- **Tests:** `python -m unittest discover -s tests`
+```bash
+python -m http.server 8000
+```
 
-## Free public-data integrations
+Open [http://localhost:8000/](http://localhost:8000/).
 
-The scheduled collector also refreshes `data/public_sources.json` without API keys or paid services:
+Run individual collection stages when their dependencies and configuration are available:
 
-- **Frederick County GIS:** the map has an optional parcel-boundary overlay. The collector requests only numeric assessment fields and publishes aggregate value summaries; it does not publish parcel addresses, owner names, IDs or individual records.
-- **Maryland Open Data:** the collector discovers the public parcel/property layer and computes an aggregate local assessment summary when a supported value field is available. This is a separate cross-check, not an individual appraisal.
-- **Library of Congress:** searches Chronicling America for Frederick-area sale/classified newspaper references. These appear as archive discoveries with source links. A newspaper's publication date is never treated as the date of a sale.
-- **Common Crawl:** remains part of the existing historical archive collector alongside the Internet Archive. Only explicit dates on the archived page can create historical sale events; crawl timestamps are provenance only.
-- **National Weather Service:** publishes the current Frederick-area forecast as optional event-planning context. It is not historical weather and is not used to change property values or sale rankings.
+```bash
+COLLECT_STAGE=marketplace python -u collector.py
+COLLECT_STAGE=research python -u collector.py
+COLLECT_STAGE=match python -u collector.py
+```
 
-The map's **Public-data context** section displays parcel summaries, NWS forecast periods and Library of Congress results. The **Parcel boundaries** control requests up to 1,000 outlines for the current Frederick-area map extent directly from the county GIS service. If that service is unavailable, the existing sale map and Census property-context layer continue to work.
+## GitHub Actions setup
 
-All integrations are best-effort and isolated. A provider outage must not stop the site from publishing. The collector requires no eBay API credentials. Pinterest and optional public-data integrations may still use their separately configured tokens or keys. Free public services still have usage limits and terms; automated access is limited to the configured and authorized collection methods.
+In the repository, open **Settings > Pages** and set the source to **GitHub Actions**.
 
+The main workflows are:
+
+- `.github/workflows/collect.yml` - hourly collection, staged publishing, and final Pages deployment
+- `.github/workflows/match-pinterest.yml` - hourly and manual Pinterest matching queue progress
+- `.github/workflows/tests.yml` and `.github/workflows/feature-tests.yml` - automated tests
+- `.github/workflows/deploy-pages.yml` - separate Pages deployment workflow
+
+Optional repository secrets:
+
+- `PINTEREST_ACCESS_TOKEN` - read-only Pinterest API access
+- `GEOAPIFY_API_KEY` - optional fallback geocoding for unresolved public addresses
+
+Store credentials only in GitHub Actions secrets. Never put tokens or private keys in website JavaScript, public JSON files, or source code. The current collector does not require eBay credentials.
+
+## Configuration
+
+- **Marketplace feeds and source settings:** `sources.json`
+- **Pinterest feed and collection behavior:** `collector.py`
+- **Preliminary style descriptors:** `archetype_matcher.py` and `pinterest/archetypes.py`
+- **Image matching:** `matching.py` and the `pinterest/` package
+- **Dashboard search shortcuts and brand settings:** `index.html`
+- **Map behavior and overlays:** `map.html`
+- **Historical collection policy:** `docs/FREE_COLLECTION_POLICY.md`
+
+User-configured name and brand exclusions are applied during collection and filtering so excluded results are not intentionally retained or shown as matches.
+
+## Data and privacy
+
+The deployed website and its generated listing data are public because GitHub Pages serves a public static site. Browser preferences, saved items, ratings, notes, and manual finds are stored in that browser's local storage; they are not uploaded to a project account database.
+
+Do not publish private photographs, personal documents, credentials, or confidential listing information. Read the [privacy policy](privacy.html) before using or sharing the site.
+
+## Testing
+
+Run the full Python test suite with:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The tests cover collectors, source policy, feed parsing, listing normalization, historical data, public-data integrations, property context, location handling, Pinterest matching, and frontend syntax.
+
+## License
+
+This project does not currently include a license file. Add a license before reuse or redistribution if you intend to grant reuse permissions.
