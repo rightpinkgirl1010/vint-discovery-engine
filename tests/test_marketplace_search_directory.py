@@ -97,6 +97,18 @@ class MarketplaceSearchDirectoryTests(unittest.TestCase):
             with self.subTest(brand=brand):
                 self.assertIn("'" + brand + "'", self.index)
 
+    def test_quick_shoe_size_filters_cover_ten_through_twelve(self):
+        for term in (
+            "women shoes size 10",
+            "women shoes size 11",
+            "women shoes size 12",
+            "women boots size 10",
+            "women boots size 11",
+            "women boots size 12",
+        ):
+            with self.subTest(term=term):
+                self.assertIn("'" + term + "'", self.index)
+
     def test_website_reports_real_collection_limits_for_each_marketplace(self):
         self.assertIn("<b>eBay</b>", self.index)
         self.assertIn("official Browse API", self.index)
