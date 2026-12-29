@@ -182,7 +182,7 @@ def load_pins():
     return unique
 
 
-MATCH_LIMIT = 240
+MATCH_LIMIT = min(max(1, int(os.environ.get("PIN_MATCH_BATCH_LIMIT", "240"))), 1000)
 MAX_PIN_REFERENCES = 500
 
 STAGE = os.environ.get("COLLECT_STAGE", "all").strip().lower()
