@@ -164,7 +164,7 @@ README.md                     project guide
 Run the full offline test suite from the repository root:
 
 ```bash
-python -m pip install requests numpy pillow playwright
+python -m pip install -r requirements.txt
 python -m playwright install --with-deps chromium
 python -m unittest discover -s tests -v
 python -m compileall -q archetype_matcher.py collector.py depop.py connectors.py marketplace_collectors.py matching.py location pinterest resale_live_app tests
