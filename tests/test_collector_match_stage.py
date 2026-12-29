@@ -1,5 +1,6 @@
 import ast
 import pathlib
+import re
 import types
 import unittest
 
@@ -129,13 +130,17 @@ class CollectorSyntaxTests(unittest.TestCase):
         self.assertLess(deploy_at, research_at)
         self.assertEqual(workflow.count("Enrich marketplace checkpoint with historical and public research"), 1)
 
-    def test_collection_workflows_share_latest_run_cancels_stale_refreshes(self):
+    def test_collection_workflows_serialize_without_cancelling_active_publish(self):
         root = pathlib.Path(__file__).resolve().parent.parent / ".github" / "workflows"
+        groups = set()
         for name in ("collect.yml", "match-pinterest.yml", "deploy-pages.yml"):
             with self.subTest(workflow=name):
                 source = (root / name).read_text(encoding="utf-8")
-                self.assertIn("group: collect", source)
-                self.assertIn("cancel-in-progress: true", source)
+                match = re.search(r"(?m)^  group: ([^\\s#]+)", source)
+                self.assertIsNotNone(match, f"{name} must have a concurrency group")
+                groups.add(match.group(1))
+                self.assertIn("cancel-in-progress: false", source)
+        self.assertEqual(groups, {"collect"}, "All snapshot writers and Pages deploys must share one lock.")
 
     def test_marketplace_expansion_counts_any_successful_authorized_marketplace(self):
         root = pathlib.Path(__file__).resolve().parent.parent
