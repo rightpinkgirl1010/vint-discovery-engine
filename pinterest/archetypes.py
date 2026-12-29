@@ -78,7 +78,7 @@ def _normalize_pin(pin):
         value = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", value)
         value = re.sub(r"(?<=[0-9])(?=[A-Z][a-z])", " ", value)
         value = re.sub(r"[_/\\-]+", " ", value)
-        value = re.sub(r"\s+", " ", value).strip()
+        value = re.sub(r"\s+", " ", value).strip().lower()
         normalized[field] = value
     return normalized
 
