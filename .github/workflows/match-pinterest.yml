@@ -57,8 +57,8 @@ jobs:
           print(f"Remaining matching queue: {pending}")
           print(f"Pinterest references available: {has_references}")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-    output.write("should_run=" + ("true" if should_run else "false") + "\\n")
-print("should_run=" + ("true" if should_run else "false"))
+              output.write("should_run=" + ("true" if should_run else "false") + "\n")
+          print("should_run=" + ("true" if should_run else "false"))
           PY
       - uses: actions/setup-python@v7
         if: steps.backlog.outputs.should_run == 'true'
