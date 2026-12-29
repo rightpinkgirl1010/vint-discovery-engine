@@ -393,6 +393,16 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.page.locator("#marketSearchFilter").fill("")
         self.assertEqual(self.page.locator("#marketplaceLinks .market-link").count(), 1)
 
+        self.page.locator("#marketQuickQuery").fill("vintage Coach bag")
+        self.page.locator("#runMarketSearch").click()
+        quick_links = self.page.locator("#marketQuickResults .market-link")
+        self.assertEqual(quick_links.count(), 3)
+        quick_hrefs = [quick_links.nth(i).get_attribute("href") for i in range(3)]
+        self.assertTrue(any("ebay.com" in href for href in quick_hrefs))
+        self.assertTrue(any("mercari.com" in href for href in quick_hrefs))
+        self.assertTrue(any("depop.com" in href for href in quick_hrefs))
+        self.assertTrue(all("vintage%20Coach%20bag" in href for href in quick_hrefs))
+
     def test_manual_add_import_export_and_remove(self):
         self.click_view("collection")
         form = self.page.locator("#manualListingForm")
