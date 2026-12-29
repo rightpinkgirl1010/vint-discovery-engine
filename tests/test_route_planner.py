@@ -1,5 +1,9 @@
 import math
+import pathlib
+import sys
 import unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 from route_planner import EARTH_RADIUS_MILES, haversine_miles, plan_weekend_route
 

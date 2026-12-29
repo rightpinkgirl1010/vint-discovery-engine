@@ -1,8 +1,11 @@
+import pathlib
+import sys
 import unittest
 from pathlib import Path
 
 import numpy as np
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from pinterest.archetypes import build_section_archetypes, build_visual_archetypes
 from matching import item_type
 

@@ -1,7 +1,10 @@
+import pathlib
+import sys
 import unittest
 from unittest import mock
 
 import requests
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from pinterest import api
 
 
