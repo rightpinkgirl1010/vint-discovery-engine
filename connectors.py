@@ -247,41 +247,77 @@ def check_us_shipping(url):
 
 
 
-def listing_availability_from_page(page):
-    """Return sold, active, or unknown only from explicit product availability evidence."""
+def listing_availability_from_page(page, product_url=None):
+    """Read availability only from the primary Product JSON-LD node."""
     scripts = re.findall(
         r"""<script[^>]+type=["']application/ld\+json["'][^>]*>(.*?)</script>""",
         page, re.I | re.S,
     )
-    availability = []
+    products = []
+
+    def collect_products(value):
+        if isinstance(value, dict):
+            raw_type = value.get("@type", [])
+            types = raw_type if isinstance(raw_type, list) else [raw_type]
+            if any(str(kind).casefold() == "product" for kind in types):
+                products.append(value)
+                return
+            for child in value.values():
+                if isinstance(child, (dict, list)):
+                    collect_products(child)
+        elif isinstance(value, list):
+            for child in value:
+                collect_products(child)
+
     for script in scripts:
         try:
-            payload = json.loads(html.unescape(script))
+            collect_products(json.loads(html.unescape(script)))
         except (TypeError, ValueError):
             continue
-        stack = payload if isinstance(payload, list) else [payload]
-        while stack:
-            item = stack.pop()
-            if isinstance(item, dict):
-                value = item.get("availability")
-                if value:
-                    availability.append(str(value).rsplit("/", 1)[-1].casefold())
-                stack.extend(v for v in item.values() if isinstance(v, (dict, list)))
-            elif isinstance(item, list):
-                stack.extend(item)
-    if any(value in {"soldout", "sold_out"} for value in availability):
+
+    selected = []
+    target = canonical(product_url) if product_url else ""
+    if target:
+        for product in products:
+            candidates = [product.get("url"), product.get("@id"), product.get("mainEntityOfPage")]
+            for candidate in candidates:
+                if isinstance(candidate, dict):
+                    candidate = candidate.get("@id") or candidate.get("url")
+                if isinstance(candidate, str) and candidate.strip():
+                    absolute = urllib.parse.urljoin(product_url, candidate.strip())
+                    try:
+                        if canonical(absolute) == target:
+                            selected.append(product)
+                            break
+                    except (TypeError, ValueError):
+                        continue
+    if not selected and len(products) == 1:
+        selected = products
+    if len(selected) != 1:
+        return "unknown"
+
+    product = selected[0]
+    values = []
+    direct = product.get("availability")
+    if direct:
+        values.append(str(direct).rsplit("/", 1)[-1].casefold())
+    offers = product.get("offers") or []
+    offers = offers if isinstance(offers, list) else [offers]
+    for offer in offers:
+        if isinstance(offer, dict) and offer.get("availability"):
+            values.append(str(offer["availability"]).rsplit("/", 1)[-1].casefold())
+
+    normalized = set(values)
+    sold = normalized.intersection({"soldout", "sold_out"})
+    active = normalized.intersection({"instock", "limitedavailability", "onlineonly"})
+    unavailable = normalized.intersection({"outofstock", "discontinued", "discontinuedoutofstock"})
+    if sum((bool(sold), bool(active), bool(unavailable))) != 1:
+        return "unknown"
+    if sold:
         return "sold"
-    if any(value in {"instock", "limitedavailability", "onlineonly"} for value in availability):
-        return "active"
-    if any(value in {"outofstock", "discontinued", "discontinuedoutofstock"} for value in availability):
+    if unavailable:
         return "unavailable"
-    visible = html.unescape(re.sub(r"<[^>]+>", " ", page))
-    visible = re.sub(r"\s+", " ", visible).casefold()
-    if re.search(r"\b(sold out|this item has sold|item is sold|no longer available)\b", visible):
-        return "sold"
-    if re.search(r"\b(out of stock|currently unavailable|temporarily unavailable)\b", visible):
-        return "unavailable"
-    return "unknown"
+    return "active"
 
 
 def check_listing_availability(url):
@@ -304,7 +340,7 @@ def check_listing_availability(url):
         if response.status_code in (404, 410):
             return "unavailable", f"http_{response.status_code}"
         response.raise_for_status()
-        status = listing_availability_from_page(response.text)
+        status = listing_availability_from_page(response.text, url)
         return status, "product_page" if status != "unknown" else "no_explicit_status"
     except (requests.RequestException, PermissionError, ValueError):
         return "unknown", "check_failed"
@@ -350,27 +386,27 @@ def apply_listing_policy(listings, policy=None):
     require_us = bool(policy.get("require_us_shipping", True))
     exclude_unknown = bool(policy.get("exclude_unverified_shipping", True))
     check_limit = max(0, int(policy.get("shipping_check_limit", 600)))
-    candidates, excluded_currency = [], 0
+    candidates, excluded_currency, excluded_unknown_currency = [], 0, 0
     for row in listings:
         amount = row.get("price")
         raw_amount = str(amount or "")
-        explicit_currency = str(row.get("price_currency") or row.get("currency") or "").upper()
-        if not explicit_currency:
+        currency = str(row.get("price_currency") or row.get("currency") or "").strip().upper()
+        if not currency:
             if re.search(r"£|\bGBP\b", raw_amount, re.I):
-                explicit_currency = "GBP"
+                currency = "GBP"
             elif re.search(r"€|\bEUR\b", raw_amount, re.I):
-                explicit_currency = "EUR"
+                currency = "EUR"
             elif re.search(r"\bCAD\b|C\$|CA\$", raw_amount, re.I):
-                explicit_currency = "CAD"
+                currency = "CAD"
             elif re.search(r"\bAUD\b|A\$", raw_amount, re.I):
-                explicit_currency = "AUD"
+                currency = "AUD"
             elif re.search(r"\bNZD\b|NZ\$", raw_amount, re.I):
-                explicit_currency = "NZD"
+                currency = "NZD"
             elif re.search(r"\bUSD\b|US\$", raw_amount, re.I):
-                explicit_currency = "USD"
-            else:
-                explicit_currency = "USD" if amount not in (None, "") else ""
-        currency = explicit_currency
+                currency = "USD"
+        if amount not in (None, "") and not currency:
+            excluded_unknown_currency += 1
+            continue
         if amount not in (None, "") and currency not in allowed_currencies:
             excluded_currency += 1
             continue
@@ -385,6 +421,7 @@ def apply_listing_policy(listings, policy=None):
                   if row.get("availability_status") not in {"sold", "unavailable"}]
     if not require_us:
         return candidates, {"excluded_non_us_currency": excluded_currency,
+                            "excluded_unknown_currency": excluded_unknown_currency,
                             "excluded_non_us_shipping": 0, "shipping_unknown": 0,
                             **availability_counts}
     from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -407,6 +444,7 @@ def apply_listing_policy(listings, policy=None):
         else:
             excluded_shipping += 1
     return kept, {"excluded_non_us_currency": excluded_currency,
+                  "excluded_unknown_currency": excluded_unknown_currency,
                   "excluded_non_us_shipping": excluded_shipping,
                   "shipping_unknown": unknown, **availability_counts}
 
@@ -429,10 +467,10 @@ def parse(content, name, include=(), now="", kind=""):
                     image = image or e.get("url")
             elif tag == "price" and value:
                 m = re.match(r"(?:USD|\$)?\s*(\d[\d,]*(?:\.\d+)?)\s*(?:USD)?$", value)
-                currency = (e.get("currency") or e.get("currencyCode") or "USD").upper()
-                if m and re.fullmatch(r"[A-Z]{3}", currency):
+                currency = (e.get("currency") or e.get("currencyCode") or "").strip().upper()
+                if m and (not currency or re.fullmatch(r"[A-Z]{3}", currency)):
                     price = price or m[1].replace(",", "")
-                    price_currency = price_currency or currency
+                    price_currency = price_currency or currency or None
             if tag in ("description", "summary", "content", "encoded"):
                 body += value
             elif value:
@@ -454,7 +492,7 @@ def parse(content, name, include=(), now="", kind=""):
             image = html.unescape(m[1]) if m else ""
         row = {
             "id": "f|" + hashlib.sha1(canonical(link).encode()).hexdigest()[:16],
-            "title": title, "price": price, "price_currency": price_currency or ("GBP" if name.strip().casefold() == "thrifted" and price else "USD" if price else None), "ship": None, "image": web(image), "url": link,
+            "title": title, "price": price, "price_currency": price_currency or ("GBP" if name.strip().casefold() == "thrifted" and price else None), "ship": None, "image": web(image), "url": link,
             "platform": name, "source": name, "condition": "", "offers": False, "local": False,
             "listed": iso(text.get("published") or text.get("pubDate") or ""), "checked": now,
             "active": True, "availability_status": "active", "search_fit": True,
