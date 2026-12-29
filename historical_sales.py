@@ -18,18 +18,28 @@ import requests
 
 
 def _get_retry(url, **kwargs):
-    """Make bounded public-archive requests with retries on transient errors."""
+    """Make bounded public-archive requests; fail closed on access restrictions."""
     last_exc = None
     attempts = MAX_RETRIES + 1
     for attempt in range(attempts):
         try:
             response = requests.get(url, **kwargs)
+            code = getattr(response, "status_code", None)
+            if code == 421:
+                raise RuntimeError(f"HTTP 421 Misdirected Request (not HTTP 423 Locked) for {url}")
+            if code in (401, 403, 423):
+                raise RuntimeError(f"Archive request stopped cleanly on HTTP {code} for {url}")
             response.raise_for_status()
             return response
         except requests.RequestException as exc:
+            code = getattr(getattr(exc, "response", None), "status_code", None)
+            if code == 421:
+                raise RuntimeError(f"HTTP 421 Misdirected Request (not HTTP 423 Locked) for {url}") from exc
+            if code in (401, 403, 423):
+                raise RuntimeError(f"Archive request stopped cleanly on HTTP {code} for {url}") from exc
             last_exc = exc
             if attempt + 1 < attempts:
-                continue
+                time.sleep(1.0 * (attempt + 1))
     raise RuntimeError(f"Archive request failed after {attempts} attempts ({TIMEOUT}s timeout each): {last_exc}") from last_exc
 
 START = (dt.date.today() - dt.timedelta(days=365 * 5)).strftime("%Y%m%d")
@@ -53,12 +63,17 @@ SEEDS = (
     "https://estatesales.org/estate-sales/MD/Baltimore",
     "https://estatesales.org/estate-sales/DC/Washington",
     "https://www.yardsalesearch.com/yard-sales-md-frederick.html",
+    "https://www.estatesales.net/MD/Bethesda/20814",
+    "https://www.estatesales.net/MD/Bethesda/20817",
+    "https://www.estatesales.net/PA/Gettysburg",
+    "https://www.estatesales.net/PA/Chambersburg",
+    "https://estatesales.org/estate-sales/pa/gettysburg",
 )
 HEADERS = {"User-Agent": "AtticRadar/1.0 (public archive research; contact via project repository)"}
 MAX_RETRIES = 2
 MAX_PAGES = 3
 TIMEOUT = 5
-STATE_CODES = {"DC", "MD", "VA"}
+STATE_CODES = {"DC", "MD", "VA", "PA", "WV"}
 
 
 class PageText(HTMLParser):
@@ -274,11 +289,27 @@ def _commoncrawl_page(filename, offset, length):
     return raw[:2_000_000].decode("utf-8", "ignore")
 
 
+def _all_seeds(path="data/local_sales_seeds.json"):
+    """Combine built-in archive targets with the committed verified seed catalog."""
+    urls = list(SEEDS)
+    try:
+        data = json.loads(__import__("pathlib").Path(path).read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        data = {}
+    if isinstance(data, dict):
+        for row in data.get("sources") or []:
+            if isinstance(row, dict):
+                url = row.get("url")
+                if isinstance(url, str) and url.startswith(("https://", "http://")):
+                    urls.append(url)
+    return tuple(dict.fromkeys(urls))
+
+
 def collect_historical_sales(now=None):
     now = now or dt.datetime.now(dt.timezone.utc).isoformat()
     events, status = [], []
     seen = set()
-    for seed in SEEDS:
+    for seed in _all_seeds():
         host = urlparse(seed).netloc
         print(f"Historical archive check: {host}", flush=True)
         for source_name, getter in (("Internet Archive Wayback Machine", _wayback_urls),

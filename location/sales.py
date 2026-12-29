@@ -68,6 +68,18 @@ def load_sale_event_rows(path):
     return [row for row in rows if isinstance(row, dict)] if isinstance(rows, list) else []
 
 
+def load_local_sales_seeds(path="data/local_sales_seeds.json"):
+    """Load committed public discovery seeds; absent or malformed files are harmless."""
+    try:
+        data = json.loads(pathlib.Path(path).read_text(encoding="utf-8-sig"))
+    except (FileNotFoundError, json.JSONDecodeError, OSError):
+        return []
+    if not isinstance(data, dict):
+        return []
+    rows = data.get("sources") or []
+    return [row for row in rows if isinstance(row, dict) and isinstance(row.get("url"), str)]
+
+
 def save_geocoded_sale_events(rows, path="data/geocoded_sales.json", updated=None):
     """Persist one map-ready, deduplicated-by-consumer event snapshot."""
     target = pathlib.Path(path)
@@ -98,6 +110,23 @@ def enrich_sale_events(rows, cache_path=".cache/geocode_cache.json", radius_mile
         if not is_sale_event(row):
             continue
         row["is_sale_event"] = True
+        # A withheld address must remain visible as an event, but must never be geocoded or pinned.
+        if row.get("address_withheld") is True or (
+            row.get("address") is None and (row.get("address_release_at") or row.get("location_release_at"))
+        ):
+            row["address"] = None
+            row["address_withheld"] = True
+            row["latitude"] = None
+            row["longitude"] = None
+            row["geocode_status"] = "location_not_specific"
+            row["within_search_radius"] = None
+            row["location_scope"] = "city_zip" if (row.get("city") or row.get("zip") or row.get("postal_code")) else "unknown"
+            if not row.get("address_release_at") and row.get("location_release_at"):
+                row["address_release_at"] = row["location_release_at"]
+            if not row.get("source_url") and row.get("url"):
+                row["source_url"] = row["url"]
+            output.append(row)
+            continue
         # Keep provider-supplied coordinates; otherwise geocode only a full public address.
         if row.get("latitude") is not None and row.get("longitude") is not None and _address_parts(row):
             try:
