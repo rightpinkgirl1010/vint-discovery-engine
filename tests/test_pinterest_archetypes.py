@@ -30,7 +30,6 @@ class PinterestArchetypeTests(unittest.TestCase):
         pin = {"section": "On Top", "title": "Something cute"}
         self.assertEqual(item_type(pin), "unknown")
         archetypes = build_section_archetypes([pin])
-        self.assertEqual(len(archetypes), 1)
         self.assertEqual(archetypes, [])
 
     def test_archetype_ids_are_stable_and_reference_ids_are_deduplicated(self):
