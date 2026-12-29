@@ -429,10 +429,10 @@ def parse(content, name, include=(), now="", kind=""):
                     image = image or e.get("url")
             elif tag == "price" and value:
                 m = re.match(r"(?:USD|\$)?\s*(\d[\d,]*(?:\.\d+)?)\s*(?:USD)?$", value)
-                currency = (e.get("currency") or e.get("currencyCode") or "USD").upper()
-                if m and re.fullmatch(r"[A-Z]{3}", currency):
+                currency = (e.get("currency") or e.get("currencyCode") or "").strip().upper()
+                if m and (not currency or re.fullmatch(r"[A-Z]{3}", currency)):
                     price = price or m[1].replace(",", "")
-                    price_currency = price_currency or currency
+                    price_currency = price_currency or (currency or None)
             if tag in ("description", "summary", "content", "encoded"):
                 body += value
             elif value:
