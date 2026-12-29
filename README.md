@@ -16,11 +16,15 @@ The original product requirements and completion criteria are in [docs/PRODUCT_V
 | **Pinterest refs** | Shows the reference-image library available to the published build. |
 | **Saved finds** | Uses one public shared list stored in `data/favorites.json`. |
 | **Local sales** | Shows public sale events and local source directories, with a separate full map at `map.html`. |
-| **Collection control** | Shows source states, manual marketplace shortcuts, import/export tools, and collection diagnostics. |
+| **Collection control** | Shows source states, manual marketplace shortcuts, import/export tools, and collection diagnostics. The marketplace radar contains 305 curated terms and 915 direct live-search links across eBay, Mercari, and Depop. |
 
-The dashboard's counts come from the loaded data files; they are not fixed promises about how many new listings a provider will return.
+The dashboard's counts come from the loaded data files; they are not fixed promises about how many new listings a provider will return. The marketplace radar's 915 links are live search shortcuts (305 terms × 3 marketplaces), not scraped inventory.
 
 ## Main workflows
+
+### Marketplace search directory
+
+The collection workspace provides 305 curated vintage/resale search terms and 915 live links across **eBay, Mercari, and Depop**. The directory can be filtered by term/platform, expanded from its first 48 results, and used with a custom search box that opens the same query on all three sites. These links are manual destinations, not collected product cards. Automated Depop collection remains disabled pending verifiable permission; eBay collection remains official Browse API only and requires approved credentials.
 
 ### Collection and publishing
 
