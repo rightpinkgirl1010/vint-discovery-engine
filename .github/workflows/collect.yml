@@ -43,8 +43,8 @@ permissions:
   id-token: write
 concurrency:
   group: collect
-  # A newer main-branch collector supersedes an older run that has not reached its checkpoint.
-  cancel-in-progress: false
+  # Serialize all listing writes; newer refreshes supersede stale running or queued work.
+  cancel-in-progress: true
 jobs:
   run:
     runs-on: ubuntu-latest
