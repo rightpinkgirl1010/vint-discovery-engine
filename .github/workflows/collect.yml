@@ -81,6 +81,8 @@ jobs:
         env:
           PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN || secrets.PINTREST_API_KEY_TOKEN || secrets.PINTEREST_API_KEY_TOKEN }}
           GEOAPIFY_API_KEY: ${{ secrets.GEOAPIFY_API_KEY }}
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
       - id: persist_marketplace
         name: Persist non-empty marketplace listings immediately
         if: steps.collect.outcome == 'success'
