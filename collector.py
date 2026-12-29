@@ -159,8 +159,17 @@ def load_pins():
             except Exception as e:
                 print("Pin file skipped:", p, e)
     for feed in FEEDS:  # best effort: Pinterest may return nothing
+        if feed.rstrip("/").endswith("/feed.rss"):
+            continue
         try:
             r = requests.get(feed, timeout=20)
+            if r.status_code in {401, 403, 423}:
+                print(
+                    f"Pinterest RSS feed returned HTTP {r.status_code}; "
+                    "stopping cleanly without bypassing access controls.",
+                    flush=True,
+                )
+                continue
             r.raise_for_status()
             items = list(ET.fromstring(r.content).iter("item"))
         except Exception as e:
@@ -186,52 +195,68 @@ def load_pins():
     diagnostics["rss_references"] = sum(1 for pin in pins if pin.get("reference_source") == "rss")
     if not token:
         diagnostics["api_status"] = "not_configured"
-        print("Pinterest API token is not configured; using local/RSS references only.", flush=True)
-    try:
-        if not token:
-            raise LookupError("Pinterest API token is not configured")
-        board_pins = load_board_pins(
-            token=None,
-            max_boards=100, max_pins_per_board=MAX_PIN_REFERENCES,
-            max_total_pins=MAX_PIN_REFERENCES,
-        )
-        diagnostics["api_status"] = "authenticated"
-        excluded_api_pins = sum(1 for pin in board_pins if is_excluded_reference(pin))
-        board_pins = [pin for pin in board_pins if not is_excluded_reference(pin)]
-        diagnostics["api_pins_found"] = len(board_pins)
-        if excluded_api_pins:
-            print(f"Excluded {excluded_api_pins} Pinterest reference(s) naming restricted brands/people.", flush=True)
-        # Fetch reference photos concurrently with a strict cap. The previous
-        # serial 3,000-photo loop could consume the entire Actions job before
-        # the first website checkpoint was written.
-        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
-            pending = {pool.submit(photo, pin["src"]): pin for pin in board_pins}
-            for future in concurrent.futures.as_completed(pending):
-                pin = pending[future]
-                try:
-                    image = future.result()
-                    pins.append({**pin, "reference_source": "api", "img": image, "fingerprint": image_fingerprint(image)})
-                    api_photo_count += 1
-                except Exception as e:
-                    print("Pinterest API image skipped:", pin.get("pin_id", ""), str(e)[:140])
-        diagnostics["api_images_loaded"] = api_photo_count
-        diagnostics["api_status"] = "connected" if api_photo_count else "authenticated_no_images"
-        print(
-            f"Loaded {api_photo_count}/{len(board_pins)} Pinterest API reference photos "
-            f"(cap {MAX_PIN_REFERENCES}).",
-            flush=True,
-        )
-    except Exception as e:
-        if token:
-            diagnostics["api_status"] = "error"
-            diagnostics["api_error"] = str(e)[:180]
-            print("Pinterest API import failed:", str(e)[:240], flush=True)
+        print("No Pinterest API token; using per-board RSS + local Pins/ fallback.", flush=True)
+    else:
+        try:
+    
+            board_pins = load_board_pins(
+                token=None,
+                max_boards=100, max_pins_per_board=MAX_PIN_REFERENCES,
+                max_total_pins=MAX_PIN_REFERENCES,
+            )
+            diagnostics["api_status"] = "authenticated"
+            excluded_api_pins = sum(1 for pin in board_pins if is_excluded_reference(pin))
+            board_pins = [pin for pin in board_pins if not is_excluded_reference(pin)]
+            diagnostics["api_pins_found"] = len(board_pins)
+            if excluded_api_pins:
+                print(f"Excluded {excluded_api_pins} Pinterest reference(s) naming restricted brands/people.", flush=True)
+            # Fetch reference photos concurrently with a strict cap. The previous
+            # serial 3,000-photo loop could consume the entire Actions job before
+            # the first website checkpoint was written.
+            with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+                pending = {pool.submit(photo, pin["src"]): pin for pin in board_pins}
+                for future in concurrent.futures.as_completed(pending):
+                    pin = pending[future]
+                    try:
+                        image = future.result()
+                        pins.append({**pin, "reference_source": "api", "img": image, "fingerprint": image_fingerprint(image)})
+                        api_photo_count += 1
+                    except Exception as e:
+                        print("Pinterest API image skipped:", pin.get("pin_id", ""), str(e)[:140])
+            diagnostics["api_images_loaded"] = api_photo_count
+            diagnostics["api_status"] = "connected" if api_photo_count else "authenticated_no_images"
             print(
-                "Pinterest API is unavailable; continuing with authorized local/RSS "
-                "references. Replace the repository's Pinterest OAuth access-token "
-                "secret to restore account-board imports.",
+                f"Loaded {api_photo_count}/{len(board_pins)} Pinterest API reference photos "
+                f"(cap {MAX_PIN_REFERENCES}).",
                 flush=True,
             )
+        except requests.HTTPError as e:
+            if token:
+                status_code = getattr(getattr(e, "response", None), "status_code", None)
+                diagnostics["api_status"] = "error"
+                diagnostics["api_error"] = str(e)[:180]
+                if status_code in {401, 403, 423}:
+                    diagnostics["api_http_status"] = status_code
+                    print(
+                        f"Pinterest API returned HTTP {status_code}; skipping API v5 and "
+                        "using per-board RSS + local Pins/ fallback.",
+                        flush=True,
+                    )
+                else:
+                    print(
+                        "Pinterest API unavailable; using per-board RSS + local Pins/ fallback:",
+                        str(e)[:240],
+                        flush=True,
+                    )
+        except Exception as e:
+            if token:
+                diagnostics["api_status"] = "error"
+                diagnostics["api_error"] = str(e)[:180]
+                print(
+                    "Pinterest API unavailable; using per-board RSS + local Pins/ fallback:",
+                    str(e)[:240],
+                    flush=True,
+                )
     # Deduplicate identical images without discarding richer Pinterest metadata.
     unique, seen = [], {}
     for pin in pins:
@@ -249,6 +274,8 @@ def load_pins():
             seen[fingerprint] = len(unique)
         pin["reference_sources"] = [pin.get("reference_source", "unknown")]
         unique.append(pin)
+    if len(unique) > MAX_PIN_REFERENCES:
+        unique = unique[:MAX_PIN_REFERENCES]
     source_counts = {"local": 0, "rss": 0, "api": 0}
     for pin in unique:
         for source in pin.get("reference_sources", []):
