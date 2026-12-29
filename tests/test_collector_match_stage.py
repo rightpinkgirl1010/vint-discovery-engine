@@ -93,6 +93,12 @@ class CollectorSyntaxTests(unittest.TestCase):
         self.assertLess(deploy_at, research_at)
         self.assertEqual(workflow.count("Enrich marketplace checkpoint with historical and public research"), 1)
 
+    def test_marketplace_expansion_counts_any_successful_authorized_marketplace(self):
+        root = pathlib.Path(__file__).resolve().parent.parent
+        collector = (root / "collector.py").read_text(encoding="utf-8")
+        self.assertIn('depop_status.get("status") in {"ok", "partial"}', collector)
+        self.assertIn('any(item.get("status") in {"ok", "partial"} for item in marketplace_status)', collector)
+
     def test_collector_handles_invalid_batch_limit_and_geocoding_failure(self):
         root = pathlib.Path(__file__).resolve().parent.parent
         collector = (root / "collector.py").read_text(encoding="utf-8")
