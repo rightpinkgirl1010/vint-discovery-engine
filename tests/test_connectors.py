@@ -125,5 +125,48 @@ class Feeds(unittest.TestCase):
         self.assertEqual(kept, [])
 
 
+    def test_shipping_classifier_requires_explicit_us_evidence(self):
+        self.assertEqual(
+            connectors.us_shipping_status_from_page("<p>We ship to the United States.</p>"),
+            "ships_to_us",
+        )
+        self.assertEqual(
+            connectors.us_shipping_status_from_page("<p>We do not ship to the US.</p>"),
+            "does_not_ship_to_us",
+        )
+        self.assertEqual(
+            connectors.us_shipping_status_from_page("<p>Shipping information coming soon.</p>"),
+            "unknown",
+        )
+
+    def test_shipping_classifier_reads_jsonld_destination(self):
+        page = '''<script type="application/ld+json">{"@type":"OfferShippingDetails","shippingDestination":{"@type":"DefinedRegion","addressCountry":"US"}}</script>'''
+        self.assertEqual(connectors.us_shipping_status_from_page(page), "ships_to_us")
+
+    def test_inventory_policy_excludes_foreign_currency_and_unverified_shipping(self):
+        rows = [
+            {"id": "gbp", "price": "224.99", "price_currency": "GBP", "active": True},
+            {"id": "unknown", "price": "20", "price_currency": "USD", "active": True, "url": "https://shop.test/item"},
+            {"id": "us", "price": "30", "price_currency": "USD", "active": True, "us_shipping_status": "ships_to_us"},
+        ]
+        with mock.patch.object(connectors, "check_us_shipping", return_value="unknown"):
+            kept, counts = connectors.apply_listing_policy(rows, {
+                "allowed_currencies": ["USD"], "require_us_shipping": True,
+                "exclude_unverified_shipping": True, "shipping_check_limit": 10,
+            })
+        self.assertEqual([row["id"] for row in kept], ["us"])
+        self.assertEqual(counts["excluded_non_us_currency"], 1)
+        self.assertEqual(counts["excluded_non_us_shipping"], 1)
+
+    def test_inventory_policy_can_retain_unknown_shipping_when_configured(self):
+        rows = [{"id": "unknown", "price": "20", "price_currency": "USD", "active": True}]
+        kept, counts = connectors.apply_listing_policy(rows, {
+            "allowed_currencies": ["USD"], "require_us_shipping": True,
+            "exclude_unverified_shipping": False, "shipping_check_limit": 0,
+        })
+        self.assertEqual(len(kept), 1)
+        self.assertEqual(counts["shipping_unknown"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()
