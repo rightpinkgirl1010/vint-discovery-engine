@@ -93,6 +93,17 @@ def category_for_path(path, root):
         if candidate in approved and approved[candidate] != "WrightCountryQue":
             return approved[candidate]
     return None
+def board_section(category):
+    """Map a trusted category to the Pinterest board and optional section."""
+    if category == "WrightCountryQue":
+        return "WrightCountryQue", ""
+    if category == "Outfits":
+        return "Outfits", ""
+    if category in {"On Top", "Bottom Bitches", "Bags Baby", "Twinkle Toes"}:
+        return "Outfits", category
+    return None
+
+
 def sha256(path):
     h = hashlib.sha256()
     with path.open("rb") as f:
