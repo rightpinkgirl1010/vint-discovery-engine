@@ -224,6 +224,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.assertEqual(self.page.locator("#platformFilter").input_value(), "all")
         self.assertEqual(self.page.locator("#conditionFilter").input_value(), "all")
         self.assertEqual(self.page.locator("#photoFilter").input_value(), "all")
+        self.assertEqual(self.page.locator("#sortSelect").input_value(), "pinterest")
 
     def test_favorites_details_and_board_controls(self):
         self.click_view("overview")
@@ -242,9 +243,12 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.assertTrue(self.page.locator("#matches").evaluate("(node) => node.classList.contains('active')"))
         self.page.locator('[data-board-filter="shoes"]').click()
         self.assertTrue(self.page.locator('[data-board-filter="shoes"]').evaluate("(node) => node.classList.contains('active')"))
+        page_errors = []
+        self.page.on("pageerror", lambda error: page_errors.append(str(error)))
         self.click_view("overview")
         self.page.locator('[data-category="handbag"]').click()
         self.assertEqual(self.page.locator("#findCategory").input_value(), "handbag")
+        self.assertEqual(page_errors, [], "Category clicks must not throw browser JavaScript errors.")
 
     def test_marketplace_search_and_exclusions(self):
         self.click_view("collection")
