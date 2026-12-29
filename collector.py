@@ -144,13 +144,36 @@ def load_pins():
         "api_pins_found": 0, "api_images_loaded": 0,
         "local_references": 0, "rss_references": 0, "api_error": None,
     }
+    manifest_loaded = False
+    manifest_local, manifest_rss = {}, []
+    manifest_path = pathlib.Path("data/pinterest_manifest.json")
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
+        manifest_loaded = True
+        for entry in manifest.get("local_reference_photos", []):
+            if isinstance(entry, dict) and entry.get("file"):
+                manifest_local[pathlib.PurePosixPath(str(entry["file"]).replace("\\\\", "/")).as_posix()] = entry
+        manifest_rss = [entry for entry in manifest.get("rss_pins", []) if isinstance(entry, dict)]
+    except (OSError, ValueError, TypeError):
+        manifest = {}
     folders = [d for d in pathlib.Path(".").iterdir() if d.is_dir() and d.name.lower() == "pins"]
-    for p in sorted(f for d in folders for f in d.rglob("*")):
+    for root_dir in sorted(folders):
+      for p in sorted(root_dir.rglob("*")):
         if p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}:
-            reference = {"src": urllib.parse.quote(p.as_posix()), "url": "",
-                         "reference_source": "local", "board": "Outfits",
-                         "section": p.parts[1] if len(p.parts) > 2 else "",
-                         "title": re.sub(r"[_-]+", " ", p.stem)}
+            relative = p.relative_to(root_dir).as_posix()
+            entry = manifest_local.get(relative)
+            if manifest_loaded and not entry:
+                continue
+            parts = [part.casefold() for part in pathlib.PurePath(relative).parts]
+            if not manifest_loaded and not ("pinterest" in parts and ("rightpinkgirl10" in parts or "wrightcountryque" in parts)):
+                continue
+            category = (entry or {}).get("category") or "Outfits"
+            board = "WrightCountryQue" if category == "WrightCountryQue" else "Outfits"
+            reference = {"src": urllib.parse.quote(p.as_posix()), "url": (entry or {}).get("url") or "",
+                         "reference_source": "local", "board": board,
+                         "section": category if category not in ("Outfits", "WrightCountryQue") else "",
+                         "pin_id": (entry or {}).get("pin_id"), "sha256": (entry or {}).get("sha256"),
+                         "title": (entry or {}).get("title") or re.sub(r"[_-]+", " ", p.stem)}
             if is_excluded_reference(reference):
                 continue
             try:
@@ -188,6 +211,21 @@ def load_pins():
                     pins.append({**reference, "img": image, "fingerprint": image_fingerprint(image)})
                 except Exception as e:
                     print("Pin photo skipped:", e)
+    for entry in manifest_rss:
+        image_url = str(entry.get("image_url") or "").strip()
+        if not image_url:
+            continue
+        reference = {"src": image_url, "url": entry.get("url") or "",
+                     "reference_source": "rss", "board": entry.get("category") or "Outfits",
+                     "section": "", "pin_id": entry.get("pin_id") or entry.get("id"),
+                     "title": entry.get("title") or "", "description": entry.get("description") or ""}
+        if is_excluded_reference(reference):
+            continue
+        try:
+            image = photo(image_url)
+            pins.append({**reference, "img": image, "fingerprint": image_fingerprint(image)})
+        except Exception as e:
+            print("Archived Pinterest RSS photo skipped:", reference.get("pin_id", ""), str(e)[:140])
     api_photo_count = 0
     token = access_token()
     diagnostics["token_configured"] = bool(token)
