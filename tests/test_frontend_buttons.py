@@ -229,7 +229,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
             "https://github.com/rightpinkgirl1010/vint-discovery-engine/actions/workflows/match-pinterest.yml",
         )
         self.assertIn("Open matching workflow", self.page.locator("#runPinterestMatching").inner_text())
-        self.assertEqual(self.page.locator('a[href="map.html"]').count(), 1)
+        self.assertEqual(self.page.locator('a.map-quick-link[href="map.html"]').count(), 1)
 
     def test_v2_toolbar_controls_drive_main_search_sort_and_threshold(self):
         self.page.locator("#ar-v2-search").wait_for(timeout=5000)
@@ -578,6 +578,68 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.assertEqual(request, {
             "version": 1, "action": "save", "ids": ["fixture-0", "fixture-1"]
         })
+
+    def test_local_sales_event_cards_preserve_date_only_values_and_withheld_addresses(self):
+        original = self.payloads["local_sales.json"]
+        self.payloads["local_sales.json"] = {
+            "events": [{
+                "id": "date-only-sale-fixture",
+                "title": "Frederick date-only estate sale",
+                "description": "The source supplies dates but no start or end time.",
+                "sale_type": "Estate sale",
+                "start_date": "2099-01-01",
+                "end_date": "2099-01-02",
+                "city": "Frederick",
+                "state": "MD",
+                "address": None,
+                "address_withheld": True,
+                "location_release_at": "2098-12-31",
+                "url": "https://example.com/date-only-sale",
+            }, {
+                "id": "unsafe-url-sale",
+                "title": "Unsafe source URL sale",
+                "sale_type": "Estate sale",
+                "start_date": "2099-01-03",
+                "source_url": "javascript:alert(1)",
+            }]
+        }
+        context = self.browser.new_context(
+            timezone_id="America/New_York",
+            viewport={"width": 390, "height": 844},
+        )
+        page = context.new_page()
+        self._attach_routes(page)
+        try:
+            page.goto(f"{self.base_url}/index.html", wait_until="domcontentloaded")
+            page.wait_for_function(
+                "() => document.querySelector('#statusText')?.textContent.includes('Inventory loaded')",
+                timeout=15000,
+            )
+            page.locator('button[data-view="sales"]').click()
+            card = page.locator('#salesGrid [data-sale-id="date-only-sale-fixture"]')
+            card.wait_for()
+            date_text = card.locator(".sale-event-date").inner_text()
+            self.assertIn("Thu, Jan 1, 2099", date_text)
+            self.assertIn("Jan 2, 2099", date_text)
+            self.assertEqual(card.locator(".sale-event-time").inner_text(), "Time not supplied")
+            self.assertIn("Street address not yet released", card.locator(".sale-event-location").inner_text())
+            release_text = card.locator(".sale-event-location small").inner_text()
+            self.assertIn("Dec 31, 2098", release_text)
+            self.assertNotIn("12:00", release_text)
+            self.assertEqual(
+                card.locator('a[href="https://example.com/date-only-sale"]').count(),
+                1,
+            )
+            unsafe_card = page.locator('#salesGrid [data-sale-id="unsafe-url-sale"]')
+            self.assertEqual(unsafe_card.locator(".sale-event-primary").count(), 0)
+            self.assertEqual(
+                card.evaluate("(node) => getComputedStyle(node).gridTemplateColumns.split(' ').length"),
+                1,
+                "The event card should stack into one column on a narrow phone viewport.",
+            )
+        finally:
+            context.close()
+            self.payloads["local_sales.json"] = original
 
     def test_sale_map_date_filters_and_map_layer_buttons(self):
         names = (
