@@ -14,11 +14,6 @@ from urllib.parse import urlsplit
 import connectors
 
 PLATFORMS = {
-    "eBay": {
-        "host": "ebay.com",
-        "search": "https://www.ebay.com/sch/i.html?_nkw={query}",
-        "paths": ("/itm/",),
-    },
     "Poshmark": {
         "host": "poshmark.com",
         "search": "https://poshmark.com/search?query={query}",
@@ -151,6 +146,12 @@ def _extract_visible_cards(page, platform):
 def collect(config, previous, now):
     """Collect a bounded query window per enabled marketplace; preserve last-good data."""
     all_rows, statuses = [], []
+    # eBay is handled only through its official Browse API, never rendered pages.
+    import ebay_api
+    ebay_rows, ebay_status = ebay_api.collect((config or {}).get("ebay", {}), previous, now)
+    statuses.append(ebay_status)
+    all_rows.extend(ebay_rows)
+    print(f"eBay: {ebay_status['status']} — {ebay_status['message']}", flush=True)
     for platform, details in PLATFORMS.items():
         old = [{**row, "active": False, "availability_status": "unverified"}
                for row in previous if row.get("source") == platform]
