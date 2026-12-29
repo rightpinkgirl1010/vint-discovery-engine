@@ -612,5 +612,10 @@
     "collection_frequency_minutes": 60,
     "stop_on_access_challenge": true,
     "authorization_note": "Uses only the official eBay Browse API. Requires EBAY_CLIENT_ID and EBAY_CLIENT_SECRET GitHub Actions secrets and production API access. No search-page scraping or access-block bypass."
+  },
+  "etsy": {
+    "enabled": false,
+    "anti_bot_bypass": false,
+    "authorization_note": "Disabled pending verifiable written authorization for automated search-page collection."
   }
 }
