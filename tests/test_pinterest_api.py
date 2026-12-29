@@ -60,18 +60,20 @@ class PinterestAPITests(unittest.TestCase):
     def test_lists_boards_and_pins_with_board_name(self, request):
         request.side_effect = [
             {"items": [{"id": "recipes", "name": "Recipes"}, {"id": "123", "name": "Outfits"}]},  # boards
-            {"items": [{"id": "sec1", "name": "Coats"}]},  # sections
+            {"items": []},  # Recipes sections
+            {"items": [pin("recipe-pin")]},  # Recipes board pins
+            {"items": [{"id": "sec1", "name": "Coats"}]},  # Outfits sections
             {"items": [pin("p1")]},  # section pins
             {"items": [pin("p1"), pin("p2")]},  # board pins; p1 deduped
         ]
         pins = api.load_board_pins(token="secret")
-        self.assertEqual([p["pin_id"] for p in pins], ["p1", "p2"])
-        self.assertEqual(pins[0]["board"], "Outfits")
-        self.assertEqual(pins[0]["src"], "https://img.example/p1.jpg")
-        self.assertEqual(request.call_count, 4)
+        self.assertEqual([p["pin_id"] for p in pins], ["recipe-pin", "p1", "p2"])
+        self.assertEqual(pins[1]["board"], "Outfits")
+        self.assertEqual(pins[1]["src"], "https://img.example/p1.jpg")
+        self.assertEqual(request.call_count, 6)
 
     @mock.patch.object(api, "_request")
-    def test_imports_all_original_reference_boards_and_ignores_unrelated_boards(self, request):
+    def test_imports_five_requested_boards_and_all_boards_from_wright_account(self, request):
         request.side_effect = [
             {"items": [
                 {"id": "outfits", "name": "Outfits"},
@@ -86,12 +88,13 @@ class PinterestAPITests(unittest.TestCase):
             {"items": []}, {"items": [pin("bags")]},
             {"items": []}, {"items": [pin("tops")]},
             {"items": []}, {"items": [pin("bottoms")]},
+            {"items": []}, {"items": [pin("recipes")]},
         ]
         pins = api.load_board_pins(token="secret", max_total_pins=100)
         self.assertEqual({p["board"] for p in pins}, {
-            "Outfits", "Twinkle Toes", "Bags Baby", "On Top", "Bottom Bitches"
+            "Outfits", "Twinkle Toes", "Bags Baby", "On Top", "Bottom Bitches", "Recipes"
         })
-        self.assertEqual(len(pins), 5)
+        self.assertEqual(len(pins), 6)
 
     @mock.patch.object(api, "_request")
     def test_excludes_baby_me_section_but_keeps_other_sections(self, request):
