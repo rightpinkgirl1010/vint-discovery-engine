@@ -5,6 +5,8 @@ on:
     paths:
       - ".github/workflows/collect.yml"
       - "collector.py"
+      - "archetype_matcher.py"
+      - "pinterest/archetypes.py"
       - "marketplace_collectors.py"
       - "marketplace_catalog.py"
       - "sources.json"
@@ -64,6 +66,13 @@ jobs:
         env:
           PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN }}
           GEOAPIFY_API_KEY: ${{ secrets.GEOAPIFY_API_KEY }}
+      - id: archetype
+        name: Fast Pinterest archetype pre-match
+        if: steps.collect.outcome == 'success'
+        run: python -u archetype_matcher.py
+        continue-on-error: true
+        env:
+          PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN }}
       - id: persist_marketplace
         name: Persist non-empty marketplace listings immediately
         if: steps.collect.outcome == 'success'
