@@ -72,6 +72,7 @@ SEEDS = (
 HEADERS = {"User-Agent": "AtticRadar/1.0 (public archive research; contact via project repository)"}
 MAX_RETRIES = 2
 MAX_PAGES = 3
+MAX_SEEDS_PER_RUN = 6
 TIMEOUT = 5
 STATE_CODES = {"DC", "MD", "VA", "PA", "WV"}
 
@@ -305,11 +306,38 @@ def _all_seeds(path="data/local_sales_seeds.json"):
     return tuple(dict.fromkeys(urls))
 
 
+def select_seed_batch(urls, now=None, limit=MAX_SEEDS_PER_RUN):
+    """Rotate a small deterministic group of archive targets each hourly run."""
+    ordered = tuple(dict.fromkeys(
+        url for url in urls
+        if isinstance(url, str) and url.startswith(("https://", "http://"))
+    ))
+    try:
+        limit = max(1, int(limit))
+    except (TypeError, ValueError):
+        limit = MAX_SEEDS_PER_RUN
+    if len(ordered) <= limit:
+        return ordered
+    try:
+        stamp = dt.datetime.fromisoformat(str(now or "").replace("Z", "+00:00"))
+        hour = int(stamp.timestamp() // 3600)
+    except (TypeError, ValueError, OverflowError):
+        hour = 0
+    start = (hour * limit) % len(ordered)
+    return tuple(ordered[(start + index) % len(ordered)] for index in range(limit))
+
+
 def collect_historical_sales(now=None):
     now = now or dt.datetime.now(dt.timezone.utc).isoformat()
     events, status = [], []
     seen = set()
-    for seed in _all_seeds():
+    all_seeds = _all_seeds()
+    selected_seeds = select_seed_batch(all_seeds, now)
+    print(
+        f"Historical archive lookup: {len(selected_seeds)} of {len(all_seeds)} seed URLs this run.",
+        flush=True,
+    )
+    for seed in selected_seeds:
         host = urlparse(seed).netloc
         print(f"Historical archive check: {host}", flush=True)
         for source_name, getter in (("Internet Archive Wayback Machine", _wayback_urls),
