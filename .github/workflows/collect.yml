@@ -5,6 +5,9 @@ on:
     paths:
       - ".github/workflows/collect.yml"
       - "index.html"
+      - "firebase-config.js"
+      - "attic_radar_shared_favorites.js"
+      - "firestore.rules"
       - "map.html"
       - "privacy.html"
       - "attic_radar_ui_v2.css"
@@ -194,7 +197,7 @@ jobs:
       - name: Assemble marketplace checkpoint
         run: |
           mkdir -p _site
-          cp -r index.html map.html privacy.html data _site/
+          cp -r index.html map.html privacy.html firebase-config.js attic_radar_shared_favorites.js data _site/
           for f in attic_radar_ui_v2.css attic_radar_ui_v2.js map_ui_v2.css map_ui_v2.js; do [ -f "$f" ] && cp "$f" _site/; done
           rm -f _site/data/geocode_cache.json
           for d in pins Pins; do if [ -d "$d" ]; then cp -r "$d" _site/; fi; done
@@ -243,7 +246,7 @@ jobs:
         if: steps.archetype.outcome == 'success'
         run: |
           mkdir -p _site
-          cp -r index.html map.html privacy.html data _site/
+          cp -r index.html map.html privacy.html firebase-config.js attic_radar_shared_favorites.js data _site/
           for f in attic_radar_ui_v2.css attic_radar_ui_v2.js map_ui_v2.css map_ui_v2.js; do [ -f "$f" ] && cp "$f" _site/; done
           rm -f _site/data/geocode_cache.json
           for d in pins Pins; do if [ -d "$d" ]; then cp -r "$d" _site/; fi; done
@@ -294,7 +297,7 @@ jobs:
         if: steps.pinterest_match.outcome == 'success'
         run: |
           mkdir -p _site
-          cp -r index.html map.html privacy.html data _site/
+          cp -r index.html map.html privacy.html firebase-config.js attic_radar_shared_favorites.js data _site/
           for f in attic_radar_ui_v2.css attic_radar_ui_v2.js map_ui_v2.css map_ui_v2.js; do [ -f "$f" ] && cp "$f" _site/; done
           rm -f _site/data/geocode_cache.json
           for d in pins Pins; do if [ -d "$d" ]; then cp -r "$d" _site/; fi; done
@@ -356,7 +359,7 @@ jobs:
       - name: Assemble the website (only what visitors need)
         run: |
           mkdir -p _site
-          cp -r index.html map.html privacy.html data _site/
+          cp -r index.html map.html privacy.html firebase-config.js attic_radar_shared_favorites.js data _site/
           for f in attic_radar_ui_v2.css attic_radar_ui_v2.js map_ui_v2.css map_ui_v2.js; do [ -f "$f" ] && cp "$f" _site/; done
           rm -f _site/data/geocode_cache.json
           for d in pins Pins; do if [ -d "$d" ]; then cp -r "$d" _site/; fi; done
