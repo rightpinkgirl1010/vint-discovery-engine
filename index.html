@@ -673,6 +673,12 @@ function eventTime(value){
  const raw=String(value||'').trim();
  return /[T ]\d{2}:\d{2}/.test(raw)?eventDate(value,{hour:'numeric',minute:'2-digit'}):'';
 }
+function safeEventUrl(value){
+ try{
+  const url=new URL(String(value||'').trim());
+  return (url.protocol==='https:'||url.protocol==='http:')&&!!url.hostname&&!url.username&&!url.password?url.href:'';
+ }catch(error){return '';}
+}
 function eventCard(x){
  const key=id(x),name=title(x)||'Local sale',start=x.start_date||x.event_date||x.sale_date,end=x.end_date;
  const date=eventDate(start,{weekday:'short',month:'short',day:'numeric',year:'numeric'})||'Date not supplied';
@@ -683,7 +689,7 @@ function eventCard(x){
  const city=[x.city,x.state].filter(Boolean).join(', '),address=x.address?String(x.address):'Street address not yet released';
  const release=x.location_release_at||x.address_release_at,releaseDate=eventDate(release,{month:'short',day:'numeric',year:'numeric'}),releaseTime=eventTime(release);
  const releaseText=releaseDate?'Expected address release: '+releaseDate+(releaseTime?' '+releaseTime:''):'';
- const source=txt(first(x,['platform','source']),'Original source'),url=href(x)||txt(first(x,['source_url','url']));
+ const source=txt(first(x,['platform','source']),'Original source'),candidateUrl=href(x)||txt(first(x,['source_url','url'])),url=safeEventUrl(candidateUrl);
  const kind=txt(first(x,['sale_type','event_type']),'Public sale'),photo=img(x),description=desc(x);
  const media=photo?'<img loading="lazy" decoding="async" src="'+esc(photo)+'" alt="'+esc(name)+'">':'<div class="sale-event-art"><span>✳</span><small>Source photo unavailable</small></div>';
  const isSaved=saved.has(key);
