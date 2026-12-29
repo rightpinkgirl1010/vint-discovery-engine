@@ -657,17 +657,32 @@ const isEmbed=new URLSearchParams(location.search).get('embed')==='1';if(isEmbed
  const chips=[size,condition].filter(Boolean).map(v=>'<span class="card-chip">'+esc(v.slice(0,44))+'</span>').join('');const opp=opportunityInfo(x),oppMarkup='<div class="opp-row"><span class="opp-badge" title="'+esc(opp.reasons)+'">Opportunity '+opp.score+'/100</span>'+opp.tags.map(t=>'<span class="signal-tag">'+esc(t)+'</span>').join('')+'</div>';const isBelowThreshold=opp.source==='collector'&&Number(opp.score)<50&&qualifiedMatches.length===0;
  return '<article class="card'+(isBelowThreshold?' is-below-threshold':'')+'" data-below-threshold="'+(isBelowThreshold?'true':'false')+'"><div class="photo">'+(image?'<img loading="lazy" decoding="async" src="'+esc(image)+'" data-fallbacks="'+esc(JSON.stringify(imageFallbacks))+'" alt="'+esc(title(x))+'" onerror="const a=JSON.parse(this.dataset.fallbacks||\'[]\');if(a.length){this.src=a.shift();this.dataset.fallbacks=JSON.stringify(a)}else{this.replaceWith(Object.assign(document.createElement(\'div\'),{className:\'photo-placeholder\',innerHTML:\'<strong>Photo unavailable</strong><span>Open the original listing to view seller photos</span>\'}))}">':fallback)+'<span class="tag">'+esc(badge)+'</span><button class="save" data-save="'+esc(key)+'" aria-label="'+(x.manual?'Only public listings can be shared':(saved.has(key)?'Request removal from shared saved finds':'Request save to shared finds'))+'" aria-pressed="'+(saved.has(key)?'true':'false')+'" '+(x.manual?'disabled title="Manual entries stay in this browser and are not part of the public listing inventory"':'')+'>'+(saved.has(key)?'♥':'♡')+'</button></div><div class="card-body"><div class="card-kicker">'+esc(brand)+' · '+esc(cat(x))+'</div><h3>'+esc(title(x))+'</h3><div class="description">'+esc(desc(x).slice(0,180))+'</div>'+(chips?'<div class="card-meta">'+chips+'</div>':'')+'<div class="card-bottom"><div class="price">'+esc(price(x))+'</div><div class="source">'+esc(platform(x))+'</div></div>'+oppMarkup+(archetypeMarkup?'<div style="margin-top:10px;padding:9px 10px;border:1px solid #e7dfd2;border-radius:9px;background:#fbf8f2"><small style="font-size:10px;letter-spacing:.05em;font-weight:700">PRELIMINARY PINTEREST STYLE LANE · NOT A CONFIRMED MATCH</small>'+archetypeMarkup+'</div>':'')+(matchImages?'<div style="margin-top:10px"><small>'+(qualifiedMatches.length?'Pinterest visual matches':'Closest Pinterest references · unconfirmed')+'</small><div>'+matchImages+'</div></div>':'')+(href(x)?'<div class="card-actions"><a class="sale-link" href="'+esc(href(x))+'" target="_blank" rel="noopener">Open listing ↗</a><button class="details-btn" type="button" data-details="'+esc(key)+'">More details</button>'+(matches.length>0?'<button class="details-btn" type="button" data-compare="'+esc(key)+'">Compare pin</button>':'')+'</div>':'<div class="card-actions"><button class="details-btn" type="button" data-details="'+esc(key)+'">More details</button>'+(matches.length>0?'<button class="details-btn" type="button" data-compare="'+esc(key)+'">Compare pin</button>':'')+'</div>')+(x.manual?'<button class="manual-delete" type="button" data-delete-manual="'+esc(key)+'">Remove manual entry</button>':'')+'</div></article>';
 }
-function eventDate(value,options){if(!value)return '';const d=new Date(value);return Number.isNaN(d.getTime())?'':new Intl.DateTimeFormat(undefined,options).format(d);}
+function eventDateValue(value){
+ if(!value)return null;
+ const raw=String(value).trim(),dateOnly=/^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(raw);
+ let d;
+ if(dateOnly){
+  const year=Number(dateOnly[1]),month=Number(dateOnly[2]),day=Number(dateOnly[3]);
+  d=new Date(year,month-1,day);
+  if(d.getFullYear()!==year||d.getMonth()!==month-1||d.getDate()!==day)return null;
+ }else d=new Date(raw);
+ return Number.isNaN(d.getTime())?null:d;
+}
+function eventDate(value,options){const d=eventDateValue(value);return d?new Intl.DateTimeFormat(undefined,options).format(d):'';}
+function eventTime(value){
+ const raw=String(value||'').trim();
+ return /[T ]\\d{2}:\\d{2}/.test(raw)?eventDate(value,{hour:'numeric',minute:'2-digit'}):'';
+}
 function eventCard(x){
  const key=id(x),name=title(x)||'Local sale',start=x.start_date||x.event_date||x.sale_date,end=x.end_date;
  const date=eventDate(start,{weekday:'short',month:'short',day:'numeric',year:'numeric'})||'Date not supplied';
- const time=eventDate(start,{hour:'numeric',minute:'2-digit'}),finish=eventDate(end,{hour:'numeric',minute:'2-digit'});
+ const time=eventTime(start),finish=eventTime(end);
  const endDate=eventDate(end,{month:'short',day:'numeric',year:'numeric'}),startDay=eventDate(start,{month:'short',day:'numeric',year:'numeric'});
  const dateRange=endDate&&startDay&&endDate!==startDay?' – '+endDate:'';
  const timeLabel=time?(finish?time+'–'+finish:time):'Time not supplied';
  const city=[x.city,x.state].filter(Boolean).join(', '),address=x.address?String(x.address):'Street address not yet released';
- const release=x.location_release_at||x.address_release_at;
- const releaseText=release?'Expected address release: '+eventDate(release,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'';
+ const release=x.location_release_at||x.address_release_at,releaseDate=eventDate(release,{month:'short',day:'numeric',year:'numeric'}),releaseTime=eventTime(release);
+ const releaseText=releaseDate?'Expected address release: '+releaseDate+(releaseTime?' '+releaseTime:''):'';
  const source=txt(first(x,['platform','source']),'Original source'),url=href(x)||txt(first(x,['source_url','url']));
  const kind=txt(first(x,['sale_type','event_type']),'Public sale'),photo=img(x),description=desc(x);
  const media=photo?'<img loading="lazy" decoding="async" src="'+esc(photo)+'" alt="'+esc(name)+'">':'<div class="sale-event-art"><span>✳</span><small>Source photo unavailable</small></div>';
