@@ -68,6 +68,18 @@ def load_sale_event_rows(path):
     return [row for row in rows if isinstance(row, dict)] if isinstance(rows, list) else []
 
 
+def load_local_sales_seeds(path="data/local_sales_seeds.json"):
+    """Load verified public regional discovery seeds without failing if absent."""
+    try:
+      data = json.loads(pathlib.Path(path).read_text(encoding="utf-8-sig"))
+    except (FileNotFoundError, json.JSONDecodeError, OSError):
+      return []
+    if not isinstance(data, dict):
+      return []
+    rows = data.get("sources") or []
+    return [row for row in rows if isinstance(row, dict) and row.get("url")]
+
+
 def save_geocoded_sale_events(rows, path="data/geocoded_sales.json", updated=None):
     """Persist one map-ready, deduplicated-by-consumer event snapshot."""
     target = pathlib.Path(path)
@@ -118,6 +130,9 @@ def enrich_sale_events(rows, cache_path=".cache/geocode_cache.json", radius_mile
         if not parts:
             row["geocode_status"] = "location_not_specific"
             row["within_search_radius"] = None
+            row.setdefault("address", None)
+            if row.get("city") or row.get("zip") or row.get("postal_code"):
+                row["location_scope"] = "city_zip"
             output.append(row)
             continue
         key = precision + ":" + _cache_key(parts)
