@@ -364,6 +364,10 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.assertTrue(self.page.locator("#matches").evaluate("(node) => node.classList.contains('active')"))
         self.page.locator('[data-board-filter="shoes"]').click()
         self.assertTrue(self.page.locator('[data-board-filter="shoes"]').evaluate("(node) => node.classList.contains('active')"))
+        self.page.locator('button[data-board="outfits"]').click()
+        self.assertTrue(self.page.locator('[data-board-filter="outfits"]').evaluate("(node) => node.classList.contains('active')"))
+        self.page.locator('button[data-board="wrightcountryque"]').click()
+        self.assertTrue(self.page.locator('[data-board-filter="wrightcountryque"]').evaluate("(node) => node.classList.contains('active')"))
         page_errors = []
         self.page.on("pageerror", lambda error: page_errors.append(str(error)))
         self.click_view("overview")
