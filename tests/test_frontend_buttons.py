@@ -52,6 +52,8 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.assertIn("'unavailable','out_of_stock','outofstock','ended','removed','discontinued'", source)
         self.assertIn("safeHttps(x.url)&&(!x.image||safeHttps(x.image))", source)
         self.assertIn("Number(x.pinArchetypeVersion)===Number(shopAll.archetype_matching?.version||0)", source)
+        self.assertIn("Currency unverified", source)
+        self.assertIn("price_currency:rawPrice?'USD':null", source)
 
     @classmethod
     def setUpClass(cls):
@@ -287,6 +289,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
             "title": "Imported vintage test purse",
             "brand": "Coach",
             "price": "18.00",
+            "price_currency": "USD",
             "platform": "Manual import",
             "category": "handbag",
             "url": "https://example.com/imported",
