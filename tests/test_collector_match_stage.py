@@ -1,5 +1,33 @@
+import ast
 import pathlib
+import types
 import unittest
+
+
+def _eval_match_limit(source, env_value=None):
+    tree = ast.parse(source)
+    nodes = []
+    for node in tree.body:
+        if isinstance(node, ast.Try):
+            assigned = {
+                target.id
+                for stmt in (*node.body, *(s for h in node.handlers for s in h.body))
+                if isinstance(stmt, ast.Assign)
+                for target in stmt.targets
+                if isinstance(target, ast.Name)
+            }
+            if "_pin_match_batch_limit" in assigned or "MATCH_LIMIT" in assigned:
+                nodes.append(node)
+        elif isinstance(node, ast.Assign):
+            targets = {t.id for t in node.targets if isinstance(t, ast.Name)}
+            if "_pin_match_batch_limit" in targets or "MATCH_LIMIT" in targets:
+                nodes.append(node)
+    if not nodes:
+        raise AssertionError("Could not locate MATCH_LIMIT setup in collector.py")
+    environ = {} if env_value is None else {"PIN_MATCH_BATCH_LIMIT": env_value}
+    ns = {"os": types.SimpleNamespace(environ=environ)}
+    exec(compile(ast.Module(body=nodes, type_ignores=[]), "collector.py", "exec"), ns)
+    return ns["MATCH_LIMIT"]
 
 
 class CollectorSyntaxTests(unittest.TestCase):
@@ -19,8 +47,10 @@ class CollectorSyntaxTests(unittest.TestCase):
         self.assertNotIn("  push:", workflow)
         self.assertIn("        ref: main", workflow)
         source = (pathlib.Path(__file__).resolve().parent.parent / "collector.py").read_text(encoding="utf-8")
-        self.assertIn('_pin_match_batch_limit = int(os.environ.get("PIN_MATCH_BATCH_LIMIT", "240").strip() or "240")', source)
-        self.assertIn("MATCH_LIMIT = min(max(1, _pin_match_batch_limit), 1000)", source)
+        self.assertEqual(_eval_match_limit(source), 240)
+        self.assertEqual(_eval_match_limit(source, "500"), 500)
+        self.assertEqual(_eval_match_limit(source, "0"), 1)
+        self.assertEqual(_eval_match_limit(source, "1500"), 1000)
         self.assertIn('PIN_MATCH_BATCH_LIMIT: "1000"', workflow)
         self.assertIn("id: match", workflow)
         self.assertIn("steps.match.outputs.failed == 'true'", workflow)
@@ -28,7 +58,6 @@ class CollectorSyntaxTests(unittest.TestCase):
         self.assertIn("secrets.PINTEREST_API_KEY_TOKEN", workflow)
         self.assertIn('"pinterest/api.py"', (pathlib.Path(__file__).resolve().parent.parent /
                                               ".github" / "workflows" / "collect.yml").read_text(encoding="utf-8"))
-
 
     def test_map_uses_persisted_geocoded_sale_events_after_raw_sources(self):
         root = pathlib.Path(__file__).resolve().parent.parent
@@ -102,7 +131,10 @@ class CollectorSyntaxTests(unittest.TestCase):
     def test_collector_handles_invalid_batch_limit_and_geocoding_failure(self):
         root = pathlib.Path(__file__).resolve().parent.parent
         collector = (root / "collector.py").read_text(encoding="utf-8")
-        self.assertIn('except (TypeError, ValueError):\n    _pin_match_batch_limit = 240', collector)
+        self.assertEqual(_eval_match_limit(collector, "invalid"), 240)
+        self.assertEqual(_eval_match_limit(collector, ""), 240)
+        self.assertEqual(_eval_match_limit(collector, "   "), 240)
+        self.assertEqual(_eval_match_limit(collector, "-5"), 1)
         self.assertIn('::warning::Sale event geocoding/enrichment unavailable:', collector)
         self.assertIn('sale_events = list(event_by_id.values())', collector)
 
