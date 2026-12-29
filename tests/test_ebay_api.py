@@ -11,6 +11,16 @@ import marketplace_collectors
 
 
 class EbayBrowseApiTests(unittest.TestCase):
+    def test_missing_api_price_currency_is_not_assumed_to_be_usd(self):
+        row = ebay_api._listing({
+            "itemId": "v1|unknown-currency",
+            "title": "Vintage denim jacket",
+            "itemWebUrl": "https://www.ebay.com/itm/unknown-currency",
+            "price": {"value": "45.00"},
+        }, "2026-12-29T00:00:00Z", "vintage denim jacket")
+        self.assertIsNone(row["currency"])
+        self.assertIsNone(row["price_currency"])
+
     def test_missing_credentials_reports_not_configured_and_keeps_old_rows(self):
         old = [{"id": "eBay|old", "source": "eBay", "title": "Old listing", "active": True}]
         rows, status = ebay_api.collect(
