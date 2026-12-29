@@ -125,12 +125,30 @@ main {
 .v2-pill[aria-pressed="true"],
 .v2-pill.is-active,
 #sortDistanceBtn[aria-pressed="true"],
-.filters button[aria-pressed="true"],
 button.v2-active {
   background: var(--v2-olive-deep) !important;
   border-color: var(--v2-olive-deep) !important;
   color: #fffdf8 !important;
   box-shadow: 0 0 0 2px #d8dec8;
+}
+.filters button[aria-pressed="true"],
+.filters button.secondary[aria-pressed="true"] {
+  background: #2d5f94 !important;
+  border-color: #2d5f94 !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 0 2px #cbd8e6;
+}
+.filters .filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-end;
+  width: 100%;
+}
+.filters button {
+  align-self: flex-end;
+  min-height: 38px;
+  padding: 9px 13px;
 }
 .v2-pill:focus-visible,
 #sortDistanceBtn:focus-visible,
