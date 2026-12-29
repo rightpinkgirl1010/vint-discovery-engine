@@ -92,10 +92,11 @@ class CollectorSyntaxTests(unittest.TestCase):
         self.assertLess(deploy_at, research_at)
         self.assertEqual(workflow.count("Enrich marketplace checkpoint with historical and public research"), 1)
 
-    def test_collection_does_not_install_browser_for_disabled_page_collectors(self):
+    def test_collection_installs_browser_for_depop_and_frontend_smoke_tests(self):
         root = pathlib.Path(__file__).resolve().parent.parent
         collect = (root / ".github" / "workflows" / "collect.yml").read_text(encoding="utf-8")
-        self.assertNotIn("playwright install", collect)
+        self.assertIn("pip install playwright", collect)
+        self.assertIn("python -m playwright install --with-deps chromium", collect)
 
 
 if __name__ == "__main__":
