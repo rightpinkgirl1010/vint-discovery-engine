@@ -247,6 +247,8 @@ jobs:
       - name: Enrich marketplace checkpoint with historical and public research
         run: COLLECT_STAGE=research python -u collector.py
         continue-on-error: true
+        env:
+          GEOAPIFY_API_KEY: ${{ secrets.GEOAPIFY_API_KEY }}
       - name: Persist geocoded sale locations to main
         if: steps.collect.outcome == 'success'
         run: |
