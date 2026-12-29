@@ -34,7 +34,9 @@ Add these repository secrets under **Settings → Secrets and variables → Acti
 - `EBAY_CLIENT_ID`: eBay Developer Program application client ID.
 - `EBAY_CLIENT_SECRET`: matching application client secret.
 
-The collector uses the application OAuth client-credentials flow and the Browse API search endpoint. If either secret is missing, eBay reports `not_configured` and previously saved eBay rows remain unverified. Credentials are passed only to the collection workflow and are never embedded in the website.
+The collector uses the application OAuth client-credentials flow and the Browse API search endpoint. **Production access is not guaranteed by having developer keys:** eBay's Buy API production requirements describe an approval/partner process for production use. If eBay requires approval for the application's access, complete that process before expecting live results. If either secret is missing, eBay reports `not_configured`; if eBay refuses the request, the source reports `blocked`. Previously saved eBay rows remain unverified. Credentials are passed only to the collection workflow and are never embedded in the website.
+
+Official references: [Browse API search](https://developer.ebay.com/develop/api/buy/browse), [Buy API production requirements](https://developer.ebay.com/api-docs/buy/buy-requirements.html), and [OAuth credentials](https://developer.ebay.com/api-docs/static/oauth-credentials.html).
 
 ## Other marketplace sources
 
