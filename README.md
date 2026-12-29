@@ -135,3 +135,16 @@ The scheduled collector also refreshes `data/public_sources.json` without API ke
 The map's **Public-data context** section displays parcel summaries, NWS forecast periods and Library of Congress results. The **Parcel boundaries** control requests up to 1,000 outlines for the current Frederick-area map extent directly from the county GIS service. If that service is unavailable, the existing sale map and Census property-context layer continue to work.
 
 All integrations are best-effort and isolated. A provider outage must not stop the site from publishing. The collector requires no eBay API credentials. Pinterest and optional public-data integrations may still use their separately configured tokens or keys. Free public services still have usage limits and terms; automated access is limited to the configured and authorized collection methods.
+
+
+## Attic Radar marketplace search directory
+
+The public website's marketplace radar contains 305 curated vintage/resale search terms, linked across **eBay, Mercari, and Depop** (915 live search shortcuts). It includes streetwear labels, bags, shoes, clothing, bundles, and estate-sale wording. The Marketplace radar panel sits at the top of its workspace, shows 48 results by default, supports filtering and a show-all toggle, and lets visitors launch a custom query on all three sites.
+
+These are live marketplace search links, not scraped product cards. Search query URLs use the cleaned product phrase, while category labels remain visible in the directory.
+
+- **Depop:** its Help Centre says the API is not currently open to the public, and its API terms restrict automated scraping unless expressly authorised in writing. Attic Radar keeps automated collection off. See [Depop API access guidance](https://depophelp.zendesk.com/hc/en-gb/articles/4411154329233-Selling-as-a-charity-or-business) and [API terms](https://partnerapi.depop.com/api-docs/terms/).
+- **Mercari:** its Prohibited Conduct policy bars robots, spiders, crawlers, scrapers, and other automated means not provided by Mercari from accessing the service or extracting data. Attic Radar keeps automated collection off. See [Mercari Prohibited Conduct](https://www.mercari.com/us/help_center/topics/account/policies/prohibited-conduct/).
+- **eBay:** automatic collection remains limited to the official Browse API and needs production access plus repository credentials. No rendered search scraping or access-block bypass is used.
+
+The collector reads data/featured.json for curated listing cards but does not regenerate or overwrite its marketplace searches array.
