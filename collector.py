@@ -28,16 +28,15 @@ def write(listings, updated, sources, error=None, sales=None, shop_all=None):
         except Exception as exc:
             print("::warning::Existing listings snapshot could not be read for empty-result protection:", str(exc)[:160])
     if not listings and previous_data.get("listings"):
-        listings = connectors.preserve_last_good_listings(listings, previous_data["listings"])
-        updated = previous_data.get("updated") or updated
-        if shop_all is None:
-            shop_all = previous_data.get("shop_all")
-        print(f"::warning::Refusing to replace {len(listings)} saved listings with an empty result; previous snapshot retained.", flush=True)
+        print(f"::warning::Refusing to replace {len(previous_data['listings'])} saved listings with an empty result; previous snapshot retained.", flush=True)
+    listings, updated, shop_all, sales = connectors.preserve_snapshot_state(
+        listings, updated, previous_data, shop_all=shop_all, sales=sales
+    )
     listings, excluded_names = filter_excluded_listings(listings)
     if excluded_names:
         print(f"Excluded {excluded_names} listing(s) naming restricted brands/people from the saved inventory.", flush=True)
     sources = connectors.add_source_history(sources, previous_data.get("sources", []), NOW)
-    data = {"updated": updated, "listings": listings, "sales": sales or [], "sources": sources}
+    data = {"updated": updated, "listings": listings, "sales": sales, "sources": sources}
     if shop_all is not None:
         data["shop_all"] = shop_all
     if error:
