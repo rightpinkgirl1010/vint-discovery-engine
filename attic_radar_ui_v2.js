@@ -273,7 +273,7 @@
 
     var cfg = readJson(STORAGE_KEYS.toolbarPrefs, {});
     var fitMode = readJson(STORAGE_KEYS.fitMode, "contain");
-    var showBelow = cfg.showBelowThreshold !== false;
+    var showBelow = cfg.showBelowThreshold === true;
     var savedCount = countFavorites(readJson(STORAGE_KEYS.favorites, []));
     var hasMapLink = Boolean(document.querySelector('a[href="map.html"]'));
     var mapControlHtml = hasMapLink
@@ -352,7 +352,7 @@
         var isBelow = card.classList.contains("is-below-threshold") || card.getAttribute("data-below-threshold") === "true";
         if (isBelow) belowCount++;
         var show = (!q || text.indexOf(q) !== -1) && (includeBelow || !isBelow || inProtectedGrid);
-        card.style.display = show ? "" : "none";
+        if (show) { card.hidden = false; card.style.removeProperty("display"); } else { card.hidden = true; card.style.setProperty("display", "none", "important"); }
         if (show) visible++;
       }
       var countEl = document.getElementById("ar-v2-count");
@@ -454,8 +454,8 @@
     var tier = getOpportunityTier(item.opportunityScore);
     var matchPct = item.matchScore != null ? Math.round(Number(item.matchScore) * (item.matchScore <= 1 ? 100 : 1)) : null;
     var below = Boolean(item.belowThreshold);
-    var favs = readJson(STORAGE_KEYS.favorites, {});
-    var isFav = Boolean(favs && favs[item.id]);
+    var favs = readJson(STORAGE_KEYS.favorites, []);
+    var isFav = Array.isArray(favs) ? favs.includes(item.id) : Boolean(favs && favs[item.id]);
     var cleanTitle = humanizeTitle(item.title || "Untitled listing");
 
     return (
@@ -494,6 +494,34 @@
     enhanceImages();
     injectToolbarIfMissing();
     updateSavedBadge();
+    if (document.getElementById("searchInput")) {
+      document.body.classList.add("ar-has-primary-search");
+    }
+    if (document.querySelector('a.map-quick-link[href="map.html"]')) {
+      document.body.classList.add("ar-has-primary-map");
+    }
+    syncActiveView();
+    if (!enhanceExistingDom._viewSyncBound) {
+      enhanceExistingDom._viewSyncBound = true;
+      document.addEventListener("click", function (ev) {
+        var target = ev.target && ev.target.closest ? ev.target.closest("[data-view]") : null;
+        if (target) setTimeout(syncActiveView, 0);
+      });
+      if (typeof MutationObserver !== "undefined") {
+        var viewEls = document.querySelectorAll(".view");
+        var observer = new MutationObserver(syncActiveView);
+        for (var i = 0; i < viewEls.length; i++) {
+          observer.observe(viewEls[i], { attributes: true, attributeFilter: ["class"] });
+        }
+      }
+    }
+  }
+
+  function syncActiveView() {
+    if (typeof document === "undefined" || !document.body) return;
+    var active = document.querySelector(".view.active");
+    var activeId = active && active.id ? active.id : "overview";
+    document.body.dataset.activeView = activeId;
   }
 
   var api = {
