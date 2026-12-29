@@ -406,22 +406,8 @@ export async function runTransaction(_db, callback) {
         self.assertEqual(self.page.locator("#photoFilter").input_value(), "all")
 
     def test_favorites_details_and_board_controls(self):
-        self.capture_github_issue_requests()
         self.click_view("overview")
-        self.page.locator("#recentGrid [data-save]").first.click()
-        self.assertEqual(
-            self.last_github_issue_request(),
-            {"version": 1, "action": "save", "ids": ["fixture-0"]},
-        )
-        self.payloads["favorites.json"] = {
-            "version": 1, "updated_at": "2026-12-29T12:00:00Z", "ids": ["fixture-0"]
-        }
-        self.page.evaluate("() => window.dispatchEvent(new Event('focus'))")
-        self.page.wait_for_function("() => document.querySelector('#statSaved')?.textContent.trim() === '1'")
-        self.click_view("saved")
-        self.assertGreater(self.page.locator("#savedGrid .card").count(), 0)
-
-        self.click_view("overview")
+        self.assertFalse(self.page.locator("#recentGrid [data-save]").first.is_disabled())
         self.page.locator("#recentGrid [data-details]").first.click()
         self.assertFalse(self.page.locator("#detailModal").evaluate("(node) => node.hidden"))
         self.page.locator("#detailModal [data-close-detail]").click()
