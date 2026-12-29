@@ -33,22 +33,15 @@ The dashboard's counts come from the loaded data files; they are not fixed promi
 
 ### Pinterest references
 
-The intended reference set is:
+The intended reference set is the five original Pinterest boards (Outfits, Twinkle Toes, Bags Baby, On Top, and Bottom Bitches) plus the local WrightCountryQue reference folder. The API importer is allowlisted to the five named boards only. WrightCountryQue is indexed from its dedicated local folder and nested gallery-dl paths.
 
-1. Outfits
-2. Twinkle Toes
-3. Bags Baby
-4. On Top
-5. Bottom Bitches
-6. WrightCountryQue (the account's approved boards)
-
-The local scanner accepts both flat folders and nested gallery-dl paths under `Pins/` or `pins/`. It recognizes only those approved board groups, ignores non-image files, de-duplicates repeated images, and excludes the globally blocked Baby Me section/path.
+The local scanner accepts direct images under the six approved top-level folders and nested gallery-dl paths under `Pins/` or `pins/`. Nested paths are checked against the expected account for the board. It ignores unrelated folders and accounts, skips non-image files, de-duplicates repeated images, and excludes the globally blocked Baby Me section/path. The Outfits board keeps its four named child sections (On Top, Bottom Bitches, Bags Baby, and Twinkle Toes) as section labels rather than inventing separate parent boards.
 
 The Windows helper `sync_pins.ps1` downloads the five named boards and the WrightCountryQue account using gallery-dl. It uses a request delay and bounded retries; it is not a login or anti-bot bypass. Install gallery-dl locally before using the script. The default executable path is the known Anaconda installation on the original Windows machine; update `$GalleryDl` in the script if the executable is installed elsewhere.
 
 The scheduled collector builds `data/pinterest_manifest.json` from committed `Pins/` images and the single scoped public Outfits RSS feed. The collector cannot read files that exist only on a personal computer. To make a local reference folder available to the public GitHub Actions build, its files must be committed to this public repository. Those files then become public. Do not upload private images or folders.
 
-The read-only Pinterest API importer reads boards visible to the configured OAuth token. The current implementation expects that token to belong to WrightCountryQue and imports the boards returned for that authenticated account; it does not independently prove the account's username. Pinterest credentials are optional. An app/client key by itself is not an OAuth access token.
+The read-only Pinterest API importer reads only the five explicitly allowlisted board names visible to the configured OAuth token. The API token must belong to the account that owns those five boards; the importer does not discover unrelated accounts. WrightCountryQue is handled through the dedicated local folder/profile download rather than importing every board returned by the API token. Pinterest credentials are optional. An app/client key by itself is not an OAuth access token.
 
 Only the full image-to-image lane creates qualified `pinMatches`. Preliminary archetype/style suggestions are shown separately and must not be counted as confirmed visual matches. Similarity is a discovery signal, not proof of brand, authenticity, or exact product identity.
 
@@ -92,7 +85,7 @@ Optional secrets:
 
 | Secret | Purpose |
 |---|---|
-| `PINTEREST_ACCESS_TOKEN` | Read-only OAuth access for boards/pins visible to the authenticated WrightCountryQue account. |
+| `PINTEREST_ACCESS_TOKEN` | Read-only OAuth access for the five allowlisted boards on the account that owns them. |
 | `PINTEREST_API_KEY_TOKEN` / `PINTREST_API_KEY_TOKEN` | Accepted legacy names for the Pinterest access token. |
 | `EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET` | Official Browse API application credentials; production approval may be required. |
 | `GEOAPIFY_API_KEY` | Optional fallback when the U.S. Census geocoder cannot resolve a full public street address. |
