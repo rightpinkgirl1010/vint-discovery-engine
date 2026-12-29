@@ -25,12 +25,15 @@ class DocumentedBundlePolicy(unittest.TestCase):
     def test_rejects_undocumented_grab_bags_and_assorted_lots(self):
         self.assertTrue(is_ambiguous_bundle("Grab bag of assorted accessories", "Contents vary by order."))
         self.assertTrue(is_ambiguous_bundle("Bulk lot of assorted clothing", "Random mixed items."))
-
-    def test_keeps_documented_mystery_lot_with_multiple_item_types(self):
-        self.assertFalse(is_ambiguous_bundle(
+ 
+    def test_rejects_mystery_bundle_with_only_generic_category_mentions(self):
+        self.assertTrue(is_ambiguous_bundle(
             "Vintage 10-Piece Mystery Clothing Bundle",
             "Ten-piece vintage/Y2K clothing bundle advertised with mixed shirts, pants, and jackets.",
         ))
+    def test_rejects_opaque_surprise_and_grab_bag_variants(self):
+        self.assertTrue(is_ambiguous_bundle("Y2K Surprise Clothing Bundle", "10-piece assortment of shirts, pants, and jackets."))
+        self.assertTrue(is_ambiguous_bundle("Vintage Grab-Bag 5-Piece Lot", "Mixed tops, skirts, and accessories."))
 
     def test_keeps_grab_bag_when_contents_are_itemized(self):
         self.assertFalse(is_ambiguous_bundle(
@@ -79,5 +82,10 @@ class DocumentedBundlePolicy(unittest.TestCase):
     def test_excludes_baby_me_variants(self):
         for name in ("baby me", "Baby-Me", "BABY_ME", "baby   me"):
           self.assertTrue(contains_excluded_name(name) and is_excluded_reference({"section": name}) and is_excluded_listing({"title": name}))
+    def test_allows_baby_phat_while_excluding_baby_me(self):
+        self.assertFalse(contains_excluded_name("Baby Phat"))
+        self.assertFalse(is_excluded_listing({"title": "Y2K Baby Phat denim jacket", "brand": "Baby Phat"}))
+        self.assertFalse(is_excluded_reference({"section": "Baby Phat"}))
+        self.assertTrue(contains_excluded_name("Baby Me"))
 if __name__ == "__main__":
     unittest.main()
