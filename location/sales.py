@@ -96,9 +96,9 @@ def save_geocoded_sale_events(rows, path="data/geocoded_sales.json", updated=Non
     return payload["events"]
 
 _WITHHELD_ADDRESS_PATTERN = re.compile(
-    r"\\b(?:street\\s+|full\\s+|exact\\s+)?(?:address|location)\\s+"
-    r"(?:(?:is|will\\s+be|to\\s+be|being)\\s+)?"
-    r"(?:withheld|hidden|released|provided|revealed|disclosed|sent|shared|available)\\b",
+    r"\b(?:street\s+|full\s+|exact\s+)?(?:address|location)\s+"
+    r"(?:(?:is|will\s+be|to\s+be|being)\s+)?"
+    r"(?:withheld|hidden|released|provided|revealed|disclosed|sent|shared|available)\b",
     re.I,
 )
 
