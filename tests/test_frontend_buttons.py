@@ -596,6 +596,15 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
                 "location_release_at": "2098-12-31",
                 "url": "https://example.com/date-only-sale",
             }, {
+                "id": "multi-day-times-fixture",
+                "title": "Two-day timed estate sale",
+                "sale_type": "Estate sale",
+                "start_date": "2099-01-04T09:00:00-05:00",
+                "end_date": "2099-01-05T14:00:00-05:00",
+                "city": "Frederick",
+                "state": "MD",
+                "url": "https://example.com/multi-day-sale",
+            }, {
                 "id": "unsafe-url-sale",
                 "title": "Unsafe source URL sale",
                 "sale_type": "Estate sale",
@@ -621,7 +630,15 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
             date_text = card.locator(".sale-event-date").inner_text()
             self.assertIn("Thu, Jan 1, 2099", date_text)
             self.assertIn("Jan 2, 2099", date_text)
-            self.assertEqual(card.locator(".sale-event-time").inner_text(), "Time not supplied")
+            self.assertEqual(card.locator(".sale-event-time").inner_text(), "Hours not supplied")
+            multi_day_card = page.locator('#salesGrid [data-sale-id="multi-day-times-fixture"]')
+            multi_day_card.wait_for()
+            self.assertIn("Mon, Jan 4, 2099", multi_day_card.locator(".sale-event-date").inner_text())
+            self.assertIn("Tue, Jan 5, 2099", multi_day_card.locator(".sale-event-date").inner_text())
+            multi_day_hours = multi_day_card.locator(".sale-event-time").inner_text()
+            self.assertIn("Opens 9:00 AM", multi_day_hours)
+            self.assertIn("final day ends 2:00 PM", multi_day_hours)
+            self.assertNotIn("9:00 AM–2:00 PM", multi_day_hours)
             self.assertIn("Street address not yet released", card.locator(".sale-event-location").inner_text())
             release_text = card.locator(".sale-event-location small").inner_text()
             self.assertIn("Dec 31, 2098", release_text)
