@@ -128,6 +128,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
                 }],
             },
         }
+        cls.payloads["favorites_config.json"] = {"api_url": "https://favorites.test"}
 
     @classmethod
     def tearDownClass(cls):
@@ -137,31 +138,62 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         cls.server.server_close()
 
     def setUp(self):
+        self.shared_favorites = set()
         self.context = self.browser.new_context(accept_downloads=True)
         self.page = self.context.new_page()
-
-        def fulfill_data(route):
-            filename = route.request.url.split("?", 1)[0].rsplit("/", 1)[-1]
-            payload = self.payloads.get(filename)
-            if payload is None:
-                route.continue_()
-                return
-            route.fulfill(
-                status=200,
-                content_type="application/json",
-                body=json.dumps(payload),
-            )
-
-        self.page.route("**/data/*.json*", fulfill_data)
-        self.page.route("https://fonts.googleapis.com/**", lambda route: route.abort())
-        self.page.route("https://fonts.gstatic.com/**", lambda route: route.abort())
-        self.page.route("https://example.com/**", lambda route: route.abort())
+        self._attach_routes(self.page)
         self.page.goto(f"{self.base_url}/index.html", wait_until="domcontentloaded")
         self.page.locator("#statusText").wait_for()
         self.page.wait_for_function(
             "() => document.querySelector('#statusText')?.textContent.includes('Inventory loaded')",
             timeout=15000,
         )
+        self.page.wait_for_function(
+            "() => { const button = document.querySelector('#recentGrid [data-save]'); return button && !button.disabled; }",
+            timeout=15000,
+        )
+
+    def _attach_routes(self, page):
+        def fulfill_data(route):
+            filename = route.request.url.split("?", 1)[0].rsplit("/", 1)[-1]
+            payload = self.payloads.get(filename)
+            if payload is None:
+                route.continue_()
+                return
+            route.fulfill(status=200, content_type="application/json", body=json.dumps(payload))
+
+        def fulfill_favorites(route):
+            request = route.request
+            headers = {
+                "Access-Control-Allow-Origin": "*",
+                "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+                "Access-Control-Allow-Headers": "Content-Type, Accept",
+                "Content-Type": "application/json",
+            }
+            if request.method == "OPTIONS":
+                route.fulfill(status=204, headers=headers, body="")
+                return
+            if request.method == "GET":
+                payload = {"ok": True, "favorites": sorted(self.shared_favorites), "count": len(self.shared_favorites)}
+            elif request.method == "POST":
+                body = json.loads(request.post_data or "{}")
+                item_id = str(body.get("id", ""))
+                is_saved = body.get("saved") is True
+                if is_saved:
+                    self.shared_favorites.add(item_id)
+                else:
+                    self.shared_favorites.discard(item_id)
+                payload = {"ok": True, "id": item_id, "saved": is_saved}
+            else:
+                route.fulfill(status=405, headers=headers, body=json.dumps({"ok": False}))
+                return
+            route.fulfill(status=200, headers=headers, body=json.dumps(payload))
+
+        page.route("**/data/*.json*", fulfill_data)
+        page.route("https://favorites.test/api/favorites**", fulfill_favorites)
+        page.route("https://fonts.googleapis.com/**", lambda route: route.abort())
+        page.route("https://fonts.gstatic.com/**", lambda route: route.abort())
+        page.route("https://example.com/**", lambda route: route.abort())
 
     def tearDown(self):
         self.context.close()
@@ -215,6 +247,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
     def test_favorites_details_and_board_controls(self):
         self.click_view("overview")
         self.page.locator("#recentGrid [data-save]").first.click()
+        self.page.wait_for_function("() => document.querySelector('#statSaved')?.textContent.trim() === '1'")
         self.click_view("saved")
         self.assertGreater(self.page.locator("#savedGrid .card").count(), 0)
 
@@ -289,6 +322,35 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.assertGreater(self.page.locator("#allGrid [data-delete-manual]").count(), 0)
         self.page.locator("#allGrid [data-delete-manual]").first.click()
         self.assertIn("removed", self.page.locator("#manualImportStatus").inner_text().lower())
+
+    def test_shared_favorites_sync_between_separate_visitors(self):
+        self.click_view("overview")
+        self.page.locator("#recentGrid [data-save]").first.click()
+        self.page.wait_for_function("() => document.querySelector('#statSaved')?.textContent.trim() === '1'")
+        self.assertEqual(len(self.shared_favorites), 1)
+
+        second_context = self.browser.new_context()
+        try:
+            second_page = second_context.new_page()
+            self._attach_routes(second_page)
+            second_page.goto(f"{self.base_url}/index.html", wait_until="domcontentloaded")
+            second_page.wait_for_function(
+                "() => document.querySelector('#statusText')?.textContent.includes('Inventory loaded')"
+            )
+            second_page.wait_for_function(
+                "() => { const button = document.querySelector('#recentGrid [data-save]'); return button && !button.disabled; }"
+            )
+            second_page.locator('button[data-view="saved"]').click()
+            self.assertEqual(second_page.locator("#savedGrid .card").count(), 1)
+            second_page.locator("#savedGrid [data-save]").first.click()
+            second_page.wait_for_function("() => document.querySelector('#statSaved')?.textContent.trim() === '0'")
+            self.assertEqual(len(self.shared_favorites), 0)
+
+            self.page.evaluate("window.dispatchEvent(new Event('focus'))")
+            self.page.wait_for_function("() => document.querySelector('#statSaved')?.textContent.trim() === '0'")
+            self.assertEqual(self.page.locator("#savedGrid .card").count(), 0)
+        finally:
+            second_context.close()
 
     def test_excluded_names_are_rejected_from_manual_adds(self):
         self.click_view("collection")
