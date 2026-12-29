@@ -520,7 +520,6 @@ def apply_listing_policy(listings, policy=None):
                   "excluded_non_us_shipping": excluded_shipping,
                   "shipping_unknown": unknown, **availability_counts}
 
-
 def parse(content, name, include=(), now="", kind=""):
     """Turn RSS or Atom into listings. A price is used only if the feed states one."""
     root = ET.fromstring(content)
