@@ -554,7 +554,7 @@ body[data-active-view="collection"] .ar-v2-toolbar {
 }
 
 /* Deduplicate redundant search/map controls when primary header controls already exist */
-body.ar-has-primary-search #ar-v2-search {
+body.ar-has-primary-search .topbar .search {
   display: none !important;
 }
 body.ar-has-primary-map #ar-v2-map-pill,
@@ -602,4 +602,13 @@ body.ar-has-primary-map .ar-map-pill {
   #localDirectory {
     gap: 12px;
   }
+}
+.card[hidden],
+.card.ar-filtered-out,
+.card.ar-hidden,
+.card.is-hidden,
+[data-listing-card][hidden],
+.ar-v2-card[hidden],
+[hidden] {
+  display: none !important;
 }
