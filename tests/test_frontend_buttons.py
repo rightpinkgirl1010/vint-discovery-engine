@@ -524,7 +524,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
             )
             self.page.goto(f"{self.base_url}/map.html", wait_until="domcontentloaded")
             self.page.wait_for_function(
-                "() => /\b1\s+mapped\s+events?\b/.test(document.querySelector('#mapStatus')?.textContent || '')",
+                r"() => /\b1\s+mapped\s+events?\b/i.test(document.querySelector('#mapStatus')?.textContent || '')",
                 timeout=15000,
             )
             self.assertIn("Frederick fixture estate sale", self.page.locator("#eventList").inner_text())
@@ -555,7 +555,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
             parcel = self.page.locator("#parcelToggle")
             parcel.click()
             self.page.wait_for_function(
-                "() => /\b1\s+public\s+parcel\s+outlines?\b/.test(document.querySelector('#mapStatus')?.textContent || '')"
+                r"() => /\b1\s+public\s+parcel\s+outlines?\b/i.test(document.querySelector('#mapStatus')?.textContent || '')"
             )
             self.assertEqual(parcel.get_attribute("aria-pressed"), "true")
             parcel.click()
