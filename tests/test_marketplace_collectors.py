@@ -6,7 +6,6 @@ import marketplace_catalog as catalog
 class MarketplaceCollectorTests(unittest.TestCase):
     def test_parse_valid_listing_for_each_marketplace(self):
         cases = {
-            "eBay": ("/itm/vintage-black-lace-top/123456789012", "https://i.ebayimg.com/images/g/photo/s-l1600.jpg"),
             "Poshmark": ("/listing/vintage-black-lace-top-123", "https://poshmark.com/image.jpg"),
             "Mercari": ("/us/item/m123456789", "https://mercari.com/image.jpg"),
             "Vinted": ("/items/123456789-vintage-top", "https://vinted.com/image.jpg"),
@@ -26,24 +25,27 @@ class MarketplaceCollectorTests(unittest.TestCase):
         rows = mc.parse_cards([
             {"href": "https://example.com/listing/1", "title": "Fake listing", "price": "$10"},
             {"href": "/sch/i.html?_nkw=lace", "title": "Search results", "price": "$10"}],
-            "eBay", "now")
+            "Poshmark", "now")
         self.assertEqual(rows, [])
 
     def test_rejects_credentials_and_non_https_image_urls(self):
         rows = mc.parse_cards([{
             "href": "/itm/vintage-top/123", "title": "Vintage top", "price": "$10",
             "image": "http://images.example/top.jpg"
-        }], "eBay", "now")
+        }], "Poshmark", "now")
         self.assertEqual(rows[0]["image"], "")
 
-    def test_enabled_collector_requires_explicit_authorization_flag(self):
-        old = [{"id": "ebay|old", "source": "eBay", "url": "https://www.ebay.com/itm/old",
-                "title": "Old listing", "active": True}]
-        # The authorization guard runs before importing or launching Playwright.
-        rows, statuses = mc.collect({"ebay": {"enabled": True, "queries": ["lace"]}}, old, "now")
-        self.assertEqual(statuses[0]["status"], "blocked")
-        self.assertFalse(rows[0]["active"])
-        self.assertEqual(rows[0]["availability_status"], "unverified")
+    def test_ebay_routes_to_official_api_and_never_to_rendered_search(self):
+        from unittest.mock import patch
+        with patch("ebay_api.collect", return_value=([], {
+            "name": "eBay", "status": "not_configured", "count": 0,
+            "message": "Missing credentials", "checked": "now"
+        })) as api_collect:
+            rows, statuses = mc.collect({"ebay": {"enabled": True, "queries": ["lace"]}}, [], "now")
+        api_collect.assert_called_once()
+        self.assertNotIn("eBay", mc.PLATFORMS)
+        self.assertEqual(rows, [])
+        self.assertEqual(statuses[0]["status"], "not_configured")
 
     def test_disabled_source_preserves_previous(self):
         previous = [{"id": "ebay|old", "source": "eBay", "active": True}]
@@ -67,10 +69,10 @@ class MarketplaceCollectorTests(unittest.TestCase):
         self.assertNotEqual(first, second)
         self.assertEqual(len(set(first + second)), 16)
 
-    def test_ebay_access_block_is_not_advertised_as_automatic_collection(self):
+    def test_ebay_official_api_is_available_after_credentials_and_approval(self):
         capabilities = catalog.get_capabilities("eBay")
-        self.assertFalse(capabilities["automaticCollectionAvailable"])
-        self.assertEqual(capabilities["status"], "search_link_only")
+        self.assertTrue(capabilities["automaticCollectionAvailable"])
+        self.assertEqual(capabilities["status"], "credentials_required")
         self.assertIn("ebay.com/sch/", catalog.search_url("eBay", "vintage goth jacket"))
 
     def test_other_restricted_marketplaces_keep_manual_search_fallback(self):
