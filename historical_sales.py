@@ -22,10 +22,14 @@ def _get_retry(url, **kwargs):
     for attempt in range(MAX_RETRIES + 1):
         try:
             response = requests.get(url, **kwargs)
+            if response.status_code in (401, 403, 423):
+                raise RuntimeError(f"Archive request stopped cleanly on HTTP {response.status_code} for {url}")
             response.raise_for_status()
             return response
         except requests.RequestException as exc:
             last = exc
+            if getattr(getattr(exc, "response", None), "status_code", None) in (401, 403, 423):
+                raise RuntimeError(f"Archive request stopped cleanly on HTTP {exc.response.status_code} for {url}") from exc
             if attempt < MAX_RETRIES:
                 time.sleep(1.0 * (attempt + 1))
     raise RuntimeError(f"Archive request failed after {MAX_RETRIES + 1} attempts ({TIMEOUT}s timeout each): {last}") from last
@@ -51,12 +55,17 @@ SEEDS = (
     "https://estatesales.org/estate-sales/MD/Baltimore",
     "https://estatesales.org/estate-sales/DC/Washington",
     "https://www.yardsalesearch.com/yard-sales-md-frederick.html",
+    "https://www.estatesales.net/MD/Bethesda/20814",
+    "https://www.estatesales.net/MD/Bethesda/20817",
+    "https://www.estatesales.net/PA/Gettysburg",
+    "https://www.estatesales.net/PA/Chambersburg",
+    "https://estatesales.org/estate-sales/pa/gettysburg",
 )
 HEADERS = {"User-Agent": "AtticRadar/1.0 (public archive research; contact via project repository)"}
 MAX_RETRIES = 2
 MAX_PAGES = 3
 TIMEOUT = 5
-STATE_CODES = {"DC", "MD", "VA"}
+STATE_CODES = {"DC", "MD", "VA", "PA", "WV"}
 
 
 class PageText(HTMLParser):
