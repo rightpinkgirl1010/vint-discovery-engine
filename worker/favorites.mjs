@@ -1,3 +1,4 @@
+// Deployment is managed by .github/workflows/deploy-favorites.yml; D1 enables shared public saves.
 const MAX_ITEM_ID_LENGTH = 1024;
 const MAX_BODY_BYTES = 4096;
 const DEFAULT_ALLOWED_ORIGINS = "https://rightpinkgirl1010.github.io";
