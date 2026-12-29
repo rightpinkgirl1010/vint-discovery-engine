@@ -65,7 +65,7 @@ class PropertyContextTests(unittest.TestCase):
                 data, status = pc.collect_property_context(pathlib.Path(folder) / "data.json", session=session)
             self.assertEqual(status["status"], "unavailable")
             self.assertTrue(session.get.called)
-
+    @mock.patch.dict("os.environ", {"CENSUS_API_KEY": "test-key"})
     def test_snapshot_includes_area_home_value_but_not_resident_age(self):
         feature = {
             "properties": {"GEOID": "240210001001", "NAME": "Block Group 1"},
