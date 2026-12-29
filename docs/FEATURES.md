@@ -1,57 +1,86 @@
-# Attic Radar expansion: implementation status
+# Attic Radar feature status
 
-The Pinterest, visual matching and Census context foundations described here are in `main`. The sale discovery and mapping expansion is being integrated into the production dashboard and collector.
+This file describes the behavior present in the current repository. It separates implemented UI from features that still depend on credentials, local files, or a third-party source. A green offline test suite does not prove that a remote provider will return data.
 
-## Implemented in this branch
+For the intended product and the acceptance standard, see [PRODUCT_VISION.md](PRODUCT_VISION.md).
 
-- Read-only Pinterest API v5 importer (`pinterest/api.py`) scoped to 5 target boards (`outfits`, `twinkle toes`, `bags baby`, `on top`, and `bottom bitches`), globally excluding the `Baby Me` (`baby me`) section, with a 3,000-pin cap (`max_pins_per_board=3000`, `max_total_pins=3000`). It preserves each board name and uses pin image URLs for comparison.
-- Existing local `Pins/` and `pins/` folders remain supported. Subfolder names are retained as board labels.
-- Visual ranking helper returns up to five matches per listing, with each match's board, similarity score, image URL, and pin URL.
-- Listing cards show the board names and similarity percentages for the additional visual matches.
-- Saved finds use one Git-backed public list in `data/favorites.json`. A heart opens a pre-filled GitHub issue; after the visitor confirms **Create issue**, GitHub Actions validates the item ID, commits the shared file, and republishes the site. No Cloudflare account, external database, paid service, or browser write token is required. Visitors need a GitHub account to submit the request. See `docs/shared-favorites-setup.md`.
-- Explicitly sold listings are hidden from discovery, but remain visible in Saved finds when their ID is in the shared Git-backed list.
-- Census geocoding helper converts a publicly advertised sale address into coordinates and a Census block-group GEOID.
-- ACS 2024 5-year block-group context returns aggregate median income, median owner-occupied home value and estimated housing construction year. The map renders visible dotted boundaries, selectable blue-to-red value coloring and stronger fill for older housing; it does not collect or display resident age.
-- A separate integration test workflow runs offline unit tests and Python compilation on the integration branch. It does not run the collector or deploy the site.
-- New integrations are opt-in. Missing Pinterest credentials do not block collection.
+## Implemented in the repository
 
-## Configuration
+### Discovery and inventory
+- Discover page with live data-derived counts, listing cards, image-first ordering, quick category filters, and refresh.
+- Shop all page with text search, category, brand, marketplace, condition, min/max price, photo-status filters, sorting, and clear-filters control.
+- Listing details and open-original-seller links.
+- Manual listing entry plus JSON import/export and removal. Manual entries are browser-local.
+- Shared search configuration UI. Its current filters affect the inventory displayed in that browser. ZIP/radius values are saved as configuration/export context; they do not automatically rewrite the scheduled collector's query list.
+- Source status cards expose successful, blocked, unavailable, and not-configured states instead of inventing successful results.
+- Listing filters enforce configured name/brand exclusions and the documented opaque mystery-bundle rules before publishing/matching.
 
-Add repository Actions secrets only after reviewing provider terms and authorizing access. Never paste secrets into code or commit them.
+### Pinterest references and visual matching
+- The local image index recognizes the five named folders (Outfits, Twinkle Toes, Bags Baby, On Top, Bottom Bitches) and the WrightCountryQue folder group.
+- Folder scanning supports direct board folders and nested gallery-dl account paths, hashes images for de-duplication, ignores non-image files, and excludes Baby Me paths/metadata.
+- `sync_pins.ps1` targets those five board URLs plus the WrightCountryQue profile URL. It relies on a local gallery-dl installation; it does not bypass access restrictions.
+- `pinterest_pin_sync.py` builds a manifest from images actually present under `Pins/` and one scoped public Outfits RSS feed after checking robots.txt.
+- The read-only Pinterest API importer reads boards visible to its configured OAuth token. It expects the configured token to belong to WrightCountryQue; the code cannot independently verify that account identity.
+- The matching pipeline supports a preliminary visual-archetype lane and a separate full image-to-image lane. Only qualified image-to-image results are eligible to count as confirmed Pinterest matches.
+- Listing match records can retain the board name, reference image, source URL, similarity, and evidence/quality flags.
+- Matching is batched and resumable. The matching workflow runs on a schedule and can be started manually.
 
-### Pinterest importer (`pinterest/api.py`)
+### Saved finds
+- One public shared favorites list in `data/favorites.json`.
+- A heart opens a prefilled GitHub issue. A visitor must confirm **Create issue** while signed in to GitHub; the action validates the request, commits the JSON file, and triggers republishing.
+- Save/remove requests are shared after the file update and site publication. This is not anonymous one-click database storage.
+- Manual browser-only entries cannot be added to the public list unless they become part of the public inventory.
 
-- `PINTEREST_ACCESS_TOKEN` (preferred), `PINTEREST_API_KEY_TOKEN`, or `PINTREST_API_KEY_TOKEN`: OAuth access token with permission to read the account's boards and pins. An app/client key alone is not an access token.
+### Sales map and public context
+- Separate Local sales view and `map.html` page.
+- Map filters for radius, sale type, date range, Today, and Last 5 years. The map defaults to 75 miles and offers 10, 25, 50, 75, and 100 miles.
+- Current, historical, local, and geocoded sale snapshots are merged by event identity.
+- Publicly advertised full addresses can be geocoded; named neighborhoods can be shown as approximate bullseyes. Withheld, city-only, or ZIP-only addresses must not receive guessed pins.
+- Upcoming, ongoing, and completed events have distinct marker states.
+- Optional aggregate Census/ACS neighborhood context, a public parcel-boundary overlay, Library of Congress newspaper discoveries, and National Weather Service forecast context.
+- Sale source links and historical archive provenance are presented separately from confirmed sale-event fields.
 
-### Collector and eBay Browse API (`collector.py`, `ebay_api.py`)
+### Workflows and safeguards
+- Scheduled collection saves valid marketplace inventory before slower matching/research work.
+- Empty collection output must not replace a previously saved non-empty inventory checkpoint.
+- Individual source failures are isolated and reported.
+- GitHub Pages deployment is handled through Actions.
+- `tests/` contains unit, fixture-based browser, collector, source, matching, sale-map, and shared-favorites checks.
+- `docs/FREE_COLLECTION_POLICY.md` documents the $0 collection and no-bypass rules.
 
-- `EBAY_CLIENT_ID` and `EBAY_CLIENT_SECRET`: GitHub Actions secrets for the official eBay Browse API (`client_credentials` OAuth grant in `ebay_api.py`). Production access is approval-based; when unset, eBay status is reported as `not_configured`.
-- `PIN_MATCH_BATCH_LIMIT`: Optional integer controlling how many listing photos are processed per Pinterest image-matching batch run (defaults to `240`, clamped between `1` and `1000`).
-- `COLLECT_STAGE`: Optional pipeline stage selector for `collector.py` (defaults to `all`, case-insensitive). Supported stages: `all`, `marketplace` (skips reference loading and exits after checkpoint), `match` (runs image matching and exits non-zero on error, writing `failed=true` to `GITHUB_OUTPUT`), and `research` (reuses the marketplace checkpoint for research and historical archive lookup).
+## Requires configuration or files
 
-### Optional eBay account-deletion endpoint (`worker/ebay-deletion.js`)
+| Feature | What is still required |
+|---|---|
+| Pinterest API board import | A valid read-only OAuth access token with the right board permissions for the intended WrightCountryQue account. |
+| Local Pinterest photo matching on Pages | The approved reference images must exist in the Git repository under `Pins/` or `pins/`. A folder that exists only on someone's laptop is invisible to GitHub Actions. Committed images are public. |
+| Full image-match coverage | A successful collector/matching run, usable listing photos, usable reference photos, and enough runtime/batch runs to process the queue. |
+| eBay Browse API | Approved production access plus `EBAY_CLIENT_ID` and `EBAY_CLIENT_SECRET` secrets. Without them, the source remains not configured or blocked. |
+| Geoapify fallback | Optional `GEOAPIFY_API_KEY`; Census geocoding is attempted first. |
+| Shared saved finds | GitHub issue creation by each visitor and successful Actions processing/deployment. |
+| Current local sales | Fresh, public, dated events from configured feeds or records; manual directory links are not collected events. |
 
-The separate eBay marketplace account-deletion endpoint is unrelated to saved finds. The Git-backed favorites feature does not deploy or call a Cloudflare Worker.
+## Intentionally manual or not guaranteed
 
-## Important limits / not yet implemented
+- EstateSales.NET, EstateSales.org, AuctionZip/HiBid, Craigslist, newspaper classifieds, and other directory links are user-operated search destinations unless an authorized feed/API is explicitly configured.
+- Depop and Etsy must not be scraped or automated without documented authorization and a permitted provider interface. Etsy automation is disabled in `sources.json`.
+- There is no promise of exhaustive marketplace coverage or a guaranteed number of new listings per run.
+- The site does not perform reverse-image searches across every external marketplace.
+- Multi-photo estate-sale gallery ingestion and sale-level visual matching are not a complete feature.
+- The local search-settings UI does not yet control the scheduled collector's remote marketplace query list.
+- Public ACS/parcel data is aggregate context only. It does not identify a household or predict whether someone will move, die, or sell.
 
-- Census context is aggregated to block groups, never an individual tenant, owner, resident, or household profile. It must not be treated as evidence about a particular property's contents or its residents' age or plans.
-- There is no estate-sale directory crawler yet. EstateSales.NET, EstateSales.org, AuctionZip/HiBid, Craigslist, local classifieds, newspaper classifieds, yard/garage sale calendars, thrift stores and antique shops are still links/manual entry unless a permitted feed/API is configured.
-- Pinterest API integration requires a valid token, correct scopes, and an account that can access the boards. API permissions, quotas and image availability must be tested against the user's actual account.
-- Automatic image search across every external marketplace is not enabled. This branch matches listing photos collected by currently configured sources against Pinterest references.
-- Multi-photo estate-sale galleries, image-level results, and sale-level visual match grouping still need a dedicated sale-photo ingestion model.
-- Do not infer resident age, likelihood of death, moving, or selling from neighborhood data. Do not derive sales leads from obituaries; community posts may be used only when they explicitly and publicly advertise a sale through an authorized source.
-- Geocoding should be cached and limited to public advertised sale addresses. Do not use bulk public Nominatim for high-volume geocoding.
+## Acceptance checks
 
-## Validation
+A release candidate should meet all of these before being called ready:
 
-The branch's `.github/workflows/feature-tests.yml` runs:
-
-- `python -m unittest discover -s tests -v`
-- `python -m compileall -q ...`
-
-A green run verifies offline tests and syntax only. It does not prove Pinterest authorization, Census live API access, provider permissions, or production deployment. Those require separate live checks after configuration.
-
-## Sale discovery and mapping
-
-The dedicated `map.html` page reads the collector's separate `sales` array. Publicly advertised full street addresses are geocoded through the keyless U.S. Census Geocoder; only coordinates and block-group GEOID are retained. A SHA-256 address hash caches results between collection runs. The map supports radius/type filters, a sale-event density layer, and direct search destinations for sources without a permitted feed/API. Optional ACS neighborhood context is expressed as published ranges with margins of error, never medians. See `SALE-DISCOVERY.md`.
+1. `python -m unittest discover -s tests -v` passes.
+2. The `feature-tests` workflow passes Python compilation and website JavaScript syntax checks.
+3. Playwright smoke tests cover the real navigation, filters, sort, listing details, board filters, source links, manual imports/exports, and shared-save request UI.
+4. Every visible control either works or is clearly disabled with an explanation. No button should claim an action it cannot perform.
+5. Empty, blocked, stale, and unavailable source states are distinguishable from successful live collection.
+6. The website and map load on desktop and phone widths without clipped controls or unusable navigation.
+7. Withheld addresses stay null and unpinned across all published sale snapshots.
+8. No unapproved paid source, scraping bypass, hidden credential, or unverified location is introduced.
+9. A real Pages deployment completes after merging; a passing test run alone is not deployment verification.
+10. The published page is checked after deployment against the deployed `main` commit and current data snapshots.
