@@ -324,7 +324,7 @@
         state: 'MD',
         country: 'US',
         zip_codes: ['21701', '21702', '21703', '21704'],
-        radius_miles: 25
+        radius_miles: 50
       },
       keywords: {
         include: ['vintage', '90s', 'deadstock', 'single stitch'],
@@ -420,7 +420,7 @@
       state: typeof loc.state === 'string' && loc.state.trim() ? loc.state.trim().toUpperCase().slice(0, 2) : 'MD',
       country: typeof loc.country === 'string' && loc.country.trim() ? loc.country.trim().toUpperCase() : 'US',
       zip_codes: normalizeZipList(loc.zip_codes || loc.zips || base.location.zip_codes),
-      radius_miles: Math.max(1, Math.min(250, Number(loc.radius_miles) || 25))
+      radius_miles: Math.max(1, Math.min(250, Number(loc.radius_miles) || 50))
     };
 
     var kw = candidate.keywords || {};
@@ -563,8 +563,8 @@
       var def = createDefaultConfig();
       if (def.location.city !== 'Frederick' || def.location.state !== 'MD') throw new Error('City/state mismatch');
       if (def.location.zip_codes.join(',') !== '21701,21702,21703,21704') throw new Error('ZIP defaults mismatch');
-      if (def.location.radius_miles !== 25) throw new Error('Radius default != 25');
-      return '21701-21704, 25 mi';
+      if (def.location.radius_miles !== 50) throw new Error('Radius default != 50');
+      return '21701-21704, 50 mi';
     });
 
     check('All 13 indie + 4 marketplaces', function () {
