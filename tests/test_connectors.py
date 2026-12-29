@@ -31,6 +31,33 @@ class Feeds(unittest.TestCase):
         self.assertEqual(sale["event_date"], "2027-01-03")
         self.assertEqual(sale["location_release_at"], "2027-01-02T09:00:00-05:00")
 
+
+    def test_thrifted_feed_rejects_homepage_and_keeps_product_page(self):
+        feed = b"""<rss version="2.0"><channel>
+        <item><title>Carhartt Jacket</title><link>https://www.thrifted.com/</link></item>
+        <item><title>Carhartt Jacket</title><link>https://www.thrifted.com/products/carhartt-jacket-large</link></item>
+        </channel></rss>"""
+        [row] = connectors.parse(feed, "Thrifted")
+        self.assertEqual(row["url"], "https://www.thrifted.com/products/carhartt-jacket-large")
+        self.assertIsNone(row["price"])
+
+    def test_feed_preserves_non_usd_currency(self):
+        feed = b"""<feed xmlns="http://www.w3.org/2005/Atom" xmlns:s="http://jadedpixel.com/-/spec/shopify"><entry>
+        <title>Carhartt Jacket</title><link rel="alternate" href="https://www.thrifted.com/products/carhartt-jacket-large"/>
+        <s:variant><s:price currency="GBP">224.99</s:price></s:variant>
+        </entry></feed>"""
+        [row] = connectors.parse(feed, "Thrifted")
+        self.assertEqual(row["price"], "224.99")
+        self.assertEqual(row["price_currency"], "GBP")
+
+    def test_product_page_price_reads_explicit_meta_price(self):
+        response = mock.Mock(status_code=200, text='<meta property="product:price:amount" content="224.99"><meta property="product:price:currency" content="GBP">')
+        with mock.patch.object(connectors, "allowed", return_value=True), mock.patch.object(connectors.requests, "get", return_value=response):
+            self.assertEqual(connectors.product_page_price("https://www.thrifted.com/products/carhartt-jacket-large"), ("224.99", "GBP"))
+
+    def test_product_page_price_refuses_non_product_urls(self):
+        self.assertEqual(connectors.product_page_price("https://www.thrifted.com/"), (None, None))
+
     def test_keyword_filter(self):
         self.assertEqual(connectors.parse(ATOM, "B", ["purse"]), [])
 
