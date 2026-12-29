@@ -54,6 +54,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.assertIn("Number(x.pinArchetypeVersion)===Number(shopAll.archetype_matching?.version||0)", source)
         self.assertIn("Currency unverified", source)
         self.assertIn("price_currency:rawPrice?'USD':null", source)
+        self.assertIn("marketplace expansion is limited until an authorized source is configured", source)
 
     @classmethod
     def setUpClass(cls):
