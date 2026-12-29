@@ -82,7 +82,7 @@ A source being listed in the dashboard does not mean it returned listings in the
 ## Setup
 
 1. In the repository, open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**.
-2. Keep the repository public if using the public GitHub Pages site and the Git-backed shared favorites workflow.
+2. Keep the repository public if using the public GitHub Pages site. Visitors do not need a GitHub account to save finds.
 3. Open **Actions** to inspect the latest `tests`, `feature-tests`, `collect`, and `match-pinterest` runs.
 4. Add optional credentials only as repository Actions secrets. Never commit a key or paste it into a public file or log.
 
@@ -115,11 +115,11 @@ python -m compileall -q archetype_matcher.py collector.py depop.py connectors.py
 
 For the static site, run `npm install` and `npm run dev` if you want the optional local Node preview. GitHub Pages does not require Node to serve the published static HTML.
 
-The browser tests use deterministic local fixtures. They exercise navigation, filters, sorting, show-more, listing details, board controls, marketplace search, manual import/export/removal, and the Git-backed favorites request flow. They do not submit real GitHub issues or prove third-party credentials are valid.
+The browser tests use deterministic local fixtures. They exercise navigation, filters, sorting, show-more, listing details, board controls, marketplace search, manual import/export/removal, and one-click shared-save operations against a mocked realtime backend. They do not prove that the live Firebase project has been configured or that Firebase credentials/rules are deployed.
 
 ## Important implementation limits
 
-- The site is static. It cannot provide anonymous, direct writes to the shared Git-backed favorites file.
+- The website uses Firebase for shared saves. Live saves remain unavailable until the one-time Firebase project, anonymous sign-in, Firestore rules, and public web config are configured.
 - Search-area settings saved in the browser are local preferences/export data; they do not silently rewrite `sources.json` or change scheduled collector queries.
 - A local image folder that has not been committed to the repository is not available to GitHub Actions or the public Pages deployment.
 - Automatic collection is limited to currently configured and permitted sources. The map's direct directory links are manual destinations, not crawled event feeds.
