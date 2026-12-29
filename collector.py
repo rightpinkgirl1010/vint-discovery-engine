@@ -9,7 +9,8 @@ from pinterest.api import load_board_pins
 from location.sales import enrich_sale_events
 from historical_sales import collect_historical_sales
 from location.public_sources import collect_public_sources
-from shop_all import TARGET_MATCHED, progress as shop_all_progress, balanced_match_batch
+from shop_all import (TARGET_MATCHED, progress as shop_all_progress, balanced_match_batch,
+                      pin_image_key, pinterest_match_progress)
 
 FEEDS = ["https://www.pinterest.com/rightpinkgirl10/outfits.rss"]
 NOW = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -203,77 +204,109 @@ else:
     pins = load_pins()
     print(len(pins), "pins loaded")
 
-    try:
-        feeds = connectors.load_config()
-        feed_listings, feed_status = connectors.collect_feeds(feeds, previous, NOW)
-    except Exception as exc:
-        print("::error::sources.json could not be used:", exc)
-        feed_listings = [x for x in previous if x["id"].startswith("f|")]
-        feed_status = [{"name": "sources.json", "status": "error", "count": len(feed_listings),
-                        "message": str(exc)[:200], "checked": NOW}]
-    sources = list(feed_status)
-
-    try:
-        import depop
-        raw_sources = json.loads(pathlib.Path("sources.json").read_text(encoding="utf-8-sig"))
-        depop_config = raw_sources.get("depop", {}) if isinstance(raw_sources, dict) else {}
-        depop_listings, depop_status = depop.collect(depop_config, previous, NOW)
-    except Exception as exc:
-        print("::warning::Depop collection failed:", str(exc)[:200])
-        depop_listings = [row for row in previous if row.get("source") == "Depop"]
-        depop_status = {
-            "name": "Depop", "status": "error", "count": len(depop_listings),
-            "message": str(exc)[:200], "checked": NOW,
-        }
-    sources.append(depop_status)
-
-    try:
-        import marketplace_collectors
-        raw_sources = json.loads(pathlib.Path("sources.json").read_text(encoding="utf-8-sig"))
-        marketplace_listings, marketplace_status = marketplace_collectors.collect(raw_sources, previous, NOW)
-    except Exception as exc:
-        print("::warning::Marketplace page collection failed:", str(exc)[:200])
-        marketplace_names = ("eBay", "Poshmark", "Mercari", "Vinted")
-        marketplace_listings = [
-            {**row, "active": False, "availability_status": "unverified"}
-            for row in previous if row.get("source") in marketplace_names
-        ]
-        marketplace_status = [
-            {"name": name, "status": "error",
-             "count": sum(1 for row in marketplace_listings if row.get("source") == name),
-             "message": str(exc)[:180], "checked": NOW}
-            for name in marketplace_names
-        ]
-    sources.extend(marketplace_status)
-    ebay_status = next((item for item in marketplace_status if item.get("name") == "eBay"), {})
-    marketplace_search_succeeded = ebay_status.get("status") in {"ok", "partial"}
-
-    featured_listings, featured_status = load_featured()
-    sources.append(featured_status)
-    source_success = any(item.get("status") in {"ok", "partial"} for item in sources)
-    updated = NOW if source_success or featured_listings else previous_updated
-    listings = connectors.dedupe(feed_listings + depop_listings + marketplace_listings + featured_listings)
-
+    pins = load_pins()
+    pins = sorted(pins, key=lambda pin: (
+        str(pin.get("fingerprint") or ""),
+        str(pin.get("src") or ""),
+        str(pin.get("url") or ""),
+        str(pin.get("title") or ""),
+        str(pin.get("section") or ""),
+    ))
+    print(len(pins), "stable-sorted Pinterest pins loaded")
+    match_sales = []
+    if STAGE == "match":
+        try:
+            saved_snapshot = json.loads(OUT.read_text(encoding="utf-8-sig"))
+        except Exception as exc:
+            raise SystemExit(f"Pinterest matching needs the saved listing snapshot: {exc}")
+        sources = saved_snapshot.get("sources", [])
+        match_sales = saved_snapshot.get("sales", [])
+        listings = previous
+        updated = previous_updated or NOW
+        print(f"Pinterest-only mode: {len(listings)} saved listings; marketplace searches are skipped.", flush=True)
+    else:
+        try:
+            feeds = connectors.load_config()
+            feed_listings, feed_status = connectors.collect_feeds(feeds, previous, NOW)
+        except Exception as exc:
+            print("::error::sources.json could not be used:", exc)
+            feed_listings = [x for x in previous if x["id"].startswith("f|")]
+            feed_status = [{"name": "sources.json", "status": "error", "count": len(feed_listings),
+                            "message": str(exc)[:200], "checked": NOW}]
+        sources = list(feed_status)
+    
+        try:
+            import depop
+            raw_sources = json.loads(pathlib.Path("sources.json").read_text(encoding="utf-8-sig"))
+            depop_config = raw_sources.get("depop", {}) if isinstance(raw_sources, dict) else {}
+            depop_listings, depop_status = depop.collect(depop_config, previous, NOW)
+        except Exception as exc:
+            print("::warning::Depop collection failed:", str(exc)[:200])
+            depop_listings = [row for row in previous if row.get("source") == "Depop"]
+            depop_status = {
+                "name": "Depop", "status": "error", "count": len(depop_listings),
+                "message": str(exc)[:200], "checked": NOW,
+            }
+        sources.append(depop_status)
+    
+        try:
+            import marketplace_collectors
+            raw_sources = json.loads(pathlib.Path("sources.json").read_text(encoding="utf-8-sig"))
+            marketplace_listings, marketplace_status = marketplace_collectors.collect(raw_sources, previous, NOW)
+        except Exception as exc:
+            print("::warning::Marketplace page collection failed:", str(exc)[:200])
+            marketplace_names = ("eBay", "Poshmark", "Mercari", "Vinted")
+            marketplace_listings = [
+                {**row, "active": False, "availability_status": "unverified"}
+                for row in previous if row.get("source") in marketplace_names
+            ]
+            marketplace_status = [
+                {"name": name, "status": "error",
+                 "count": sum(1 for row in marketplace_listings if row.get("source") == name),
+                 "message": str(exc)[:180], "checked": NOW}
+                for name in marketplace_names
+            ]
+        sources.extend(marketplace_status)
+        ebay_status = next((item for item in marketplace_status if item.get("name") == "eBay"), {})
+        marketplace_search_succeeded = ebay_status.get("status") in {"ok", "partial"}
+    
+        featured_listings, featured_status = load_featured()
+        sources.append(featured_status)
+        source_success = any(item.get("status") in {"ok", "partial"} for item in sources)
+        updated = NOW if source_success or featured_listings else previous_updated
+        listings = connectors.dedupe(feed_listings + depop_listings + marketplace_listings + featured_listings)
+    
     with_photo = [x for x in listings if x.get("image")]
+    pin_key = hashlib.sha1(("product-identity-v8|" + "|".join(
+        ":".join((p.get("src", ""), p.get("fingerprint", ""), p.get("title", ""),
+                  p.get("description", ""), p.get("section", ""))) for p in pins
+    )).encode()).hexdigest()[:12] if pins else None
+    selected_ids = set()
+    processed_this_run = 0
     if pins and with_photo:
         try:
             from sentence_transformers import SentenceTransformer
             model = SentenceTransformer("clip-ViT-B-32")
             pin_vectors = model.encode([p["img"] for p in pins], normalize_embeddings=True)
             # Reuse earlier scores while the listing photo and the pin set are unchanged
-            pin_key = hashlib.sha1(("product-identity-v7|" + "|".join(
-                ":".join((p.get("src", ""), p.get("fingerprint", ""), p.get("title", ""),
-                          p.get("description", ""), p.get("section", ""))) for p in pins
-            )).encode()).hexdigest()[:8]
             old = {x["id"]: x for x in previous if x.get("pinKey") == pin_key}
             todo = []
             for row in with_photo:
                 was = old.get(row["id"])
-                if was and was.get("image") == row["image"]:
-                    row.update({k: was[k] for k in ("sim", "pinMatches", "pin", "pinUrl", "pinKey") if k in was})
+                if (was and was.get("image") == row["image"]
+                        and isinstance(was.get("pinMatches"), list)):
+                    row.update({k: was[k] for k in
+                                ("sim", "visual_similarity", "pinMatches", "pin", "pinUrl", "pinKey")
+                                if k in was})
+                    row["pinKey"] = pin_key
+                    row["pinMatchImageKey"] = pin_image_key(row["image"])
                 else:
+                    for field in ("sim", "visual_similarity", "pinMatches", "pin", "pinUrl",
+                                  "pinKey", "pinMatchImageKey"):
+                        row.pop(field, None)
                     todo.append(row)
             with_photo = balanced_match_batch(todo, MATCH_LIMIT)
+            selected_ids = {row.get("id") for row in with_photo}
             for start in range(0, len(with_photo), 64):  # small batches keep memory low
                 batch_rows = with_photo[start:start + 64]
                 batch, images = [], []
@@ -310,35 +343,62 @@ else:
                     row["visual_similarity"] = row["sim"]
                     row["pinMatches"] = matches
                     row["pinKey"] = pin_key
+                    row["pinMatchImageKey"] = pin_image_key(row.get("image"))
                     row.pop("pin", None)
                     row.pop("pinUrl", None)
                     if matches:
                         row["pin"], row["pinUrl"] = matches[0]["src"], matches[0]["url"]
                 print(
                     f"Visual matching progress: {min(start + len(batch), len(with_photo))}/"
-                    f"{len(with_photo)} listing photos processed",
+                    f"{len(with_photo)} selected listing photos processed",
                     flush=True,
                 )
+            processed_this_run = sum(
+                1 for row in with_photo
+                if row.get("id") in selected_ids
+                and row.get("pinKey") == pin_key
+                and row.get("pinMatchImageKey") == pin_image_key(row.get("image"))
+            )
+            print(f"Pinterest batch saved: {processed_this_run}/{len(selected_ids)} selected photos completed.", flush=True)
         except Exception as e:
             print("::warning::Photo comparison failed; publishing listings without new match scores:", e)
     
     shop_state = shop_all_progress(listings)
+    pin_progress = pinterest_match_progress(
+        listings, pin_key if pins else None, len(pins), MATCH_LIMIT,
+        processed_this_run=processed_this_run, checked=NOW,
+    )
+    shop_state["pinterest_matching"] = pin_progress
+    sources = [source for source in sources if source.get("name") != "Pinterest image matching"]
+    sources.append({
+        "name": "Pinterest image matching",
+        "status": "ok" if pin_progress["status"] == "complete" else (
+            "partial" if pin_progress["status"] == "pending" else "unavailable"
+        ),
+        "count": pin_progress["processed"],
+        "message": (
+            f'{pin_progress["processed"]}/{pin_progress["photo_listings"]} listing photos matched; '
+            f'{pin_progress["pending"]} still queued; {pin_progress["reference_count"]} reference photos loaded'
+        ),
+        "checked": NOW,
+    })
     keep = sorted(shop_state.pop("listings"), key=lambda x: (
         bool(x.get("active")),
         x.get("shop_all_match_tier") == "pinterest",
         float(x.get("visual_similarity", 0) or 0),
         bool(x.get("search_fit")),
     ), reverse=True)
-    shop_state["search_strategy"] = "rotating authorized visible marketplace query batches"
-    shop_state["search_expansion_status"] = (
-        "target_met" if shop_state["target_met"] else
-        "expanding" if marketplace_search_succeeded else "source_limited"
-    )
+    if STAGE != "match":
+        shop_state["search_strategy"] = "rotating authorized visible marketplace query batches"
+        shop_state["search_expansion_status"] = (
+            "target_met" if shop_state["target_met"] else
+            "expanding" if marketplace_search_succeeded else "source_limited"
+        )
     broken = [x["name"] for x in sources if x["status"] == "error"]
     # Publish a durable marketplace checkpoint before slower historical/public research.
-    write(keep, updated, sources, sales=[], shop_all=shop_state)
+    write(keep, updated, sources, sales=match_sales if STAGE == "match" else [], shop_all=shop_state)
     print(f"MARKETPLACE CHECKPOINT READY: {len(keep)} listings; {shop_state['pinterest_matched_active']}/{TARGET_MATCHED} active Pinterest matches at 50%+; research can continue.", flush=True)
-    if STAGE == "marketplace":
+    if STAGE in {"marketplace", "match"}:
         raise SystemExit(0)
 
 # Research articles are independent of marketplace discovery and run after the first deploy.
