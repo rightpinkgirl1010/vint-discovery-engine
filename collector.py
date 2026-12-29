@@ -186,36 +186,8 @@ def load_pins():
                 pins.append({**reference, "img": image, "fingerprint": image_fingerprint(image)})
             except Exception as e:
                 print("Pin file skipped:", p, e)
-    for feed in FEEDS:  # best effort: Pinterest may return nothing
-        if feed.rstrip("/").endswith("/feed.rss"):
-            continue
-        try:
-            r = requests.get(feed, timeout=20)
-            if r.status_code in {401, 403, 423}:
-                print(
-                    f"Pinterest RSS feed returned HTTP {r.status_code}; "
-                    "stopping cleanly without bypassing access controls.",
-                    flush=True,
-                )
-                continue
-            r.raise_for_status()
-            items = list(ET.fromstring(r.content).iter("item"))
-        except Exception as e:
-            print("Pinterest feed unavailable:", e)
-            continue
-        for item in items:
-            m = re.search(r'src="([^"]+)"', item.findtext("description") or "")
-            if m:
-                reference = {"src": m[1], "url": item.findtext("link") or "",
-                             "reference_source": "rss", "board": "Pinterest feed",
-                             "title": item.findtext("title") or ""}
-                if is_excluded_reference(reference):
-                    continue
-                try:
-                    image = photo(m[1])
-                    pins.append({**reference, "img": image, "fingerprint": image_fingerprint(image)})
-                except Exception as e:
-                    print("Pin photo skipped:", e)
+    # RSS is fetched only by pinterest_pin_sync.py after robots.txt validation.
+    # The cumulative manifest above is the sole RSS source for this matching run.
     for entry in manifest_rss:
         image_url = str(entry.get("image_url") or "").strip()
         if not image_url:
