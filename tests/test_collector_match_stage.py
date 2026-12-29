@@ -17,6 +17,10 @@ class CollectorSyntaxTests(unittest.TestCase):
         self.assertIn("on:\n  schedule:", workflow)
         self.assertIn("  workflow_dispatch:", workflow)
         self.assertNotIn("  push:", workflow)
+        self.assertIn("        ref: main", workflow)
+        source = (pathlib.Path(__file__).resolve().parent.parent / "collector.py").read_text(encoding="utf-8")
+        self.assertIn('MATCH_LIMIT = min(max(1, int(os.environ.get("PIN_MATCH_BATCH_LIMIT", "240"))), 1000)', source)
+        self.assertIn('PIN_MATCH_BATCH_LIMIT: "1000"', workflow)
 
 
     def test_dedicated_match_stage_is_present_and_skips_marketplace_collection(self):
@@ -37,6 +41,14 @@ class CollectorSyntaxTests(unittest.TestCase):
         self.assertIn('"index.html"', collect)
         self.assertIn('"map.html"', collect)
         self.assertIn('"privacy.html"', collect)
+        self.assertIn("Match the remaining Pinterest listing photos", collect)
+        self.assertIn("COLLECT_STAGE=match python -u collector.py", collect)
+        self.assertIn('PIN_MATCH_BATCH_LIMIT: "1000"', collect)
+        self.assertIn("Persist Pinterest matching progress to main", collect)
+        self.assertLess(collect.index("Enrich marketplace checkpoint with historical and public research"),
+                        collect.index("Match the remaining Pinterest listing photos"))
+        self.assertLess(collect.index("Match the remaining Pinterest listing photos"),
+                        collect.index("Keep these listings for the next run"))
         self.assertIn("  workflow_dispatch:", static_deploy)
         self.assertNotIn("  push:", static_deploy)
 
