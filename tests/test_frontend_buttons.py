@@ -121,6 +121,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
                     "url": "https://example.com/sale",
                 }],
             },
+            "favorites_config.json": {"api_url": ""},
             "local_directory.json": {
                 "shops": [{
                     "name": "Fixture Vintage Shop",
@@ -149,6 +150,10 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         )
         self.page.wait_for_function(
             "() => { const button = document.querySelector('#recentGrid [data-save]'); return button && !button.disabled; }",
+            timeout=15000,
+        )
+        self.page.wait_for_function(
+            "() => document.querySelector('#favoritesModeNote')?.textContent.includes('Device-only list')",
             timeout=15000,
         )
 
@@ -309,6 +314,85 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.assertGreater(self.page.locator("#allGrid [data-delete-manual]").count(), 0)
         self.page.locator("#allGrid [data-delete-manual]").first.click()
         self.assertIn("removed", self.page.locator("#manualImportStatus").inner_text().lower())
+
+    def test_shared_favorites_sync_between_separate_visitors(self):
+        previous_config = self.payloads.get("favorites_config.json")
+        self.payloads["favorites_config.json"] = {
+            "api_url": "https://favorites.example",
+        }
+        shared_ids = set()
+
+        def attach_worker_route(page):
+            def handle_favorites(route):
+                if route.request.method == "GET":
+                    payload = {"ok": True, "favorites": sorted(shared_ids), "count": len(shared_ids)}
+                    route.fulfill(status=200, content_type="application/json", body=json.dumps(payload))
+                    return
+                body = json.loads(route.request.post_data or "{}")
+                item_id = body.get("id")
+                if body.get("saved") is True:
+                    shared_ids.add(item_id)
+                elif body.get("saved") is False:
+                    shared_ids.discard(item_id)
+                route.fulfill(
+                    status=200,
+                    content_type="application/json",
+                    body=json.dumps({"ok": True, "id": item_id, "saved": body.get("saved")}),
+                )
+
+            page.route("https://favorites.example/api/favorites**", handle_favorites)
+
+        second_context = None
+        try:
+            attach_worker_route(self.page)
+            self.page.reload(wait_until="domcontentloaded")
+            self.page.wait_for_function(
+                "() => document.querySelector('#favoritesModeNote')?.textContent.includes('Shared list.')",
+                timeout=15000,
+            )
+
+            # A second browser context has separate localStorage, like a different visitor/device.
+            second_context = self.browser.new_context(accept_downloads=True)
+            second_page = second_context.new_page()
+            self._attach_routes(second_page)
+            attach_worker_route(second_page)
+            second_page.goto(f"{self.base_url}/index.html", wait_until="domcontentloaded")
+            second_page.wait_for_function(
+                "() => document.querySelector('#statusText')?.textContent.includes('Inventory loaded')"
+            )
+            second_page.wait_for_function(
+                "() => document.querySelector('#favoritesModeNote')?.textContent.includes('Shared list.')",
+                timeout=15000,
+            )
+
+            self.page.locator("#recentGrid [data-save]").first.click()
+            self.page.wait_for_function("() => document.querySelector('#statSaved')?.textContent.trim() === '1'")
+            self.assertEqual(shared_ids, {"fixture-0"})
+            self.assertIsNone(self.page.evaluate("localStorage.getItem('attic-radar-favorites')"))
+
+            second_page.locator('button[data-view="saved"]').click()
+            second_page.wait_for_function(
+                "() => document.querySelectorAll('#savedGrid .card').length === 1",
+                timeout=5000,
+            )
+            self.assertIsNone(second_page.evaluate("localStorage.getItem('attic-radar-favorites')"))
+
+            second_page.locator("#savedGrid [data-save]").first.click()
+            self.page.wait_for_function("() => document.querySelector('#statSaved')?.textContent.trim() === '0'")
+            self.assertEqual(shared_ids, set())
+            self.page.locator('button[data-view="saved"]').click()
+            self.page.evaluate("() => window.dispatchEvent(new Event('focus'))")
+            self.page.wait_for_function(
+                "() => document.querySelectorAll('#savedGrid .card').length === 0",
+                timeout=5000,
+            )
+        finally:
+            if second_context:
+                second_context.close()
+            if previous_config is None:
+                self.payloads.pop("favorites_config.json", None)
+            else:
+                self.payloads["favorites_config.json"] = previous_config
 
     def test_local_favorites_persist_and_sync_between_tabs(self):
         self.click_view("overview")
