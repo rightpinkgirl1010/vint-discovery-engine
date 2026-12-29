@@ -664,7 +664,7 @@ function updateFavoritesNote(message=''){
  );
  if(note)note.textContent=message||(
   favoritesMode==='git'
-   ?'Shared list stored in Git. To save or remove a find, confirm the pre-filled request on GitHub. Everyone sees changes after the site republishes.'
+   ?'Shared list stored in Git. Saving requires a GitHub account: confirm the pre-filled request there. Everyone sees changes after the site republishes.'
    :'The public saved-finds file could not be loaded. Saving is paused until it can be read.'
  );
  if(stat)stat.textContent=savedText;
