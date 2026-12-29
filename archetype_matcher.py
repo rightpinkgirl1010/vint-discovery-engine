@@ -22,7 +22,7 @@ from sentence_transformers import SentenceTransformer
 from pinterest.api import access_token, load_board_pins
 from pinterest.archetypes import build_section_archetypes, build_visual_archetypes
 from shop_all import balanced_match_batch, pin_image_key
-
+from listing_filters import is_excluded_reference
 
 ROOT = pathlib.Path(__file__).resolve().parent
 SNAPSHOT = ROOT / "data" / "listings.json"
@@ -62,6 +62,7 @@ def _load_reference_metadata():
             )
 
     for feed in FEEDS:
+        if feed.rstrip("/").lower().endswith("/feed.rss"): continue
         try:
             response = requests.get(feed, timeout=15, headers={"User-Agent": USER_AGENT})
             response.raise_for_status()
@@ -85,7 +86,7 @@ def _load_reference_metadata():
     unique, seen = [], set()
     for pin in pins:
         key = str(pin.get("pin_id") or pin.get("src") or "")
-        if not key or key in seen:
+        if not key or key in seen or is_excluded_reference(pin):
             continue
         seen.add(key)
         unique.append(pin)
