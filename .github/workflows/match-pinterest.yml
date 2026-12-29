@@ -20,7 +20,7 @@ jobs:
           HAS_PIN_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN != '' }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
-          python - <<'PY' >> "$GITHUB_OUTPUT"
+          python - <<'PY'
           import json
           import os
           from pathlib import Path
@@ -51,10 +51,15 @@ jobs:
           manual = os.environ.get("EVENT_NAME") == "workflow_dispatch"
           should_run = manual or (int(pending or 0) > 0 and has_references)
 
+          should_run_value = "true" if should_run else "false"
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+              output.write(f"should_run={should_run_value}\\n")
+
           print(f"Photo listings: {photo_count}")
           print(f"Remaining matching queue: {pending}")
           print(f"Pinterest references available: {has_references}")
-          print("should_run=" + ("true" if should_run else "false"))
+          print(f"Manual run: {manual}")
+          print(f"Decision: should_run={should_run_value}")
           PY
       - uses: actions/setup-python@v7
         if: steps.backlog.outputs.should_run == 'true'
