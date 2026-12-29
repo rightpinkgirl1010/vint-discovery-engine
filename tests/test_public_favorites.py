@@ -8,15 +8,27 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 class PublicFavoritesTests(unittest.TestCase):
-    def test_saved_finds_use_browser_local_storage_only(self):
+    def test_saved_finds_use_shared_worker_when_configured_and_label_local_fallback(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
-        self.assertNotIn("data/favorites_config.json", html)
-        self.assertNotIn("/api/favorites", html)
-        self.assertNotIn("syncSharedFavorites", html)
+        self.assertIn("./data/favorites_config.json", html)
+        self.assertIn("/api/favorites", html)
+        self.assertIn("async function refreshSharedFavorites()", html)
+        self.assertIn("async function initializeFavorites()", html)
+        self.assertIn("async function toggleFavorite(key)", html)
+        self.assertIn("Device-only fallback: these saves stay in this browser", html)
+        self.assertIn("Shared list connected. Everyone visiting the public site sees the same saved finds.", html)
         self.assertIn("localStorage.getItem('attic-radar-favorites'", html)
         self.assertIn("localStorage.setItem('attic-radar-favorites'", html)
-        self.assertIn("function toggleFavorite(key)", html)
-        self.assertIn("Saved in this browser. Your list stays available when you return on this device.", html)
+        self.assertIn("attic-radar:import-favorites", html)
+
+    def test_public_shared_worker_config_is_explicitly_blank_until_deployed(self):
+        import json
+        config = json.loads((ROOT / "data" / "favorites_config.json").read_text(encoding="utf-8"))
+        self.assertIn("api_url", config)
+        # An empty URL is a deliberate device-only fallback, not a fake shared backend.
+        if not config["api_url"]:
+            html = (ROOT / "index.html").read_text(encoding="utf-8")
+            self.assertIn("Device-only fallback", html)
 
     def test_database_schema_has_unique_shared_item_ids(self):
         schema = (ROOT / "worker" / "migrations" / "0001_create_favorites.sql").read_text(encoding="utf-8")
