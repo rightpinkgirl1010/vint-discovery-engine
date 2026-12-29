@@ -20,12 +20,6 @@ const PINTEREST_RSS_FEEDS = [
     url: "https://www.pinterest.com/rightpinkgirl10/outfits.rss",
     order: 4,
   },
-  {
-    id: "rss-account",
-    label: "Pinterest Account RSS",
-    url: "https://www.pinterest.com/rightpinkgirl10/feed.rss",
-    order: 5,
-  },
 ];
 const CATEGORY_META = {
   "bags-baby": { id: "bags-baby", label: "Bags Baby", order: 1 },
