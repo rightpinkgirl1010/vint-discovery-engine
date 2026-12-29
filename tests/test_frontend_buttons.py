@@ -339,7 +339,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
     def test_shared_favorites_sync_between_separate_visitors(self):
         previous_config = self.payloads.get("favorites_config.json")
         self.payloads["favorites_config.json"] = {
-            "api_url": "https://favorites.example",
+            "api_url": self.base_url,
         }
         shared_ids = set()
 
@@ -374,7 +374,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
                     body=json.dumps({"ok": True, "id": item_id, "saved": body.get("saved")}),
                 )
 
-            page.route("https://favorites.example/api/favorites**", handle_favorites)
+            page.route(self.base_url + "/api/favorites**", handle_favorites)
 
         second_context = None
         try:
