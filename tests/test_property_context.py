@@ -26,17 +26,13 @@ class PropertyContextTests(unittest.TestCase):
     def test_mean_build_year_returns_none_when_counts_are_missing(self):
         self.assertIsNone(pc._mean_build_year({}))
 
-    def test_safe_float_accepts_valid_age_and_rejects_acs_suppression(self):
-        self.assertEqual(pc._safe_float("42.5"), 42.5)
-        self.assertIsNone(pc._safe_float("-666666666"))
-        self.assertIsNone(pc._safe_float("not available"))
-
     def test_centroid_and_radius_distance(self):
         geometry = {"coordinates": [[[-77.5, 39.3], [-77.3, 39.3], [-77.3, 39.5], [-77.5, 39.5], [-77.5, 39.3]]]}
         lat, lon = pc._centroid(geometry)
         self.assertAlmostEqual(lat, 39.38, places=2)
         self.assertAlmostEqual(lon, -77.42, places=2)
         self.assertAlmostEqual(pc._distance(39.4, -77.4, 39.4, -77.4), 0)
+        self.assertEqual(pc.RADIUS_MILES, 100)
 
     def test_source_failure_preserves_last_good_snapshot(self):
         class Broken:
@@ -57,6 +53,42 @@ class PropertyContextTests(unittest.TestCase):
                 data, status = pc.collect_property_context(pathlib.Path(folder) / "data.json", session=session)
             self.assertEqual(status["status"], "unavailable")
             self.assertTrue(session.get.called)
+
+    def test_snapshot_includes_area_home_value_but_not_resident_age(self):
+        feature = {
+            "properties": {"GEOID": "240210001001", "NAME": "Block Group 1"},
+            "geometry": {"coordinates": [[[-77.5, 39.3], [-77.3, 39.3], [-77.3, 39.5], [-77.5, 39.5], [-77.5, 39.3]]]},
+        }
+        requested_variables = []
+
+        def json_get(_session, _url, params, _timeout):
+            variables = params["get"].split(",")
+            requested_variables.extend(variables)
+            values = {
+                "NAME": "Block Group 1",
+                "B19013_001E": "85000",
+                "B25077_001E": "425000",
+                "B25034_002E": "10",
+                "state": "24",
+                "county": "021",
+                "tract": "000100",
+                "block group": "1",
+            }
+            return [variables + ["state", "county", "tract", "block group"],
+                    [values.get(name, "0") for name in variables + ["state", "county", "tract", "block group"]]]
+
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.object(pc, "_fetch_boundaries", return_value=[feature]), \
+                mock.patch.object(pc, "_json_get", side_effect=json_get), \
+                mock.patch.object(pc.time, "sleep"):
+            snapshot, status = pc.collect_property_context(pathlib.Path(folder) / "data.json")
+
+        self.assertEqual(status["status"], "ok")
+        properties = snapshot["features"][0]["properties"]
+        self.assertEqual(properties["median_owner_home_value_estimate"], 425000)
+        self.assertEqual(properties["median_household_income"], 85000)
+        self.assertNotIn("B01002_001E", requested_variables)
+        self.assertNotIn("median_age_estimate", properties)
 
     def test_sale_observations_are_aggregated_by_block_group_and_date(self):
         snapshot = {"features": [

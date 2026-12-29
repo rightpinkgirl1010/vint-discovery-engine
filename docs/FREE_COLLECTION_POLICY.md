@@ -55,9 +55,9 @@ Choose a reasonable frequency (for example, once a day) and review results manua
 
 ## Independent property context layer
 
-The map's property-context overlay is refreshed independently of sale collection. It uses the U.S. Census Bureau's 2024 ACS 5-year block-group estimates and 2024 generalized TIGERweb block-group boundaries, both public and free. It reports the most common owner-occupied home-value band, the most common housing construction period, and owner-occupied share. These are aggregate housing-stock descriptors, not appraisals, asking prices, sale prices, or indicators of what is inside a home.
+The map's property-context overlay is refreshed independently of sale collection. It uses the U.S. Census Bureau's 2024 ACS 5-year block-group estimates and 2024 generalized TIGERweb block-group boundaries, both public and free. Blue-to-red fill shows a selectable area-level median household income or median owner-occupied home value; darker fill indicates older estimated housing construction, and dotted outlines mark block groups. These are aggregate estimates, not individual appraisals, asking prices, sale prices, or indicators of what is inside a home. The context layer does not collect or display residents' ages.
 
-Dated sale events with a reliable block-group GEOID are counted separately in the selected date range. Those observations can show where sale listings have actually appeared, but they do not alter the ACS home-value ranges: sale listings are a biased and incomplete sample and are not a valid substitute for property valuation data. The overlay is not dependent on any sale existing.
+The overlay covers the map's 100-mile maximum radius and is independent of observed sale events. It is not used to infer an individual's age, likelihood of moving, or likelihood of selling.
 
 
 ## Additional free public datasets
