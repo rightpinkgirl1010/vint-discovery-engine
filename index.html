@@ -700,8 +700,8 @@ function eventCard(x){
  const source=txt(first(x,['platform','source']),'Original source'),candidateUrl=href(x)||txt(first(x,['source_url','url'])),url=safeEventUrl(candidateUrl);
  const kind=txt(first(x,['sale_type','event_type']),'Public sale'),photo=img(x),description=desc(x);
  const media=photo?'<img loading="lazy" decoding="async" src="'+esc(photo)+'" alt="'+esc(name)+'">':'<div class="sale-event-art"><span>✳</span><small>Source photo unavailable</small></div>';
- const isSaved=saved.has(key);
- return '<article class="sale-event-card" data-sale-id="'+esc(key)+'"><div class="sale-event-media">'+media+'<span class="sale-event-kind">'+esc(kind)+'</span><button class="save" data-save="'+esc(key)+'" aria-label="'+(isSaved?'Request removal from shared saved finds':'Request save to shared saved finds')+'" aria-pressed="'+(isSaved?'true':'false')+'" '+(!favoritesReady?'disabled title="Shared saves are connecting or not configured"':'')+'>'+(isSaved?'♥':'♡')+'</button></div><div class="sale-event-body"><div class="sale-event-date">'+esc(date+dateRange)+'</div><div class="sale-event-time">'+esc(timeLabel)+'</div><div class="card-kicker">'+esc(source)+'</div><h3>'+esc(name)+'</h3><p class="sale-event-description">'+esc(description)+'</p><div class="sale-event-location"><b>'+esc(city||'Location not supplied')+'</b><span>'+esc(address)+'</span>'+(releaseText?'<small>'+esc(releaseText)+'</small>':'')+'</div><div class="sale-event-actions">'+(url?'<a class="sale-event-primary" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Open original sale ↗</a>':'')+'<a class="sale-event-secondary" href="map.html">Sale map</a></div></div></article>';
+ const isSaved=false;
+ return '<article class="sale-event-card" data-sale-id="'+esc(key)+'"><div class="sale-event-media">'+media+'<span class="sale-event-kind">'+esc(kind)+'</span></div><div class="sale-event-body"><div class="sale-event-date">'+esc(date+dateRange)+'</div><div class="sale-event-time">'+esc(timeLabel)+'</div><div class="card-kicker">'+esc(source)+'</div><h3>'+esc(name)+'</h3><p class="sale-event-description">'+esc(description)+'</p><div class="sale-event-location"><b>'+esc(city||'Location not supplied')+'</b><span>'+esc(address)+'</span>'+(releaseText?'<small>'+esc(releaseText)+'</small>':'')+'</div><div class="sale-event-actions">'+(url?'<a class="sale-event-primary" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Open original sale ↗</a>':'')+'<a class="sale-event-secondary" href="map.html">Sale map</a></div></div></article>';
 }
 const viewInfo={overview:["Your personal vintage radar","Discover something worth finding."],finds:["Your collection","Shop all finds"],sales:["Frederick · 50-mile radius","Local sales"],matches:["Your visual inspiration","Board matches"],refs:["Matching reference library","Pinterest reference photos"],saved:["Your shortlist","Saved finds"],collection:["Behind the discoveries","Collection workspace"]};
 function showDetails(key){const item=[...listings.filter(x=>!x.manual),...manualListings,...sales].find(x=>!isExcludedListing(x)&&id(x)===key);if(!item)return;const image=img(item),facts=(isSale(item)?[['Event date',first(item,['event_date','start_date','sale_date'],'Not provided')],['Sale type',first(item,['sale_type','event_type'],'Not specified')],['Location',first(item,['address','location','city'],'Not provided')],['Status',first(item,['status'],'Not confirmed')],['Source',first(item,['source','platform'],'Not specified')],['Last checked',first(item,['checked','collected_at'],'Not recorded')]]:[['Brand',first(item,['brand','maker'],'Not listed')],['Model',first(item,['model','model_name','style'],'Not listed')],['Category',cat(item)],['Color',first(item,['color','colour'],'Not listed')],['Material',first(item,['material'],'Not listed')],['Marketplace',platform(item)],['Condition',first(item,['condition','item_condition'],'Not provided')],['Size',first(item,['size','size_label'],'Not listed')],['Item specifics',Object.entries(item.item_aspects||{}).map(([k,v])=>k.replace(/_/g,' ')+': '+v).join(' · ')||'Not supplied by source'],['Source',first(item,['source'],'Not specified')],['Last checked',first(item,['checked','collected_at','created_at'],'Not recorded')],['Currency',first(item,['price_currency','currency'],'Currency unverified')]]);$('#detailContent').innerHTML='<div class="detail-layout"><div>'+(image?'<img class="detail-image" loading="lazy" decoding="async" src="'+esc(image)+'" alt="'+esc(title(item))+'" onerror="this.replaceWith(Object.assign(document.createElement(\'div\'),{className:\'detail-placeholder\',textContent:\'Photo unavailable · open the original listing for photos.\'}))">':'<div class="detail-placeholder">Seller photo not supplied<br><small>Open the original listing for photos.</small></div>')+'</div><div><div class="detail-eyebrow">'+esc(platform(item))+' · '+esc(cat(item))+'</div><h2 class="detail-title" id="detailTitle">'+esc(title(item))+'</h2><div class="detail-price">'+esc(price(item))+'</div><p class="detail-description">'+esc(desc(item)||'No additional description was supplied.')+'</p><div class="detail-facts">'+facts.map(([k,v])=>'<div class="detail-fact"><small>'+esc(k)+'</small><b>'+esc(String(v))+'</b></div>').join('')+'</div><p class="detail-description">Prices and availability can change. Confirm current details on the seller page before making a decision.</p><div class="detail-actions">'+(href(item)?'<a class="primary" href="'+esc(href(item))+'" target="_blank" rel="noopener">Open original listing ↗</a>':'')+'<button type="button" data-save="'+esc(id(item))+'" aria-pressed="'+(saved.has(id(item))?'true':'false')+'" '+((item.manual||!favoritesReady)?'disabled title="'+(item.manual?'Manual entries are local to this browser and cannot be shared':'Shared saves are connecting or not configured')+'"':'')+'>'+(saved.has(id(item))?'♥ Remove from shared list':'♡ Save to shared list')+'</button></div></div></div>';$('#detailModal').hidden=false;document.body.style.overflow='hidden';}
@@ -775,6 +775,11 @@ async function toggleFavorite(key){
   $('#statusText').textContent='That saved-find ID is not valid.';
   return false;
  }
+ const publicItem=listings.find(item=>id(item)===itemKey);
+ if(!publicItem||publicItem.manual||isExcludedListing(publicItem)){
+  $('#statusText').textContent='Only eligible public marketplace listings can be added to shared Saved Finds.';
+  return false;
+ }
  const wasSaved=saved.has(itemKey),shouldSave=!wasSaved;
  favoriteWritePending=true;
  if(shouldSave)saved.add(itemKey);else saved.delete(itemKey);
@@ -796,7 +801,10 @@ async function toggleFavorite(key){
  }
 }
 async function importFavoritesIntoSharedList(values){
- const ids=[...new Set((Array.isArray(values)?values:[]).map(value=>String(value)).filter(Boolean))].slice(0,100);
+ const requested=[...new Set((Array.isArray(values)?values:[]).map(value=>String(value)).filter(Boolean))].slice(0,100);
+ const eligibleIds=new Set(listings.filter(item=>item&&!item.manual&&!isExcludedListing(item)).map(id).filter(Boolean));
+ const ids=requested.filter(itemId=>eligibleIds.has(itemId));
+ const rejected=requested.length-ids.length;
  if(!favoritesReady||!favoriteBackend){
   $('#statusText').textContent='Shared saves are not connected yet. This import has not changed the public list.';
   return;
@@ -812,9 +820,10 @@ async function importFavoritesIntoSharedList(values){
    return;
   }
  }
- $('#statusText').textContent=added
+ $('#statusText').textContent=(added
   ?'Added '+added+' find(s) to the live shared list.'
-  :'Those finds are already in the live shared list.';
+  :'Those eligible finds are already in the live shared list.')
+  +(rejected?' Skipped '+rejected+' item(s) that are not in the public marketplace inventory.':'');
 }
 window.addEventListener('attic-radar:import-favorites',event=>{
  const values=Array.isArray(event.detail)?event.detail:[];
