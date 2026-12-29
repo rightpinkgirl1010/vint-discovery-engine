@@ -146,21 +146,18 @@ def _extract_visible_cards(page, platform):
 def collect(config, previous, now):
     """Collect a bounded query window per enabled marketplace; preserve last-good data."""
     all_rows, statuses = [], []
+    # eBay is intentionally outside PLATFORMS: it uses only the official API.
+    import ebay_api
+    ebay_rows, ebay_status = ebay_api.collect((config or {}).get("ebay", {}), previous, now)
+    statuses.append(ebay_status)
+    all_rows.extend(ebay_rows)
+    print(f"eBay: {ebay_status['status']} — {ebay_status['message']}", flush=True)
     for platform, details in PLATFORMS.items():
         old = [{**row, "active": False, "availability_status": "unverified"}
                for row in previous if row.get("source") == platform]
         settings = (config or {}).get(platform.lower(), {})
         status = {"name": platform, "status": "off", "count": len(old),
                   "message": "Disabled in sources.json", "checked": now}
-        if platform == "eBay":
-            # eBay is handled only through its official Browse API. Never fall
-            # through to the generic rendered-search collector for this source.
-            import ebay_api
-            ebay_rows, ebay_status = ebay_api.collect(settings, previous, now)
-            statuses.append(ebay_status)
-            all_rows.extend(ebay_rows)
-            print(f"eBay: {ebay_status['status']} — {ebay_status['message']}", flush=True)
-            continue
         if not settings.get("enabled", False):
             statuses.append(status)
             all_rows.extend(old)
