@@ -92,6 +92,13 @@ class CollectorSyntaxTests(unittest.TestCase):
         self.assertLess(deploy_at, research_at)
         self.assertEqual(workflow.count("Enrich marketplace checkpoint with historical and public research"), 1)
 
+    def test_collector_handles_invalid_batch_limit_and_geocoding_failure(self):
+        root = pathlib.Path(__file__).resolve().parent.parent
+        collector = (root / "collector.py").read_text(encoding="utf-8")
+        self.assertIn('except (TypeError, ValueError):\n    _pin_match_batch_limit = 240', collector)
+        self.assertIn('::warning::Sale event geocoding/enrichment unavailable:', collector)
+        self.assertIn('sale_events = list(event_by_id.values())', collector)
+
     def test_collection_installs_browser_for_depop_and_frontend_smoke_tests(self):
         root = pathlib.Path(__file__).resolve().parent.parent
         collect = (root / ".github" / "workflows" / "collect.yml").read_text(encoding="utf-8")
