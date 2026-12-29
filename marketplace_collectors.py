@@ -99,7 +99,7 @@ def parse_cards(cards, platform, checked):
 def _extract_visible_cards(page, platform):
     """Extract listing links and card fields from the rendered search results."""
     config = PLATFORMS[platform]
-    return page.evaluate("""({paths, platform}) => {
+    return page.evaluate(r"""({paths, platform}) => {
       const out = [], seen = new Set();
       const imageFor = node => {
         const img = node && node.querySelector('img');
