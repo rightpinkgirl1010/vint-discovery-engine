@@ -272,6 +272,11 @@
     if (document.querySelector(".ar-v2-toolbar")) return;
 
     var cfg = readJson(STORAGE_KEYS.toolbarPrefs, {});
+    var initialPrimarySearch = document.getElementById("searchInput");
+    var initialQuery = initialPrimarySearch ? (initialPrimarySearch.value || "") : "";
+    if (cfg.query && cfg.query !== initialQuery) {
+      writeJson(STORAGE_KEYS.toolbarPrefs, Object.assign({}, cfg, { query: initialQuery }));
+    }
     var fitMode = readJson(STORAGE_KEYS.fitMode, "contain");
     var showBelow = cfg.showBelowThreshold === true;
     var savedCount = countFavorites(readJson(STORAGE_KEYS.favorites, []));
@@ -286,7 +291,7 @@
     bar.setAttribute("aria-label", "Attic Radar controls");
     bar.innerHTML =
       ICONS.search +
-      '<input type="search" id="ar-v2-search" placeholder="Search listings, styles, makers…" value="' + escapeHtml(cfg.query || "") + '">' +
+      '<input type="search" id="ar-v2-search" placeholder="Search listings, styles, makers…" value="' + escapeHtml(initialQuery) + '">' +
       '<select id="ar-v2-sort" aria-label="Sort listings">' +
         '<option value="match">Sort: Pinterest match</option>' +
         '<option value="deal">Sort: Best deals</option>' +
@@ -347,6 +352,7 @@
       );
       var visible = 0;
       var belowCount = 0;
+      var recentVisible = 0;
       for (var i = 0; i < cards.length; i++) {
         var card = cards[i];
         var inProtectedGrid = Boolean(card.closest && card.closest("#savedGrid, #salesGrid"));
@@ -356,11 +362,20 @@
         var show = (!q || text.indexOf(q) !== -1) && (includeBelow || !isBelow || inProtectedGrid);
         if (show) { card.hidden = false; card.style.removeProperty("display"); } else { card.hidden = true; card.style.setProperty("display", "none", "important"); }
         if (show && card.closest(".view.active")) visible++;
+        if (show && card.closest && card.closest("#recentGrid")) recentVisible++;
       }
       var countEl = document.getElementById("ar-v2-count");
       if (countEl) countEl.textContent = visible + " shown on this page";
       var belowLabel = belowBtn.querySelector("span");
       if (belowLabel) belowLabel.textContent = (includeBelow ? "Showing" : "Show") + " below-threshold (" + belowCount + ")";
+      var recentCountEl = document.getElementById("recentCount");
+      if (recentCountEl) {
+        var rcMatch = (recentCountEl.textContent || "").match(/^Showing\s+([\d,]+)\s+of\s+([\d,]+)\s+matching\s+finds/i);
+        if (rcMatch) {
+          var nextRecentText = "Showing " + recentVisible + " of " + rcMatch[2] + " matching finds";
+          if (recentCountEl.textContent !== nextRecentText) recentCountEl.textContent = nextRecentText;
+        }
+      }
     }
 
     var primarySearch = document.getElementById("searchInput");
@@ -444,7 +459,15 @@
     });
 
     filterCards();
-    document.addEventListener("click", function () { setTimeout(filterCards, 0); });
+    document.addEventListener("click", function () {
+      setTimeout(function () {
+        if (primarySearch && searchEl.value !== primarySearch.value) {
+          searchEl.value = primarySearch.value;
+          saveConfig({ query: searchEl.value });
+        }
+        filterCards();
+      }, 0);
+    });
     if (typeof MutationObserver !== "undefined") {
       var grids = ["recentGrid", "allGrid", "matchesGrid", "savedGrid", "salesGrid"];
       var observer = new MutationObserver(filterCards);
