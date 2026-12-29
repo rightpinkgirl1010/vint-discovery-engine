@@ -4,6 +4,7 @@ on:
     branches: ["main", "integration/attic-radar-features"]
     paths:
       - "collector.py"
+      - "archetype_matcher.py"
       - "estate_sales.py"
       - "connectors.py"
       - "matching.py"
