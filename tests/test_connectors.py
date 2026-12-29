@@ -78,6 +78,14 @@ class Feeds(unittest.TestCase):
             _, status = connectors.collect_feeds([{"name": "A", "url": "https://example.test/f"}], [], "now")
         self.assertEqual(status[0]["status"], "blocked")
 
+    def test_locked_robots_file_is_blocked_not_a_collection_error(self):
+        reply = mock.Mock(status_code=423, text="Locked")
+        with mock.patch.object(connectors.requests, "get", return_value=reply):
+            kept, status = connectors.collect_feeds([{"name": "A", "url": "https://example.test/f"}], [], "now")
+        self.assertEqual(status[0]["status"], "blocked")
+        self.assertIn("HTTP 423", status[0]["message"])
+        self.assertEqual(kept, [])
+
 
 if __name__ == "__main__":
     unittest.main()
