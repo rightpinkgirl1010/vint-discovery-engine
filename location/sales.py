@@ -26,7 +26,7 @@ def _address_parts(row):
     city = str(row.get("city") or "Frederick").strip()
     state = str(row.get("state") or "MD").strip()
     zipcode = str(row.get("zip") or row.get("postal_code") or "").strip()
-    if not re.search(r"^\s*\d{1,6}\s+\S+", address):
+    if not re.search(r"^\s*\d{1,6}[A-Za-z]?(?:-\d{1,6}[A-Za-z]?)?\s+\S+", address):
         return None
     return address, city, state, zipcode
 
