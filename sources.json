@@ -192,6 +192,33 @@
       "name": "Good Style Shop Vintage",
       "url": "https://goodstyleshop.com/collections/all.atom",
       "enabled": true
+    },
+    {
+      "name": "Vintage Vixen",
+      "url": "https://www.vintagevixen.com/collections/all.atom",
+      "enabled": true,
+      "include": [
+        "vintage",
+        "1980s",
+        "1970s",
+        "1960s",
+        "coat",
+        "jacket",
+        "bag",
+        "handbag",
+        "shoe",
+        "boot",
+        "dress",
+        "skirt",
+        "top",
+        "blouse",
+        "sweater",
+        "denim",
+        "leather",
+        "velvet",
+        "lace",
+        "wool"
+      ]
     }
   ],
   "depop": {
