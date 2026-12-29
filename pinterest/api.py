@@ -24,7 +24,7 @@ TOKEN_ENV_VARS = (
 )
 RETRYABLE_STATUSES = {429, 500, 502, 503, 504}
 RETRY_ATTEMPTS = 5
-
+AUTH_ERROR_STATUSES = {401, 403, 423}
 
 def access_tokens():
     """Return every configured Actions token candidate, preserving secret priority."""
@@ -136,7 +136,7 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
             break
         except requests.HTTPError as exc:
             response = getattr(exc, "response", None)
-            if response is not None and response.status_code in {401, 403}:
+            if response is not None and response.status_code in AUTH_ERROR_STATUSES:
                 auth_error = exc
                 print(
                     f"Pinterest token in {secret_name} was rejected (HTTP {response.status_code}); "
@@ -147,6 +147,12 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
             raise
     if not token:
         if auth_error:
+            status_code = getattr(getattr(auth_error, "response", None), "status_code", None)
+            print(
+                f"Pinterest API returned HTTP {status_code}; skipping API v5 and "
+                "using per-board RSS + local Pins/ fallback.",
+                flush=True,
+            )
             raise auth_error
         return []
     print(f"Pinterest accepted the {accepted_name} credential.", flush=True)
@@ -184,8 +190,14 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
             sections = _paged_items(f"/boards/{board_id}/sections", token, max_pins_per_board)
         except requests.HTTPError as exc:
             # Some older/limited board permissions may not expose sections.
-            if getattr(exc.response, "status_code", None) not in {403, 404}:
-                raise
+            status_code = getattr(getattr(exc, "response", None), "status_code", None)
+            if status_code == 403:
+                print(
+                    f"Pinterest board sections endpoint returned HTTP 403; skipping without bypassing access controls.",
+                    flush=True,
+                )
+            elif status_code != 404:
+                raise exc
             sections = []
 
         for section in sections:
@@ -199,8 +211,14 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
                     token, max_pins_per_board,
                 )
             except requests.HTTPError as exc:
-                if getattr(exc.response, "status_code", None) not in {403, 404}:
-                    raise
+                status_code = getattr(getattr(exc, "response", None), "status_code", None)
+                if status_code == 403:
+                    print(
+                        f"Pinterest section pins endpoint returned HTTP 403; skipping without bypassing access controls.",
+                        flush=True,
+                    )
+                elif status_code != 404:
+                    raise exc
                 continue
             if _normalized_board_name(section_name) in EXCLUDED_SECTION_NAMES or section_name.strip().casefold() in EXCLUDED_SECTION_NAMES:
                 global_excluded.update(_pin_key(pin) for pin in section_pins if _pin_key(pin))
@@ -212,8 +230,14 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
         try:
             board_pins = _paged_items(f"/boards/{board_id}/pins", token, max_pins_per_board)
         except requests.HTTPError as exc:
-            if getattr(exc.response, "status_code", None) not in {403, 404}:
-                raise
+            status_code = getattr(getattr(exc, "response", None), "status_code", None)
+            if status_code == 403:
+                print(
+                    f"Pinterest board pins endpoint returned HTTP 403; skipping without bypassing access controls.",
+                    flush=True,
+                )
+            elif status_code != 404:
+                raise exc
             board_pins = []
         board_batches.append((board_name, section_items + board_pins))
 
