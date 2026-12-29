@@ -8,40 +8,40 @@ import re
 
 
 _BUNDLE_SIGNAL = re.compile(
-    r"\\b(?:mystery|blind|surprise|random|assorted|unknown|unrevealed|"
-    r"grab[\\s-]?bags?|bundles?|bulk lots?|lots? of|multi[\\s-]?packs?)\\b",
+    r"\b(?:mystery|blind|surprise|random|assorted|unknown|unrevealed|"
+    r"grab[\s-]?bags?|bundles?|bulk lots?|lots? of|multi[\s-]?packs?)\b",
     re.I,
 )
 _STRONG_AMBIGUITY = re.compile(
-    r"\\b(?:mystery|blind|surprise|random|assorted|unknown|unrevealed|grab[\\s-]?bags?)\\b",
+    r"\b(?:mystery|blind|surprise|random|assorted|unknown|unrevealed|grab[\s-]?bags?)\b",
     re.I,
 )
 _QUANTITY = re.compile(
-    r"\\b(?:\\d+\\s*[- ]?\\s*(?:pieces?|items?|pcs?)|"
-    r"\\d+\\s*(?:shirts?|tees?|tops?|blouses?|jackets?|coats?|"
+    r"\b(?:\d+\s*[- ]?\s*(?:pieces?|items?|pcs?)|"
+    r"\d+\s*(?:shirts?|tees?|tops?|blouses?|jackets?|coats?|"
     r"skirts?|pants|jeans|dresses?|shoes?|boots?|bags?|handbags?|"
-    r"accessories|sweaters?|hoodies?|pairs?))\\b",
+    r"accessories|sweaters?|hoodies?|pairs?))\b",
     re.I,
 )
 _CONTENTS_MARKER = re.compile(
-    r"\\b(?:includes?|including|contains?|contents?|what(?:'|’)s included|"
-    r"items? shown|pictured items?|listing includes|comes with)\\b|[:;•]",
+    r"\b(?:includes?|including|contains?|contents?|what(?:'|’)s included|"
+    r"items? shown|pictured items?|listing includes|comes with)\b|[:;•]",
     re.I,
 )
 _SPECIFIC_DETAIL = re.compile(
-    r"\\b(?:black|brown|red|blue|green|white|cream|pink|purple|silver|gold|"
-    r"leather|denim|wool|velvet|lace|silk|suede|satin|floral|plaid|striped)\\b",
+    r"\b(?:black|brown|red|blue|green|white|cream|pink|purple|silver|gold|"
+    r"leather|denim|wool|velvet|lace|silk|suede|satin|floral|plaid|striped)\b",
     re.I,
 )
 _ITEM_GROUPS = {
-    "tops": r"\\b(?:shirts?|tees?|t[ -]?shirts?|tops?|blouses?|sweaters?|hoodies?|cardigans?|pullovers?)\\b",
-    "bottoms": r"\\b(?:skirts?|pants|trousers|jeans|shorts?)\\b",
-    "outerwear": r"\\b(?:jackets?|coats?|blazers?|vests?|capes?|parkas?|windbreakers?)\\b",
-    "dresses": r"\\b(?:dresses?|gowns?|jumpsuits?|rompers?)\\b",
-    "footwear": r"\\b(?:shoes?|boots?|sneakers?|heels?|pumps?|loafers?|sandals?|flats?)\\b",
-    "bags": r"\\b(?:bags?|handbags?|purses?|totes?|clutches?|crossbodies?)\\b",
-    "accessories": r"\\b(?:accessories|belts?|hats?|scarves?|gloves?)\\b",
-    "jewelry": r"\\b(?:jewelry|jewellery|necklaces?|earrings?|bracelets?|brooches?|rings?)\\b",
+    "tops": r"\b(?:shirts?|tees?|t[ -]?shirts?|tops?|blouses?|sweaters?|hoodies?|cardigans?|pullovers?)\b",
+    "bottoms": r"\b(?:skirts?|pants|trousers|jeans|shorts?)\b",
+    "outerwear": r"\b(?:jackets?|coats?|blazers?|vests?|capes?|parkas?|windbreakers?)\b",
+    "dresses": r"\b(?:dresses?|gowns?|jumpsuits?|rompers?)\b",
+    "footwear": r"\b(?:shoes?|boots?|sneakers?|heels?|pumps?|loafers?|sandals?|flats?)\b",
+    "bags": r"\b(?:bags?|handbags?|purses?|totes?|clutches?|crossbodies?)\b",
+    "accessories": r"\b(?:accessories|belts?|hats?|scarves?|gloves?)\b",
+    "jewelry": r"\b(?:jewelry|jewellery|necklaces?|earrings?|bracelets?|brooches?|rings?)\b",
 }
 
 
