@@ -11,7 +11,6 @@ import requests
 
 API = "https://api.pinterest.com/v5"
 EXCLUDED_SECTION_NAMES = {"baby me"}
-TARGET_BOARD_NAMES = {"outfits", "twinkle toes", "bags baby", "on top", "bottom bitches"}
 
 
 def _normalized_board_name(value):
@@ -156,10 +155,10 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
             raise auth_error
         return []
     print(f"Pinterest accepted the {accepted_name} credential.", flush=True)
-    # /boards returns boards owned by the authenticated Pinterest account.
-    # The configured token is for WrightCountryQue, so include that account's
-    # boards alongside the five explicitly requested boards. Do not fetch other
-    # users' profiles or publish the local Pins image folder.
+    # /boards returns only boards owned by the authenticated Pinterest account.
+    # This token is intended for WrightCountryQue. The separate local gallery-dl
+    # helper retrieves the five named rightpinkgirl10 boards; this API call cannot
+    # enumerate or authenticate to a different user's profile.
     selected = list(boards)
     found_names = [str(board.get("name") or "") for board in selected]
     print(
@@ -176,9 +175,6 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
     for board in selected:
         board_id = str(board.get("id") or "")
         board_name = str(board.get("name") or "Pinterest")
-        board_url = str(board.get("url") or "")
-        board_slug = board_url.rstrip("/").rsplit("/", 1)[-1]
-        board_names = {_normalized_board_name(board_name), _normalized_board_name(board_slug)}
         if not board_id:
             continue
         print(f"Pinterest board selected: {board_name}", flush=True)
@@ -269,7 +265,7 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
                 seen.add(key)
     print(
         f"Pinterest import complete: {len(output)} image references from "
-        f"{len(selected)} WrightCountryQue/original boards.",
+        f"{len(selected)} WrightCountryQue account boards.",
         flush=True,
     )
     if not output:
