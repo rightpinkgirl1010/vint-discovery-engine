@@ -555,13 +555,11 @@ async function initializeFavorites(){
    if(endpoint.protocol!=='https:')throw new Error('The shared favorites endpoint must use HTTPS.');
    favoritesApiUrl=endpoint.href.replace(/\/+$/,'');
    favoritesMode='shared-unavailable';updateFavoritesNote();
-   const connected=await refreshSharedFavorites();
-   if(connected){
-    if(favoritesSyncTimer)clearInterval(favoritesSyncTimer);
-    favoritesSyncTimer=setInterval(()=>refreshSharedFavorites(),15000);
-    window.addEventListener('focus',()=>refreshSharedFavorites());
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSharedFavorites();});
-   }
+   await refreshSharedFavorites();
+   if(favoritesSyncTimer)clearInterval(favoritesSyncTimer);
+   favoritesSyncTimer=setInterval(()=>refreshSharedFavorites(),15000);
+   window.addEventListener('focus',()=>refreshSharedFavorites());
+   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSharedFavorites();});
    return;
   }
   favoritesApiUrl='';restoreLocalFavorites();favoritesReady=true;favoritesApiReady=false;favoritesMode='local';
