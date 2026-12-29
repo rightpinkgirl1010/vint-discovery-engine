@@ -229,7 +229,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
             "https://github.com/rightpinkgirl1010/vint-discovery-engine/actions/workflows/match-pinterest.yml",
         )
         self.assertIn("Open matching workflow", self.page.locator("#runPinterestMatching").inner_text())
-        self.assertEqual(self.page.locator('a[href="map.html"]').count(), 1)
+        self.assertEqual(self.page.locator('#overview a[href="map.html"]').count(), 1)
 
     def test_v2_toolbar_controls_drive_main_search_sort_and_threshold(self):
         self.page.locator("#ar-v2-search").wait_for(timeout=5000)
