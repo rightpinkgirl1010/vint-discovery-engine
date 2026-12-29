@@ -52,6 +52,16 @@ class CollectorSyntaxTests(unittest.TestCase):
         self.assertIn("  workflow_dispatch:", static_deploy)
         self.assertNotIn("  push:", static_deploy)
 
+    def test_qualified_matches_publish_before_slow_research_enrichment(self):
+        root = pathlib.Path(__file__).resolve().parent.parent
+        workflow = (root / ".github" / "workflows" / "collect.yml").read_text(encoding="utf-8")
+        match_at = workflow.index("Match the remaining Pinterest listing photos")
+        deploy_at = workflow.index("Deploy qualified-match checkpoint")
+        research_at = workflow.index("Enrich marketplace checkpoint with historical and public research")
+        self.assertLess(match_at, deploy_at)
+        self.assertLess(deploy_at, research_at)
+        self.assertEqual(workflow.count("Enrich marketplace checkpoint with historical and public research"), 1)
+
     def test_collection_does_not_install_browser_for_disabled_page_collectors(self):
         root = pathlib.Path(__file__).resolve().parent.parent
         collect = (root / ".github" / "workflows" / "collect.yml").read_text(encoding="utf-8")
