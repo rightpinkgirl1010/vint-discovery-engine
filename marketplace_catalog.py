@@ -3,7 +3,7 @@ from urllib.parse import quote_plus
 
 MARKETPLACES = ("eBay", "Etsy", "Ruby Lane", "Chairish", "1stDibs", "Depop", "Mercari", "Vinted")
 CATALOG = {
-    "eBay": {"search":"https://www.ebay.com/sch/i.html?_nkw={q}", "automatic":False, "credentials":True, "method":"Search link; official Browse API production access requires eBay partner approval", "fallback":"search_link", "blocker":"Rendered search collection is disabled after HTTP 403. Do not retry or bypass access controls; Browse API production access is restricted to approved partners."},
+    "eBay": {"search":"https://www.ebay.com/sch/i.html?_nkw={q}", "automatic":True, "credentials":True, "method":"Official Buy Browse API; application OAuth and production approval may be required", "fallback":"search_link", "blocker":"Requires EBAY_CLIENT_ID and EBAY_CLIENT_SECRET GitHub Actions secrets plus any eBay production approval. Rendered search-page collection remains disabled."},
     "Etsy": {"search":"https://www.etsy.com/search?q={q}", "automatic":False, "credentials":True, "method":"Official Open API; marketplace-wide access requires an appropriately approved app", "fallback":"search_link", "blocker":"No approved marketplace-wide Etsy API access is configured. Keep search-link/manual-import fallback."},
     "Ruby Lane": {"search":"https://www.rubylane.com/search?search={q}", "automatic":False, "credentials":False, "method":"Search link and manual URL import", "fallback":"search_link", "blocker":"No permitted public product feed or API is confirmed."},
     "Chairish": {"search":"https://www.chairish.com/search?q={q}", "automatic":False, "credentials":False, "method":"Search link and manual URL import", "fallback":"search_link", "blocker":"No authorized feed or partnership access is confirmed."},
