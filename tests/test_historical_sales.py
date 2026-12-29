@@ -79,6 +79,21 @@ class HistoricalSalesTests(unittest.TestCase):
             with self.subTest(location=location):
                 self.assertTrue(any(location in seed for seed in seeds))
         self.assertEqual(historical_sales.MAX_PAGES, 3)
+        self.assertEqual(historical_sales.MAX_SEEDS_PER_RUN, 6)
+
+    def test_seed_batch_rotates_in_bounded_deterministic_batches(self):
+        urls = tuple(f"https://example.test/seed-{i}" for i in range(12))
+        first = historical_sales.select_seed_batch(urls, "2026-12-29T00:00:00Z")
+        second = historical_sales.select_seed_batch(urls, "2026-12-29T01:00:00Z")
+        self.assertEqual(len(first), historical_sales.MAX_SEEDS_PER_RUN)
+        self.assertEqual(len(second), historical_sales.MAX_SEEDS_PER_RUN)
+        self.assertEqual(len(set(first)), len(first))
+        self.assertEqual(len(set(second)), len(second))
+        self.assertTrue(set(first).isdisjoint(second))
+        self.assertEqual(set(first) | set(second), set(urls))
+        self.assertEqual(
+            first, historical_sales.select_seed_batch(urls, "2026-12-29T00:00:00Z")
+        )
 
     def test_yard_sale_search_urls_supply_their_locality(self):
         self.assertEqual(
@@ -197,7 +212,7 @@ class HistoricalSalesTests(unittest.TestCase):
         requested_url = get.call_args.args[0]
         self.assertNotIn("//", requested_url.replace("https://", ""))
 
-    @mock.patch.object(historical_sales, "SEEDS", ("https://www.estatesales.net/MD/Frederick",))
+    @mock.patch.object(historical_sales, "_all_seeds", return_value=("https://www.estatesales.net/MD/Frederick",))
     @mock.patch.object(historical_sales, "_wayback_urls", return_value=[])
     @mock.patch.object(historical_sales, "_commoncrawl_urls", return_value=[
         ("2024", "https://www.estatesales.net/MD/Frederick/123", "a.warc.gz", 0, 10),
@@ -205,13 +220,13 @@ class HistoricalSalesTests(unittest.TestCase):
     ])
     @mock.patch.object(historical_sales, "_commoncrawl_page")
     def test_collect_skips_commoncrawl_fetch_when_capture_date_invalid_or_out_of_range(
-        self, cc_page, cc_urls, wb_urls
+        self, cc_page, cc_urls, wb_urls, all_seeds
     ):
         events, _statuses = historical_sales.collect_historical_sales(now="2026-12-29T00:00:00Z")
         self.assertEqual(cc_page.call_count, 0)
         self.assertEqual(events, [])
 
-    @mock.patch.object(historical_sales, "SEEDS", ("https://www.estatesales.net/MD/Frederick",))
+    @mock.patch.object(historical_sales, "_all_seeds", return_value=("https://www.estatesales.net/MD/Frederick",))
     @mock.patch.object(historical_sales, "_wayback_urls", return_value=[
         ("20260101", "https://www.estatesales.net/MD/Frederick/123"),
         ("20260102", "https://www.estatesales.net/MD/Frederick/123"),
@@ -222,7 +237,7 @@ class HistoricalSalesTests(unittest.TestCase):
         RuntimeError("Archive request skipped after one 5s attempt: Read timed out"),
     ])
     def test_collect_reports_degraded_if_any_error_was_rate_limit_or_503(
-        self, get_retry, cc_urls, wb_urls
+        self, get_retry, cc_urls, wb_urls, all_seeds
     ):
         _events, statuses = historical_sales.collect_historical_sales(now="2026-12-29T00:00:00Z")
         self.assertEqual(statuses[0]["status"], "degraded")
