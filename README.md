@@ -67,6 +67,13 @@ The collector keeps the top five Pinterest similarities even when a score is bel
 ## Notion
 Type `/embed` in Notion and paste your site address. Ratings, saves and manual finds are stored in the browser, and the embedded view may keep them separately from the direct site. Use **Sources > Download backup** to move them.
 
+
+## Listing transparency and bulk lots
+
+Every collected feed, marketplace result, and manual URL import passes through the same bundle-transparency filter. Opaque mystery boxes, blind bundles, random assortments, and undocumented grab bags are excluded. A lot or grab bag is retained when its contents are actually documented (for example, a stated quantity and item type, or an itemized list of the included categories). A generic "bundle" label alone is not enough.
+
+The source list includes public Shopify Atom feeds such as Vintage Vixen and F AS IN FRANK. These are ordinary public product feeds; they do not require paid scraping services. Mystery-box products on those stores are filtered by the same rule before they enter the inventory.
+
 ## Changing things
 - Marketplace query terms and per-run limits: the platform sections in `sources.json`; search shortcuts: `SEARCHES` in `index.html`.
 - Brands: the **Sources** tab (this browser), or `BRANDS` in `index.html`.

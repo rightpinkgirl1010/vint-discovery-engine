@@ -4,6 +4,8 @@ from urllib.parse import urlsplit
 import ipaddress
 import re
 
+from listing_filters import is_ambiguous_bundle
+
 LISTING_FIELDS = (
     "id", "source", "sourceListingId", "canonicalUrl", "title", "description",
     "category", "subcategory", "price", "currency", "originalPrice",
@@ -57,6 +59,9 @@ def normalize_listing(record, source_method="manual_url_import"):
     if not isinstance(record, dict):
         return None
     title = str(record.get("title") or "").strip()
+    description = str(record.get("description") or "").strip()
+    if is_ambiguous_bundle(title, description):
+        return None
     url = safe_http_url(record.get("canonicalUrl") or record.get("url") or record.get("listing_url"))
     source = str(record.get("source") or record.get("platform") or "").strip()
     if not title or not url or not source:
@@ -71,7 +76,7 @@ def normalize_listing(record, source_method="manual_url_import"):
         "sourceListingId": str(record.get("sourceListingId") or "").strip() or None,
         "canonicalUrl": url,
         "title": title,
-        "description": str(record.get("description") or "").strip() or None,
+        "description": description or None,
         "category": str(record.get("category") or "").strip() or None,
         "subcategory": str(record.get("subcategory") or "").strip() or None,
         "price": money_minor_units(record.get("price")),

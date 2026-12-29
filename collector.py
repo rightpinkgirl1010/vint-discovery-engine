@@ -287,6 +287,10 @@ else:
         source_success = any(item.get("status") in {"ok", "partial"} for item in sources)
         updated = NOW if source_success or featured_listings else previous_updated
         listings = connectors.dedupe(feed_listings + depop_listings + marketplace_listings + featured_listings)
+        from listing_filters import filter_ambiguous_bundles
+        listings, excluded_bundles = filter_ambiguous_bundles(listings)
+        if excluded_bundles:
+            print(f"Excluded {excluded_bundles} opaque mystery/ambiguous bundle listings from the combined inventory.", flush=True)
     
     with_photo = [x for x in listings if x.get("image")]
     prior_pin_progress = previous_shop_all.get("pinterest_matching") or {}

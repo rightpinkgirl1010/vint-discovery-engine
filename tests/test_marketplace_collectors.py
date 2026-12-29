@@ -47,6 +47,20 @@ class MarketplaceCollectorTests(unittest.TestCase):
         self.assertEqual(rows, [])
         self.assertEqual(statuses[0]["status"], "not_configured")
 
+    def test_marketplace_results_filter_opaque_bundles(self):
+        from unittest.mock import patch
+        mystery = {
+            "id": "ebay|mystery", "source": "eBay",
+            "title": "Vintage mystery clothing bundle",
+            "description": "Random items chosen by seller.",
+            "url": "https://www.ebay.com/itm/123",
+        }
+        status = {"name": "eBay", "status": "ok", "count": 1, "message": "1 item", "checked": "now"}
+        with patch("ebay_api.collect", return_value=([mystery], status)):
+            rows, statuses = mc.collect({"ebay": {"enabled": True}}, [], "now")
+        self.assertEqual(rows, [])
+        self.assertEqual(statuses[0]["name"], "eBay")
+
     def test_disabled_source_preserves_previous(self):
         previous = [{"id": "ebay|old", "source": "eBay", "active": True}]
         rows, statuses = mc.collect({"ebay": {"enabled": False}}, previous, "now")
