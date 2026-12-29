@@ -16,7 +16,7 @@ def decoded(value):
         newer = urllib.parse.unquote_plus(text)
         if newer == text: break
         text = newer
-    return text.replace("\\\\", "/")
+    return text.replace("\\", "/")
 
 def excluded(value):
     normalized = re.sub(r"[^a-z0-9]+", " ", decoded(value).casefold()).strip()
