@@ -334,7 +334,10 @@ else:
             ]
         sources.extend(marketplace_status)
         ebay_status = next((item for item in marketplace_status if item.get("name") == "eBay"), {})
-        marketplace_search_succeeded = ebay_status.get("status") in {"ok", "partial"}
+        marketplace_search_succeeded = (
+            depop_status.get("status") in {"ok", "partial"}
+            or any(item.get("status") in {"ok", "partial"} for item in marketplace_status)
+        )
     
         featured_listings, featured_status = load_featured()
         sources.append(featured_status)
