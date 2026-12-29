@@ -14,7 +14,7 @@ The original product requirements and completion criteria are in [docs/PRODUCT_V
 | **Shop all** | Searches and filters the collected inventory by text, category, brand, marketplace, condition, price range, and photo availability. Listings can be sorted by match, deal, date, price, or score. |
 | **Board matches** | Groups inventory by the five named style boards and the WrightCountryQue reference group. Preliminary style affinity is labeled separately from confirmed image-to-image matches. |
 | **Pinterest refs** | Shows the reference-image library available to the published build. |
-| **Saved finds** | Uses one public shared list stored in `data/favorites.json`. |
+| **Saved finds** | One live public list backed by Cloud Firestore; a heart click syncs for everyone without visitor GitHub accounts. |
 | **Local sales** | Shows public sale events and local source directories, with a separate full map at `map.html`. |
 | **Collection control** | Shows source states, manual marketplace shortcuts, import/export tools, and collection diagnostics. The marketplace radar contains 305 curated terms and 915 direct live-search links across eBay, Mercari, and Depop. |
 
@@ -51,10 +51,11 @@ Only the full image-to-image lane creates qualified `pinMatches`. Preliminary ar
 
 ### Shared saved finds
 
-The public list is `data/favorites.json`. When a visitor clicks a heart, the site opens a pre-filled GitHub issue. The visitor must sign in to GitHub (if necessary) and confirm **Create issue**. The `update-favorites.yml` workflow validates the listing ID, commits the shared file, and republishes the site.
+Saved Finds uses Firebase Anonymous Authentication and Cloud Firestore. A visitor clicks a heart once; the site silently authenticates the browser, writes the shared list, and receives live updates for every other visitor. Visitors do not need GitHub accounts, do not see an issue form, and are not asked to sign in.
 
-This is one list shared by everyone, not separate browser lists. Visitors need a GitHub account to submit a save/remove request because GitHub Pages is static and cannot securely write to the repository for anonymous visitors. Browser-only manual listings remain local to that browser and cannot be saved to the public shared list. See [docs/shared-favorites-setup.md](docs/shared-favorites-setup.md).
+The public Firebase web-app configuration is in `firebase-config.js`. The one-time project setup is documented in [docs/shared-favorites-setup.md](docs/shared-favorites-setup.md). The Firestore security rules are in `firestore.rules`; they restrict this app to one shared list document and one-item save/remove operations.
 
+`data/favorites.json` is only the initial seed for a new Firestore project. Once the Firestore document exists, it is the live source of truth. The Firebase Spark plan has no-cost quotas and does not require billing information to get started; usage limits still apply.
 ### Local sale map
 
 Open **Local sale map** from the dashboard or visit `map.html` directly. The map is centered on Frederick, Maryland and starts at a 75-mile radius. The radius selector supports 10, 25, 50, 75, and 100 miles. **Today** shows today through the next 30 days; **Last 5 years** restores the historical date range.
