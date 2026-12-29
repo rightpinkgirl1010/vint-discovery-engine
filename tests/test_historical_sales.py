@@ -212,6 +212,21 @@ class HistoricalSalesTests(unittest.TestCase):
         requested_url = get.call_args.args[0]
         self.assertNotIn("//", requested_url.replace("https://", ""))
 
+    @mock.patch.object(historical_sales, "_all_seeds", return_value=tuple(
+        f"https://example.test/archive-{i}" for i in range(18)
+    ))
+    @mock.patch.object(historical_sales, "_wayback_urls", return_value=[])
+    @mock.patch.object(historical_sales, "_commoncrawl_urls", return_value=[])
+    def test_collect_processes_only_one_bounded_seed_batch_per_run(
+        self, commoncrawl, wayback, all_seeds
+    ):
+        _events, statuses = historical_sales.collect_historical_sales(
+            now="2026-12-29T00:00:00Z"
+        )
+        self.assertEqual(wayback.call_count, historical_sales.MAX_SEEDS_PER_RUN)
+        self.assertEqual(commoncrawl.call_count, historical_sales.MAX_SEEDS_PER_RUN)
+        self.assertEqual(len(statuses), historical_sales.MAX_SEEDS_PER_RUN * 2)
+
     @mock.patch.object(historical_sales, "_all_seeds", return_value=("https://www.estatesales.net/MD/Frederick",))
     @mock.patch.object(historical_sales, "_wayback_urls", return_value=[])
     @mock.patch.object(historical_sales, "_commoncrawl_urls", return_value=[
