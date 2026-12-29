@@ -17,6 +17,7 @@ class MarketplaceCollectorTests(unittest.TestCase):
                 self.assertEqual(len(rows), 1)
                 self.assertEqual(rows[0]["platform"], platform)
                 self.assertEqual(rows[0]["price"], "24.50")
+                self.assertEqual(rows[0]["price_currency"], "USD")
                 self.assertEqual(rows[0]["image"], image)
                 self.assertTrue(rows[0]["active"])
                 self.assertEqual(rows[0]["availability_status"], "active")

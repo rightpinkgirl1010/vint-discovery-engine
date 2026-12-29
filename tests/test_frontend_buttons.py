@@ -1,5 +1,6 @@
 import functools
 import json
+import pathlib
 from datetime import date, timedelta
 import threading
 import unittest
@@ -47,6 +48,14 @@ def listing(index):
 
 
 class AtticRadarButtonSmokeTests(unittest.TestCase):
+    def test_discovery_currency_availability_and_import_validation_guards(self):
+        source = (pathlib.Path(__file__).resolve().parent.parent / "index.html").read_text(encoding="utf-8")
+        self.assertIn("'unavailable','out_of_stock','outofstock','ended','removed','discontinued'", source)
+        self.assertIn("safeHttps(x.url)&&(!x.image||safeHttps(x.image))", source)
+        self.assertIn("Currency unverified", source)
+        self.assertIn("Number(x.pinArchetypeVersion)===Number(shopAll.archetype_matching?.version||0)", source)
+        self.assertIn("marketplace expansion is limited until an authorized source is configured", source)
+
     @classmethod
     def setUpClass(cls):
         cls.server = ThreadingHTTPServer(
@@ -263,6 +272,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.click_view("collection")
         form = self.page.locator("#manualListingForm")
         form.locator('[name="title"]').fill("My manual vintage handbag")
+        form.locator('[name="url"]').fill("https://example.com/manual-listing")
         form.locator('[name="brand"]').fill("Coach")
         form.locator('[name="price"]').fill("24.00")
         form.locator('[name="platform"]').fill("Manual")
@@ -499,6 +509,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.click_view("collection")
         form = self.page.locator("#manualListingForm")
         form.locator('[name="title"]').fill("Sean John test listing")
+        form.locator('[name="url"]').fill("https://example.com/excluded")
         form.locator('button[type="submit"]').click()
         self.assertIn("excluded", self.page.locator("#manualImportStatus").inner_text().lower())
         self.assertEqual(self.page.locator("#statTotal").inner_text(), "100")

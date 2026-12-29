@@ -13,6 +13,49 @@ ATOM = b"""<feed xmlns="http://www.w3.org/2005/Atom" xmlns:s="http://jadedpixel.
 
 
 class Feeds(unittest.TestCase):
+
+    def test_empty_checkpoint_preserves_last_good_listings_matches_and_sales(self):
+        previous = {
+            "updated": "2026-12-28T12:00:00Z",
+            "listings": [{"id": "old", "url": "https://shop.test/item", "title": "Old listing"}],
+            "shop_all": {"active_listings": 17, "pinterest_matched_active": 9},
+            "sales": [{"id": "sale-1", "title": "Historical sale"}],
+        }
+        rows, updated, shop_all, sales = connectors.preserve_snapshot_state(
+            [], "2026-12-29T12:00:00Z", previous,
+            shop_all={"active_listings": 0}, sales=[],
+        )
+        self.assertEqual([row["id"] for row in rows], ["old"])
+        self.assertEqual(updated, previous["updated"])
+        self.assertEqual(shop_all, previous["shop_all"])
+        self.assertEqual(sales, previous["sales"])
+
+    def test_nonempty_checkpoint_uses_new_progress_and_sales(self):
+        previous = {"listings": [{"id": "old"}], "sales": [{"id": "old-sale"}]}
+        rows, updated, shop_all, sales = connectors.preserve_snapshot_state(
+            [{"id": "new"}], "new-time", previous,
+            shop_all={"active_listings": 1}, sales=[{"id": "new-sale"}],
+        )
+        self.assertEqual(rows, [{"id": "new"}])
+        self.assertEqual(updated, "new-time")
+        self.assertEqual(shop_all, {"active_listings": 1})
+        self.assertEqual(sales, [{"id": "new-sale"}])
+
+    def test_source_counts_show_eligible_rows_separately_from_discovered_rows(self):
+        before = [
+            {"source": "Shop A", "platform": "Shop A", "id": "1"},
+            {"source": "Shop A", "platform": "Shop A", "id": "2"},
+            {"source": "Shop A", "platform": "Shop A", "id": "3"},
+        ]
+        after = [before[0], before[2]]
+        reports = [{"name": "Shop A", "status": "ok", "count": 3}]
+        connectors.reconcile_source_counts(reports, before, after)
+        self.assertEqual(reports[0]["discovered_count"], 3)
+        self.assertEqual(reports[0]["count"], 2)
+        self.assertEqual(reports[0]["active_count"], 2)
+        self.assertEqual(reports[0]["excluded_count"], 1)
+
+
     def test_rss(self):
         [x] = connectors.parse(RSS, "A")  # the javascript: link is rejected
         self.assertEqual((x["image"], x["price"], x["listed"][:10]), ("https://example.test/a.jpg", None, "2026-12-27"))
@@ -126,12 +169,27 @@ class Feeds(unittest.TestCase):
 
 
     def test_listing_availability_classifier_only_marks_explicit_status(self):
-        self.assertEqual(connectors.listing_availability_from_page('<p>Sold out</p>'), "sold")
-        self.assertEqual(connectors.listing_availability_from_page('<p>Out of stock</p>'), "unavailable")
+        self.assertEqual(connectors.listing_availability_from_page('<p>Sold out</p>'), "unknown")
+        self.assertEqual(connectors.listing_availability_from_page('<p>Out of stock</p>'), "unknown")
         self.assertEqual(connectors.listing_availability_from_page('<p>Beautiful vintage jacket</p>'), "unknown")
         self.assertEqual(connectors.listing_availability_from_page(
-            '<script type="application/ld+json">{"offers":{"availability":"https://schema.org/InStock"}}</script>'
+            '<script type="application/ld+json">{"@type":"Product","offers":{"availability":"https://schema.org/InStock"}}</script>'
         ), "active")
+
+    def test_availability_uses_only_the_primary_product_not_related_products(self):
+        page = '''<script type="application/ld+json">{"@graph":[
+          {"@type":"Product","url":"https://shop.test/products/main","offers":{"availability":"https://schema.org/InStock"}},
+          {"@type":"Product","url":"https://shop.test/products/related","offers":{"availability":"https://schema.org/SoldOut"}}
+        ]}</script>'''
+        self.assertEqual(connectors.listing_availability_from_page(page, "https://shop.test/products/main"), "active")
+        self.assertEqual(connectors.listing_availability_from_page(page, "https://shop.test/products/related"), "sold")
+
+    def test_ambiguous_multiple_products_without_matching_url_remain_unknown(self):
+        page = '''<script type="application/ld+json">{"@graph":[
+          {"@type":"Product","offers":{"availability":"https://schema.org/InStock"}},
+          {"@type":"Product","offers":{"availability":"https://schema.org/SoldOut"}}
+        ]}</script>'''
+        self.assertEqual(connectors.listing_availability_from_page(page), "unknown")
 
     def test_shipping_classifier_requires_explicit_us_evidence(self):
         self.assertEqual(
@@ -208,8 +266,20 @@ class Feeds(unittest.TestCase):
         kept, counts = connectors.apply_listing_policy(rows, {
             "allowed_currencies": ["USD"], "require_us_shipping": False,
         })
-        self.assertEqual([row["id"] for row in kept], ["usd"])
+        self.assertEqual([row["id"] for row in kept], [])
         self.assertEqual(counts["excluded_non_us_currency"], 2)
+        self.assertEqual(counts["excluded_unknown_currency"], 1)
+
+    def test_inventory_policy_excludes_unknown_currency_instead_of_assuming_usd(self):
+        rows = [
+            {"id": "unknown", "price": "24.00", "active": False},
+            {"id": "usd", "price": "25.00", "price_currency": "USD", "active": False},
+        ]
+        kept, counts = connectors.apply_listing_policy(rows, {
+            "allowed_currencies": ["USD"], "require_us_shipping": False,
+        })
+        self.assertEqual([row["id"] for row in kept], ["usd"])
+        self.assertEqual(counts["excluded_unknown_currency"], 1)
 
 
 if __name__ == "__main__":

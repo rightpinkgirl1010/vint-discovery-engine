@@ -19,7 +19,8 @@ class CollectorSyntaxTests(unittest.TestCase):
         self.assertNotIn("  push:", workflow)
         self.assertIn("        ref: main", workflow)
         source = (pathlib.Path(__file__).resolve().parent.parent / "collector.py").read_text(encoding="utf-8")
-        self.assertIn('MATCH_LIMIT = min(max(1, int(os.environ.get("PIN_MATCH_BATCH_LIMIT", "240"))), 1000)', source)
+        self.assertIn('_pin_match_batch_limit = int(os.environ.get("PIN_MATCH_BATCH_LIMIT", "240").strip() or "240")', source)
+        self.assertIn("MATCH_LIMIT = min(max(1, _pin_match_batch_limit), 1000)", source)
         self.assertIn('PIN_MATCH_BATCH_LIMIT: "1000"', workflow)
         self.assertIn("id: match", workflow)
         self.assertIn("steps.match.outputs.failed == 'true'", workflow)
@@ -92,10 +93,24 @@ class CollectorSyntaxTests(unittest.TestCase):
         self.assertLess(deploy_at, research_at)
         self.assertEqual(workflow.count("Enrich marketplace checkpoint with historical and public research"), 1)
 
-    def test_collection_does_not_install_browser_for_disabled_page_collectors(self):
+    def test_marketplace_expansion_counts_any_successful_authorized_marketplace(self):
+        root = pathlib.Path(__file__).resolve().parent.parent
+        collector = (root / "collector.py").read_text(encoding="utf-8")
+        self.assertIn('depop_status.get("status") in {"ok", "partial"}', collector)
+        self.assertIn('any(item.get("status") in {"ok", "partial"} for item in marketplace_status)', collector)
+
+    def test_collector_handles_invalid_batch_limit_and_geocoding_failure(self):
+        root = pathlib.Path(__file__).resolve().parent.parent
+        collector = (root / "collector.py").read_text(encoding="utf-8")
+        self.assertIn('except (TypeError, ValueError):\n    _pin_match_batch_limit = 240', collector)
+        self.assertIn('::warning::Sale event geocoding/enrichment unavailable:', collector)
+        self.assertIn('sale_events = list(event_by_id.values())', collector)
+
+    def test_collection_installs_browser_for_depop_and_frontend_smoke_tests(self):
         root = pathlib.Path(__file__).resolve().parent.parent
         collect = (root / ".github" / "workflows" / "collect.yml").read_text(encoding="utf-8")
-        self.assertNotIn("playwright install", collect)
+        self.assertIn("pip install playwright", collect)
+        self.assertIn("python -m playwright install --with-deps chromium", collect)
 
 
 if __name__ == "__main__":
