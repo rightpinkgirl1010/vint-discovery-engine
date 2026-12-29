@@ -11,12 +11,19 @@ import requests
 
 API = "https://api.pinterest.com/v5"
 EXCLUDED_SECTION_NAMES = {"baby me"}
+TARGET_BOARD_NAMES = {"outfits", "twinkle toes", "bags baby", "on top", "bottom bitches"}
+
+
+def _normalized_board_name(value):
+    return " ".join("".join(ch.lower() if ch.isalnum() else " " for ch in str(value or "")).split())
+
 TOKEN_ENV_VARS = (
     "PINTEREST_ACCESS_TOKEN",
     "PINTEREST_API_KEY_TOKEN",
     "PINTREST_API_KEY_TOKEN",
 )
 RETRYABLE_STATUSES = {429, 500, 502, 503, 504}
+RETRY_ATTEMPTS = 5
 
 
 def access_token():
@@ -29,7 +36,7 @@ def access_token():
 
 
 def _request(path, token, params=None, timeout=25):
-    for attempt in range(3):
+    for attempt in range(RETRY_ATTEMPTS):
         try:
             response = requests.get(
                 API + path,
@@ -37,19 +44,19 @@ def _request(path, token, params=None, timeout=25):
                 params=params or {},
                 timeout=timeout,
             )
-            if response.status_code in RETRYABLE_STATUSES and attempt < 2:
+            if response.status_code in RETRYABLE_STATUSES and attempt < RETRY_ATTEMPTS - 1:
                 retry_after = response.headers.get("Retry-After", "")
                 try:
-                    delay = min(5.0, max(0.0, float(retry_after)))
+                    delay = min(30.0, max(0.0, float(retry_after)))
                 except ValueError:
-                    delay = 1.0 * (attempt + 1)
+                    delay = min(30.0, 2.0 ** attempt)
                 time.sleep(delay)
                 continue
             response.raise_for_status()
             return response.json()
         except requests.RequestException as exc:
             response = getattr(exc, "response", None)
-            if attempt == 2 or (
+            if attempt == RETRY_ATTEMPTS - 1 or (
                 response is not None and response.status_code not in RETRYABLE_STATUSES
             ):
                 raise
@@ -101,21 +108,36 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
     if not token:
         return []
     boards = _paged_items("/boards", token, max_boards)
+    selected = [
+        board for board in boards
+        if {_normalized_board_name(board.get("name")), _normalized_board_name(
+            str(board.get("url") or "").rstrip("/").rsplit("/", 1)[-1]
+        )} & TARGET_BOARD_NAMES
+    ]
+    found_names = [str(board.get("name") or "") for board in selected]
+    print(
+        f"Pinterest API authenticated; account boards={len(boards)}, "
+        f"target boards found={len(selected)}: {', '.join(found_names) or 'none'}",
+        flush=True,
+    )
+    if not selected:
+        raise LookupError(
+            "Pinterest API authenticated but none of the configured original boards "
+            "were found. Check the account and board names."
+        )
     output, seen, global_excluded = [], set(), set()
 
-    for board in boards:
+    for board in selected:
         if len(output) >= max_total_pins:
             break
         board_id = str(board.get("id") or "")
         board_name = str(board.get("name") or "Pinterest")
         board_url = str(board.get("url") or "")
-        board_slug = board_url.rstrip("/").rsplit("/", 1)[-1].casefold()
-        # The user's Outfits board contains the clothing/accessory sections used
-        # as style references. Ignore unrelated Pinterest boards on the account.
-        if (not board_id or
-                (board_name.strip().casefold() not in {"outfits", "outfit"}
-                 and board_slug not in {"outfits", "outfit"})):
+        board_slug = board_url.rstrip("/").rsplit("/", 1)[-1]
+        board_names = {_normalized_board_name(board_name), _normalized_board_name(board_slug)}
+        if not board_id or not (board_names & TARGET_BOARD_NAMES):
             continue
+        print(f"Pinterest board selected: {board_name}", flush=True)
 
         section_items = []
         try:
@@ -167,4 +189,14 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
             })
             if key:
                 seen.add(key)
+    print(
+        f"Pinterest import complete: {len(output)} image references from "
+        f"{len(selected)} original boards.",
+        flush=True,
+    )
+    if not output:
+        raise LookupError(
+            "Pinterest API authenticated and found the original boards, "
+            "but returned no usable pin images."
+        )
     return output
