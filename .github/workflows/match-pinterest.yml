@@ -86,7 +86,9 @@ jobs:
         run: COLLECT_STAGE=match python -u collector.py
         continue-on-error: true
         env:
-          PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN || secrets.PINTREST_API_KEY_TOKEN || secrets.PINTEREST_API_KEY_TOKEN }}
+          PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN }}
+          PINTEREST_API_KEY_TOKEN: ${{ secrets.PINTEREST_API_KEY_TOKEN }}
+          PINTREST_API_KEY_TOKEN: ${{ secrets.PINTREST_API_KEY_TOKEN }}
           PIN_MATCH_BATCH_LIMIT: "1000"
       - name: Save matching progress to main
         if: steps.backlog.outputs.should_run == 'true' && (steps.match.outcome == 'success' || steps.match.outputs.failed == 'true')
