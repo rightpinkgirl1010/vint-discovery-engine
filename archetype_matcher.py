@@ -107,7 +107,7 @@ def _open_image(source):
 
 def _archetype_key(archetypes):
     payload = json.dumps(archetypes, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(("pinterest-archetypes-v2|" + payload).encode("utf-8")).hexdigest()[:16]
+    return hashlib.sha256(("pinterest-archetypes-v3|" + payload).encode("utf-8")).hexdigest()[:16]
 
 
 def run():
@@ -202,7 +202,7 @@ def run():
                     for index in order
                 ]
                 row["pinArchetypeKey"] = reference_key
-                row["pinArchetypeVersion"] = 2
+                row["pinArchetypeVersion"] = 3
                 row["pinArchetypeImageKey"] = pin_image_key(row.get("image"))
                 completed += 1
             print(
@@ -213,7 +213,7 @@ def run():
 
     processed = sum(
         1 for row in photo_rows
-        if row.get("pinArchetypeVersion") == 2
+        if row.get("pinArchetypeVersion") == 3
         and row.get("pinArchetypeKey") == reference_key
         and row.get("pinArchetypeImageKey") == pin_image_key(row.get("image"))
         and isinstance(row.get("pinArchetypeMatches"), list)
@@ -223,7 +223,7 @@ def run():
     shop_all = data.setdefault("shop_all", {})
     shop_all["archetype_matching"] = {
         "status": "complete" if pending == 0 else "pending",
-        "version": 2,
+        "version": 3,
         "reference_key": reference_key,
         "reference_count": len(pins),
         "archetype_count": len(archetypes),
