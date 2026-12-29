@@ -157,6 +157,15 @@ def collect(config, previous, now):
         settings = (config or {}).get(platform.lower(), {})
         status = {"name": platform, "status": "off", "count": len(old),
                   "message": "Disabled in sources.json", "checked": now}
+        if platform == "eBay":
+            # eBay is handled only through its official Browse API. Never fall
+            # through to the generic rendered-search collector for this source.
+            import ebay_api
+            ebay_rows, ebay_status = ebay_api.collect(settings, previous, now)
+            statuses.append(ebay_status)
+            all_rows.extend(ebay_rows)
+            print(f"eBay: {ebay_status['status']} — {ebay_status['message']}", flush=True)
+            continue
         if not settings.get("enabled", False):
             statuses.append(status)
             all_rows.extend(old)
