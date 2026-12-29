@@ -258,6 +258,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         )
 
         self.page.reload(wait_until="domcontentloaded")
+        self.click_view("collection")
         self.assertEqual(self.page.locator("#searchConfigCity").input_value(), "Hagerstown")
         self.page.locator("#resetSearchConfig").click()
         self.assertEqual(self.page.locator("#searchConfigCity").input_value(), "Frederick")
