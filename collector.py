@@ -19,6 +19,8 @@ OUT = pathlib.Path("data/listings.json")
 
 
 def write(listings, updated, sources, error=None, sales=None, shop_all=None):
+    # Exclusions apply before and after last-good preservation.
+    listings = connectors.dedupe(listings)
     OUT.parent.mkdir(exist_ok=True)
     previous_data = {}
     if OUT.exists():
@@ -27,7 +29,8 @@ def write(listings, updated, sources, error=None, sales=None, shop_all=None):
         except Exception as exc:
             print("::warning::Existing listings snapshot could not be read for empty-result protection:", str(exc)[:160])
     if not listings and previous_data.get("listings"):
-        listings = connectors.preserve_last_good_listings(listings, previous_data["listings"])
+        prior_good = connectors.dedupe(previous_data["listings"])
+        listings = connectors.dedupe(connectors.preserve_last_good_listings(listings, prior_good))
         updated = previous_data.get("updated") or updated
         if shop_all is None:
             shop_all = previous_data.get("shop_all")
@@ -46,7 +49,8 @@ def write(listings, updated, sources, error=None, sales=None, shop_all=None):
 def read_previous():
     try:
         data = json.loads(OUT.read_text(encoding="utf-8-sig"))
-        return (data.get("updated"), [x for x in data["listings"] if x.get("id") and x.get("url") and x.get("title")], data.get("shop_all") or {})
+        valid = [x for x in data["listings"] if x.get("id") and x.get("url") and x.get("title")]
+        return (data.get("updated"), connectors.dedupe(valid), data.get("shop_all") or {})
     except FileNotFoundError:
         return None, [], {}
     except Exception as e:
@@ -66,6 +70,8 @@ def load_featured():
         for original in snapshot.get("listings", []):
             row = dict(original)
             if not (row.get("id") and row.get("title") and row.get("url")):
+                continue
+            if connectors.is_blocked_listing(row):
                 continue
             if not row.get("image"):
                 try:
@@ -168,6 +174,10 @@ def load_pins():
     # Deduplicate identical images without discarding richer Pinterest metadata.
     unique, seen = [], {}
     for pin in pins:
+        if connectors.contains_blocked_terms(
+            pin.get("title"), pin.get("description"), pin.get("board"), pin.get("section")
+        ):
+            continue
         fingerprint = pin.get("fingerprint")
         if fingerprint and fingerprint in seen:
             prior = unique[seen[fingerprint]]
@@ -193,7 +203,9 @@ if STAGE == "research":
     except Exception as exc:
         raise SystemExit(f"Research stage needs the marketplace checkpoint: {exc}")
     previous_updated = checkpoint.get("updated")
-    previous = [x for x in checkpoint.get("listings", []) if x.get("id") and x.get("url") and x.get("title")]
+    previous = connectors.dedupe(
+        [x for x in checkpoint.get("listings", []) if x.get("id") and x.get("url") and x.get("title")]
+    )
     keep = previous
     updated = previous_updated or NOW
     sources = checkpoint.get("sources", [])
