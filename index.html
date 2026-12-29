@@ -260,7 +260,7 @@ main{max-width:1780px;padding:34px clamp(24px,4vw,70px) 64px}
 .filters{gap:8px;padding:4px 0 18px}
 .filter,.topic-chip{border-radius:7px;padding:9px 14px;font-size:11px;transition:all .16s}
 .filter:hover{border-color:#a9aa91;color:var(--olive-dark)}
-.filter.active,.topic-chip.active{background:var(--olive-dark);border-color:var(--olive-dark)}
+.filter.active,.filter.active:hover,.filter.active:focus,.filter.active:focus-visible,.topic-chip.active,.topic-chip.active:hover,.topic-chip.active:focus,.topic-chip.active:focus-visible{background:var(--olive-dark);border-color:var(--olive-dark);color:#fff}
 .grid{gap:18px}
 .card{border-radius:10px;box-shadow:0 4px 16px #302b1d08;transition:transform .2s,box-shadow .2s,border-color .2s}
 .card:hover{transform:translateY(-4px);box-shadow:0 16px 34px #302b1d15;border-color:#cfc6b4}
@@ -877,7 +877,7 @@ async function load(){
   const allowedFeaturedItems=featuredItems.filter(x=>x&&typeof x==='object'&&!isExcludedListing(x));
   const seen=new Set();
   listings=[...allowedLiveItems,...allowedFeaturedItems,...manualListings].filter(x=>x&&typeof x==='object'&&!isSale(x)).filter(x=>{const p=first(x,['price','asking_price','current_price','display_price']);const raw=String(p||'');const c=String(first(x,['price_currency','currency'],'')).toUpperCase();return p==null||(c==='USD'&&!/[£€]|\\bGBP\\b|\\bEUR\\b|C\\$|CA\\$|A\\$|NZ\\$|\\bCAD\\b|\\bAUD\\b|\\bNZD\\b/i.test(raw))}).filter(x=>{const k=href(x)||id(x);if(seen.has(k))return false;seen.add(k);return true});renderPinterestProgress(allowedLiveItems);
-  const saleMap=new Map();[...(Array.isArray(livePayload.sales)?livePayload.sales:[]),...liveItems.filter(isSale),...(Array.isArray(localSalesPayload.events)?localSalesPayload.events:[])].forEach(x=>saleMap.set(id(x),x));sales=[...saleMap.values()].filter(x=>{const d=String(x.end_date||x.start_date||x.event_date||''),t=Date.parse(d.length===10?d+'T23:59:59':d);return !(t<Date.now())});
+  const saleMap=new Map();[...(Array.isArray(livePayload.sales)?livePayload.sales:[]),...liveItems.filter(isSale),...(Array.isArray(localSalesPayload.events)?localSalesPayload.events:[])].forEach(x=>saleMap.set(id(x),x));sales=[...saleMap.values()].filter(x=>{const raw=String(x.end_date||x.start_date||x.event_date||''),day=raw.slice(0,10),t=Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(day)?day+'T23:59:59':raw);return !(t<Date.now())});
   const updated=first(livePayload,['updated','updated_at','last_updated','collected_at','generated_at']);
   const featuredUpdated=featuredPayload.updated;
   $('#updatedAt').textContent=updated?'Auto collection · '+new Date(updated).toLocaleString():'Auto collection not configured';
@@ -904,7 +904,7 @@ async function load(){
 
   marketSearches=Array.isArray(featuredPayload.searches)?featuredPayload.searches.filter(s=>!isExcludedSearch(s)):[];renderMarketplace();populateFindFilters();
   $('#statusText').textContent=listings.length?'Inventory loaded · '+listings.length+' listings':'No inventory loaded';$('#manualImportStatus').textContent=manualListings.length+' manually imported listing(s) saved in this browser. These stay separate from automatic collection.';
-  $('#dataStatus').textContent=allowedLiveItems.length+' automatic listings · '+allowedFeaturedItems.length+' curated listings · '+sales.length+' local sales · '+(Array.isArray(researchPayload.articles)?researchPayload.articles.length:0)+' research articles';
+  $('#dataStatus').textContent=allowedLiveItems.length+' automatic listings · '+allowedFeaturedItems.length+' curated listings · '+sales.length+(sales.length===1?' local sale · ':' local sales · ')+(Array.isArray(researchPayload.articles)?researchPayload.articles.length:0)+' research articles';
   if(results[0].status==='rejected')$('#statusText').textContent='Showing curated inventory · automatic feed unavailable';
   if(results[1].status==='rejected'&&results[0].status==='rejected')throw Error('Both inventory files could not be loaded');
   render();
