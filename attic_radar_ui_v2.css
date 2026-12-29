@@ -741,16 +741,3 @@ body.ar-has-primary-map .ar-map-pill {
   .sale-event-media > img, .sale-event-art { min-height: 150px; max-height: 180px; }
   .sale-event-body { padding: 13px; }
 }
-
-/* Discover overview shortcut to the Local Sales map. */
-.overview-map-action {
-  display: flex;
-  justify-content: flex-start;
-  margin: 0 0 14px;
-}
-.overview-map-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 36px;
-}
