@@ -644,7 +644,7 @@ async function load(){
   const liveItems=Array.isArray(livePayload)?livePayload:first(livePayload,['listings','items','results','data'],[]);
   const featuredItems=Array.isArray(featuredPayload.listings)?featuredPayload.listings:[];
   const seen=new Set();
-  listings=[...liveItems,...featuredItems,...manualListings].filter(x=>x&&typeof x==='object'&&!isSale(x)).filter(x=>{const p=first(x,['price','asking_price','current_price','display_price']);const c=String(first(x,['price_currency','currency'],'USD')).toUpperCase();return p==null||c==='USD'}).filter(x=>{const k=href(x)||id(x);if(seen.has(k))return false;seen.add(k);return true});renderPinterestProgress(liveItems);
+  listings=[...liveItems,...featuredItems,...manualListings].filter(x=>x&&typeof x==='object'&&!isSale(x)).filter(x=>{const p=first(x,['price','asking_price','current_price','display_price']);const raw=String(p||'');const c=String(first(x,['price_currency','currency'],'USD')).toUpperCase();return p==null||(c==='USD'&&!/[£€]|\\bGBP\\b|\\bEUR\\b|C\\$|CA\\$|A\\$|NZ\\$|\\bCAD\\b|\\bAUD\\b|\\bNZD\\b/i.test(raw))}).filter(x=>{const k=href(x)||id(x);if(seen.has(k))return false;seen.add(k);return true});renderPinterestProgress(liveItems);
   const saleMap=new Map();[...(Array.isArray(livePayload.sales)?livePayload.sales:[]),...liveItems.filter(isSale),...(Array.isArray(localSalesPayload.events)?localSalesPayload.events:[])].forEach(x=>saleMap.set(id(x),x));sales=[...saleMap.values()].filter(x=>{const d=String(x.end_date||x.start_date||x.event_date||''),t=Date.parse(d.length===10?d+'T23:59:59':d);return !(t<Date.now())});
   const updated=first(livePayload,['updated','updated_at','last_updated','collected_at','generated_at']);
   const featuredUpdated=featuredPayload.updated;
