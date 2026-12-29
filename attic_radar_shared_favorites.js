@@ -163,6 +163,10 @@
         });
       },
 
+      getIds() {
+        return currentIds.slice();
+      },
+
       disconnect() {
         subscribers.clear();
         unsubscribeSnapshot();
