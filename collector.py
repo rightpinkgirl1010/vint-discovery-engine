@@ -149,6 +149,8 @@ def load_pins():
     manifest_path = pathlib.Path("data/pinterest_manifest.json")
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
+        if not isinstance(manifest, dict):
+            manifest = {}
         manifest_loaded = True
         for entry in manifest.get("local_reference_photos", []):
             if isinstance(entry, dict) and entry.get("file"):
@@ -166,6 +168,9 @@ def load_pins():
                 continue
             parts = [part.casefold() for part in pathlib.PurePath(relative).parts]
             if not manifest_loaded and not ("pinterest" in parts and ("rightpinkgirl10" in parts or "wrightcountryque" in parts)):
+                continue
+            decoded_path = urllib.parse.unquote(relative).casefold()
+            if re.search(r"\\bbaby[\\s_-]+me\\b", decoded_path):
                 continue
             category = (entry or {}).get("category") or "Outfits"
             board = "WrightCountryQue" if category == "WrightCountryQue" else "Outfits"
