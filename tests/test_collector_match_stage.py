@@ -29,6 +29,20 @@ class CollectorSyntaxTests(unittest.TestCase):
                                               ".github" / "workflows" / "collect.yml").read_text(encoding="utf-8"))
 
 
+    def test_map_uses_persisted_geocoded_sale_events_after_raw_sources(self):
+        root = pathlib.Path(__file__).resolve().parent.parent
+        map_source = (root / "map.html").read_text(encoding="utf-8")
+        collector = (root / "collector.py").read_text(encoding="utf-8")
+        workflow = (root / ".github" / "workflows" / "collect.yml").read_text(encoding="utf-8")
+
+        self.assertIn("./data/geocoded_sales.json", map_source)
+        self.assertIn("Array.isArray(geocoded.events)", map_source)
+        self.assertIn("unique.set(key,{...prior,...x})", map_source)
+        self.assertIn('load_sale_event_rows("data/local_sales.json")', collector)
+        self.assertIn('save_geocoded_sale_events(sale_events, path="data/geocoded_sales.json", updated=NOW)', collector)
+        self.assertIn("Persist geocoded sale locations to main", workflow)
+        self.assertIn("cp data/geocoded_sales.json", workflow)
+
     def test_dedicated_match_stage_is_present_and_skips_marketplace_collection(self):
         source = (pathlib.Path(__file__).resolve().parent.parent / "collector.py").read_text(encoding="utf-8")
         self.assertIn('if STAGE == "match":', source)
