@@ -233,6 +233,7 @@ def collect(config, previous, now):
     )
 
     found, failures = {}, []
+    blocked_reason = ""
     gate_lock = threading.Lock()
     gate_state = {"limited": False, "count": 0}
 
@@ -322,8 +323,16 @@ def collect(config, previous, now):
                             http_status = response.status if response else "no-main-response"
                             page_title = page.title()[:100]
                             print(f"Depop search {query_number}: navigation HTTP {http_status}; title={page_title!r}", flush=True)
+                            if response and response.status in (401, 403, 423, 429):
+                                blocked_reason = f"Depop refused automated search with HTTP {response.status}; stopped this run immediately and preserved prior listings."
+                                print(blocked_reason, flush=True)
+                                break
                             if response and response.status >= 400:
                                 failures.append(f"Search navigation returned HTTP {response.status}")
+                                break
+                            if any(marker in page_title.lower() for marker in ("just a moment", "verify you are human", "access denied")):
+                                blocked_reason = "Depop presented an access or security challenge; stopped this run without attempting to work around it."
+                                print(blocked_reason, flush=True)
                                 break
                             before = len(found)
                             for _ in range(max_pages - 1):
@@ -342,13 +351,16 @@ def collect(config, previous, now):
                             else:
                                 print(f"Depop search {query_number}: retry {attempt + 1}/{max_retries}: {detail}", flush=True)
                                 time.sleep(retry_delay)
-                    if not succeeded and gate_state["limited"]:
+                    if blocked_reason or (not succeeded and gate_state["limited"]):
                         break
             finally:
                 browser.close()
 
         if gate_state["limited"]:
             failures.append("A configured Depop request ceiling was reached; collection stopped safely")
+        if blocked_reason:
+            status.update(status="blocked", message=blocked_reason)
+            return old, status
         if not response_count:
             raise RuntimeError("No valid product records were found in Depop JSON responses. Check navigation status, request failures, and endpoint diagnostics above.")
         fresh = connectors.dedupe(list(found.values()))[:MAX_RESULTS]
