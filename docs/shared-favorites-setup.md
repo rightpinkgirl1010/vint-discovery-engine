@@ -1,33 +1,62 @@
-# Shared saved finds with GitHub Actions
+# One-click shared Saved Finds
 
-## How saves work
+## Visitor experience
 
-The public list lives in data/favorites.json in this repository. No Cloudflare account, Worker, database, paid service, browser write token, or personal access token is used.
+A visitor clicks a heart once. Attic Radar silently creates a Firebase anonymous session for that browser, writes the change to one shared Firestore document, and updates the Saved Finds view for everyone through a real-time listener.
 
-1. A visitor clicks a heart on a public listing.
-2. Attic Radar opens a pre-filled GitHub issue for that save or removal.
-3. The visitor signs in to GitHub (if needed) and selects **Create issue**.
-4. The update-favorites workflow validates the listing ID against the public inventory, updates data/favorites.json in a Git commit, and dispatches the GitHub Pages deployment.
-5. The workflow closes the request issue. The page refreshes the shared list after deployment.
+Visitors do **not** need a GitHub account, Google sign-in, email, password, or visible account flow. This is one public shared list, not separate personal lists.
 
-The list is public and shared across visitors. Anyone with a GitHub account can request that an item be added or removed. Requests are visible in the repository briefly and automatically closed after processing.
+## One-time project setup
 
-## Important limits
+The site is static GitHub Pages, so it cannot safely write to a shared database on its own. The project owner must connect one free Firebase project once. The browser uses Firebase's public web-app configuration; no admin key or service-account key is put on the public website.
 
-- GitHub Pages is static hosting. It cannot securely write to its own repository on behalf of anonymous visitors.
-- Visitors must have a GitHub account to submit a save/remove request. The website does not contain a write token.
-- The heart click opens the request form; the visitor must confirm **Create issue**. The change appears after the workflow commits the file and Pages republishes.
-- The public list is intentionally one shared list, not private per-user favorites.
-- Only listings in the repository's public listing or featured inventory can be saved. Browser-only manual entries are not part of the public inventory and cannot be shared through this mechanism.
-- The processor ignores blocked names (Sean/Sean John and Akademiks) and unknown item IDs.
+1. Open the [Firebase console](https://console.firebase.google.com/) and create a project on the **Spark (no-cost)** plan. Do not add a billing account for this setup.
+2. In Project settings, add a **Web app**. Copy its Firebase web config values.
+3. In **Authentication → Sign-in method**, enable **Anonymous** sign-in. Under Authorized domains, add `rightpinkgirl1010.github.io` if it is not already listed.
+4. In **Firestore Database**, create a database in Native mode.
+5. Open Firestore **Rules**, replace the editor contents with the complete contents of this repository's `firestore.rules`, then Publish.
+6. Edit `firebase-config.js` in this repository and replace `null` with the web config object from step 2. Keep only the public web config fields: `apiKey`, `authDomain`, `projectId`, and `appId`. These identify the web app; **never** paste a service-account JSON key, private key, or Admin SDK credential there.
+7. Commit the config change to `main`. The normal Pages workflow publishes both the config and client. No visitor needs to visit GitHub.
+
+Example public config shape (use the actual values from your Firebase project):
+
+```js
+window.ATTIC_RADAR_FIREBASE_CONFIG = {
+  apiKey: "YOUR_WEB_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  appId: "YOUR_WEB_APP_ID"
+};
+```
+
+## Initial saved item migration
+
+On the first successful page visit, the client creates `publicData/sharedFavorites` only if it does not already exist. It seeds that document from `data/favorites.json`. Existing Firestore saves and removals are never overwritten by that seed on later visits.
+
+The document shape is:
+
+```json
+{
+  "ids": ["listing-id"],
+  "updatedAt": "server timestamp"
+}
+```
+
+## Security and limits
+
+- Firebase Anonymous Authentication runs silently in the visitor's browser. It does not create an email/password account or show a sign-in prompt.
+- The rules allow reads only to anonymous app visitors, restrict writes to a one-item add or remove, limit the list to 1,000 IDs, and prohibit deleting the shared document.
+- The collection and write API are not exposed as a general-purpose database. Do not add other collections or broaden rules to blanket public read/write.
+- Because the list is intentionally shared, any visitor can remove an item from the public list as well as save one. This is a collaborative list, not a private account feature.
+- Firebase config is public client configuration. Firestore security rules are the access control. Never place a service-account key in the website or repository.
+- The Firebase Spark plan has no-cost quotas and no billing details are needed to get started. Firebase documents 50,000 Firestore reads and 20,000 writes per day for the example no-cost Spark usage; if a product's no-cost quota is exceeded, that product can be unavailable until its quota resets. Monitor the Firebase console if traffic grows.
 
 ## Files
 
-- data/favorites.json: the current shared list of listing IDs.
-- scripts/process_favorite_requests.py: validates requests, commits the file, and triggers Pages.
-- .github/workflows/update-favorites.yml: processes new and queued requests.
-- .github/workflows/deploy-pages.yml: republishes the site after the shared file changes.
+- `firebase-config.js`: public Firebase web-app config placeholder.
+- `attic_radar_shared_favorites.js`: anonymous auth, shared Firestore listener, and save/remove client.
+- `firestore.rules`: narrow rules for the single shared list.
+- `data/favorites.json`: one-time seed for a new shared list.
+- `.github/workflows/collect.yml` and `.github/workflows/deploy-pages.yml`: include the config and client in all published Pages builds.
 
-## Testing
-
-The repository tests cover request parsing, blocked/unknown listing IDs, save/remove behavior, and the frontend's GitHub issue request links.
+The old GitHub issue-based save flow is retired. A visitor's heart click no longer opens GitHub.
