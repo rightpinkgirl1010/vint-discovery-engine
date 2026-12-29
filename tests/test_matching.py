@@ -162,6 +162,65 @@ class MatchingTests(unittest.TestCase):
         self.assertEqual(calibrated_similarity(.95, allowed_listing, excluded_pin), 0.0)
         self.assertEqual(rank_pin_matches([.99], [excluded_pin], listing=allowed_listing), [])
 
+    def test_handles_missing_fields_none_pin_nan_score_and_non_http_url(self):
+        self.assertEqual(item_type({}), "unknown")
+        self.assertEqual(item_type(None), "unknown")
+        self.assertEqual(calibrated_similarity(float("nan"), {}, {}), 0.0)
+        unlisted = rank_pin_matches([float("nan")], [{"src": "nan-pin", "title": "Vintage dress", "url": "ftp" + "://testsite/pin"}], listing=None)
+        self.assertEqual(len(unlisted), 1)
+        self.assertEqual(unlisted[0]["raw_sim"], 0.0)
+        self.assertEqual(unlisted[0]["sim"], 0.0)
+        self.assertEqual(unlisted[0]["url"], "")
+        pins = [None, {"src": "pin-1", "title": "Blue dress", "url": "javascript:alert(1)"}, {"src": "pin-2", "title": "Blue dress"}]
+        result = rank_pin_matches([0.90, 0.85, 0.80], pins, listing={"title": "Blue dress"})
+        self.assertEqual([item["src"] for item in result], ["pin-1", "pin-2"])
+        self.assertEqual(result[0]["url"], "")
+        self.assertEqual(result[1]["url"], "")
+
+    def test_record_text_strips_urls_before_extracting_type_or_color(self):
+        from matching import _COLOR_PATTERNS, _extract, _record_text
+        record = {"title": "Vintage piece", "description": "http" + "s://testsite/red-leather-coat"}
+        text = _record_text(record)
+        self.assertNotIn("http" + "s://", text)
+        self.assertNotIn("coat", text)
+        self.assertNotIn("red", text)
+        self.assertEqual(item_type(record), "unknown")
+        self.assertEqual(_extract(record, _COLOR_PATTERNS), set())
+
+    def test_list_format_localized_aspects_support_brand_and_model_identity(self):
+        from matching import _field
+        listing = {"title": "Brown leather shoulder bag", "localizedAspects": [{"name": "Brand", "value": "Coach"}, {"name": "Model", "value": "Soho"}]}
+        pin = {"title": "Brown leather shoulder bag", "localizedAspects": [{"name": "Brand", "value": "Coach"}, {"name": "Model", "value": "Soho"}]}
+        self.assertEqual(_field(listing, ("brand",)), "coach")
+        self.assertEqual(_field(listing, ("model",)), "soho")
+        result = rank_pin_matches([0.90], [{"src": "pin", **pin}], listing=listing)
+        self.assertEqual(len(result), 1)
+        self.assertTrue(result[0]["same_model_evidence"])
+        self.assertTrue(result[0]["score_breakdown"]["identity_bonus"])
+
+    def test_new_material_and_compound_synonyms(self):
+        from matching import _MATERIAL_PATTERNS, _extract
+        self.assertEqual(_extract({"title": "White linen dress"}, _MATERIAL_PATTERNS), {"linen"})
+        self.assertEqual(_extract({"title": "Sheer chiffon blouse"}, _MATERIAL_PATTERNS), {"chiffon"})
+        self.assertEqual(_extract({"title": "Red plaid flannel shirt"}, _MATERIAL_PATTERNS), {"flannel"})
+        self.assertEqual(item_type({"title": "Brown leather crossbodybag"}), "handbag")
+        self.assertEqual(item_type({"title": "Black suede chelseaboot"}), "shoe")
+        self.assertEqual(item_type({"title": "Denim miniskirt"}), "skirt")
+
+    def test_rank_pin_matches_reports_score_breakdown_and_corroboration_count(self):
+        listing = {"title": "Red wool oversized sweater"}
+        pin = {"src": "pin", "title": "Red wool oversized sweater"}
+        result = rank_pin_matches([0.80], [pin], listing=listing)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["corroboration_count"], 3)
+        breakdown = result[0]["score_breakdown"]
+        self.assertEqual(breakdown["corroboration_count"], 3)
+        self.assertIn("base_visual", breakdown)
+        self.assertIn("identity_bonus", breakdown)
+        self.assertIn("brand_conflict", breakdown)
+        self.assertIn("cap_applied", breakdown)
+        self.assertFalse(breakdown["brand_conflict"])
+
 
 if __name__ == "__main__":
     unittest.main()
