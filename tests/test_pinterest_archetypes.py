@@ -116,9 +116,9 @@ class PinterestArchetypeTests(unittest.TestCase):
 
     def test_fast_matcher_marks_hints_as_version_four(self):
         source = (Path(__file__).resolve().parent.parent / "archetype_matcher.py").read_text(encoding="utf-8")
-        self.assertIn('row["pinArchetypeVersion"] = 4', source)
-        self.assertIn('"version": 4', source)
-        self.assertIn("build_visual_archetypes", source)
+        import ast; tree = ast.parse(source); row_versions = {n.value.value for n in ast.walk(tree) if isinstance(n, ast.Assign) and isinstance(n.value, ast.Constant) and any(isinstance(t, ast.Subscript) and isinstance(t.slice, ast.Constant) and t.slice.value == "pinArchetypeVersion" for t in n.targets)}
+        meta_versions = {v.value for n in ast.walk(tree) if isinstance(n, ast.Dict) for k, v in zip(n.keys, n.values) if isinstance(k, ast.Constant) and k.value == "version" and isinstance(v, ast.Constant)}; self.assertEqual(row_versions, {4}); self.assertEqual(meta_versions, {4})
+        imported = {a.name for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) for a in n.names}; self.assertIn("build_visual_archetypes", imported)
 
     def test_invalid_or_empty_metadata_does_not_create_fake_section_matches(self):
         self.assertEqual(build_section_archetypes([{}, None, "not a pin"]), [])
