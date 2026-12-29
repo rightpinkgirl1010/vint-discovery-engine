@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""Zero-dependency Pinterest reference pin indexer for the approved Attic Radar sources."""
+from __future__ import annotations
+import argparse, hashlib, json, os, re, sys, tempfile, time
+import urllib.error, urllib.parse, urllib.robotparser, urllib.request
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ALLOWED_RSS_URL = "https://www.pinterest.com/rightpinkgirl10/outfits.rss"
+IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
+CATEGORIES = ("Outfits", "On Top", "Bottom Bitches", "Bags Baby", "Twinkle Toes", "WrightCountryQue")
+
+def decoded(value):
+    text = str(value or "")
+    for _ in range(5):
+        newer = urllib.parse.unquote_plus(text)
+        if newer == text: break
+        text = newer
+    return text.replace("\\\\", "/")
+
+def excluded(value):
+    normalized = re.sub(r"[^a-z0-9]+", " ", decoded(value).casefold()).strip()
+    return bool(re.search(r"\bbaby\s+me\b", normalized))
+
+def validate_rss_url(url):
+    p = urllib.parse.urlsplit(url)
+    if (p.scheme.lower() != "https" or p.netloc.lower() != "www.pinterest.com"
+        or p.path != "/rightpinkgirl10/outfits.rss" or p.query or p.fragment
+        or "feed.rss" in decoded(url).casefold()):
+        raise ValueError("Only the scoped Outfits RSS URL is allowed: " + ALLOWED_RSS_URL)
+    return ALLOWED_RSS_URL
+
+def pin_id(value):
+    value = decoded(value)
+    for pattern in (r"_pinterest_(?:e1_)?(\d+)(?=\.[a-z0-9]+(?:$|[?#]))",
+                    r"/pin/(\d+)(?:/|$|[?#])", r"(?:^|[?&])pin_id=(\d+)(?:&|$)",
+                    r"(?:^|[^0-9])(\d{8,})(?:[^0-9]|$)"):
+        m = re.search(pattern, value, re.I)
+        if m: return m.group(1)
+    return None
+
+def category_for_path(path, root):
+    try: parts = path.relative_to(root).parts
+    except ValueError: return None
+    folded = [p.casefold() for p in parts]
+    if "pinterest" not in folded: return None
+    if "wrightcountryque" in folded: return "WrightCountryQue"
+    if "rightpinkgirl10" not in folded: return None
+    before = parts[:folded.index("pinterest")]
+    norm = [re.sub(r"[_-]+", " ", p).casefold() for p in before]
+    for name in ("On Top", "Bottom Bitches", "Bags Baby", "Twinkle Toes"):
+        if name.casefold() in norm: return name
+    return "Outfits"
+
+def sha256(path):
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for block in iter(lambda: f.read(1024 * 1024), b""): h.update(block)
+    return h.hexdigest()
+
+def scan_local_images(root):
+    root = Path(root)
+    if not root.is_dir(): return []
+    found, hashes, ids = [], set(), set()
+    for path in sorted(root.rglob("*")):
+        if not path.is_file() or path.suffix.casefold() not in IMAGE_EXTENSIONS: continue
+        rel = path.relative_to(root)
+        if any(excluded(x) for x in (str(rel), path.name)): continue
+        category = category_for_path(path, root)
+        if not category: continue
+        try: digest = sha256(path)
+        except OSError: continue
+        pid = pin_id(path.name)
+        duplicate = digest in hashes or (pid is not None and pid in ids)
+        hashes.add(digest)
+        if pid: ids.add(pid)
+        if duplicate: continue
+        found.append({"id": pid or digest[:20], "pin_id": pid, "sha256": digest,
+                      "category": category, "source": "pinterest-local",
+                      "file": rel.as_posix(), "filename": path.name,
+                      "image_url": None,
+                      "url": f"https://www.pinterest.com/pin/{pid}/" if pid else None})
+    return found
+
+def parse_rss(xml_bytes):
+    try: root = ET.fromstring(xml_bytes)
+    except (ET.ParseError, ValueError): return []
+    entries = []
+    for item in root.iter():
+        if item.tag.rsplit("}", 1)[-1].casefold() not in ("item", "entry"): continue
+        fields = {}
+        for child in list(item):
+            key = child.tag.rsplit("}", 1)[-1].casefold()
+            val = (child.text or "").strip()
+            if key == "link": val = child.attrib.get("href") or val
+            if key in ("title","link","description","pubdate","published","updated","guid","id") and val:
+                fields[key] = val
+        title = fields.get("title", "")
+        link = fields.get("link") or fields.get("guid") or fields.get("id", "")
+        desc = fields.get("description", "")
+        if not link or any(excluded(v) for v in (title, link, desc, fields.get("guid",""), fields.get("id",""))):
+            continue
+        p = urllib.parse.urlsplit(link)
+        if p.netloc and p.netloc.casefold() not in ("pinterest.com","www.pinterest.com"): continue
+        pid = pin_id(link) or pin_id(fields.get("guid",""))
+        if not pid: continue
+        entries.append({"id":pid,"pin_id":pid,"category":"Outfits","source":"pinterest-rss",
+                        "title":title,"url":link,"description":desc,
+                        "published":fields.get("pubdate") or fields.get("published") or fields.get("updated")})
+    return entries
+
+def merge_rss_cache(existing, incoming):
+    old = existing if isinstance(existing, list) else (existing.get("pins", []) if isinstance(existing, dict) else [])
+    merged, seen = [], set()
+    for item in list(old) + list(incoming):
+        if not isinstance(item, dict): continue
+        pid = str(item.get("pin_id") or item.get("id") or "").strip()
+        metadata = " ".join(str(item.get(k,"")) for k in ("title","url","description","filename","file"))
+        if not pid or pid in seen or excluded(metadata): continue
+        seen.add(pid)
+        merged.append(dict(item, id=pid, pin_id=pid, category="Outfits", source="pinterest-rss"))
+    return merged
+
+def fetch_allowed_rss(url=ALLOWED_RSS_URL, timeout=20, user_agent="AtticRadarPinSync/1.0"):
+    url = validate_rss_url(url)
+    robots_url = "https://www.pinterest.com/robots.txt"
+    opener = urllib.request.build_opener()
+    try:
+        with opener.open(urllib.request.Request(robots_url, headers={"User-Agent":user_agent}), timeout=timeout) as r:
+            robots = r.read(1024*1024).decode("utf-8","replace")
+    except urllib.error.HTTPError as e:
+        if e.code in (401,403,423): raise PermissionError(f"robots.txt HTTP {e.code}; stopping") from e
+        raise
+    rp = urllib.robotparser.RobotFileParser()
+    rp.set_url(robots_url); rp.parse(robots.splitlines())
+    if not rp.can_fetch(user_agent, url): raise PermissionError("robots.txt disallows the scoped RSS URL; stopping")
+    req = urllib.request.Request(url, headers={"User-Agent":user_agent,"Accept":"application/rss+xml, application/xml, text/xml"})
+    try:
+        with opener.open(req, timeout=timeout) as r: return r.read(8*1024*1024)
+    except urllib.error.HTTPError as e:
+        if e.code in (401,403,423): raise PermissionError(f"Pinterest RSS HTTP {e.code}; stopping") from e
+        raise
+
+def load_json(path, default):
+    path = Path(path)
+    if not path.exists(): return default
+    try: return json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, json.JSONDecodeError) as e:
+        raise RuntimeError(f"Invalid existing JSON at {path}; refusing to overwrite it") from e
+
+def atomic_write(path, value):
+    path = Path(path); path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temp = tempfile.mkstemp(prefix=path.name+".", suffix=".tmp", dir=str(path.parent))
+    try:
+        with os.fdopen(fd,"w",encoding="utf-8",newline="\n") as f:
+            json.dump(value,f,ensure_ascii=False,indent=2,sort_keys=True); f.write("\n")
+            f.flush(); os.fsync(f.fileno())
+        os.replace(temp,path)
+    except Exception:
+        try: os.unlink(temp)
+        except OSError: pass
+        raise
+
+def build_manifest(local, rss):
+    items, seen = [], set()
+    for item in local + rss:
+        key = str(item.get("pin_id") or item.get("id") or item.get("sha256") or "")
+        if key and key not in seen: seen.add(key); items.append(item)
+    cats = sorted({x["category"] for x in items if x.get("category")})
+    return {"schema_version":1,"generated_at":time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()),
+            "allowed_rss_url":ALLOWED_RSS_URL,"local_reference_photos":local,"rss_pins":rss,"items":items,
+            "summary":{"local_reference_photos":len(local),"rss_pins":len(rss),"categories":len(cats),"category_names":cats}}
+
+def main(argv=None):
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--pins",type=Path,default=Path("Pins"))
+    p.add_argument("--cache",type=Path,default=Path("data/pinterest_rss_cache.json"))
+    p.add_argument("--output",type=Path,default=Path("data/pinterest_manifest.json"))
+    p.add_argument("--rss-url",default=ALLOWED_RSS_URL)
+    p.add_argument("--skip-rss-fetch",action="store_true")
+    p.add_argument("--timeout",type=int,default=20)
+    a=p.parse_args(argv)
+    try:
+        validate_rss_url(a.rss_url)
+        local=scan_local_images(a.pins)
+        old=load_json(a.cache,[])
+        incoming=[]; warning=None
+        if not a.skip_rss_fetch:
+            try: incoming=parse_rss(fetch_allowed_rss(a.rss_url,a.timeout))
+            except PermissionError as e: warning=f"{e}; using existing archive"
+            except urllib.error.HTTPError as e:
+                warning=(f"HTTP 421 Misdirected Request (not HTTP 423 Locked); using existing archive"
+                         if e.code==421 else f"HTTP {e.code}; using existing archive")
+            except (urllib.error.URLError,RuntimeError,TimeoutError) as e:
+                warning=f"RSS unavailable ({e}); using existing archive"
+        cached=merge_rss_cache(old,incoming)
+        if warning is None: atomic_write(a.cache,cached)
+        manifest=build_manifest(local,cached); atomic_write(a.output,manifest)
+        s=manifest["summary"]
+        print(f"{s['local_reference_photos']} local reference photos · {s['rss_pins']} RSS pins · {s['categories']} categories")
+        if warning: print("RSS sync skipped: "+warning,file=sys.stderr)
+        return 0
+    except (ValueError,RuntimeError,OSError) as e:
+        print(f"ERROR: {e}",file=sys.stderr); return 2
+
+if __name__=="__main__": raise SystemExit(main())
