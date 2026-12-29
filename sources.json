@@ -96,26 +96,6 @@
       "enabled": true
     },
     {
-      "name": "Last Rites Vintage",
-      "url": "https://www.shoplastrites.com/collections/all.atom",
-      "enabled": true,
-      "include": [
-        "vintage",
-        "goth",
-        "lace",
-        "leather",
-        "velvet",
-        "silk",
-        "boots",
-        "bag",
-        "skirt",
-        "dress",
-        "top",
-        "jacket",
-        "coat"
-      ]
-    },
-    {
       "name": "Goth With Glitter — Preloved",
       "url": "https://gothwithglitter.com/collections/preloved-section.atom",
       "enabled": true,
@@ -202,6 +182,16 @@
         "jacket",
         "coat"
       ]
+    },
+    {
+      "name": "The Vintage Twin",
+      "url": "https://www.thevintagetwin.com/collections/all-clothing.atom",
+      "enabled": true
+    },
+    {
+      "name": "Good Style Shop Vintage",
+      "url": "https://goodstyleshop.com/collections/all.atom",
+      "enabled": true
     }
   ],
   "depop": {
