@@ -338,6 +338,9 @@ else:
             "Inventory eligibility: "
             f"{eligibility_counts['excluded_non_us_currency']} non-USD listings and "
             f"{eligibility_counts['excluded_non_us_shipping']} listings without verified US shipping excluded; "
+            f"{eligibility_counts.get('sold_confirmed', 0)} explicitly sold and "
+            f"{eligibility_counts.get('unavailable_confirmed', 0)} unavailable listings removed; "
+            f"{eligibility_counts.get('availability_not_checked', 0)} listings not status-checked; "
             f"{eligibility_counts['shipping_unknown']} unknown-shipping listings retained.",
             flush=True,
         )
