@@ -513,7 +513,9 @@
       "retry_delay_seconds": 60,
       "max_retries_per_request": 2
     },
-    "authorization_note": "Disabled pending verifiable written authorization for automated search-page collection."
+    "authorization_note": "Automated collection is disabled. Depop says its API is not currently open to the public and API access requires contacting its business team; its API terms also restrict automated scraping unless expressly authorised in writing.",
+    "policy_url": "https://depophelp.zendesk.com/hc/en-gb/articles/4411154329233-Selling-as-a-charity-or-business",
+    "api_terms_url": "https://partnerapi.depop.com/api-docs/terms/"
   },
   "poshmark": {
     "enabled": false,
@@ -537,7 +539,8 @@
     "max_searches_per_run": 3,
     "minimum_delay_seconds": 10,
     "authorized_website_search_permission": false,
-    "authorization_note": "Disabled pending verifiable written authorization for automated search-page collection."
+    "authorization_note": "Automated collection is disabled. Mercari's Prohibited Conduct policy bars robots, spiders, crawlers, scrapers, and other automated means not provided by Mercari from accessing the service or extracting data.",
+    "policy_url": "https://www.mercari.com/us/help_center/topics/account/policies/prohibited-conduct/"
   },
   "vinted": {
     "enabled": false,
