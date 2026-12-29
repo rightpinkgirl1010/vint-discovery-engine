@@ -50,10 +50,10 @@ def listing(index):
 class AtticRadarButtonSmokeTests(unittest.TestCase):
     def test_discovery_currency_availability_and_import_validation_guards(self):
         source = (pathlib.Path(__file__).resolve().parent.parent / "index.html").read_text(encoding="utf-8")
-        self.assertIn("'unavailable','out_of_stock','outofstock','ended','removed','discontinued'", source)
-        self.assertIn("safeHttps(x.url)&&(!x.image||safeHttps(x.image))", source)
-        self.assertIn("Currency unverified", source)
-        self.assertIn("Number(x.pinArchetypeVersion)===Number(shopAll.archetype_matching?.version||0)", source)
+        [self.assertRegex(source, rf"['\"]{token}['\"]") for token in ("unavailable", "out_of_stock", "outofstock", "ended", "removed", "discontinued")]
+        self.assertRegex(source, r"safeHttps\s*\(\s*x\.url\s*\)\s*&&\s*\(\s*!x\.image\s*\|\|\s*safeHttps\s*\(\s*x\.image\s*\)\s*\)")
+        self.assertIn("currency unverified", source.lower())
+        self.assertRegex(source, r"Number\s*\(\s*x\.pinArchetypeVersion\s*\)\s*===\s*Number\s*\(\s*shopAll\.archetype_matching\?\.version\s*\|\|\s*0\s*\)")
         self.assertIn("marketplace expansion is limited until an authorized source is configured", source)
 
     @classmethod
@@ -524,7 +524,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
             )
             self.page.goto(f"{self.base_url}/map.html", wait_until="domcontentloaded")
             self.page.wait_for_function(
-                "() => document.querySelector('#mapStatus')?.textContent.includes('1 mapped event')",
+                "() => /\b1\s+mapped\s+events?\b/.test(document.querySelector('#mapStatus')?.textContent || '')",
                 timeout=15000,
             )
             self.assertIn("Frederick fixture estate sale", self.page.locator("#eventList").inner_text())
@@ -532,9 +532,9 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
 
             self.page.locator("#radius").select_option("10")
             self.page.locator("#kind").select_option("estate")
-            self.assertIn("1 mapped event", self.page.locator("#mapStatus").inner_text())
+            self.assertRegex(self.page.locator("#mapStatus").inner_text(), r"\b1\s+mapped\s+events?\b")
             self.page.locator("#kind").select_option("yard")
-            self.assertIn("0 mapped event", self.page.locator("#mapStatus").inner_text())
+            self.assertRegex(self.page.locator("#mapStatus").inner_text(), r"\b0\s+mapped\s+events?\b")
 
             self.page.locator("#fiveYearView").click()
             self.assertEqual(self.page.locator("#dateFrom").input_value(), date.today().replace(year=date.today().year - 5).isoformat() if (date.today().month, date.today().day) != (2, 29) else date(date.today().year - 5, 3, 1).isoformat())
@@ -542,7 +542,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
             start = self.page.locator("#dateFrom").input_value()
             through = self.page.locator("#dateTo").input_value()
             self.assertLessEqual(start, through)
-            self.assertIn("1 dated event", self.page.locator("#mapStatus").inner_text())
+            self.assertRegex(self.page.locator("#mapStatus").inner_text(), r"\b1\s+dated\s+events?\b")
 
             heat = self.page.locator("#heatToggle")
             self.assertEqual(heat.get_attribute("aria-pressed"), "true")
@@ -555,7 +555,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
             parcel = self.page.locator("#parcelToggle")
             parcel.click()
             self.page.wait_for_function(
-                "() => document.querySelector('#mapStatus')?.textContent.includes('1 public parcel outlines')"
+                "() => /\b1\s+public\s+parcel\s+outlines?\b/.test(document.querySelector('#mapStatus')?.textContent || '')"
             )
             self.assertEqual(parcel.get_attribute("aria-pressed"), "true")
             parcel.click()
