@@ -9,12 +9,14 @@ import time
 from location.geocoding import geocode_public_address, geocode_neighborhood
 
 CENTER = (39.4143, -77.4105)
-DEFAULT_RADIUS_MILES = 50
+DEFAULT_RADIUS_MILES = 100
 SALE_PATTERN = re.compile(r"\b(estate|yard|garage|tag|moving|rummage|community) sale\b|\bauction\b", re.I)
 
 
 def is_sale_event(row):
     if not isinstance(row, dict):
+        return False
+    if row.get("event_type") == "archive_discovery":
         return False
     if row.get("event_type") or row.get("sale_date") or row.get("event_date") or row.get("start_date"):
         return True
@@ -26,7 +28,7 @@ def _address_parts(row):
     city = str(row.get("city") or "Frederick").strip()
     state = str(row.get("state") or "MD").strip()
     zipcode = str(row.get("zip") or row.get("postal_code") or "").strip()
-    if not re.search(r"^\s*\d{1,6}\s+\S+", address):
+    if not re.search(r"^\s*\d{1,6}[A-Za-z]?(?:-\d{1,6}[A-Za-z]?)?\s+\S+", address):
         return None
     return address, city, state, zipcode
 
@@ -51,6 +53,36 @@ def _neighborhood_parts(row):
     return (neighborhood, city, state, zipcode) if neighborhood else None
 
 
+
+def load_sale_event_rows(path):
+    """Read sale events from a JSON snapshot without failing the collection run."""
+    try:
+        data = json.loads(pathlib.Path(path).read_text(encoding="utf-8-sig"))
+    except (FileNotFoundError, json.JSONDecodeError, OSError):
+        return []
+    if isinstance(data, list):
+        return [row for row in data if isinstance(row, dict)]
+    if not isinstance(data, dict):
+        return []
+    rows = data.get("events") or data.get("sales") or []
+    return [row for row in rows if isinstance(row, dict)] if isinstance(rows, list) else []
+
+
+def save_geocoded_sale_events(rows, path="data/geocoded_sales.json", updated=None):
+    """Persist one map-ready, deduplicated-by-consumer event snapshot."""
+    target = pathlib.Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "updated": updated,
+        "center": {"latitude": CENTER[0], "longitude": CENTER[1]},
+        "default_radius_miles": DEFAULT_RADIUS_MILES,
+        "events": [dict(row) for row in rows if isinstance(row, dict)],
+    }
+    temporary = target.with_suffix(target.suffix + ".tmp")
+    temporary.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+    temporary.replace(target)
+    return payload["events"]
+
 def enrich_sale_events(rows, cache_path=".cache/geocode_cache.json", radius_miles=DEFAULT_RADIUS_MILES):
     """Geocode exact public addresses or approximate explicitly named neighborhoods."""
     cache_file = pathlib.Path(cache_path)
@@ -60,6 +92,8 @@ def enrich_sale_events(rows, cache_path=".cache/geocode_cache.json", radius_mile
         cache = {}
     changed, output = False, []
     for original in rows:
+        if not isinstance(original, dict):
+            continue
         row = dict(original)
         if not is_sale_event(row):
             continue
@@ -102,12 +136,21 @@ def enrich_sale_events(rows, cache_path=".cache/geocode_cache.json", radius_mile
                 row["geocode_status"] = "error"
                 row["geocode_message"] = str(exc)[:160]
                 geo = None
-        if geo:
-            row.update({k: v for k, v in geo.items() if v is not None})
-            row["geocode_status"] = "matched" if precision == "address_range" else "neighborhood_approximate"
-            row["map_precision"] = precision
-            row["distance_miles"] = round(distance_miles(CENTER[0], CENTER[1], geo["latitude"], geo["longitude"]), 1)
-            row["within_search_radius"] = row["distance_miles"] <= radius_miles
+        if isinstance(geo, dict):
+            try:
+                lat, lon = float(geo["latitude"]), float(geo["longitude"])
+                dist = round(distance_miles(CENTER[0], CENTER[1], lat, lon), 1)
+            except (KeyError, TypeError, ValueError):
+                row["geocode_status"] = "error"
+                row["geocode_message"] = "Invalid coordinates in geocode result"
+                row["within_search_radius"] = None
+            else:
+                row.update({k: v for k, v in geo.items() if v is not None})
+                row["latitude"], row["longitude"] = lat, lon
+                row["geocode_status"] = "matched" if precision == "address_range" else "neighborhood_approximate"
+                row["map_precision"] = precision
+                row["distance_miles"] = dist
+                row["within_search_radius"] = dist <= radius_miles
         else:
             row.setdefault("geocode_status", "not_found" if precision == "address_range" else "neighborhood_not_found")
             row["within_search_radius"] = None

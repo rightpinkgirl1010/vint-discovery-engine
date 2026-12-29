@@ -11,7 +11,7 @@ import json
 import re
 import time
 from html.parser import HTMLParser
-from urllib.parse import quote, urlparse
+from urllib.parse import unquote, urlparse
 
 import requests
 
@@ -30,12 +30,28 @@ START = (dt.date.today() - dt.timedelta(days=365 * 5)).strftime("%Y%m%d")
 END = dt.date.today().strftime("%Y%m%d")
 SEEDS = (
     "https://www.estatesales.net/MD/Frederick",
+    "https://www.estatesales.net/MD/Baltimore",
+    "https://www.estatesales.net/MD/Columbia",
+    "https://www.estatesales.net/MD/Annapolis",
+    "https://www.estatesales.net/MD/Gaithersburg",
+    "https://www.estatesales.net/MD/Hagerstown",
+    "https://www.estatesales.net/MD/Laurel",
+    "https://www.estatesales.net/MD/Rockville",
+    "https://www.estatesales.net/MD/Silver-Spring",
+    "https://www.estatesales.net/MD/Westminster",
+    "https://www.estatesales.net/DC/Washington",
+    "https://www.estatesales.net/VA/Alexandria",
+    "https://www.estatesales.net/VA/Arlington",
+    "https://www.estatesales.net/VA/Leesburg",
     "https://estatesales.org/estate-sales/MD/Frederick",
+    "https://estatesales.org/estate-sales/MD/Baltimore",
+    "https://estatesales.org/estate-sales/DC/Washington",
     "https://www.yardsalesearch.com/yard-sales-md-frederick.html",
 )
 HEADERS = {"User-Agent": "AtticRadar/1.0 (public archive research; contact via project repository)"}
-MAX_PAGES = 1
+MAX_PAGES = 3
 TIMEOUT = 5
+STATE_CODES = {"DC", "MD", "VA"}
 
 
 class PageText(HTMLParser):
@@ -87,7 +103,28 @@ def _address(text):
     return re.sub(r"\s+", " ", match.group(0)).strip(" ,") if match else ""
 
 
-def _extract(url, body, source, captured):
+def _location_from_url(url):
+    path = unquote(urlparse(url).path)
+    local_search = re.search(r"/yard-sales-(md|dc|va)-([a-z-]+)\.html$", path, re.I)
+    if local_search:
+        city = " ".join(word.capitalize() for word in local_search.group(2).split("-"))
+        return city, local_search.group(1).upper(), ""
+    parts = [part for part in path.split("/") if part]
+    for index, part in enumerate(parts[:-1]):
+        state = part.upper()
+        city_slug = parts[index + 1]
+        if state not in STATE_CODES or not re.fullmatch(r"[A-Za-z][A-Za-z-]*", city_slug):
+            continue
+        zipcode = next(
+            (candidate for candidate in parts[index + 2:] if re.fullmatch(r"\d{5}", candidate)),
+            "",
+        )
+        city = " ".join(word.capitalize() for word in city_slug.split("-"))
+        return city, state, zipcode
+    return "", "", ""
+
+
+def _extract(url, body, source, captured, seed_url=""):
     parser = PageText()
     try:
         parser.feed(body)
@@ -103,15 +140,26 @@ def _extract(url, body, source, captured):
         r"estate sale|yard sale|garage sale|moving sale|tag sale|auction", x, re.I)), "")
     title = (title or urlparse(url).path.rsplit("/", 1)[-1] or "Archived sale listing")[:180]
     address = _address(text)
+    city, state, zipcode = _location_from_url(url)
+    if not city and seed_url:
+        city, state, seed_zip = _location_from_url(seed_url)
+        zipcode = zipcode or seed_zip
     key = hashlib.sha1((url + "|" + start).encode()).hexdigest()[:20]
-    return {
+    row = {
         "id": "archive|" + key, "title": title, "description": "Recovered from a public web-archive snapshot. Confirm details with the original source.",
         "event_type": "public_sale", "event_date": start, "start_date": start, "end_date": end,
-        "address": address, "city": "Frederick", "state": "MD", "source": source,
+        "address": address, "source": source,
         "platform": source, "url": url, "archive_capture": captured,
         "archive_url": ("https://web.archive.org/web/" + captured + "/" + url) if source == "Internet Archive Wayback Machine" else url,
         "historical": True, "historical_confidence": "archive_page_explicit_date",
     }
+    if city:
+        row["city"] = city
+    if state:
+        row["state"] = state
+    if zipcode:
+        row["zip"] = zipcode
+    return row
 
 
 def _wayback_urls(seed):
@@ -198,25 +246,29 @@ def collect_historical_sales(now=None):
                 print(f"  Checking {source_name}...", flush=True)
                 records = getter(seed)
                 for record in records:
-                    if source_name == "Internet Archive Wayback Machine":
-                        captured, url = record
-                        replay = f"https://web.archive.org/web/{captured}id_/{url}"
-                        page = _get_retry(replay, headers=HEADERS, timeout=TIMEOUT)
-                        if not page.ok:
+                    try:
+                        if source_name == "Internet Archive Wayback Machine":
+                            captured, url = record
+                            replay = f"https://web.archive.org/web/{captured}id_/{url}"
+                            page = _get_retry(replay, headers=HEADERS, timeout=TIMEOUT)
+                            if not page.ok:
+                                continue
+                            row = _extract(url, page.text, source_name, captured, seed_url=seed)
+                        else:
+                            captured, url, filename, offset, length = record
+                            if not (url and filename and length):
+                                continue
+                            page = _commoncrawl_page(filename, offset, length)
+                            row = _extract(url, page, source_name, captured, seed_url=seed)
+                        if source_name == "Common Crawl" and not (START <= captured[:8] <= END):
                             continue
-                        row = _extract(url, page.text, source_name, captured)
-                    else:
-                        captured, url, filename, offset, length = record
-                        if not (url and filename and length):
-                            continue
-                        page = _commoncrawl_page(filename, offset, length)
-                        row = _extract(url, page, source_name, captured)
-                    if source_name == "Common Crawl" and not (START <= captured[:8] <= END):
+                        if row and row["id"] not in seen:
+                            seen.add(row["id"])
+                            events.append(row)
+                            count += 1
+                    except Exception as exc:
+                        errors.append(str(exc)[:160])
                         continue
-                    if row and row["id"] not in seen:
-                        seen.add(row["id"])
-                        events.append(row)
-                        count += 1
             except Exception as exc:
                 errors.append(str(exc)[:160])
             print(f"  {source_name}: {count} dated events", flush=True)

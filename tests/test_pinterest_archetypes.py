@@ -1,0 +1,128 @@
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+from pinterest.archetypes import build_section_archetypes, build_visual_archetypes
+from matching import item_type
+
+
+class PinterestArchetypeTests(unittest.TestCase):
+    def setUp(self):
+        self.pins = [
+            {"pin_id": "1", "section": "On Top", "title": "Black velvet lace fitted top"},
+            {"pin_id": "2", "section": "On Top", "title": "Burgundy satin lace blouse"},
+            {"pin_id": "3", "section": "On Top", "title": "Black velvet lace shirt"},
+            {"pin_id": "4", "section": "On Top", "title": "Black leather oversized jacket"},
+            {"pin_id": "5", "section": "On Top", "title": "Charcoal distressed denim oversized jacket"},
+            {"pin_id": "6", "section": "On Top", "title": "Blue denim oversized shirt"},
+            {"pin_id": "7", "section": "On Top", "title": "Pink satin bow blouse"},
+            {"pin_id": "8", "section": "On Top", "title": "White lace ruffle top"},
+            {"pin_id": "9", "section": "Bottom Bitches", "title": "Brown suede fringe skirt"},
+            {"pin_id": "10", "section": "Bottom Bitches", "title": "Tan crochet fringe skirt"},
+            {"pin_id": "11", "section": "Bottom Bitches", "title": "Olive linen flowy dress"},
+            {"pin_id": "12", "section": "Bottom Bitches", "title": "Pink satin bow skirt"},
+            {"pin_id": "13", "section": "Bottom Bitches", "title": "White lace ruffle dress"},
+            {"pin_id": "14", "section": "Bottom Bitches", "title": "Pink satin fitted dress"},
+        ]
+
+    def test_aggregates_two_or_three_vibe_archetypes_per_section(self):
+        archetypes = build_section_archetypes(self.pins, max_archetypes=3)
+        by_section = {}
+        for item in archetypes:
+            by_section.setdefault(item["section"], []).append(item)
+        self.assertEqual(set(by_section), {"On Top", "Bottom Bitches"})
+        self.assertEqual(len(by_section["On Top"]), 3)
+        self.assertGreaterEqual(len(by_section["Bottom Bitches"]), 2)
+        self.assertLessEqual(len(by_section["Bottom Bitches"]), 3)
+        self.assertTrue(any(item["reference_count"] >= 2 for item in archetypes))
+        self.assertTrue(all(item["descriptor"].startswith("a vintage") for item in archetypes))
+        self.assertTrue(any("dark romantic" in item["vibe"] for item in by_section["On Top"]))
+        self.assertTrue(any("romantic coquette" in item["vibe"] for item in by_section["Bottom Bitches"]))
+
+    def test_visual_image_clusters_create_two_or_three_archetypes_per_section(self):
+        pins = [
+            {"pin_id": "a1", "section": "On Top", "title": "Black velvet lace fitted top"},
+            {"pin_id": "a2", "section": "On Top", "title": "Black velvet lace blouse"},
+            {"pin_id": "a3", "section": "On Top", "title": "Burgundy satin lace shirt"},
+            {"pin_id": "b1", "section": "On Top", "title": "Black studded leather oversized jacket"},
+            {"pin_id": "b2", "section": "On Top", "title": "Black leather oversized jacket"},
+            {"pin_id": "b3", "section": "On Top", "title": "Charcoal distressed leather jacket"},
+            {"pin_id": "c1", "section": "On Top", "title": "Pink satin bow blouse"},
+            {"pin_id": "c2", "section": "On Top", "title": "White lace ruffle top"},
+            {"pin_id": "c3", "section": "On Top", "title": "Pink satin fitted blouse"},
+            {"pin_id": "d1", "section": "Twinkle Toes", "title": "Black studded leather platform boots"},
+            {"pin_id": "d2", "section": "Twinkle Toes", "title": "Black leather combat boots"},
+            {"pin_id": "d3", "section": "Twinkle Toes", "title": "Black leather chunky loafers"},
+            {"pin_id": "e1", "section": "Twinkle Toes", "title": "Pink satin bow heels"},
+            {"pin_id": "e2", "section": "Twinkle Toes", "title": "White lace ballet flats"},
+            {"pin_id": "e3", "section": "Twinkle Toes", "title": "Cream satin bow pumps"},
+        ]
+        embeddings = np.asarray([
+            [1.00, 0.00, 0.00], [0.99, 0.01, 0.00], [0.98, 0.02, 0.00],
+            [0.00, 1.00, 0.00], [0.01, 0.99, 0.00], [0.02, 0.98, 0.00],
+            [-1.00, 0.00, 0.00], [-0.99, 0.01, 0.00], [-0.98, 0.02, 0.00],
+            [0.00, 0.00, 1.00], [0.01, 0.00, 0.99], [0.02, 0.00, 0.98],
+            [0.00, 0.00, -1.00], [0.01, 0.00, -0.99], [0.02, 0.00, -0.98],
+        ], dtype=np.float32)
+        archetypes, centroids = build_visual_archetypes(pins, embeddings, max_archetypes=3)
+        by_section = {}
+        for item in archetypes:
+            by_section.setdefault(item["section"], []).append(item)
+        self.assertEqual(len(by_section["On Top"]), 3)
+        self.assertEqual(len(by_section["Twinkle Toes"]), 2)
+        self.assertTrue(all(item["reference_count"] == 3 for item in archetypes))
+        self.assertEqual(centroids.shape, (5, 3))
+        self.assertTrue(np.allclose(np.linalg.norm(centroids, axis=1), 1.0, atol=1e-5))
+        self.assertTrue(any("dark romantic" in item["vibe"] for item in by_section["On Top"]))
+        self.assertTrue(any("romantic coquette" in item["vibe"] for item in by_section["Twinkle Toes"]))
+
+    def test_section_names_are_grouping_labels_not_garment_evidence(self):
+        pin = {"section": "On Top", "title": "Something cute"}
+        self.assertEqual(item_type(pin), "unknown")
+        archetypes = build_section_archetypes([pin])
+        self.assertEqual(archetypes, [])
+
+    def test_archetype_ids_are_stable_and_reference_ids_are_deduplicated(self):
+        pins = [self.pins[0], {**self.pins[0], "title": self.pins[0]["title"]}]
+        first = build_section_archetypes(pins)
+        second = build_section_archetypes(pins)
+        self.assertEqual(first, second)
+        self.assertEqual(first[0]["reference_count"], 2)
+        self.assertEqual(first[0]["pin_ids"], ["1"])
+
+    def test_camel_case_reference_filenames_are_normalized_into_product_categories(self):
+        archetypes = build_section_archetypes([
+            {"section": "Twinkle Toes", "title": "Black-Leather-KneeHigh-Boots"},
+            {"section": "Bags Baby", "title": "Black-Leather-Dior-ShoulderBag-ContrastStiching"},
+        ])
+        shoe = next(item for item in archetypes if item["section"] == "Twinkle Toes")
+        bag = next(item for item in archetypes if item["section"] == "Bags Baby")
+        self.assertIn("shoe", shoe["descriptor"])
+        self.assertIn("black", shoe["descriptor"])
+        self.assertIn("handbag", bag["descriptor"])
+        self.assertIn("leather", bag["descriptor"])
+
+    def test_social_tags_and_affiliate_fragments_do_not_become_archetypes(self):
+        pins = [
+            {"section": "Pinterest feed", "title": "outfitinspo affiliate amazon shopmy"},
+            {"section": "Pinterest feed", "title": "click here for more outfit inspiration"},
+        ]
+        self.assertEqual(build_section_archetypes(pins), [])
+
+    def test_archetype_labels_are_attribute_based_not_numbered(self):
+        archetypes = build_section_archetypes(self.pins)
+        self.assertTrue(all(item["label"] and not item["label"].startswith("Archetype") for item in archetypes))
+
+    def test_fast_matcher_marks_hints_as_version_four(self):
+        source = (Path(__file__).resolve().parent.parent / "archetype_matcher.py").read_text(encoding="utf-8")
+        self.assertIn('row["pinArchetypeVersion"] = 4', source)
+        self.assertIn('"version": 4', source)
+        self.assertIn("build_visual_archetypes", source)
+
+    def test_invalid_or_empty_metadata_does_not_create_fake_section_matches(self):
+        self.assertEqual(build_section_archetypes([{}, None, "not a pin"]), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

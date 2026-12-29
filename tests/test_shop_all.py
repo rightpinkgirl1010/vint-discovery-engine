@@ -8,6 +8,8 @@ from shop_all import (
     is_active,
     next_search_page,
     progress,
+    pin_image_key,
+    pinterest_match_progress,
 )
 
 
@@ -74,6 +76,23 @@ class ShopAllTests(unittest.TestCase):
         self.assertEqual(state["pinterest_matched_active"], 0)
 
 
+    def test_preliminary_archetype_affinity_never_counts_as_a_qualified_pinterest_match(self):
+        row = self.listing(
+            sim=0,
+            visual_similarity=0,
+            pinMatches=[],
+            pinArchetypeMatches=[{
+                "section": "On Top",
+                "descriptor": "a vintage black lace shirt",
+                "affinity": 0.91,
+                "stage": "preliminary",
+            }],
+        )
+        state = progress([row], self.now)
+        self.assertEqual(state["pinterest_matched_active"], 0)
+        self.assertEqual(state["search_parameter_fallbacks"], 1)
+        self.assertEqual(state["listings"][0]["shop_all_match_tier"], "search")
+
     def test_photo_matching_budget_is_balanced_across_feeds(self):
         from shop_all import balanced_match_batch
         rows = [
@@ -87,6 +106,51 @@ class ShopAllTests(unittest.TestCase):
         selected = balanced_match_batch(rows, 3)
         self.assertEqual({row["source"] for row in selected}, {"eBay", "Depop", "Vintage shop"})
         self.assertEqual(len(selected), 3)
+
+    def test_pinterest_matching_progress_tracks_every_photo_against_one_reference_set(self):
+        from shop_all import pin_image_key
+        reference_key = "pinset-123"
+        rows = [
+            {"id": "done", "image": "https://img.example/done.jpg",
+             "pinKey": reference_key,
+             "pinMatchImageKey": pin_image_key("https://img.example/done.jpg"),
+             "pinMatches": []},
+            {"id": "pending", "image": "https://img.example/pending.jpg"},
+            {"id": "stale", "image": "https://img.example/stale.jpg",
+             "pinKey": "old-pinset",
+             "pinMatchImageKey": pin_image_key("https://img.example/stale.jpg")},
+            {"id": "no-photo", "title": "No source photo"},
+        ]
+        state = pinterest_match_progress(rows, reference_key, 120, 240, 1, "now")
+        self.assertEqual(state["status"], "pending")
+        self.assertEqual(state["photo_listings"], 3)
+        self.assertEqual(state["processed"], 1)
+        self.assertEqual(state["pending"], 2)
+        self.assertEqual(state["processed_this_run"], 1)
+        self.assertEqual(state["reference_count"], 120)
+
+    def test_pinterest_matching_requires_current_image_fingerprint(self):
+        key = "pinset-123"
+        row = {"image": "https://img.example/new.jpg", "pinKey": key,
+               "pinMatchImageKey": pin_image_key("https://img.example/old.jpg")}
+        state = pinterest_match_progress([row], key, 100, 240)
+        self.assertEqual(state["processed"], 0)
+        self.assertEqual(state["pending"], 1)
+
+    def test_pinterest_matching_waits_when_reference_pins_are_unavailable(self):
+        state = pinterest_match_progress([{"image": "https://img.example/a.jpg"}], None, 0, 240)
+        self.assertEqual(state["status"], "waiting_for_pins")
+        self.assertEqual(state["processed"], 0)
+        self.assertEqual(state["pending"], 1)
+
+    def test_pinterest_matching_reports_complete_only_when_all_photos_are_done(self):
+        url = "https://img.example/a.jpg"
+        state = pinterest_match_progress([{"image": url, "pinKey": "stable",
+                                           "pinMatchImageKey": pin_image_key(url)}],
+                                         "stable", 50, 240)
+        self.assertEqual(state["status"], "complete")
+        self.assertEqual(state["processed"], 1)
+        self.assertEqual(state["pending"], 0)
 
     def test_deeper_search_page_advances_until_target_met(self):
         self.assertEqual(next_search_page(1, 80), 2)

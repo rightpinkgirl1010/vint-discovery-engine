@@ -1,5 +1,6 @@
 """Shop All qualification, freshness, and ranking rules."""
 import datetime
+import hashlib
 from email.utils import parsedate_to_datetime
 
 TARGET_MATCHED = 200
@@ -117,3 +118,57 @@ def balanced_match_batch(rows, limit=600):
         if not added:
             break
     return selected
+
+
+def pin_image_key(image_url):
+    """Fingerprint the exact listing-photo URL used by a Pinterest comparison."""
+    if not image_url:
+        return ""
+    return hashlib.sha256(str(image_url).strip().encode("utf-8")).hexdigest()[:16]
+
+
+def pinterest_match_progress(rows, reference_key, reference_count, batch_limit,
+                             processed_this_run=0, checked=None):
+    """Count listing photos completed against one stable Pinterest reference set."""
+    photo_rows = [row for row in rows if row.get("image")]
+    completed = []
+    if reference_key and reference_count:
+        completed = [
+            row for row in photo_rows
+            if row.get("pinKey") == reference_key
+            and row.get("pinMatchImageKey") == pin_image_key(row.get("image"))
+        ]
+    total = len(photo_rows)
+    processed = len(completed)
+    pending = max(0, total - processed)
+    status = (
+        "no_photo_listings" if total == 0 else
+        "waiting_for_pins" if not reference_key or not reference_count else
+        "complete" if pending == 0 else "pending"
+    )
+    return {
+        "status": status,
+        "reference_key": reference_key or None,
+        "reference_count": int(reference_count or 0),
+        "photo_listings": total,
+        "processed": processed,
+        "pending": pending,
+        "processed_this_run": int(processed_this_run or 0),
+        "batch_limit": int(batch_limit or 0),
+        "checked": checked,
+    }
+
+
+CARRIED_MATCH_FIELDS = (
+    "sim", "visual_similarity", "pinMatches", "pin", "pinUrl", "pinKey", "pinMatchImageKey",
+    "pinArchetypeMatches", "pinArchetypeKey", "pinArchetypeImageKey",
+)
+
+
+def carry_match_results(rows, previous):
+    """Keep matching metadata when a refreshed listing still uses the same photo."""
+    earlier = {row.get("id"): row for row in previous if row.get("id")}
+    for row in rows:
+        old = earlier.get(row.get("id"))
+        if old and row.get("image") and old.get("image") == row.get("image"):
+            row.update({key: old[key] for key in CARRIED_MATCH_FIELDS if key in old and key not in row})

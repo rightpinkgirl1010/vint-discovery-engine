@@ -121,7 +121,7 @@ def parse_products(data, checked):
             brand = brand.get("name") or brand.get("title") or ""
         rows.append({
             "id": f"depop|{product_id}", "title": title,
-            "price": str(price) if price != "" else None, "currency": str(currency or ""),
+            "price": str(price) if price is not None and price != "" else None, "currency": str(currency or ""),
             "brand": str(brand), "size": size, "ship": None, "image": image,
             "images": image_candidates,
             "url": str(url), "platform": "Depop", "source": "Depop", "condition": "",
@@ -148,6 +148,20 @@ def _save_rate_state(path, state):
     temporary = path.with_suffix(path.suffix + ".tmp")
     temporary.write_text(json.dumps(state), encoding="utf-8")
     os.replace(temporary, path)
+
+
+
+def _query_window(queries, offset, limit):
+    """Select a bounded wraparound batch so every configured query gets a turn."""
+    if not queries:
+        return [], 0
+    try:
+        start = int(offset or 0) % len(queries)
+    except (TypeError, ValueError, OverflowError):
+        start = 0
+    count = min(max(0, int(limit)), len(queries))
+    selected = [queries[(start + index) % len(queries)] for index in range(count)]
+    return selected, (start + count) % len(queries)
 
 
 def collect(config, previous, now):
@@ -198,7 +212,6 @@ def collect(config, previous, now):
         status.update(status="unavailable", message=f"Could not verify Depop robots.txt safely: {str(exc)[:140]}")
         return old, status
 
-    queries = queries[:max_searches]
     state_path = pathlib.Path(config.get("rate_state_path", "data/depop_rate_state.json"))
     try:
         state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
@@ -210,6 +223,14 @@ def collect(config, previous, now):
     state.setdefault("timestamps", [])
     state.setdefault("day_count", 0)
     state.setdefault("last_request", 0)
+    queries, next_query_offset = _query_window(
+        queries, state.get("query_offset", 0), max_searches
+    )
+    print(
+        f"Depop rotating query batch: {len(queries)} of {len(config.get('queries') or DEFAULT_QUERIES)} "
+        f"configured searches; next offset {next_query_offset}",
+        flush=True,
+    )
 
     found, failures = {}, []
     blocked_reason = ""
@@ -288,7 +309,7 @@ def collect(config, previous, now):
                 page.on("requestfailed", lambda request: print(
                     f"Depop request failed: {urlsplit(request.url).hostname or 'unknown'} "
                     f"{urlsplit(request.url).path[:90]}; {request.failure or 'unknown reason'}",
-                    flush=True) if (urlsplit(request.url).hostname or "").lower().endswith("depop.com") else None)
+                    flush=True) if (lambda host: host == "depop.com" or host.endswith(".depop.com"))((urlsplit(request.url).hostname or "").lower()) else None)
 
                 for query_number, url in enumerate(urls, 1):
                     print(f"Depop search {query_number}/{len(urls)}: starting", flush=True)
@@ -355,6 +376,8 @@ def collect(config, previous, now):
             else:
                 row["active"] = False
                 row["availability_status"] = "unverified"
+        state["query_offset"] = next_query_offset
+        _save_rate_state(state_path, state)
         state_name = "partial" if failures else "ok"
         message = (f"{len(fresh)} listings collected; {gate_state['count']} first-party GET requests; "
                    f"{len(urls)} searches; {max_pages} pages/search maximum")

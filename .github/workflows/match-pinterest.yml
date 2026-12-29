@@ -1,0 +1,139 @@
+name: Pinterest matching
+on:
+  schedule:
+    - cron: "47 * * * *" # Resume the matching queue between hourly collection runs.
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: collect
+  cancel-in-progress: false
+jobs:
+  match:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Check whether Pinterest photos remain to be matched
+        id: backlog
+        env:
+          HAS_PIN_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN != '' || secrets.PINTREST_API_KEY_TOKEN != '' || secrets.PINTEREST_API_KEY_TOKEN != '' }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          snapshot_path = Path("data/listings.json")
+          snapshot = json.loads(snapshot_path.read_text(encoding="utf-8-sig")) if snapshot_path.exists() else {}
+          listings = snapshot.get("listings", [])
+          photo_count = sum(1 for row in listings if row.get("image"))
+          progress = (snapshot.get("shop_all") or {}).get("pinterest_matching") or {}
+          pending = progress.get("pending")
+          if pending is None:
+              pending = sum(1 for row in listings if row.get("image") and not row.get("pinMatchImageKey"))
+              if photo_count and pending == 0:
+                  pending = photo_count  # Legacy results must be checked against the stable reference set once.
+
+          local_pins = any(
+              path.is_file() and path.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}
+              for folder in (Path("pins"), Path("Pins"))
+              if folder.exists()
+              for path in folder.rglob("*")
+          )
+          pinterest_rss = "https://www.pinterest.com/rightpinkgirl10/outfits.rss" in Path("collector.py").read_text(encoding="utf-8")
+          has_references = (
+              os.environ.get("HAS_PIN_TOKEN", "").lower() == "true"
+              or local_pins
+              or pinterest_rss
+          )
+          manual = os.environ.get("EVENT_NAME") == "workflow_dispatch"
+          should_run = manual or (int(pending or 0) > 0 and has_references)
+
+          should_run_value = "true" if should_run else "false"
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+              output.write(f"should_run={should_run_value}\n")
+
+          print(f"Photo listings: {photo_count}")
+          print(f"Remaining matching queue: {pending}")
+          print(f"Pinterest references available: {has_references}")
+          print(f"Manual run: {manual}")
+          print(f"Decision: should_run={should_run_value}")
+          PY
+      - uses: actions/setup-python@v7
+        if: steps.backlog.outputs.should_run == 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/cache@v6
+        if: steps.backlog.outputs.should_run == 'true'
+        with:
+          path: ~/.cache/huggingface
+          key: clip-ViT-B-32
+      - name: Install CPU-only matching dependencies
+        if: steps.backlog.outputs.should_run == 'true'
+        run: |
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+      - name: Match the next saved-listing batch against Pinterest
+        id: match
+        if: steps.backlog.outputs.should_run == 'true'
+        run: COLLECT_STAGE=match python -u collector.py
+        continue-on-error: true
+        env:
+          PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN }}
+          PINTEREST_API_KEY_TOKEN: ${{ secrets.PINTEREST_API_KEY_TOKEN }}
+          PINTREST_API_KEY_TOKEN: ${{ secrets.PINTREST_API_KEY_TOKEN }}
+          PIN_MATCH_BATCH_LIMIT: "1000"
+      - name: Save matching progress to main
+        if: steps.backlog.outputs.should_run == 'true' && (steps.match.outcome == 'success' || steps.match.outputs.failed == 'true')
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          persist_dir="$(mktemp -d)"
+          git worktree add "$persist_dir" origin/main
+          mkdir -p "$persist_dir/data"
+          cp data/listings.json "$persist_dir/data/listings.json"
+          git -C "$persist_dir" config user.name "github-actions[bot]"
+          git -C "$persist_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$persist_dir" add data/listings.json
+          if git -C "$persist_dir" diff --cached --quiet; then
+            echo "Pinterest matching made no snapshot changes."
+            exit 0
+          fi
+          git -C "$persist_dir" commit -m "Advance Pinterest matching queue"
+          if ! git -C "$persist_dir" push origin HEAD:main; then
+            git -C "$persist_dir" fetch origin main
+            git -C "$persist_dir" rebase origin/main
+            git -C "$persist_dir" push origin HEAD:main
+          fi
+
+      - name: Assemble refreshed website after matching
+        if: steps.backlog.outputs.should_run == 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          cp -r index.html map.html privacy.html data _site/
+          rm -f _site/data/geocode_cache.json
+          for d in pins Pins; do if [ -d "$d" ]; then cp -r "$d" _site/; fi; done
+      - name: Upload refreshed website
+        if: steps.backlog.outputs.should_run == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+          name: pinterest-matched-pages
+      - name: Publish refreshed Pinterest matches
+        if: steps.backlog.outputs.should_run == 'true'
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: pinterest-matched-pages
+      - name: Report Pinterest matching failure
+        if: steps.match.outcome == 'failure' || steps.match.outputs.failed == 'true'
+        run: |
+          echo "::error::Pinterest matching failed after saving any completed batch. Open the matching step above."
+          exit 1

@@ -4,10 +4,29 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/collect.yml"
+      - "index.html"
+      - "map.html"
+      - "privacy.html"
+      - "pins/**"
+      - "Pins/**"
+      - "data/featured.json"
+      - "data/local_sales.json"
+      - "data/local_directory.json"
+      - "data/newspaper_sales_seed.json"
       - "collector.py"
-      - "depop.py"
+      - "historical_sales.py"
+      - "archetype_matcher.py"
+      - "pinterest/archetypes.py"
       - "marketplace_collectors.py"
+      - "marketplace_catalog.py"
+      - "sources.json"
+      - "depop.py"
       - "connectors.py"
+      - "matching.py"
+      - "pinterest/api.py"
+      - "pick_snapshot.py"
+      - "location/sales.py"
+      - "shop_all.py"
   schedule:
     - cron: "17 * * * *"  # Hourly collection cadence; Depop test limits are enforced in depop.py
   workflow_dispatch:
@@ -17,6 +36,7 @@ permissions:
   id-token: write
 concurrency:
   group: collect
+  # A newer main-branch collector supersedes an older run that has not reached its checkpoint.
   cancel-in-progress: false
 jobs:
   run:
@@ -37,10 +57,14 @@ jobs:
           key: clip-ViT-B-32
       - run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -r requirements.txt
-      - name: Install Chromium for the Depop collector
-        run: python -m playwright install --with-deps chromium
+      - name: Install Chromium for browser smoke tests
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
       - name: Tests (a failure stops the deployment)
         run: python -m unittest discover -s tests -v
+      - name: Set aside the committed snapshot
+        run: cp data/listings.json "$RUNNER_TEMP/committed-listings.json" || true
       - name: Restore the last collected listings
         uses: actions/cache/restore@v6
         with:
@@ -54,15 +78,57 @@ jobs:
             .cache/geocode_cache.json
           key: listings-${{ github.run_id }}
           restore-keys: listings-
+      - name: Keep whichever snapshot has the newest matching progress
+        run: python3 pick_snapshot.py "$RUNNER_TEMP/committed-listings.json" data/listings.json
       - id: collect
         name: Collect marketplace listings and publish first checkpoint
         run: COLLECT_STAGE=marketplace python -u collector.py
         continue-on-error: true
         env:
-          EBAY_ID: ${{ secrets.EBAY_ID }}
-          EBAY_SECRET: ${{ secrets.EBAY_SECRET }}
           PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN }}
+          PINTEREST_API_KEY_TOKEN: ${{ secrets.PINTEREST_API_KEY_TOKEN }}
+          PINTREST_API_KEY_TOKEN: ${{ secrets.PINTREST_API_KEY_TOKEN }}
           GEOAPIFY_API_KEY: ${{ secrets.GEOAPIFY_API_KEY }}
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+      - id: persist_marketplace
+        name: Persist non-empty marketplace listings immediately
+        if: steps.collect.outcome == 'success'
+        run: |
+          set -euo pipefail
+          count=$(python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("data/listings.json").read_text(encoding="utf-8-sig"))
+          listings = data.get("listings")
+          if not isinstance(listings, list):
+              raise SystemExit("data/listings.json has no listings array")
+          print(len(listings))
+          PY
+          )
+          if [ "$count" -eq 0 ]; then
+            echo "::warning::Marketplace checkpoint is empty; keeping the previous saved listings."
+            exit 0
+          fi
+          echo "Persisting $count marketplace listings before research begins."
+          git fetch origin main
+          persist_dir="$(mktemp -d)"
+          git worktree add "$persist_dir" origin/main
+          mkdir -p "$persist_dir/data"
+          cp data/listings.json "$persist_dir/data/listings.json"
+          git -C "$persist_dir" config user.name "github-actions[bot]"
+          git -C "$persist_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$persist_dir" add data/listings.json
+          if git -C "$persist_dir" diff --cached --quiet; then
+            echo "Saved listings are already current; no commit needed."
+            exit 0
+          fi
+          git -C "$persist_dir" commit -m "Checkpoint marketplace listings"
+          if ! git -C "$persist_dir" push origin HEAD:main; then
+            git -C "$persist_dir" fetch origin main
+            git -C "$persist_dir" rebase origin/main
+            git -C "$persist_dir" push origin HEAD:main
+          fi
       - name: Assemble marketplace checkpoint
         run: |
           mkdir -p _site
@@ -79,9 +145,136 @@ jobs:
         uses: actions/deploy-pages@v5
         with:
           artifact_name: marketplace-pages
+      - id: archetype
+        name: Fast Pinterest archetype pre-match
+        if: steps.collect.outcome == 'success'
+        run: python -u archetype_matcher.py
+        continue-on-error: true
+        env:
+          PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN }}
+          PINTEREST_API_KEY_TOKEN: ${{ secrets.PINTEREST_API_KEY_TOKEN }}
+          PINTREST_API_KEY_TOKEN: ${{ secrets.PINTREST_API_KEY_TOKEN }}
+      - name: Persist preliminary Pinterest archetype hints
+        if: steps.archetype.outcome == 'success'
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          persist_dir="$(mktemp -d)"
+          git worktree add "$persist_dir" origin/main
+          mkdir -p "$persist_dir/data"
+          cp data/listings.json "$persist_dir/data/listings.json"
+          git -C "$persist_dir" config user.name "github-actions[bot]"
+          git -C "$persist_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$persist_dir" add data/listings.json
+          if git -C "$persist_dir" diff --cached --quiet; then
+            echo "No new archetype hints to persist."
+            exit 0
+          fi
+          git -C "$persist_dir" commit -m "Publish preliminary Pinterest archetype hints"
+          if ! git -C "$persist_dir" push origin HEAD:main; then
+            git -C "$persist_dir" fetch origin main
+            git -C "$persist_dir" rebase origin/main
+            git -C "$persist_dir" push origin HEAD:main
+          fi
+      - name: Assemble archetype-hint checkpoint
+        if: steps.archetype.outcome == 'success'
+        run: |
+          mkdir -p _site
+          cp -r index.html map.html privacy.html data _site/
+          rm -f _site/data/geocode_cache.json
+          for d in pins Pins; do if [ -d "$d" ]; then cp -r "$d" _site/; fi; done
+      - name: Upload archetype-hint checkpoint
+        if: steps.archetype.outcome == 'success'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+          name: archetype-pages
+      - name: Deploy archetype-hint checkpoint
+        if: steps.archetype.outcome == 'success'
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: archetype-pages
+      - id: pinterest_match
+        name: Match the remaining Pinterest listing photos
+        if: steps.collect.outcome == 'success'
+        run: COLLECT_STAGE=match python -u collector.py
+        continue-on-error: true
+        env:
+          PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN }}
+          PINTEREST_API_KEY_TOKEN: ${{ secrets.PINTEREST_API_KEY_TOKEN }}
+          PINTREST_API_KEY_TOKEN: ${{ secrets.PINTREST_API_KEY_TOKEN }}
+          PIN_MATCH_BATCH_LIMIT: "1000"
+      - name: Persist Pinterest matching progress to main
+        if: steps.pinterest_match.outcome == 'success' || steps.pinterest_match.outputs.failed == 'true'
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          persist_dir="$(mktemp -d)"
+          git worktree add "$persist_dir" origin/main
+          mkdir -p "$persist_dir/data"
+          cp data/listings.json "$persist_dir/data/listings.json"
+          git -C "$persist_dir" config user.name "github-actions[bot]"
+          git -C "$persist_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$persist_dir" add data/listings.json
+          if git -C "$persist_dir" diff --cached --quiet; then
+            echo "Pinterest matching made no snapshot changes."
+            exit 0
+          fi
+          git -C "$persist_dir" commit -m "Save Pinterest matching results after collection"
+          if ! git -C "$persist_dir" push origin HEAD:main; then
+            git -C "$persist_dir" fetch origin main
+            git -C "$persist_dir" rebase origin/main
+            git -C "$persist_dir" push origin HEAD:main
+          fi
+      - name: Assemble qualified-match checkpoint
+        if: steps.pinterest_match.outcome == 'success'
+        run: |
+          mkdir -p _site
+          cp -r index.html map.html privacy.html data _site/
+          rm -f _site/data/geocode_cache.json
+          for d in pins Pins; do if [ -d "$d" ]; then cp -r "$d" _site/; fi; done
+      - name: Upload qualified-match checkpoint
+        if: steps.pinterest_match.outcome == 'success'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+          name: qualified-match-pages
+      - name: Deploy qualified-match checkpoint
+        if: steps.pinterest_match.outcome == 'success'
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: qualified-match-pages
       - name: Enrich marketplace checkpoint with historical and public research
         run: COLLECT_STAGE=research python -u collector.py
         continue-on-error: true
+        env:
+          GEOAPIFY_API_KEY: ${{ secrets.GEOAPIFY_API_KEY }}
+      - name: Persist geocoded sale locations to main
+        if: steps.collect.outcome == 'success'
+        run: |
+          set -euo pipefail
+          if [ ! -s data/geocoded_sales.json ]; then
+            echo "::warning::No geocoded sale snapshot was created; leaving the last saved pin data unchanged."
+            exit 0
+          fi
+          git fetch origin main
+          persist_dir="$(mktemp -d)"
+          git worktree add "$persist_dir" origin/main
+          mkdir -p "$persist_dir/data"
+          cp data/geocoded_sales.json "$persist_dir/data/geocoded_sales.json"
+          git -C "$persist_dir" config user.name "github-actions[bot]"
+          git -C "$persist_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$persist_dir" add data/geocoded_sales.json
+          if git -C "$persist_dir" diff --cached --quiet; then
+            echo "Geocoded sale locations are already current."
+            exit 0
+          fi
+          git -C "$persist_dir" commit -m "Save geocoded public sale locations"
+          if ! git -C "$persist_dir" push origin HEAD:main; then
+            git -C "$persist_dir" fetch origin main
+            git -C "$persist_dir" rebase origin/main
+            git -C "$persist_dir" push origin HEAD:main
+          fi
       - name: Keep these listings for the next run
         uses: actions/cache/save@v6
         with:
@@ -108,19 +301,8 @@ jobs:
         uses: actions/deploy-pages@v5
         with:
           artifact_name: completed-pages
-      - name: Persist collected listings for future deployments
-        if: steps.collect.outcome == 'success'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/listings.json
-          if ! git diff --cached --quiet; then
-            git commit -m "New finds"
-            git pull --rebase
-            git push
-          fi
       - name: Report a failed search
-        if: steps.collect.outcome == 'failure'
+        if: steps.collect.outcome == 'failure' || steps.pinterest_match.outcome == 'failure' || steps.pinterest_match.outputs.failed == 'true'
         run: |
-          echo "::error::The site was published, but a source failed. Open the 'collect' step above."
+          echo "::error::The site was published, but collection or Pinterest matching failed. Open the failing step above."
           exit 1

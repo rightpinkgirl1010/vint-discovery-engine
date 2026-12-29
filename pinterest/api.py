@@ -1,24 +1,77 @@
 """Read-only Pinterest API v5 importer for boards owned by the authorized account.
 
-Provide PINTEREST_ACCESS_TOKEN as a GitHub Actions secret. The token is never
-written to listing data or logs. Requests are opt-in and read-only.
+Provide a Pinterest OAuth access token as a GitHub Actions secret. Supported
+secret names are PINTEREST_ACCESS_TOKEN, PINTEREST_API_KEY_TOKEN, and
+PINTREST_API_KEY_TOKEN. The token is never written to listing data or logs.
+Requests are opt-in and read-only.
 """
 import os
+import time
 import requests
 
 API = "https://api.pinterest.com/v5"
 EXCLUDED_SECTION_NAMES = {"baby me"}
+TARGET_BOARD_NAMES = {"outfits", "twinkle toes", "bags baby", "on top", "bottom bitches"}
+
+
+def _normalized_board_name(value):
+    return " ".join("".join(ch.lower() if ch.isalnum() else " " for ch in str(value or "")).split())
+
+TOKEN_ENV_VARS = (
+    "PINTEREST_ACCESS_TOKEN",
+    "PINTEREST_API_KEY_TOKEN",
+    "PINTREST_API_KEY_TOKEN",
+)
+RETRYABLE_STATUSES = {429, 500, 502, 503, 504}
+RETRY_ATTEMPTS = 5
+
+
+def access_tokens():
+    """Return every configured Actions token candidate, preserving secret priority."""
+    candidates, seen = [], set()
+    for name in TOKEN_ENV_VARS:
+        value = os.getenv(name, "").strip()
+        if not value or value in seen:
+            continue
+        seen.add(value)
+        candidates.append((name, value))
+    return candidates
+
+
+def access_token():
+    """Resolve the first configured token without exposing its value."""
+    candidates = access_tokens()
+    return candidates[0][1] if candidates else ""
 
 
 def _request(path, token, params=None, timeout=25):
-    response = requests.get(
-        API + path,
-        headers={"Authorization": "Bearer " + token, "Accept": "application/json"},
-        params=params or {},
-        timeout=timeout,
-    )
-    response.raise_for_status()
-    return response.json()
+    for attempt in range(RETRY_ATTEMPTS):
+        try:
+            response = requests.get(
+                API + path,
+                headers={"Authorization": "Bearer " + token, "Accept": "application/json"},
+                params=params or {},
+                timeout=timeout,
+            )
+            if response.status_code in RETRYABLE_STATUSES and attempt < RETRY_ATTEMPTS - 1:
+                retry_after = response.headers.get("Retry-After", "")
+                try:
+                    delay = min(30.0, max(0.0, float(retry_after)))
+                except ValueError:
+                    delay = min(30.0, 2.0 ** attempt)
+                time.sleep(delay)
+                continue
+            response.raise_for_status()
+            return response.json()
+        except (requests.exceptions.JSONDecodeError, ValueError):
+            raise
+        except requests.RequestException as exc:
+            response = getattr(exc, "response", None)
+            if attempt == RETRY_ATTEMPTS - 1 or (
+                response is not None and response.status_code not in RETRYABLE_STATUSES
+            ):
+                raise
+            time.sleep(1.0 * (attempt + 1))
 
 
 def _image_url(media):
@@ -37,7 +90,7 @@ def _image_url(media):
 
 def _paged_items(path, token, limit):
     """Read a paginated Pinterest collection, respecting a hard per-collection cap."""
-    items, bookmark = [], None
+    items, bookmark, seen_bookmarks = [], None, set()
     while len(items) < limit:
         params = {"page_size": min(100, limit - len(items))}
         if bookmark:
@@ -46,8 +99,9 @@ def _paged_items(path, token, limit):
         page = payload.get("items") or []
         items.extend(page[:limit - len(items)])
         bookmark = payload.get("bookmark")
-        if not bookmark or not page:
+        if not bookmark or not page or bookmark in seen_bookmarks:
             break
+        seen_bookmarks.add(bookmark)
     return items
 
 
@@ -62,32 +116,66 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
     be excluded without discarding the user's other outfit-reference sections.
     Board-level pins are also read for unsectioned pins; duplicates are removed.
     """
-    token = (token or os.getenv("PINTEREST_ACCESS_TOKEN", "")).strip()
-    if not token:
+    candidates = [("explicit", token.strip())] if token and token.strip() else access_tokens()
+    if not candidates:
         return []
-    boards = _paged_items("/boards", token, max_boards)
-    output, seen, global_excluded = [], set(), set()
-
-    for board in boards:
-        if len(output) >= max_total_pins:
+    boards, token, accepted_name, auth_error = None, "", "", None
+    for secret_name, candidate in candidates:
+        try:
+            boards = _paged_items("/boards", candidate, max_boards)
+            token, accepted_name = candidate, secret_name
             break
+        except requests.HTTPError as exc:
+            response = getattr(exc, "response", None)
+            if response is not None and response.status_code in {401, 403}:
+                auth_error = exc
+                print(
+                    f"Pinterest token in {secret_name} was rejected (HTTP {response.status_code}); "
+                    "trying the next configured token.",
+                    flush=True,
+                )
+                continue
+            raise
+    if not token:
+        if auth_error:
+            raise auth_error
+        return []
+    print(f"Pinterest accepted the {accepted_name} credential.", flush=True)
+    selected = [
+        board for board in boards
+        if {_normalized_board_name(board.get("name")), _normalized_board_name(
+            str(board.get("url") or "").rstrip("/").rsplit("/", 1)[-1]
+        )} & TARGET_BOARD_NAMES
+    ]
+    found_names = [str(board.get("name") or "") for board in selected]
+    print(
+        f"Pinterest API authenticated; account boards={len(boards)}, "
+        f"target boards found={len(selected)}: {', '.join(found_names) or 'none'}",
+        flush=True,
+    )
+    if not selected:
+        raise LookupError(
+            "Pinterest API authenticated but none of the configured original boards "
+            "were found. Check the account and board names."
+        )
+    output, seen, global_excluded, board_batches = [], set(), set(), []
+
+    for board in selected:
         board_id = str(board.get("id") or "")
         board_name = str(board.get("name") or "Pinterest")
         board_url = str(board.get("url") or "")
-        board_slug = board_url.rstrip("/").rsplit("/", 1)[-1].casefold()
-        # The user's Outfits board contains the clothing/accessory sections used
-        # as style references. Ignore unrelated Pinterest boards on the account.
-        if (not board_id or
-                (board_name.strip().casefold() not in {"outfits", "outfit"}
-                 and board_slug not in {"outfits", "outfit"})):
+        board_slug = board_url.rstrip("/").rsplit("/", 1)[-1]
+        board_names = {_normalized_board_name(board_name), _normalized_board_name(board_slug)}
+        if not board_id or not (board_names & TARGET_BOARD_NAMES):
             continue
+        print(f"Pinterest board selected: {board_name}", flush=True)
 
         section_items = []
         try:
             sections = _paged_items(f"/boards/{board_id}/sections", token, max_pins_per_board)
         except requests.HTTPError as exc:
             # Some older/limited board permissions may not expose sections.
-            if getattr(exc.response, "status_code", None) != 404:
+            if getattr(exc.response, "status_code", None) not in {403, 404}:
                 raise
             sections = []
 
@@ -96,10 +184,15 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
             section_name = str(section.get("name") or "")
             if not section_id:
                 continue
-            section_pins = _paged_items(
-                f"/boards/{board_id}/sections/{section_id}/pins",
-                token, max_pins_per_board,
-            )
+            try:
+                section_pins = _paged_items(
+                    f"/boards/{board_id}/sections/{section_id}/pins",
+                    token, max_pins_per_board,
+                )
+            except requests.HTTPError as exc:
+                if getattr(exc.response, "status_code", None) not in {403, 404}:
+                    raise
+                continue
             if section_name.strip().casefold() in EXCLUDED_SECTION_NAMES:
                 global_excluded.update(_pin_key(pin) for pin in section_pins if _pin_key(pin))
             else:
@@ -107,8 +200,17 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
 
         # Board-level endpoint also returns unsectioned pins. Deduplication below
         # protects against APIs/accounts that include section pins in this response.
-        board_pins = _paged_items(f"/boards/{board_id}/pins", token, max_pins_per_board)
-        candidates = section_items + board_pins
+        try:
+            board_pins = _paged_items(f"/boards/{board_id}/pins", token, max_pins_per_board)
+        except requests.HTTPError as exc:
+            if getattr(exc.response, "status_code", None) not in {403, 404}:
+                raise
+            board_pins = []
+        board_batches.append((board_name, section_items + board_pins))
+
+    for board_name, candidates in board_batches:
+        if len(output) >= max_total_pins:
+            break
         board_seen = set()
         for pin in candidates:
             if len(output) >= max_total_pins:
@@ -132,4 +234,14 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
             })
             if key:
                 seen.add(key)
+    print(
+        f"Pinterest import complete: {len(output)} image references from "
+        f"{len(selected)} original boards.",
+        flush=True,
+    )
+    if not output:
+        raise LookupError(
+            "Pinterest API authenticated and found the original boards, "
+            "but returned no usable pin images."
+        )
     return output

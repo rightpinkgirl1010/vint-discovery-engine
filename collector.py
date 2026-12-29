@@ -1,72 +1,19 @@
-"""Searches eBay (if keys are set) and your feeds, compares photos with your pins, writes data/listings.json."""
-import base64, concurrent.futures, datetime, hashlib, html, io, json, os, pathlib, re, sys, urllib.parse
+"""Collects authorized marketplace search pages and feeds, matches photos, and writes data/listings.json."""
+import concurrent.futures, datetime, hashlib, html, io, json, os, pathlib, re, sys, urllib.parse
 import xml.etree.ElementTree as ET
 import requests
 from PIL import Image, ImageOps
 import connectors
 from matching import rank_pin_matches
-from pinterest.api import load_board_pins
-from location.sales import enrich_sale_events
+from listing_filters import filter_ambiguous_bundles, filter_excluded_listings, is_excluded_reference
+from pinterest.api import access_token, load_board_pins
+from location.sales import (enrich_sale_events, load_sale_event_rows, save_geocoded_sale_events)
 from historical_sales import collect_historical_sales
 from location.public_sources import collect_public_sources
-from shop_all import TARGET_MATCHED, progress as shop_all_progress, next_search_page, balanced_match_batch
+from shop_all import (TARGET_MATCHED, progress as shop_all_progress, balanced_match_batch,
+                      pin_image_key, pinterest_match_progress, carry_match_results)
 
 FEEDS = ["https://www.pinterest.com/rightpinkgirl10/outfits.rss"]
-# Broad, plain-language searches deliberately lead. Many good finds are listed
-# by casual sellers who do not know the brand, model, era, or product name.
-# Brand/model searches remain as a smaller supplement, not the discovery strategy.
-QUERIES = [
-    "estate sale clothing", "estate sale clothes", "estate cleanout",
-    "house cleanout", "downsizing sale", "closet cleanout clothes",
-    "closet purge", "wardrobe cleanout", "grandma clothes",
-    "grandma purse", "grandma jewelry", "old clothes lot", "clothing lot",
-    "clothes lot", "used clothing bundle", "womens clothes lot",
-    "mens clothes lot", "preowned clothing bundle", "thrift lot clothing",
-    "vintage clothing lot", "vintage accessories lot", "costume jewelry lot",
-    "jewelry box lot", "old jewelry", "old purses lot", "purse lot",
-    "handbag lot", "shoe lot", "old shoes", "vintage shoes", "boots lot",
-    "denim lot", "sweater lot", "coat jacket lot", "90s clothes bundle",
-    "y2k clothing bundle",
-    "90s graphic tee lot", "vintage leather bag", "fubu vintage",
-    "wu wear", "phat farm lot", "rocawear lot", "vintage coach bag",
-    "dooney bourke purse", "etienne aigner purse",
-    "vintage gothic clothing lot",
-    "90s grunge clothing lot",
-    "black velvet vintage dress",
-    "vintage lace blouse",
-    "Y2K faux fur jacket",
-    "vintage military cargo jacket",
-    "90s rave clothing",
-    "cyber Y2K accessories",
-    "vintage punk leather belt",
-    "studded shoulder bag vintage",
-    "Y2K metallic handbag",
-    "vintage tapestry bag",
-    "90s beaded handbag",
-    "western leather boots vintage",
-    "platform mary jane shoes",
-    "vintage buckle boots",
-    "90s skate shoes",
-    "Adidas vintage track jacket",
-    "Nike vintage windbreaker",
-    "90s hip hop jersey",
-    "vintage sportswear jacket",
-    "graphic sweatshirt vintage",
-    "90s oversized band tee",
-    "vintage mesh long sleeve",
-    "Y2K rhinestone cardigan",
-    "vintage corset top",
-    "90s satin slip skirt",
-    "vintage plaid trousers",
-    "Y2K cargo mini skirt",
-    "vintage denim maxi skirt",
-]
-LOCAL = [
-    "estate sale", "yard sale", "garage sale", "moving sale",
-    "clothing lot", "vintage clothing", "old clothes", "purse",
-    "jewelry", "shoes",
-]  # pickup within 50 mi of 21701
-API = "https://api.ebay.com"
 NOW = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 os.chdir(pathlib.Path(__file__).resolve().parent)  # paths below are relative to the repository
 OUT = pathlib.Path("data/listings.json")
@@ -74,7 +21,22 @@ OUT = pathlib.Path("data/listings.json")
 
 def write(listings, updated, sources, error=None, sales=None, shop_all=None):
     OUT.parent.mkdir(exist_ok=True)
-    data = {"updated": updated, "listings": listings, "sales": sales or [], "sources": sources}
+    previous_data = {}
+    if OUT.exists():
+        try:
+            previous_data = json.loads(OUT.read_text(encoding="utf-8-sig"))
+        except Exception as exc:
+            print("::warning::Existing listings snapshot could not be read for empty-result protection:", str(exc)[:160])
+    if not listings and previous_data.get("listings"):
+        print(f"::warning::Refusing to replace {len(previous_data['listings'])} saved listings with an empty result; previous snapshot retained.", flush=True)
+    listings, updated, shop_all, sales = connectors.preserve_snapshot_state(
+        listings, updated, previous_data, shop_all=shop_all, sales=sales
+    )
+    listings, excluded_names = filter_excluded_listings(listings)
+    if excluded_names:
+        print(f"Excluded {excluded_names} listing(s) naming restricted brands/people from the saved inventory.", flush=True)
+    sources = connectors.add_source_history(sources, previous_data.get("sources", []), NOW)
+    data = {"updated": updated, "listings": listings, "sales": sales, "sources": sources}
     if shop_all is not None:
         data["shop_all"] = shop_all
     if error:
@@ -93,15 +55,6 @@ def read_previous():
     except Exception as e:
         print("::warning::Previous listings could not be read:", e)
         return None, [], {}
-
-
-def recent(stamp, hours=24):
-    try:
-        then = datetime.datetime.fromisoformat(stamp.replace("Z", "+00:00"))
-        return datetime.datetime.now(datetime.timezone.utc) - then < datetime.timedelta(hours=hours)
-    except (AttributeError, TypeError, ValueError):
-        return False
-
 
 
 def load_featured():
@@ -163,75 +116,29 @@ def image_fingerprint(image):
     return hashlib.sha256(canvas.tobytes()).hexdigest()
 
 
-def normalize_item_aspects(aspects):
-    """Extract marketplace-provided product specs without guessing from pixels."""
-    output = {}
-    if isinstance(aspects, list):
-        pairs = ((a.get("name"), a.get("value")) for a in aspects if isinstance(a, dict))
-    elif isinstance(aspects, dict):
-        pairs = aspects.items()
-    else:
-        pairs = ()
-    for name, value in pairs:
-        key = re.sub(r"[^a-z0-9]+", "_", str(name or "").lower()).strip("_")
-        if not key or value is None:
-            continue
-        if isinstance(value, list):
-            value = ", ".join(str(v) for v in value if v is not None)
-        output[key] = str(value)[:180]
-    return output
-
-
-def apply_item_aspects(row, aspects):
-    """Keep useful seller/catalog specifications alongside the listing for matching."""
-    normalized = normalize_item_aspects(aspects)
-    if normalized:
-        row["item_aspects"] = normalized
-        aliases = {
-            "brand": ("brand", "manufacturer"),
-            "model": ("model", "model_name", "style", "style_name"),
-            "mpn": ("mpn", "manufacturer_part_number", "part_number"),
-            "color": ("color", "colour"),
-            "material": ("material", "upper_material", "fabric_type"),
-            "size": ("size", "shoe_size", "clothing_size"),
-        }
-        for field, candidates in aliases.items():
-            value = next((normalized[k] for k in candidates if normalized.get(k)), None)
-            if value and not row.get(field):
-                row[field] = value
-
-
-def select_visual_search_pins(pins, limit=80):
-    """Choose a balanced sample so image-search queries represent every board/section."""
-    groups = {}
-    for pin in pins:
-        key = (str(pin.get("board") or ""), str(pin.get("section") or ""))
-        groups.setdefault(key, []).append(pin)
-    selected = []
-    keys = sorted(groups)
-    while len(selected) < limit:
-        added = False
-        for key in keys:
-            if groups[key] and len(selected) < limit:
-                selected.append(groups[key].pop(0))
-                added = True
-        if not added:
-            break
-    return selected
+PINTEREST_DIAGNOSTICS = {}
 
 
 def load_pins():
+    global PINTEREST_DIAGNOSTICS
     pins = []
+    diagnostics = {
+        "checked": NOW, "token_configured": False, "api_status": "not_checked",
+        "api_pins_found": 0, "api_images_loaded": 0,
+        "local_references": 0, "rss_references": 0, "api_error": None,
+    }
     folders = [d for d in pathlib.Path(".").iterdir() if d.is_dir() and d.name.lower() == "pins"]
     for p in sorted(f for d in folders for f in d.rglob("*")):
         if p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}:
+            reference = {"src": urllib.parse.quote(p.as_posix()), "url": "",
+                         "reference_source": "local", "board": "Outfits",
+                         "section": p.parts[1] if len(p.parts) > 2 else "",
+                         "title": re.sub(r"[_-]+", " ", p.stem)}
+            if is_excluded_reference(reference):
+                continue
             try:
                 image = rgb(p)
-                pins.append({"src": urllib.parse.quote(p.as_posix()), "url": "",
-                             "board": "Outfits",
-                             "section": p.parts[1] if len(p.parts) > 2 else "",
-                             "title": re.sub(r"[_-]+", " ", p.stem),
-                             "img": image, "fingerprint": image_fingerprint(image)})
+                pins.append({**reference, "img": image, "fingerprint": image_fingerprint(image)})
             except Exception as e:
                 print("Pin file skipped:", p, e)
     for feed in FEEDS:  # best effort: Pinterest may return nothing
@@ -245,22 +152,69 @@ def load_pins():
         for item in items:
             m = re.search(r'src="([^"]+)"', item.findtext("description") or "")
             if m:
+                reference = {"src": m[1], "url": item.findtext("link") or "",
+                             "reference_source": "rss", "board": "Pinterest feed",
+                             "title": item.findtext("title") or ""}
+                if is_excluded_reference(reference):
+                    continue
                 try:
                     image = photo(m[1])
-                    pins.append({"src": m[1], "url": item.findtext("link") or "",
-                                 "board": "Pinterest feed", "img": image,
-                                 "fingerprint": image_fingerprint(image)})
+                    pins.append({**reference, "img": image, "fingerprint": image_fingerprint(image)})
                 except Exception as e:
                     print("Pin photo skipped:", e)
+    api_photo_count = 0
+    token = access_token()
+    diagnostics["token_configured"] = bool(token)
+    diagnostics["local_references"] = sum(1 for pin in pins if pin.get("reference_source") == "local")
+    diagnostics["rss_references"] = sum(1 for pin in pins if pin.get("reference_source") == "rss")
+    if not token:
+        diagnostics["api_status"] = "not_configured"
+        print("Pinterest API token is not configured; using local/RSS references only.", flush=True)
     try:
-        for pin in load_board_pins(max_boards=200, max_pins_per_board=3000, max_total_pins=3000):
-            try:
-                image = photo(pin["src"])
-                pins.append({**pin, "img": image, "fingerprint": image_fingerprint(image)})
-            except Exception as e:
-                print("Pinterest API image skipped:", e)
+        if not token:
+            raise LookupError("Pinterest API token is not configured")
+        board_pins = load_board_pins(
+            token=None,
+            max_boards=100, max_pins_per_board=MAX_PIN_REFERENCES,
+            max_total_pins=MAX_PIN_REFERENCES,
+        )
+        diagnostics["api_status"] = "authenticated"
+        excluded_api_pins = sum(1 for pin in board_pins if is_excluded_reference(pin))
+        board_pins = [pin for pin in board_pins if not is_excluded_reference(pin)]
+        diagnostics["api_pins_found"] = len(board_pins)
+        if excluded_api_pins:
+            print(f"Excluded {excluded_api_pins} Pinterest reference(s) naming restricted brands/people.", flush=True)
+        # Fetch reference photos concurrently with a strict cap. The previous
+        # serial 3,000-photo loop could consume the entire Actions job before
+        # the first website checkpoint was written.
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+            pending = {pool.submit(photo, pin["src"]): pin for pin in board_pins}
+            for future in concurrent.futures.as_completed(pending):
+                pin = pending[future]
+                try:
+                    image = future.result()
+                    pins.append({**pin, "reference_source": "api", "img": image, "fingerprint": image_fingerprint(image)})
+                    api_photo_count += 1
+                except Exception as e:
+                    print("Pinterest API image skipped:", pin.get("pin_id", ""), str(e)[:140])
+        diagnostics["api_images_loaded"] = api_photo_count
+        diagnostics["api_status"] = "connected" if api_photo_count else "authenticated_no_images"
+        print(
+            f"Loaded {api_photo_count}/{len(board_pins)} Pinterest API reference photos "
+            f"(cap {MAX_PIN_REFERENCES}).",
+            flush=True,
+        )
     except Exception as e:
-        print("Pinterest API unavailable:", str(e)[:200])
+        if token:
+            diagnostics["api_status"] = "error"
+            diagnostics["api_error"] = str(e)[:180]
+            print("Pinterest API import failed:", str(e)[:240], flush=True)
+            print(
+                "Pinterest API is unavailable; continuing with authorized local/RSS "
+                "references. Replace the repository's Pinterest OAuth access-token "
+                "secret to restore account-board imports.",
+                flush=True,
+            )
     # Deduplicate identical images without discarding richer Pinterest metadata.
     unique, seen = [], {}
     for pin in pins:
@@ -270,94 +224,35 @@ def load_pins():
             for field in ("title", "description", "url", "section"):
                 if not prior.get(field) and pin.get(field):
                     prior[field] = pin[field]
+            sources = set(prior.get("reference_sources") or [prior.get("reference_source", "unknown")])
+            sources.add(pin.get("reference_source", "unknown"))
+            prior["reference_sources"] = sorted(sources)
             continue
         if fingerprint:
             seen[fingerprint] = len(unique)
+        pin["reference_sources"] = [pin.get("reference_source", "unknown")]
         unique.append(pin)
-    print(f"Loaded {len(unique)} unique visual references from GitHub and Pinterest.")
+    source_counts = {"local": 0, "rss": 0, "api": 0}
+    for pin in unique:
+        for source in pin.get("reference_sources", []):
+            if source in source_counts:
+                source_counts[source] += 1
+    diagnostics["unique_reference_sources"] = source_counts
+    diagnostics["unique_reference_count"] = len(unique)
+    PINTEREST_DIAGNOSTICS = diagnostics
+    print(f"Loaded {len(unique)} unique visual references from GitHub and Pinterest: {source_counts}.")
     return unique
 
 
-def sign_in():
-    """Returns (headers, problem). No keys is normal: eBay is then simply off."""
-    if not os.environ.get("EBAY_ID") or not os.environ.get("EBAY_SECRET"):
-        return None, None
-    try:
-        token = requests.post(
-            f"{API}/identity/v1/oauth2/token",
-            auth=(os.environ["EBAY_ID"].strip(), os.environ["EBAY_SECRET"].strip()),
-            data={"grant_type": "client_credentials", "scope": f"{API}/oauth/api_scope"}, timeout=30,
-        )
-        if not token.ok:
-            return None, f"eBay rejected the login ({token.status_code}): {token.text[:200]}"
-        return {"Authorization": "Bearer " + token.json()["access_token"],
-                "X-EBAY-C-MARKETPLACE-ID": "EBAY_US"}, None
-    except Exception as e:
-        return None, f"Could not sign in to eBay: {e}"
-
-
-HEAD, problem = sign_in()
-# A successful eBay run replaces the old eBay results, so ended items drop off.
-found, succeeded, failed = {}, 0, 0
-search_more = set()
-
-
-PAGE_SIZE = 200  # the most eBay returns in one call
-MATCH_LIMIT = 600  # score in bounded batches; unscored listings are picked up on later hourly runs
-
-
-def search(q=None, img=None, local=False, page=0):
-    global succeeded, failed
-    url = f"{API}/buy/browse/v1/item_summary/"
-    try:
-        if img:
-            small, buf = img.copy(), io.BytesIO()
-            small.thumbnail((800, 800))
-            small.save(buf, "JPEG")
-            r = requests.post(url + "search_by_image", headers=HEAD, params={"limit": 10},
-                              json={"image": base64.b64encode(buf.getvalue()).decode()}, timeout=30)
-        else:
-            params = {"q": q, "limit": PAGE_SIZE, "offset": page * PAGE_SIZE, "sort": "newlyListed"}
-            if local:
-                params["filter"] = ("deliveryOptions:{SELLER_ARRANGED_LOCAL_PICKUP},pickupCountry:US,"
-                                    "pickupPostalCode:21701,pickupRadius:50,pickupRadiusUnit:mi")
-            r = requests.get(url + "search", headers=HEAD, params=params, timeout=30)
-        r.raise_for_status()
-        items = r.json().get("itemSummaries", [])
-    except Exception as e:
-        failed += 1
-        body = getattr(getattr(e, "response", None), "text", "")[:200]
-        print("eBay error:", "image search" if img else q, e, body)
-        return
-    succeeded += 1
-    for it in items:
-        key = it.get("itemId")
-        price = (it.get("price") or it.get("currentBidPrice") or {}).get("value")
-        image = (it.get("image") or {}).get("imageUrl")
-        if not (key and price and image and it.get("title") and it.get("itemWebUrl")):
-            continue
-        ship = (it.get("shippingOptions") or [{}])[0].get("shippingCost", {}).get("value")
-        near = local or found.get(key, {}).get("local", False)
-        row = found.setdefault(key, {})
-        prior_queries = row.get("search_queries", [])
-        if q and q not in prior_queries:
-            prior_queries.append(q)
-        found[key] = {
-            **row, "id": key, "title": it["title"], "price": price, "ship": 0 if near else ship,
-            "image": image, "url": it["itemWebUrl"], "platform": "eBay",
-            "condition": it.get("condition", ""), "listed": it.get("itemCreationDate", ""),
-            "offers": "BEST_OFFER" in it.get("buyingOptions", []),
-            "local": near, "source": "eBay", "checked": NOW,
-            "active": True, "availability_status": "active", "search_fit": True,
-            "search_queries": prior_queries,
-        }
-        apply_item_aspects(found[key], it.get("localizedAspects") or it.get("itemSpecifics"))
-    if q and not local and page == 0 and len(items) == PAGE_SIZE:
-        search_more.add(q)
-    return len(items) == PAGE_SIZE
-
+try:
+    _pin_match_batch_limit = int(os.environ.get("PIN_MATCH_BATCH_LIMIT", "240").strip() or "240")
+except (TypeError, ValueError):
+    _pin_match_batch_limit = 240
+MATCH_LIMIT = min(max(1, _pin_match_batch_limit), 1000)
+MAX_PIN_REFERENCES = 500
 
 STAGE = os.environ.get("COLLECT_STAGE", "all").strip().lower()
+marketplace_search_succeeded = False
 if STAGE == "research":
     try:
         checkpoint = json.loads(OUT.read_text(encoding="utf-8-sig"))
@@ -372,119 +267,147 @@ if STAGE == "research":
     broken = [x.get("name", "unknown source") for x in sources if x.get("status") == "error"]
 else:
     previous_updated, previous, previous_shop_all = read_previous()
-    pins = load_pins()
-    print(len(pins), "pins loaded")
-    if HEAD:
-        # Refresh page one across every query and rotate one deeper result page each run.
-        # This expands the pool until the 200-match goal is met, then keeps deeper pages fresh.
-        for q in QUERIES:
-            search(q, page=0)
-        for q in LOCAL:
-            search(q, local=True, page=0)
-        extra_page = int(previous_shop_all.get("next_search_page", 1) or 1)
-        if extra_page <= 35:
-            for q in QUERIES:
-                if q in search_more:
-                    search(q, page=extra_page)
-            print(f"Shop All expansion: checked eBay result page {extra_page + 1} for {len(search_more)} queries.", flush=True)
-        # Use a board-balanced subset for eBay reverse-image search. The CLIP
-        # comparison below still compares each listing against the full reference set.
-        for pin in select_visual_search_pins(pins, limit=80):
-            search(img=pin["img"])
-        print(succeeded, "searches succeeded,", failed, "failed")
-        if not succeeded:
-            problem = "No eBay search succeeded. See the errors above."
-    
-    # eBay: fresh results if the search worked, otherwise keep the last ones for up to 24 hours
-    updated = NOW if succeeded else previous_updated
-    if succeeded:
-        fresh_ebay_ids = set(found)
-        ebay = list(found.values()) + [
-            x for x in previous
-            if x.get("id", "").startswith("v1|")
-            and x.get("id") not in fresh_ebay_ids
-            and recent(x.get("checked") or previous_updated, hours=36)
-            and x.get("active") is not False
-        ]
+    # The marketplace checkpoint uses the lightweight archetype pass. Full image-to-image
+    # reference downloads and CLIP ranking run in the separate slower matching workflow.
+    pins = [] if STAGE == "marketplace" else load_pins()
+    pins = sorted(pins, key=lambda pin: (
+        str(pin.get("fingerprint") or ""),
+        str(pin.get("src") or ""),
+        str(pin.get("url") or ""),
+        str(pin.get("title") or ""),
+        str(pin.get("section") or ""),
+    ))
+    print(len(pins), "stable-sorted Pinterest pins loaded")
+    match_sales = []
+    if STAGE == "match":
+        try:
+            saved_snapshot = json.loads(OUT.read_text(encoding="utf-8-sig"))
+        except Exception as exc:
+            raise SystemExit(f"Pinterest matching needs the saved listing snapshot: {exc}")
+        sources = saved_snapshot.get("sources", [])
+        match_sales = saved_snapshot.get("sales", [])
+        listings = previous
+        updated = previous_updated or NOW
+        print(f"Pinterest-only mode: {len(listings)} saved listings; marketplace searches are skipped.", flush=True)
     else:
-        ebay = [
-            {**x, "active": False, "availability_status": "unverified"}
-            for x in previous if x["id"].startswith("v1|") and recent(x.get("checked") or previous_updated)
-        ]
-    state = "ok" if succeeded and not failed else "partial" if succeeded else "error" if problem else "off"
-    message = problem or (f"{failed} of {succeeded + failed} searches failed" if failed else
-                          "Searched" if succeeded else "No API keys set; use the eBay search links")
-    sources = [{"name": "eBay", "status": state, "count": len(ebay), "message": message, "checked": NOW}]
-    if problem:
-        print("::error::" + problem)
+        try:
+            feeds = connectors.load_config()
+            feed_listings, feed_status = connectors.collect_feeds(feeds, previous, NOW)
+        except Exception as exc:
+            print("::error::sources.json could not be used:", exc)
+            feed_listings = [x for x in previous if x["id"].startswith("f|")]
+            feed_status = [{"name": "sources.json", "status": "error", "count": len(feed_listings),
+                            "message": str(exc)[:200], "checked": NOW}]
+        sources = list(feed_status)
     
-    try:
-        feeds = connectors.load_config()
-        feed_listings, feed_status = connectors.collect_feeds(feeds, previous, NOW)
-    except Exception as e:  # a typo in sources.json must not erase anything
-        print("::error::sources.json could not be used:", e)
-        feed_listings = [x for x in previous if x["id"].startswith("f|")]
-        feed_status = [{"name": "sources.json", "status": "error", "count": len(feed_listings),
-                        "message": str(e)[:200], "checked": NOW}]
-    sources += feed_status
+        try:
+            import depop
+            raw_sources = json.loads(pathlib.Path("sources.json").read_text(encoding="utf-8-sig"))
+            depop_config = raw_sources.get("depop", {}) if isinstance(raw_sources, dict) else {}
+            depop_listings, depop_status = depop.collect(depop_config, previous, NOW)
+        except Exception as exc:
+            print("::warning::Depop collection failed:", str(exc)[:200])
+            depop_listings = [row for row in previous if row.get("source") == "Depop"]
+            depop_status = {
+                "name": "Depop", "status": "error", "count": len(depop_listings),
+                "message": str(exc)[:200], "checked": NOW,
+            }
+        sources.append(depop_status)
     
-    # Depop: enabled public-site collection, with last-good snapshot preservation.
-    try:
-        import depop
-        raw_sources = json.loads(pathlib.Path("sources.json").read_text(encoding="utf-8-sig"))
-        depop_config = raw_sources.get("depop", {}) if isinstance(raw_sources, dict) else {}
-        depop_listings, depop_status = depop.collect(depop_config, previous, NOW)
-    except Exception as exc:
-        print("::warning::Depop collection failed:", str(exc)[:200])
-        depop_listings = [row for row in previous if row.get("source") == "Depop"]
-        depop_status = {
-            "name": "Depop", "status": "error", "count": len(depop_listings),
-            "message": str(exc)[:200], "checked": NOW,
-        }
-    sources.append(depop_status)
+        try:
+            import marketplace_collectors
+            raw_sources = json.loads(pathlib.Path("sources.json").read_text(encoding="utf-8-sig"))
+            marketplace_listings, marketplace_status = marketplace_collectors.collect(raw_sources, previous, NOW)
+        except Exception as exc:
+            print("::warning::Marketplace page collection failed:", str(exc)[:200])
+            marketplace_names = ("eBay", "Poshmark", "Mercari", "Vinted")
+            marketplace_listings = [
+                {**row, "active": False, "availability_status": "unverified"}
+                for row in previous if row.get("source") in marketplace_names
+            ]
+            marketplace_status = [
+                {"name": name, "status": "error",
+                 "count": sum(1 for row in marketplace_listings if row.get("source") == name),
+                 "message": str(exc)[:180], "checked": NOW}
+                for name in marketplace_names
+            ]
+        sources.extend(marketplace_status)
+        ebay_status = next((item for item in marketplace_status if item.get("name") == "eBay"), {})
+        marketplace_search_succeeded = (
+            depop_status.get("status") in {"ok", "partial"}
+            or any(item.get("status") in {"ok", "partial"} for item in marketplace_status)
+        )
     
-    # Poshmark, Mercari, and Vinted: bounded visible public-search collection.
-    try:
-        import marketplace_collectors
-        raw_sources = json.loads(pathlib.Path("sources.json").read_text(encoding="utf-8-sig"))
-        marketplace_listings, marketplace_status = marketplace_collectors.collect(raw_sources, previous, NOW)
-    except Exception as exc:
-        print("::warning::Additional marketplace collection failed:", str(exc)[:200])
-        marketplace_listings = [row for row in previous if row.get("source") in {"Poshmark", "Mercari", "Vinted"}]
-        marketplace_status = [
-            {"name": name, "status": "error", "count": sum(1 for row in marketplace_listings if row.get("source") == name),
-             "message": str(exc)[:180], "checked": NOW}
-            for name in ("Poshmark", "Mercari", "Vinted")
-        ]
-    sources.extend(marketplace_status)
-
-    # Paid collection providers (Scavio, Apify, SearchAPI and paid marketplace scrapers) are intentionally disabled.
-    featured_listings, featured_status = load_featured()
-    sources.append(featured_status)
-    if featured_listings:
-        updated = NOW
-    listings = connectors.dedupe(ebay + feed_listings + depop_listings + marketplace_listings + featured_listings)
+        featured_listings, featured_status = load_featured()
+        sources.append(featured_status)
+        source_success = any(item.get("status") in {"ok", "partial"} for item in sources)
+        updated = NOW if source_success or featured_listings else previous_updated
+        listings = connectors.dedupe(feed_listings + depop_listings + marketplace_listings + featured_listings)
+        listings, excluded_names = filter_excluded_listings(listings)
+        if excluded_names:
+            print(f"Excluded {excluded_names} listing(s) naming restricted brands/people before matching.", flush=True)
+        listings, excluded_bundles = filter_ambiguous_bundles(listings)
+        if excluded_bundles:
+            print(f"Excluded {excluded_bundles} opaque mystery/ambiguous bundle listings from the combined inventory.", flush=True)
+        try:
+            source_config = json.loads(pathlib.Path("sources.json").read_text(encoding="utf-8-sig"))
+            eligibility_policy = source_config.get("filters", {})
+        except Exception:
+            eligibility_policy = {}
+        before_policy_listings = listings
+        listings, eligibility_counts = connectors.apply_listing_policy(listings, eligibility_policy)
+        sources = connectors.reconcile_source_counts(sources, before_policy_listings, listings)
+        print(
+            "Inventory eligibility: "
+            f"{eligibility_counts['excluded_non_us_currency']} non-USD listings and "
+            f"{eligibility_counts.get('excluded_unknown_currency', 0)} listings with unknown currency excluded; "
+            f"{eligibility_counts['excluded_non_us_shipping']} listings without verified US shipping excluded; "
+            f"{eligibility_counts.get('sold_confirmed', 0)} explicitly sold and "
+            f"{eligibility_counts.get('unavailable_confirmed', 0)} unavailable listings removed; "
+            f"{eligibility_counts.get('availability_not_checked', 0)} listings not status-checked; "
+            f"{eligibility_counts['shipping_unknown']} unknown-shipping listings retained.",
+            flush=True,
+        )
     
     with_photo = [x for x in listings if x.get("image")]
+    prior_pin_progress = previous_shop_all.get("pinterest_matching") or {}
+    carry_match_results(listings, previous)
+    pin_key = hashlib.sha1(("product-identity-v10|" + "|".join(
+        ":".join((p.get("src", ""), p.get("fingerprint", ""), p.get("title", ""),
+                  p.get("description", ""), p.get("section", ""))) for p in pins
+    )).encode()).hexdigest()[:12] if pins else (
+        prior_pin_progress.get("reference_key") if STAGE == "marketplace" else None
+    )
+    pin_reference_count = len(pins) if pins else (
+        int(prior_pin_progress.get("reference_count", 0) or 0) if STAGE == "marketplace" else 0
+    )
+    selected_ids = set()
+    processed_this_run = 0
+    matching_error = None
     if pins and with_photo:
         try:
             from sentence_transformers import SentenceTransformer
             model = SentenceTransformer("clip-ViT-B-32")
             pin_vectors = model.encode([p["img"] for p in pins], normalize_embeddings=True)
             # Reuse earlier scores while the listing photo and the pin set are unchanged
-            pin_key = hashlib.sha1(("product-identity-v7|" + "|".join(
-                ":".join((p.get("src", ""), p.get("fingerprint", ""), p.get("title", ""),
-                          p.get("description", ""), p.get("section", ""))) for p in pins
-            )).encode()).hexdigest()[:8]
             old = {x["id"]: x for x in previous if x.get("pinKey") == pin_key}
             todo = []
             for row in with_photo:
                 was = old.get(row["id"])
-                if was and was.get("image") == row["image"]:
-                    row.update({k: was[k] for k in ("sim", "pinMatches", "pin", "pinUrl", "pinKey") if k in was})
+                if (was and was.get("image") == row["image"]
+                        and isinstance(was.get("pinMatches"), list)):
+                    row.update({k: was[k] for k in
+                                ("sim", "visual_similarity", "pinMatches", "pin", "pinUrl", "pinKey")
+                                if k in was})
+                    row["pinKey"] = pin_key
+                    row["pinMatchImageKey"] = pin_image_key(row["image"])
                 else:
+                    for field in ("sim", "visual_similarity", "pinMatches", "pin", "pinUrl",
+                                  "pinKey", "pinMatchImageKey"):
+                        row.pop(field, None)
                     todo.append(row)
             with_photo = balanced_match_batch(todo, MATCH_LIMIT)
+            selected_ids = {row.get("id") for row in with_photo}
             for start in range(0, len(with_photo), 64):  # small batches keep memory low
                 batch_rows = with_photo[start:start + 64]
                 batch, images = [], []
@@ -517,43 +440,90 @@ else:
                         s, pins, limit=5, threshold=0.0,
                         listing=row, exact_indices=exact_indices,
                     )
-                    row["sim"] = max((match["sim"] for match in matches), default=0.0)
+                    # If no category-compatible match exists, still show the closest
+                    # Pinterest images as clearly unconfirmed visual suggestions.
+                    if not matches:
+                        matches = rank_pin_matches(s, pins, limit=3, threshold=0.0, listing=None)
+                        for suggestion in matches:
+                            suggestion["qualified_visual_match"] = False
+                            suggestion["match_reason"] = (
+                                "Closest image-model reference only; category and item details "
+                                "were not corroborated"
+                            )
+                    row["sim"] = max(
+                        (match["sim"] for match in matches
+                         if match.get("qualified_visual_match") and not match.get("image_reuse_warning")),
+                        default=0.0,
+                    )
                     row["visual_similarity"] = row["sim"]
                     row["pinMatches"] = matches
                     row["pinKey"] = pin_key
+                    row["pinMatchImageKey"] = pin_image_key(row.get("image"))
                     row.pop("pin", None)
                     row.pop("pinUrl", None)
                     if matches:
                         row["pin"], row["pinUrl"] = matches[0]["src"], matches[0]["url"]
                 print(
                     f"Visual matching progress: {min(start + len(batch), len(with_photo))}/"
-                    f"{len(with_photo)} listing photos processed",
+                    f"{len(with_photo)} selected listing photos processed",
                     flush=True,
                 )
+            processed_this_run = sum(
+                1 for row in with_photo
+                if row.get("id") in selected_ids
+                and row.get("pinKey") == pin_key
+                and row.get("pinMatchImageKey") == pin_image_key(row.get("image"))
+            )
+            print(f"Pinterest batch saved: {processed_this_run}/{len(selected_ids)} selected photos completed.", flush=True)
         except Exception as e:
             print("::warning::Photo comparison failed; publishing listings without new match scores:", e)
+            matching_error = str(e)[:180]
     
     shop_state = shop_all_progress(listings)
+    if previous_shop_all.get("archetype_matching"):
+        shop_state["archetype_matching"] = previous_shop_all["archetype_matching"]
+    pin_progress = pinterest_match_progress(
+        listings, pin_key, pin_reference_count, MATCH_LIMIT,
+        processed_this_run=processed_this_run, checked=NOW,
+    )
+    shop_state["pinterest_matching"] = pin_progress
+    if PINTEREST_DIAGNOSTICS:
+        shop_state["pinterest_connection"] = PINTEREST_DIAGNOSTICS
+    sources = [source for source in sources if source.get("name") != "Pinterest image matching"]
+    sources.append({
+        "name": "Pinterest image matching",
+        "status": "error" if matching_error else "ok" if pin_progress["status"] == "complete" else (
+            "partial" if pin_progress["status"] == "pending" else "unavailable"
+        ),
+        "count": pin_progress["processed"],
+        "message": (
+            f'{pin_progress["processed"]}/{pin_progress["photo_listings"]} listing photos matched; '
+            f'{pin_progress["pending"]} still queued; {pin_progress["reference_count"]} reference photos loaded'
+            + (f"; comparison failed: {matching_error}" if matching_error else "")
+        ),
+        "checked": NOW,
+    })
     keep = sorted(shop_state.pop("listings"), key=lambda x: (
         bool(x.get("active")),
         x.get("shop_all_match_tier") == "pinterest",
         float(x.get("visual_similarity", 0) or 0),
         bool(x.get("search_fit")),
     ), reverse=True)
-    checked_page = int(previous_shop_all.get("next_search_page", 1) or 1)
-    shop_state["search_page_checked"] = checked_page if HEAD else previous_shop_all.get("search_page_checked")
-    shop_state["next_search_page"] = next_search_page(checked_page, shop_state["pinterest_matched_active"])
-    shop_state["search_expansion_status"] = (
-        "target_met" if shop_state["target_met"] else
-        "expanding" if HEAD and checked_page <= 35 else
-        "source_limited" if not HEAD else "search_depth_exhausted"
-    )
+    if STAGE != "match":
+        shop_state["search_strategy"] = "rotating authorized visible marketplace query batches"
+        shop_state["search_expansion_status"] = (
+            "target_met" if shop_state["target_met"] else
+            "expanding" if marketplace_search_succeeded else "source_limited"
+        )
     broken = [x["name"] for x in sources if x["status"] == "error"]
     # Publish a durable marketplace checkpoint before slower historical/public research.
-    write(keep, updated, sources, sales=[], shop_all=shop_state)
+    write(keep, updated, sources, sales=match_sales if STAGE == "match" else [], shop_all=shop_state)
     print(f"MARKETPLACE CHECKPOINT READY: {len(keep)} listings; {shop_state['pinterest_matched_active']}/{TARGET_MATCHED} active Pinterest matches at 50%+; research can continue.", flush=True)
-    if STAGE == "marketplace":
-        raise SystemExit(0)
+    if matching_error and STAGE == "match" and os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+            output.write("failed=true\n")
+    if STAGE in {"marketplace", "match"}:
+        raise SystemExit(1 if matching_error and STAGE == "match" else 0)
 
 # Research articles are independent of marketplace discovery and run after the first deploy.
 try:
@@ -584,7 +554,46 @@ try:
     archive_file.write_text(json.dumps({"updated": NOW, "events": historical_events}, ensure_ascii=False), encoding="utf-8")
 except Exception as exc:
     print("::warning::Historical archive cache could not be updated:", str(exc)[:180])
-sale_events = enrich_sale_events(sale_candidates + historical_events)
+
+# Include current local sale discoveries as well as archived and collector-discovered events.
+local_sale_events = load_sale_event_rows("data/local_sales.json")
+previous_geocoded = load_sale_event_rows("data/geocoded_sales.json")
+event_by_id = {}
+for row in [*historical_events, *local_sale_events, *sale_candidates]:
+    key = row.get("id") or row.get("url") or row.get("title")
+    if not key:
+        continue
+    event_by_id[key] = {**event_by_id.get(key, {}), **row}
+
+# Keep a prior successful geocode when the event's published location has not changed.
+location_fields = ("address", "street_address", "neighborhood", "neighbourhood",
+                   "city", "state", "zip", "postal_code")
+coordinate_fields = (
+    "latitude", "longitude", "distance_miles", "within_search_radius",
+    "geocode_status", "geocode_precision", "map_precision", "geocoder",
+    "geocode_confidence", "matched_neighborhood", "geoid", "state_fips",
+    "county_fips", "tract", "block_group",
+)
+for old in previous_geocoded:
+    key = old.get("id") or old.get("url") or old.get("title")
+    current = event_by_id.get(key)
+    if not current or old.get("latitude") is None or old.get("longitude") is None:
+        continue
+    if all(old.get(field) == current.get(field) for field in location_fields):
+        for field in coordinate_fields:
+            if old.get(field) is not None:
+                current[field] = old[field]
+
+try:
+    sale_events = enrich_sale_events(list(event_by_id.values()))
+    save_geocoded_sale_events(sale_events, path="data/geocoded_sales.json", updated=NOW)
+    print(
+        f"Geocoded sale snapshot saved: {sum(1 for row in sale_events if row.get('latitude') is not None and row.get('longitude') is not None)}/{len(sale_events)} events have coordinates.",
+        flush=True,
+    )
+except Exception as exc:
+    print("::warning::Sale event geocoding/enrichment unavailable:", str(exc)[:180], flush=True)
+    sale_events = list(event_by_id.values())
 # Free local/state parcel summaries, historic newspaper discoveries, and NWS forecast.
 # Each provider fails independently; prior data is retained when a request fails.
 try:

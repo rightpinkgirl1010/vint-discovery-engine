@@ -1,15 +1,5 @@
 name: deploy-pages
 on:
-  push:
-    branches: [main]
-    paths:
-      - "index.html"
-      - "map.html"
-      - "privacy.html"
-      - "data/**"
-      - "pins/**"
-      - "Pins/**"
-      - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,6 +16,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Set aside the committed snapshot
+        run: cp data/listings.json "$RUNNER_TEMP/committed-listings.json" || true
       - name: Restore the latest collected listings and research cache
         uses: actions/cache/restore@v6
         with:
@@ -40,6 +34,8 @@ jobs:
           key: listings-static-${{ github.run_id }}
           restore-keys: |
             listings-
+      - name: Keep whichever snapshot has the newest matching progress
+        run: python3 pick_snapshot.py "$RUNNER_TEMP/committed-listings.json" data/listings.json
       - name: Assemble the published site
         run: |
           mkdir -p _site

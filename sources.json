@@ -1,5 +1,11 @@
 {
-  "feeds": [
+  "filters": {
+    "allowed_currencies": ["USD"],
+    "require_us_shipping": true,
+    "exclude_unverified_shipping": true,
+    "shipping_check_limit": 600
+  },
+"feeds": [
     {
       "name": "The Atomic Shop",
       "url": "https://theatomicshopcbus.com/collections/all.atom",
@@ -38,7 +44,7 @@
     {
       "name": "Inherit Vintage",
       "url": "https://www.inheritvintage.com/collections/all.atom",
-      "enabled": true
+      "enabled": false
     },
     {
       "name": "Black Shag Vintage",
@@ -94,10 +100,164 @@
       "name": "Style Paradise Vintage",
       "url": "https://www.styleparadise.com/collections/all.atom",
       "enabled": true
+    },
+    {
+      "name": "Goth With Glitter — Preloved",
+      "url": "https://gothwithglitter.com/collections/preloved-section.atom",
+      "enabled": true,
+      "include": [
+        "preloved",
+        "vintage",
+        "goth",
+        "punk",
+        "grunge",
+        "y2k",
+        "lace",
+        "leather",
+        "boots",
+        "bag",
+        "skirt",
+        "dress",
+        "top",
+        "jacket"
+      ]
+    },
+    {
+      "name": "Bad Moon Vintage",
+      "url": "https://shopbadmoon.com/collections/all.atom",
+      "enabled": true,
+      "include": [
+        "vintage",
+        "secondhand",
+        "witchy",
+        "whimsical",
+        "alternative",
+        "goth",
+        "grunge",
+        "lace",
+        "leather",
+        "velvet",
+        "boots",
+        "bag",
+        "skirt",
+        "dress",
+        "top",
+        "jacket"
+      ]
+    },
+    {
+      "name": "Ragstock Vintage",
+      "url": "https://ragstock.com/collections/all.atom",
+      "enabled": true,
+      "include": [
+        "vintage",
+        "y2k",
+        "90s",
+        "80s",
+        "70s",
+        "grunge",
+        "denim",
+        "leather",
+        "band tee",
+        "jacket",
+        "coat",
+        "dress",
+        "skirt",
+        "jeans",
+        "bag"
+      ]
+    },
+    {
+      "name": "Thrifted",
+      "url": "https://thrifted.com/collections/all.atom",
+      "enabled": true,
+      "include": [
+        "vintage",
+        "y2k",
+        "90s",
+        "80s",
+        "70s",
+        "grunge",
+        "goth",
+        "denim",
+        "leather",
+        "dress",
+        "skirt",
+        "jeans",
+        "bag",
+        "jacket",
+        "coat"
+      ]
+    },
+    {
+      "name": "The Vintage Twin",
+      "url": "https://www.thevintagetwin.com/collections/all-clothing.atom",
+      "enabled": true
+    },
+    {
+      "name": "Good Style Shop Vintage",
+      "url": "https://goodstyleshop.com/collections/all.atom",
+      "enabled": true
+    },
+    {
+      "name": "Vintage Vixen",
+      "url": "https://www.vintagevixen.com/collections/all.atom",
+      "enabled": true,
+      "include": [
+        "vintage",
+        "1980s",
+        "1970s",
+        "1960s",
+        "coat",
+        "jacket",
+        "bag",
+        "handbag",
+        "shoe",
+        "boot",
+        "dress",
+        "skirt",
+        "top",
+        "blouse",
+        "sweater",
+        "denim",
+        "leather",
+        "velvet",
+        "lace",
+        "wool"
+      ]
+    },
+    {
+      "name": "F AS IN FRANK",
+      "url": "https://www.fasinfrankvintage.com/collections/all.atom",
+      "enabled": true,
+      "include": [
+        "vintage",
+        "1980s",
+        "1990s",
+        "2000s",
+        "coat",
+        "jacket",
+        "bag",
+        "handbag",
+        "shoe",
+        "boot",
+        "dress",
+        "skirt",
+        "top",
+        "blouse",
+        "sweater",
+        "denim",
+        "leather",
+        "velvet",
+        "lace",
+        "wool",
+        "fur",
+        "plaid"
+      ]
     }
   ],
   "depop": {
-    "enabled": true,
+    "enabled": false,
     "queries": [
       "vintage goth clothing",
       "gothic lace tops",
@@ -137,7 +297,7 @@
     ],
     "max_scrolls": 3,
     "test_mode": true,
-    "robots_txt_exception": true,
+    "robots_txt_exception": false,
     "rate_state_path": "data/depop_rate_state.json",
     "limits": {
       "requests_per_minute": 6,
@@ -150,10 +310,11 @@
       "collection_frequency_minutes": 60,
       "retry_delay_seconds": 60,
       "max_retries_per_request": 2
-    }
+    },
+    "authorization_note": "Disabled pending verifiable written authorization for automated search-page collection."
   },
   "poshmark": {
-    "enabled": true,
+    "enabled": false,
     "queries": [
       "vintage goth clothing",
       "Y2K black lace top",
@@ -161,10 +322,11 @@
     ],
     "max_searches_per_run": 3,
     "minimum_delay_seconds": 10,
-    "authorized_website_search_permission": true
+    "authorized_website_search_permission": false,
+    "authorization_note": "Disabled pending verifiable written authorization for automated search-page collection."
   },
   "mercari": {
-    "enabled": true,
+    "enabled": false,
     "queries": [
       "vintage goth clothing",
       "Y2K faux fur jacket",
@@ -172,10 +334,11 @@
     ],
     "max_searches_per_run": 3,
     "minimum_delay_seconds": 10,
-    "authorized_website_search_permission": true
+    "authorized_website_search_permission": false,
+    "authorization_note": "Disabled pending verifiable written authorization for automated search-page collection."
   },
   "vinted": {
-    "enabled": true,
+    "enabled": false,
     "queries": [
       "vintage goth clothing",
       "Y2K mini skirt",
@@ -183,6 +346,69 @@
     ],
     "max_searches_per_run": 3,
     "minimum_delay_seconds": 10,
-    "authorized_website_search_permission": true
+    "authorized_website_search_permission": false,
+    "authorization_note": "Disabled pending verifiable written authorization for automated search-page collection."
+  },
+  "ebay": {
+    "enabled": true,
+    "collection_method": "official_browse_api",
+    "queries": [
+      "estate sale clothing",
+      "estate cleanout clothing lot",
+      "vintage clothing lot",
+      "90s clothes bundle",
+      "y2k clothing bundle",
+      "vintage gothic clothing",
+      "90s grunge clothing",
+      "black lace top vintage",
+      "Y2K faux fur jacket",
+      "90s rave clothing",
+      "cyber Y2K accessories",
+      "vintage leather bag",
+      "vintage Coach bag",
+      "Dooney Bourke purse vintage",
+      "FUBU vintage clothing",
+      "Wu Wear vintage",
+      "Phat Farm vintage",
+      "Rocawear vintage",
+      "Baby Phat vintage",
+      "90s hip hop jersey",
+      "vintage sportswear jacket",
+      "90s graphic tee lot",
+      "graphic sweatshirt vintage",
+      "vintage mesh long sleeve",
+      "Y2K rhinestone cardigan",
+      "vintage corset top",
+      "90s satin slip skirt",
+      "Y2K cargo mini skirt",
+      "vintage denim maxi skirt",
+      "platform Mary Jane shoes",
+      "90s skate shoes",
+      "western leather boots vintage",
+      "studded shoulder bag vintage",
+      "vintage tapestry bag",
+      "90s beaded handbag",
+      "vintage buckle boots",
+      "vintage plaid trousers",
+      "vintage military cargo jacket",
+      "vintage punk leather belt",
+      "vintage jewelry lot",
+      "costume jewelry lot",
+      "old purses lot",
+      "grandma jewelry lot",
+      "shoe lot vintage",
+      "closet cleanout clothes",
+      "used clothing bundle",
+      "vintage accessories lot",
+      "estate sale purse",
+      "vintage band shirt lot",
+      "90s designer bag"
+    ],
+    "max_searches_per_run": 8,
+    "minimum_delay_seconds": 10,
+    "maximum_concurrent_requests": 1,
+    "collection_frequency_minutes": 60,
+    "stop_on_access_challenge": true,
+    "authorization_note": "Uses only the official eBay Browse API. Requires EBAY_CLIENT_ID and EBAY_CLIENT_SECRET GitHub Actions secrets and production API access. No search-page scraping or access-block bypass."
   }
 }

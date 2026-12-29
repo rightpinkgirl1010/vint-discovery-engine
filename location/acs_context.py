@@ -1,9 +1,8 @@
-"""Aggregate neighborhood context from ACS 5-year block-group estimates.
+"""Aggregate housing context from ACS 5-year block-group estimates.
 
-All household income, owner-occupied home value, structure age, and householder
-age context is reported as published ranges/bands, never as a neighborhood
-median. Counts and margins of error remain paired. These are contextual area
-statistics, not evidence about any individual household or its possessions.
+Income, owner-occupied home value, and structure age are reported as published
+ranges/bands, never as a profile of residents. Counts and margins of error
+remain paired. These are contextual area statistics, not individual appraisals.
 """
 import math
 import os
@@ -11,19 +10,6 @@ import requests
 
 ACS_YEAR = 2024
 ACS_URL = f"https://api.census.gov/data/{ACS_YEAR}/acs/acs5"
-
-# B25007: age of householder by tenure. Five 55+ bands are retained separately.
-AGE_BANDS = [
-    ("55_to_59", "55–59"),
-    ("60_to_64", "60–64"),
-    ("65_to_74", "65–74"),
-    ("75_to_84", "75–84"),
-    ("85_plus", "85+"),
-]
-AGE_OWNER_EST = [f"B25007_{n:03d}E" for n in range(7, 12)]
-AGE_RENTER_EST = [f"B25007_{n:03d}E" for n in range(17, 22)]
-AGE_OWNER_MOE = [f"B25007_{n:03d}M" for n in range(7, 12)]
-AGE_RENTER_MOE = [f"B25007_{n:03d}M" for n in range(17, 22)]
 
 # B25034: year structure built. The Census publishes these ten ranges.
 STRUCTURE_BANDS = [
@@ -124,16 +110,14 @@ def _band_rows(values, bands, table, *, include_moe=True):
 def fetch_block_group_context(geography, api_key=None, timeout=30):
     """Fetch one block group's aggregate ACS profile; requires CENSUS_API_KEY."""
     required = ("state", "county", "tract", "block_group")
-    if not isinstance(geography, dict) or not all(str(geography.get(k, "")).strip() for k in required):
+    if not isinstance(geography, dict) or not all(str(geography.get(k) or "").strip() for k in required):
         raise ValueError("A complete Census block-group geography is required.")
     api_key = (api_key or os.getenv("CENSUS_API_KEY", "")).strip()
     if not api_key:
         raise RuntimeError("CENSUS_API_KEY is required for ACS data queries. The Census Geocoder remains keyless.")
 
     variables = [
-        "NAME", "B25007_001E", "B25007_001M", "B25007_002E", "B25007_002M",
-        "B25007_012E", "B25007_012M",
-        *AGE_OWNER_EST, *AGE_RENTER_EST, *AGE_OWNER_MOE, *AGE_RENTER_MOE,
+        "NAME",
         *[f"B25034_{n:03d}{suffix}" for _, _, n in STRUCTURE_BANDS for suffix in ("E", "M")],
         *[f"B19001_{n:03d}{suffix}" for _, _, n in INCOME_BANDS for suffix in ("E", "M")],
         *[f"B25075_{n:03d}{suffix}" for _, _, n in HOME_VALUE_BANDS for suffix in ("E", "M")],
@@ -146,36 +130,19 @@ def fetch_block_group_context(geography, api_key=None, timeout=30):
     }
     response = requests.get(ACS_URL, params=params, timeout=timeout)
     response.raise_for_status()
-    rows = response.json()
-    if len(rows) < 2:
+    try:
+        rows = response.json()
+    except ValueError as exc:
+        raise ValueError("The Census API returned invalid JSON.") from exc
+    if not isinstance(rows, list) or len(rows) < 2 or not isinstance(rows[0], list) or not isinstance(rows[1], list):
         raise ValueError("The Census API returned no block-group estimate.")
     _, values = rows[0], dict(zip(rows[0], rows[1]))
-
-    occupied = _number(values.get("B25007_001E"))
-    owner = _number(values.get("B25007_002E"))
-    renter = _number(values.get("B25007_012E"))
-    age_bands = {}
-    for (key, label), owner_e, renter_e, owner_m, renter_m in zip(
-        AGE_BANDS, AGE_OWNER_EST, AGE_RENTER_EST, AGE_OWNER_MOE, AGE_RENTER_MOE
-    ):
-        age_bands[key] = {
-            "label": label,
-            "owner_occupied_estimate": _number(values.get(owner_e)),
-            "owner_occupied_margin_of_error": _number(values.get(owner_m)),
-            "renter_occupied_estimate": _number(values.get(renter_e)),
-            "renter_occupied_margin_of_error": _number(values.get(renter_m)),
-        }
 
     return {
         "geoid": str(geography.get("geoid") or ""),
         "geography_name": values.get("NAME", ""),
         "source": "U.S. Census Bureau, 2024 ACS 5-year estimates",
-        "tables": ["B25007", "B25034", "B19001", "B25075"],
-        "householder_age_55_plus_ranges": age_bands,
-        "occupied_households_estimate": occupied,
-        "owner_occupied_estimate": owner,
-        "renter_occupied_estimate": renter,
-        "owner_occupied_share": round(owner / occupied, 4) if owner is not None and occupied else None,
+        "tables": ["B25034", "B19001", "B25075"],
         "structure_year_built_ranges": _band_rows(values, STRUCTURE_BANDS, "B25034"),
         "household_income_ranges_2024_dollars": _band_rows(values, INCOME_BANDS, "B19001"),
         "owner_occupied_home_value_ranges": _band_rows(values, HOME_VALUE_BANDS, "B25075"),

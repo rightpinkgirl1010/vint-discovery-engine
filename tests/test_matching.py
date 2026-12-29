@@ -3,7 +3,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from matching import calibrated_similarity, item_type, rank_pin_matches
+from matching import calibrated_similarity, item_type, pin_type, rank_pin_matches
 
 
 class MatchingTests(unittest.TestCase):
@@ -26,11 +26,44 @@ class MatchingTests(unittest.TestCase):
         self.assertEqual(item_type({"title": "Oversized brown leather jacket"}), "outerwear")
         self.assertEqual(item_type({"title": "Brown cable knit sweater"}), "knitwear")
 
+    def test_compound_and_plural_item_names_are_normalized(self):
+        self.assertEqual(item_type({"title": "Black ShoulderBag"}), "handbag")
+        self.assertEqual(item_type({"title": "Denim PufferCoat"}), "outerwear")
+        self.assertEqual(item_type({"title": "Low rise boot cut jeans"}), "pants")
+        self.assertEqual(item_type({"title": "O-ring shoulder strap bag"}), "handbag")
+        self.assertEqual(item_type({"title": "Vegan leather wristlet"}), "handbag")
+
+    def test_common_apparel_terms_are_typed_for_matching(self):
+        self.assertEqual(item_type({"title": "Edwardian cotton petticoat"}), "skirt")
+        self.assertEqual(item_type({"title": "Short-sleeve sweatshirt"}), "hoodie")
+        self.assertEqual(item_type({"title": "Rugby stripe button-down"}), "shirt")
+        self.assertEqual(item_type({"title": "Mexican suede poncho"}), "outerwear")
+        self.assertEqual(item_type({"title": "Military coveralls"}), "jumpsuit")
+        self.assertEqual(item_type({"title": "Herringbone suit"}), "suit")
+        self.assertEqual(item_type({"title": "Royale Flat - Taupe Grey"}), "shoe")
+
+    def test_only_unambiguous_reference_sections_supply_missing_type(self):
+        self.assertEqual(pin_type({"title": "Coach Ergo", "section": "bags-baby"}), "handbag")
+        self.assertEqual(pin_type({"title": "Vintage look", "section": "On Top"}), "unknown")
+
+    def test_faux_leather_is_not_misread_as_real_leather(self):
+        from matching import _MATERIAL_PATTERNS, _extract
+        self.assertEqual(_extract({"title": "Vegan leather bag"}, _MATERIAL_PATTERNS), {"faux leather"})
+
     def test_section_label_cannot_make_shirt_dress_match_coat(self):
         listing = {"title": "Vintage 1970s Handmade Red Blue Tan Stripe Knit Shirt Dress"}
         pin = {"title": "Fur Lined Long Coat", "section": "On Top"}
         self.assertLessEqual(calibrated_similarity(.98, listing, pin), .25)
         self.assertEqual(rank_pin_matches([.98], [pin], listing=listing), [])
+
+    def test_unconfirmed_fallback_can_show_closest_pin_without_claiming_a_match(self):
+        result = rank_pin_matches(
+            [0.19], [{"src": "Pins/reference.jpg", "title": "Vintage reference"}],
+            listing=None,
+        )
+        self.assertEqual(len(result), 1)
+        self.assertFalse(result[0]["qualified_visual_match"])
+        self.assertEqual(result[0]["match_reason"], "Image resemblance · listing details unavailable")
 
     def test_color_material_and_silhouette_are_separately_reported(self):
         listing = {"title": "Red oversized chunky knit wool sweater"}
@@ -40,6 +73,30 @@ class MatchingTests(unittest.TestCase):
         self.assertEqual(result[0]["evidence"]["color"], "match")
         self.assertEqual(result[0]["evidence"]["material"], "match")
         self.assertEqual(result[0]["evidence"]["silhouette"], "match")
+
+    def test_camel_case_reference_titles_reveal_color_material_and_silhouette(self):
+        listing = {"title": "Black leather oversized jacket"}
+        pin = {"title": "AltBlackLeatherOversizeJacket"}
+        result = rank_pin_matches([.78], [{"src": "pin", **pin}], listing=listing)
+        self.assertEqual(item_type(pin), "outerwear")
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["evidence"]["color"], "match")
+        self.assertEqual(result[0]["evidence"]["material"], "match")
+        self.assertEqual(result[0]["evidence"]["silhouette"], "match")
+        self.assertTrue(result[0]["qualified_visual_match"])
+
+    def test_pattern_overlap_is_visual_corroboration(self):
+        listing = {"title": "Vintage red plaid wool skirt"}
+        pin = {"title": "Red tartan wool skirt"}
+        result = rank_pin_matches([.72], [{"src": "pin", **pin}], listing=listing)
+        self.assertEqual(result[0]["evidence"]["pattern"], "match")
+        self.assertTrue(result[0]["qualified_visual_match"])
+
+    def test_pattern_conflicts_reduce_similarity(self):
+        listing = {"title": "Vintage red plaid wool skirt"}
+        pin = {"title": "Blue floral cotton skirt"}
+        evidence_score = calibrated_similarity(.90, listing, pin)
+        self.assertLess(evidence_score, .50)
 
     def test_structured_color_and_material_fields_are_used(self):
         listing = {"title": "Vintage sweater", "color": "red", "material": "wool"}
@@ -91,6 +148,19 @@ class MatchingTests(unittest.TestCase):
                                   listing={"title": "Brown bag"}, exact_indices={0})
         self.assertLessEqual(result[0]["sim"], .60)
         self.assertTrue(result[0]["image_reuse_warning"])
+
+
+    def test_excluded_brands_never_produce_pinterest_matches(self):
+        from matching import calibrated_similarity
+        listing = {"title": "Akademiks denim jeans", "brand": "Akademiks"}
+        allowed_pin = {"src": "pin", "title": "Blue denim jeans"}
+        self.assertEqual(calibrated_similarity(.95, listing, allowed_pin), 0.0)
+        self.assertEqual(rank_pin_matches([.99], [allowed_pin], listing=listing), [])
+
+        allowed_listing = {"title": "Blue denim jeans", "brand": "Vintage"}
+        excluded_pin = {"src": "pin", "title": "Sean John denim jeans", "brand": "Sean John"}
+        self.assertEqual(calibrated_similarity(.95, allowed_listing, excluded_pin), 0.0)
+        self.assertEqual(rank_pin_matches([.99], [excluded_pin], listing=allowed_listing), [])
 
 
 if __name__ == "__main__":

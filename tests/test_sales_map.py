@@ -4,6 +4,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from location import sales
 
 class SaleMapTests(unittest.TestCase):
+    def test_default_search_radius_covers_the_broader_corridor(self):
+        self.assertEqual(sales.DEFAULT_RADIUS_MILES, 100)
+
     def test_classifies_sale_events(self):
         self.assertTrue(sales.is_sale_event({"title": "Estate Sale this weekend"}))
         self.assertTrue(sales.is_sale_event({"event_type": "yard_sale"}))
@@ -56,6 +59,51 @@ class SaleMapTests(unittest.TestCase):
             result = sales.enrich_sale_events([{'title': 'Yard Sale', 'city': 'Frederick', 'state': 'MD'}], cache_path=pathlib.Path(folder) / 'cache.json')
             self.assertEqual(result[0]['geocode_status'], 'location_not_specific')
             self.assertNotIn('latitude', result[0])
+
+    def test_full_local_address_is_pinned_but_withheld_zip_only_is_not(self):
+        with mock.patch.object(sales, "geocode_public_address") as geocode:
+            geocode.return_value = {"latitude": 39.4, "longitude": -77.4, "geocoder": "test"}
+            with tempfile.TemporaryDirectory() as folder:
+                rows = [
+                    {"id": "full", "title": "Estate Sale", "event_type": "public_sale",
+                     "address": "5649B General Washington Dr", "city": "Alexandria",
+                     "state": "VA", "zip": "22312", "event_date": "2026-12-29"},
+                    {"id": "withheld", "title": "Estate Sale", "event_type": "public_sale",
+                     "address": "Address withheld by advertiser", "city": "Finksburg",
+                     "state": "MD", "zip": "21048", "event_date": "2027-01-02"},
+                ]
+                result = sales.enrich_sale_events(rows, cache_path=pathlib.Path(folder) / "cache.json")
+                by_id = {row["id"]: row for row in result}
+                self.assertEqual(by_id["full"]["geocode_status"], "matched")
+                self.assertEqual(by_id["full"]["map_precision"], "address_range")
+                self.assertEqual(by_id["withheld"]["geocode_status"], "location_not_specific")
+                self.assertNotIn("latitude", by_id["withheld"])
+                geocode.assert_called_once()
+
+    def test_geocoded_sale_snapshot_round_trips_coordinates_and_precision(self):
+        rows = [{
+            "id": "historic-1", "title": "Public Sale", "event_date": "1914-03-25",
+            "address": "28 East Third Street", "latitude": 39.4177, "longitude": -77.4099,
+            "distance_miles": 0.2, "within_search_radius": True,
+            "geocode_status": "matched", "map_precision": "address_range",
+        }]
+        with tempfile.TemporaryDirectory() as folder:
+            path = pathlib.Path(folder) / "geocoded_sales.json"
+            sales.save_geocoded_sale_events(rows, path=path, updated="2026-12-29T05:00:00Z")
+            saved = json.loads(path.read_text(encoding="utf-8"))
+            loaded = sales.load_sale_event_rows(path)
+            self.assertEqual(saved["updated"], "2026-12-29T05:00:00Z")
+            self.assertEqual(saved["default_radius_miles"], 100)
+            self.assertEqual(loaded[0]["latitude"], 39.4177)
+            self.assertEqual(loaded[0]["map_precision"], "address_range")
+
+    def test_event_loader_handles_missing_or_invalid_file(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = pathlib.Path(folder) / "missing.json"
+            self.assertEqual(sales.load_sale_event_rows(path), [])
+            path.write_text('{"events": "not-a-list"}', encoding="utf-8")
+            self.assertEqual(sales.load_sale_event_rows(path), [])
+
 
 if __name__ == "__main__":
     unittest.main()
