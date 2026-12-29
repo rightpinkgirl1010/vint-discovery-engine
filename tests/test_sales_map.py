@@ -93,7 +93,7 @@ class SaleMapTests(unittest.TestCase):
             saved = json.loads(path.read_text(encoding="utf-8"))
             loaded = sales.load_sale_event_rows(path)
             self.assertEqual(saved["updated"], "2026-12-29T05:00:00Z")
-            self.assertEqual(saved["default_radius_miles"], 50)
+            self.assertEqual(saved["default_radius_miles"], 100)
             self.assertEqual(loaded[0]["latitude"], 39.4177)
             self.assertEqual(loaded[0]["map_precision"], "address_range")
 
