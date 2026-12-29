@@ -1,11 +1,13 @@
 {
   "filters": {
-    "allowed_currencies": ["USD"],
+    "allowed_currencies": [
+      "USD"
+    ],
     "require_us_shipping": true,
     "exclude_unverified_shipping": true,
     "shipping_check_limit": 600
   },
-"feeds": [
+  "feeds": [
     {
       "name": "The Atomic Shop",
       "url": "https://theatomicshopcbus.com/collections/all.atom",
@@ -126,7 +128,6 @@
       "name": "Bad Moon Vintage",
       "url": null,
       "enabled": false,
-      "note": "Etsy-only storefront; no public Shopify Atom feed.",
       "include": [
         "vintage",
         "secondhand",
@@ -144,7 +145,8 @@
         "dress",
         "top",
         "jacket"
-      ]
+      ],
+      "note": "Etsy-only storefront; no public Shopify Atom feed."
     },
     {
       "name": "Ragstock Vintage",
@@ -257,14 +259,8 @@
       ]
     }
   ],
-  "etsy": {
-    "enabled": false,
-    "anti_bot_bypass": false,
-    "authorization_note": "Disabled pending verifiable written authorization for automated search-page collection."
-  },
   "depop": {
     "enabled": false,
-    "anti_bot_bypass": false,
     "queries": [
       "vintage goth clothing",
       "gothic lace tops",
@@ -322,7 +318,6 @@
   },
   "poshmark": {
     "enabled": false,
-    "anti_bot_bypass": false,
     "queries": [
       "vintage goth clothing",
       "Y2K black lace top",
@@ -335,7 +330,6 @@
   },
   "mercari": {
     "enabled": false,
-    "anti_bot_bypass": false,
     "queries": [
       "vintage goth clothing",
       "Y2K faux fur jacket",
@@ -348,7 +342,6 @@
   },
   "vinted": {
     "enabled": false,
-    "anti_bot_bypass": false,
     "queries": [
       "vintage goth clothing",
       "Y2K mini skirt",
@@ -420,5 +413,10 @@
     "collection_frequency_minutes": 60,
     "stop_on_access_challenge": true,
     "authorization_note": "Uses only the official eBay Browse API. Requires EBAY_CLIENT_ID and EBAY_CLIENT_SECRET GitHub Actions secrets and production API access. No search-page scraping or access-block bypass."
+  },
+  "etsy": {
+    "enabled": false,
+    "anti_bot_bypass": false,
+    "authorization_note": "Disabled pending verifiable written authorization for automated search-page collection."
   }
 }
