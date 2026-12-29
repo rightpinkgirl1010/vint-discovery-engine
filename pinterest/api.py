@@ -29,6 +29,7 @@ TOKEN_ENV_VARS = (
     "PINTREST_API_KEY_TOKEN",
 )
 RETRYABLE_STATUSES = {429, 500, 502, 503, 504}
+RETRY_ATTEMPTS = 5
 
 
 def access_token():
@@ -41,7 +42,7 @@ def access_token():
 
 
 def _request(path, token, params=None, timeout=25):
-    for attempt in range(3):
+    for attempt in range(RETRY_ATTEMPTS):
         try:
             response = requests.get(
                 API + path,
@@ -49,19 +50,19 @@ def _request(path, token, params=None, timeout=25):
                 params=params or {},
                 timeout=timeout,
             )
-            if response.status_code in RETRYABLE_STATUSES and attempt < 2:
+            if response.status_code in RETRYABLE_STATUSES and attempt < RETRY_ATTEMPTS - 1:
                 retry_after = response.headers.get("Retry-After", "")
                 try:
-                    delay = min(5.0, max(0.0, float(retry_after)))
+                    delay = min(30.0, max(0.0, float(retry_after)))
                 except ValueError:
-                    delay = 1.0 * (attempt + 1)
+                    delay = min(30.0, 2.0 ** attempt)
                 time.sleep(delay)
                 continue
             response.raise_for_status()
             return response.json()
         except requests.RequestException as exc:
             response = getattr(exc, "response", None)
-            if attempt == 2 or (
+            if attempt == RETRY_ATTEMPTS - 1 or (
                 response is not None and response.status_code not in RETRYABLE_STATUSES
             ):
                 raise
