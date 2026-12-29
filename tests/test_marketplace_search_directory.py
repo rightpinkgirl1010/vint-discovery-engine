@@ -7,6 +7,7 @@ from urllib.parse import parse_qs, unquote_plus, urlparse
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FEATURED = ROOT / "data" / "featured.json"
+SOURCES = ROOT / "sources.json"
 INDEX = ROOT / "index.html"
 
 EXPECTED_HOSTS = {
@@ -23,6 +24,7 @@ class MarketplaceSearchDirectoryTests(unittest.TestCase):
     def setUpClass(cls):
         cls.featured = json.loads(FEATURED.read_text(encoding="utf-8"))
         cls.searches = cls.featured.get("searches", [])
+        cls.sources = json.loads(SOURCES.read_text(encoding="utf-8"))
         cls.index = INDEX.read_text(encoding="utf-8")
 
     def test_only_depop_mercari_and_ebay_are_in_the_search_directory(self):
@@ -77,6 +79,17 @@ class MarketplaceSearchDirectoryTests(unittest.TestCase):
         ):
             with self.subTest(term=required):
                 self.assertIn(required, terms)
+
+    def test_website_reports_real_collection_limits_for_each_marketplace(self):
+        self.assertIn("<b>eBay</b>", self.index)
+        self.assertIn("official Browse API", self.index)
+        self.assertIn("<b>Depop</b>", self.index)
+        self.assertIn("<b>Mercari</b>", self.index)
+        self.assertIn("Automated collection remains off", self.index)
+        self.assertTrue(self.sources["ebay"]["enabled"])
+        self.assertEqual(self.sources["ebay"]["collection_method"], "official_browse_api")
+        self.assertFalse(self.sources["depop"]["enabled"])
+        self.assertFalse(self.sources["mercari"]["enabled"])
 
     def test_website_exposes_three_platform_filter_and_custom_search(self):
         selector = re.search(r'<select id="marketPlatform">(.*?)</select>', self.index, re.DOTALL)
