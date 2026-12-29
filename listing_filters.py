@@ -45,6 +45,49 @@ _ITEM_GROUPS = {
 }
 
 
+
+# Brand and name exclusions apply at collection, manual import, and matching boundaries.
+_EXCLUDED_NAME = re.compile(r"\b(?:sean(?:\s+john)?|akademiks)\b", re.I)
+
+
+def contains_excluded_name(value):
+    """Return True when text names a brand/person excluded from Attic Radar."""
+    return bool(_EXCLUDED_NAME.search(str(value or "")))
+
+
+def is_excluded_listing(row):
+    """Identify a listing that names an excluded brand/person in its product fields."""
+    if not isinstance(row, dict):
+        return False
+    fields = (
+        "title", "name", "description", "brand", "brand_name", "maker",
+        "manufacturer", "model", "model_name",
+    )
+    return any(contains_excluded_name(row.get(field)) for field in fields)
+
+
+def is_excluded_reference(row):
+    """Identify a Pinterest reference that names an excluded brand/person."""
+    if not isinstance(row, dict):
+        return False
+    fields = (
+        "title", "name", "description", "brand", "brand_name", "manufacturer",
+        "src", "url", "pin_url", "board", "section",
+    )
+    return any(contains_excluded_name(row.get(field)) for field in fields)
+
+
+def filter_excluded_listings(rows):
+    """Return (kept rows, excluded count) for excluded brand/person records."""
+    kept = []
+    excluded = 0
+    for row in rows or []:
+        if is_excluded_listing(row):
+            excluded += 1
+            continue
+        kept.append(row)
+    return kept, excluded
+
 def documented_bundle_categories(title, description=""):
     text = f"{title or ''} {description or ''}"
     groups = {group for group, pattern in _ITEM_GROUPS.items() if re.search(pattern, text, re.I)}

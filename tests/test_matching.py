@@ -150,5 +150,18 @@ class MatchingTests(unittest.TestCase):
         self.assertTrue(result[0]["image_reuse_warning"])
 
 
+    def test_excluded_brands_never_produce_pinterest_matches(self):
+        from matching import calibrated_similarity
+        listing = {"title": "Akademiks denim jeans", "brand": "Akademiks"}
+        allowed_pin = {"src": "pin", "title": "Blue denim jeans"}
+        self.assertEqual(calibrated_similarity(.95, listing, allowed_pin), 0.0)
+        self.assertEqual(rank_pin_matches([.99], [allowed_pin], listing=listing), [])
+
+        allowed_listing = {"title": "Blue denim jeans", "brand": "Vintage"}
+        excluded_pin = {"src": "pin", "title": "Sean John denim jeans", "brand": "Sean John"}
+        self.assertEqual(calibrated_similarity(.95, allowed_listing, excluded_pin), 0.0)
+        self.assertEqual(rank_pin_matches([.99], [excluded_pin], listing=allowed_listing), [])
+
+
 if __name__ == "__main__":
     unittest.main()

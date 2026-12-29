@@ -5,6 +5,7 @@ import requests
 from PIL import Image, ImageOps
 import connectors
 from matching import rank_pin_matches
+from listing_filters import filter_ambiguous_bundles, filter_excluded_listings, is_excluded_reference
 from pinterest.api import access_token, load_board_pins
 from location.sales import (enrich_sale_events, load_sale_event_rows, save_geocoded_sale_events)
 from historical_sales import collect_historical_sales
@@ -32,6 +33,9 @@ def write(listings, updated, sources, error=None, sales=None, shop_all=None):
         if shop_all is None:
             shop_all = previous_data.get("shop_all")
         print(f"::warning::Refusing to replace {len(listings)} saved listings with an empty result; previous snapshot retained.", flush=True)
+    listings, excluded_names = filter_excluded_listings(listings)
+    if excluded_names:
+        print(f"Excluded {excluded_names} listing(s) naming restricted brands/people from the saved inventory.", flush=True)
     sources = connectors.add_source_history(sources, previous_data.get("sources", []), NOW)
     data = {"updated": updated, "listings": listings, "sales": sales or [], "sources": sources}
     if shop_all is not None:
@@ -127,13 +131,15 @@ def load_pins():
     folders = [d for d in pathlib.Path(".").iterdir() if d.is_dir() and d.name.lower() == "pins"]
     for p in sorted(f for d in folders for f in d.rglob("*")):
         if p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}:
+            reference = {"src": urllib.parse.quote(p.as_posix()), "url": "",
+                         "reference_source": "local", "board": "Outfits",
+                         "section": p.parts[1] if len(p.parts) > 2 else "",
+                         "title": re.sub(r"[_-]+", " ", p.stem)}
+            if is_excluded_reference(reference):
+                continue
             try:
                 image = rgb(p)
-                pins.append({"src": urllib.parse.quote(p.as_posix()), "url": "",
-                             "reference_source": "local", "board": "Outfits",
-                             "section": p.parts[1] if len(p.parts) > 2 else "",
-                             "title": re.sub(r"[_-]+", " ", p.stem),
-                             "img": image, "fingerprint": image_fingerprint(image)})
+                pins.append({**reference, "img": image, "fingerprint": image_fingerprint(image)})
             except Exception as e:
                 print("Pin file skipped:", p, e)
     for feed in FEEDS:  # best effort: Pinterest may return nothing
@@ -147,11 +153,14 @@ def load_pins():
         for item in items:
             m = re.search(r'src="([^"]+)"', item.findtext("description") or "")
             if m:
+                reference = {"src": m[1], "url": item.findtext("link") or "",
+                             "reference_source": "rss", "board": "Pinterest feed",
+                             "title": item.findtext("title") or ""}
+                if is_excluded_reference(reference):
+                    continue
                 try:
                     image = photo(m[1])
-                    pins.append({"src": m[1], "url": item.findtext("link") or "",
-                                 "reference_source": "rss", "board": "Pinterest feed", "img": image,
-                                 "fingerprint": image_fingerprint(image)})
+                    pins.append({**reference, "img": image, "fingerprint": image_fingerprint(image)})
                 except Exception as e:
                     print("Pin photo skipped:", e)
     api_photo_count = 0
@@ -171,7 +180,11 @@ def load_pins():
             max_total_pins=MAX_PIN_REFERENCES,
         )
         diagnostics["api_status"] = "authenticated"
+        excluded_api_pins = sum(1 for pin in board_pins if is_excluded_reference(pin))
+        board_pins = [pin for pin in board_pins if not is_excluded_reference(pin)]
         diagnostics["api_pins_found"] = len(board_pins)
+        if excluded_api_pins:
+            print(f"Excluded {excluded_api_pins} Pinterest reference(s) naming restricted brands/people.", flush=True)
         # Fetch reference photos concurrently with a strict cap. The previous
         # serial 3,000-photo loop could consume the entire Actions job before
         # the first website checkpoint was written.
@@ -324,7 +337,9 @@ else:
         source_success = any(item.get("status") in {"ok", "partial"} for item in sources)
         updated = NOW if source_success or featured_listings else previous_updated
         listings = connectors.dedupe(feed_listings + depop_listings + marketplace_listings + featured_listings)
-        from listing_filters import filter_ambiguous_bundles
+        listings, excluded_names = filter_excluded_listings(listings)
+        if excluded_names:
+            print(f"Excluded {excluded_names} listing(s) naming restricted brands/people before matching.", flush=True)
         listings, excluded_bundles = filter_ambiguous_bundles(listings)
         if excluded_bundles:
             print(f"Excluded {excluded_bundles} opaque mystery/ambiguous bundle listings from the combined inventory.", flush=True)

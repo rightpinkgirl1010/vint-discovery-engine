@@ -5,6 +5,7 @@ Scores combine image-model similarity with explicit listing/reference attributes
 """
 import re
 import unicodedata
+from listing_filters import is_excluded_listing, is_excluded_reference
 
 
 def _norm(value):
@@ -274,6 +275,8 @@ def _evidence_summary(evidence, identity=False, brand_conflict=False):
 
 def calibrated_similarity(raw_score, listing, pin, exact=False):
     raw = max(0.0, min(1.0, float(raw_score)))
+    if is_excluded_listing(listing) or is_excluded_reference(pin):
+        return 0.0
     if exact:
         return min(0.60, raw)
     listing_type, reference_type = item_type(listing), pin_type(pin)
@@ -326,9 +329,11 @@ def rank_pin_matches(scores, pins, limit=5, threshold=0.0, listing=None, exact_i
     for index, score in enumerate(scores):
         if index >= len(pins):
             continue
+        pin = pins[index]
+        if is_excluded_listing(listing) or is_excluded_reference(pin):
+            continue
         raw = max(0.0, min(1.0, float(score)))
         reused = index in reused_indices
-        pin = pins[index]
         if raw < threshold and not reused:
             continue
         if listing is not None and not reused:
