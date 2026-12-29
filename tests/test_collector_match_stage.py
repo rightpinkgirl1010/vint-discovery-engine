@@ -43,6 +43,9 @@ class CollectorSyntaxTests(unittest.TestCase):
         self.assertIn('"index.html"', collect)
         self.assertIn('"map.html"', collect)
         self.assertIn('"privacy.html"', collect)
+        self.assertIn("  actions: write", collect)
+        self.assertIn("Queue Pinterest matching for the latest saved listings", collect)
+        self.assertIn("gh workflow run match-pinterest.yml --ref main", collect)
         self.assertIn("  workflow_dispatch:", static_deploy)
         self.assertNotIn("  push:", static_deploy)
 
