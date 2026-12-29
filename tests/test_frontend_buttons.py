@@ -637,8 +637,8 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
             "Depop": "https://www.depop.com/search/?q=",
         }
         searches = []
-        for platform, base in platforms.items():
-            for index in range(60):
+        for index in range(60):
+            for platform, base in platforms.items():
                 query = f"Test query {index:03d}"
                 searches.append({
                     "name": f"{platform} · {query}",
@@ -665,6 +665,11 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
 
             links = self.page.locator("#marketplaceLinks .market-link")
             self.assertEqual(links.count(), 48)
+            first_page = [links.nth(index).inner_text() for index in range(48)]
+            self.assertEqual(
+                {value.split(" · ", 1)[0] for value in first_page},
+                set(platforms),
+            )
             self.assertIn("Show all 180 searches", self.page.locator("#marketSearchMore").inner_text())
 
             self.page.locator("#marketSearchMore").click()
