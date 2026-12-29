@@ -261,6 +261,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.assertTrue(self.page.locator("#matches").evaluate("(node) => node.classList.contains('active')"))
         self.page.locator('[data-board-filter="shoes"]').click()
         self.assertTrue(self.page.locator('[data-board-filter="shoes"]').evaluate("(node) => node.classList.contains('active')"))
+        self.click_view("overview")
         self.page.locator('[data-category="handbag"]').click()
         self.assertEqual(self.page.locator("#findCategory").input_value(), "handbag")
 
