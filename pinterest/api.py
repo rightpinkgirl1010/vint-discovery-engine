@@ -24,6 +24,7 @@ TOKEN_ENV_VARS = (
 )
 RETRYABLE_STATUSES = {429, 500, 502, 503, 504}
 RETRY_ATTEMPTS = 5
+AUTH_ERROR_STATUSES = {401, 403, 423}
 
 
 def access_tokens():
@@ -136,7 +137,7 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
             break
         except requests.HTTPError as exc:
             response = getattr(exc, "response", None)
-            if response is not None and response.status_code in {401, 403}:
+            if response is not None and response.status_code in AUTH_ERROR_STATUSES:
                 auth_error = exc
                 print(
                     f"Pinterest token in {secret_name} was rejected (HTTP {response.status_code}); "
@@ -147,6 +148,12 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
             raise
     if not token:
         if auth_error:
+            status_code = getattr(getattr(auth_error, "response", None), "status_code", None)
+            print(
+                f"Pinterest API authentication failed (HTTP {status_code}); "
+                "rotate PINTEREST_ACCESS_TOKEN in GitHub Actions Secrets.",
+                flush=True,
+            )
             raise auth_error
         return []
     print(f"Pinterest accepted the {accepted_name} credential.", flush=True)
@@ -183,8 +190,14 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
         try:
             sections = _paged_items(f"/boards/{board_id}/sections", token, max_pins_per_board)
         except requests.HTTPError as exc:
-            # Some older/limited board permissions may not expose sections.
-            if getattr(exc.response, "status_code", None) not in {403, 404}:
+            status_code = getattr(exc.response, "status_code", None)
+            if status_code == 403:
+                print(
+                    f"Pinterest board '{board_name}' sections returned HTTP 403; "
+                    "rotate PINTEREST_ACCESS_TOKEN in GitHub Actions Secrets if permissions changed.",
+                    flush=True,
+                )
+            elif status_code != 404:
                 raise
             sections = []
 
@@ -199,7 +212,14 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
                     token, max_pins_per_board,
                 )
             except requests.HTTPError as exc:
-                if getattr(exc.response, "status_code", None) not in {403, 404}:
+                status_code = getattr(exc.response, "status_code", None)
+                if status_code == 403:
+                    print(
+                        f"Pinterest section '{section_name}' on board '{board_name}' returned HTTP 403; "
+                        "rotate PINTEREST_ACCESS_TOKEN in GitHub Actions Secrets if permissions changed.",
+                        flush=True,
+                    )
+                elif status_code != 404:
                     raise
                 continue
             if _normalized_board_name(section_name) in EXCLUDED_SECTION_NAMES or section_name.strip().casefold() in EXCLUDED_SECTION_NAMES:
@@ -212,7 +232,14 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
         try:
             board_pins = _paged_items(f"/boards/{board_id}/pins", token, max_pins_per_board)
         except requests.HTTPError as exc:
-            if getattr(exc.response, "status_code", None) not in {403, 404}:
+            status_code = getattr(exc.response, "status_code", None)
+            if status_code == 403:
+                print(
+                    f"Pinterest board '{board_name}' pins returned HTTP 403; "
+                    "rotate PINTEREST_ACCESS_TOKEN in GitHub Actions Secrets if permissions changed.",
+                    flush=True,
+                )
+            elif status_code != 404:
                 raise
             board_pins = []
         board_batches.append((board_name, section_items + board_pins))
