@@ -242,7 +242,12 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.page.locator("#clearFilters").click()
         self.assertEqual(self.page.locator("#searchInput").input_value(), "")
         self.assertEqual(self.page.locator("#findCategory").input_value(), "all")
-        self.assertEqual(self.page.locator("#allGrid .card").count(), 100)
+        self.page.wait_for_function("() => document.querySelectorAll('#allGrid .card').length === 100", timeout=5000)
+        self.assertEqual(self.page.locator("#findCategory").input_value(), "all")
+        self.assertEqual(self.page.locator("#brandFilter").input_value(), "all")
+        self.assertEqual(self.page.locator("#platformFilter").input_value(), "all")
+        self.assertEqual(self.page.locator("#conditionFilter").input_value(), "all")
+        self.assertEqual(self.page.locator("#photoFilter").input_value(), "all")
 
     def test_favorites_details_and_board_controls(self):
         self.click_view("overview")
