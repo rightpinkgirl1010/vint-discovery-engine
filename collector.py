@@ -277,7 +277,7 @@ else:
     
     with_photo = [x for x in listings if x.get("image")]
     prior_pin_progress = previous_shop_all.get("pinterest_matching") or {}
-    pin_key = hashlib.sha1(("product-identity-v8|" + "|".join(
+    pin_key = hashlib.sha1(("product-identity-v9|" + "|".join(
         ":".join((p.get("src", ""), p.get("fingerprint", ""), p.get("title", ""),
                   p.get("description", ""), p.get("section", ""))) for p in pins
     )).encode()).hexdigest()[:12] if pins else (
