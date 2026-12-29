@@ -86,7 +86,7 @@ function render(){
   const marker=approx?L.marker([lat,lon],{pane:'saleMarkersPane',icon:L.divIcon({className:'',html:'<span class="bullseye" style="border-color:'+color[st]+';box-shadow:0 0 0 4px '+color[st]+'33" aria-label="Approximate '+st+' location"></span>',iconSize:[24,24],iconAnchor:[12,12]})}):L.circleMarker([lat,lon],{pane:'saleMarkersPane',radius:8,color:'#fffdf8',weight:2.5,fillColor:color[st],fillOpacity:.98});
   marker.addTo(markers);marker.bindPopup((approx?'<b>◎ Approximate location</b><br>':'')+'<b>'+esc(x.title||'Sale event')+'</b><br><b>'+esc(st==='past'?'Completed':st==='ongoing'?'Happening now':'Upcoming')+'</b><br>'+esc(dateLabel(x))+'<br>'+esc(approx?(x.neighborhood||x.matched_neighborhood||x.city||'Neighborhood not named'):(x.address||x.location||'Public address'))+(approx?'<br><i>Approximate area; not an exact address.</i>':'')+(x.historical?'<br><i>Recovered from '+esc(x.source||'a public archive')+'; verify the original listing.</i>':'')+(x.location_note?'<br><i>'+esc(x.location_note)+'</i>':'')+'<br><a href="'+esc(x.archive_url||url(x))+'" target="_blank" rel="noopener">Open source / archived capture ↗</a>');
  });
- if(!didInitialFit&&selected.length){didInitialFit=true;map.fitBounds(L.latLngBounds(selected.map(x=>[Number(x.latitude),Number(x.longitude)])),{paddingTopLeft:[36,36],paddingBottomRight:[36,78],maxZoom:11});}if(heatLayer){map.removeLayer(heatLayer);heatLayer=null}
+ if(!didInitialFit&&selected.length&&typeof map.fitBounds==='function'){didInitialFit=true;map.fitBounds(selected.map(x=>[Number(x.latitude),Number(x.longitude)]),{paddingTopLeft:[36,36],paddingBottomRight:[36,78],maxZoom:11});}if(heatLayer){map.removeLayer(heatLayer);heatLayer=null}
  if(propertyLayer&&map.hasLayer(propertyLayer)){map.removeLayer(propertyLayer);propertyLayer=null}else if(propertyLayer){propertyLayer=null}
  if(heatEnabled&&propertyFeatures.length){
   const inRadius=propertyFeatures.filter(f=>Number(f.properties?.distance_miles)<=radius);
@@ -127,7 +127,7 @@ function render(){
   $('contextLegend').classList.add('visible');
   $('contextLegend').innerHTML='<strong>Neighborhood heat map · '+inRadius.length.toLocaleString()+' Census tracts shown</strong><div>'+metricName+'</div><div class="context-scale"></div><div class="context-scale-labels"><span>Blue · lower'+(values.length?' · $'+Math.round(minValue).toLocaleString():'')+'</span><span>Higher · red'+(values.length?' · $'+Math.round(maxValue).toLocaleString():'')+'</span></div><div class="context-opacity-samples"><span><i class="newer"></i> Newer homes · 45% opacity</span><span><i class="older"></i> Older homes · 70% opacity</span></div><small>Color shows '+metricName.toLowerCase()+'; opacity (45%–70%) shows housing construction age. Hover any outlined tract for its area-level estimate.</small>'+(radius>75?'<div style="margin-top:4px;color:#8a4b35"><strong>Note:</strong> Cached Census tract coverage extends 75 miles from Frederick.</div>':'');
   const contextNoteSpan=document.querySelector('#mapContextNote span');if(contextNoteSpan)contextNoteSpan.textContent='Blue = lower '+metricName.toLowerCase()+' · Red = higher.';
-  if($('mapContextNote'))if($('mapContextNote'))$('mapContextNote').hidden=false;
+  if($('mapContextNote'))$('mapContextNote').hidden=false;
  }else if(heatEnabled){
   $('contextLegend').classList.add('visible');
   $('contextLegend').textContent='Neighborhood context is unavailable. Census housing estimates will appear after the next successful data refresh.';
