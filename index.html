@@ -950,4 +950,89 @@ function initSearchConfigUI(){
  $('#exportSearchConfig').addEventListener('click',()=>{const payload={...searchConfig,exportedAt:new Date().toISOString()};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='attic-radar-search-config.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);setSearchConfigStatus('Exported your search settings as JSON.');});
  $('#importSearchConfigFile').addEventListener('change',async e=>{const input=e.currentTarget,file=input.files?.[0];if(!file)return;try{if(file.size>1024*1024)throw Error('Search config files must be smaller than 1 MB.');const parsed=JSON.parse(await file.text());if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||(parsed.version!==undefined&&parsed.version!==1))throw Error('Choose a valid Attic Radar search config JSON file (version 1).');const importedConfig=parsed.config&&typeof parsed.config==='object'?parsed.config:parsed;if(importedConfig.location?.postalCodes!==undefined&&!Array.isArray(importedConfig.location.postalCodes))throw Error('The postalCodes field must be a JSON array.');if(importedConfig.location?.postalCodes?.some(zip=>!/^\d{5}$/.test(String(zip).trim())))throw Error('Every imported ZIP code must contain five digits.');if(importedConfig.location?.state&&!/^[A-Za-z]{2}$/.test(String(importedConfig.location.state)))throw Error('The imported state must be a two-letter code.');const min=configNumber(importedConfig.filters?.minPrice),max=configNumber(importedConfig.filters?.maxPrice);if(min!==null&&max!==null&&min>max)throw Error('The imported minimum price is greater than its maximum price.');const next=normalizeSearchConfig(importedConfig);if(!persistSearchConfig(next))throw Error('Browser storage could not save the imported settings.');updateSearchConfigForm();setSearchConfigStatus('Imported settings for '+next.location.city+', '+next.location.state+'.');render();}catch(error){setSearchConfigStatus(error.message||'That JSON file could not be imported.',true);}finally{input.value='';}});
 }
-initSearchConfigUI();load();initializeFavorites();})();</script><script src="attic_radar_ui_v2.js" defer></script></body></html>
+initSearchConfigUI();load();initializeFavorites();})();</script><script src="attic_radar_ui_v2.js" defer></script>
+<style>
+.pin-match.br-extra{display:none!important}
+.br-btn{min-height:44px;background:none;border:0;text-decoration:underline;cursor:pointer;font:inherit;font-size:13px}
+.br-sim{margin-top:18px}.br-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.br-row a{color:inherit;text-decoration:none;font-size:13px}.br-row img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+</style>
+<script>
+(()=>{
+// Order matters: "heeled boots" must count as boots, not heels.
+const TYPES=[['boot',/boots?\b|booties?/],['sneaker',/sneakers?|trainers|tennis shoes?|skechers|sketchers|jordans?|air max/],['sandal',/sandals?|slides\b|flip ?flops?/],['mule',/\bmules?\b|\bclogs?\b/],['loafer',/loafers?|oxfords?|moccasins?/],['flat',/ballet|mary ?janes?|\bflats\b/],['heel',/heels?\b|pumps?\b|stilettos?|slingbacks?|wedges?\b/],
+['jacket',/jacket|\bcoat\b|blazer|parka|windbreaker/],['hoodie',/hoodie|sweatshirt/],['sweater',/sweater|cardigan|pullover/],['dress',/\bdress\b|\bgown\b/],['jeans',/\bjeans\b|denim pants/],['skirt',/skirt|skort/],['shorts',/\bshorts\b/],['pants',/pants|trousers|leggings|joggers/],['top',/\btee\b|t-shirt|\bshirt\b|blouse|\btop\b|tank|\bcami|corset|jersey/],
+['backpack',/backpack/],['wallet',/wallet/],['clutch',/clutch/],['tote',/\btote/],['crossbody',/cross ?body/],['bag',/\bbag\b|handbag|purse|satchel|hobo\b/]];
+const clean=s=>String(s||'').replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase().replace(/boot[- ]?cut|top[- ]handle|flat[- ]front/g,' ').replace(/([a-z])(boots|heels|mules)/g,'$1 $2');
+const type=s=>(TYPES.find(t=>t[1].test(clean(s)))||[''])[0];
+// Shoes may match boots: only the broad family has to agree. Details decide the order.
+const FAMILY={boot:'feet',sneaker:'feet',sandal:'feet',mule:'feet',loafer:'feet',flat:'feet',heel:'feet',jacket:'top',hoodie:'top',sweater:'top',top:'top',dress:'dress',jeans:'bottom',skirt:'bottom',shorts:'bottom',pants:'bottom',backpack:'bag',wallet:'bag',clutch:'bag',tote:'bag',crossbody:'bag',bag:'bag'};
+const family=s=>FAMILY[type(s)]||(/\bshoes?\b/.test(clean(s))?'feet':'');
+const DETAILS=[['black'],['brown'],['tan',/\btan\b|camel|cognac/],['white',/white|cream|ivory/],['red',/\bred\b|burgundy/],['pink'],['blue'],['green'],['purple'],['silver'],['gold'],['gray',/gr[ae]y/],['beige'],
+['leather',/leather|leater/],['suede'],['denim'],['velvet'],['satin'],['lace'],['knit'],['canvas'],['corduroy'],['snake print',/snake|python/],['croc',/croc/],['leopard',/leopard|cheetah/],['floral'],['plaid'],
+['pointed toe',/point(ed|y)?[- ]?toe|\bpointed\b/],['square toe',/square[- ]?toe/],['round toe',/round[- ]?toe/],['platform'],['chunky'],['block heel',/block[- ]?heel/],['kitten heel',/kitten/],['heeled',/heel/],['knee high',/knee[- ]?high/],['ankle',/ankle|bootie/],
+['cowboy',/cowboy|western/],['buckle',/buckle|horsebit/],['lace up',/lace[- ]?up/],['zip',/zip/],['straps',/strap/],['studs',/stud/],['embroidery',/embroider|tooled|stitch/],['fringe'],['grommets',/grommet|eyelet/],['hearts',/\bheart/],['chains',/\bchains?\b|chain[- ]?link/],['rhinestones',/rhinestone|crystal|bejewel|diamante/],['bow',/\bbows?\b/],['stars',/\bstars?\b/],['cross',/\bcross(es)?\b(?![- ]?body)/],['o-ring',/\bo[- ]?ring/],['y2k'],['goth'],['grunge'],['boho'],['cargo'],['baggy'],['flare'],['graphic']];
+const details=s=>{const t=clean(s);return DETAILS.filter(d=>(d[1]||new RegExp('\\b'+d[0])).test(t)).map(d=>d[0])};
+// Colour and material alone are too common to link a boot with a jacket.
+const COMMON=/^(black|brown|tan|white|red|pink|blue|green|purple|silver|gold|gray|beige|leather|suede|denim|velvet|satin|lace|knit|canvas|corduroy|heeled|y2k)$/;
+const special=d=>d.filter(w=>!COMMON.test(w)).length;
+const crossOk=(a,b,d)=>{const x=family(a),y=family(b);return !x||!y||x===y||(d.length>=2&&special(d)>=1)};
+const weigh=d=>d.length+2*special(d);
+const shared=(a,b)=>{const B=details(b);return details(a).filter(d=>B.includes(d))};
+const price=x=>parseFloat(String(x.price??'').replace(/[^0-9.]/g,''))||0;
+const link=x=>x.url||x.link||x.listing_url||'';
+const pic=x=>x.image||x.image_url||(x.images||[])[0]||'';
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
+let data=[],looks={};
+const EXCLUDED=/\b(?:sean(?:\s+john)?|akademiks|baby[\s_-]*me)\b/i;
+fetch('data/visual_similar.json').then(r=>r.ok?r.json():{}).then(d=>{looks=d;run()}).catch(()=>{});
+fetch('data/listings.json').then(r=>r.json()).then(d=>{data=(d.listings||[]).filter(x=>x.title&&!EXCLUDED.test([x.title,x.brand,x.description,x.seller].filter(Boolean).join(' ')));run()}).catch(()=>{});
+
+function tidyCard(card){
+  const h=card.querySelector('h3'),all=[...card.querySelectorAll('.pin-match')];
+  card.querySelectorAll('.opp-badge,.signal-tag').forEach(e=>{if(/ 0\/100|per item$/.test(e.textContent))e.style.display='none'});
+  if(!h||!all.length||all[0].dataset.br)return;
+  const rank=all.map(m=>{m.dataset.br=1;const name=m.querySelector('b')?.textContent||'',same=shared(h.textContent,name);
+    // Count the colour and material checks your matcher already made, without counting them twice.
+    const t=m.textContent,extra=(/✓ Color/.test(t)&&!same.some(d=>/black|brown|tan|white|red|pink|blue|green|purple|silver|gold|gray|beige/.test(d))?1:0)+(/✓ Fabric/.test(t)&&!same.some(d=>/leather|suede|denim|velvet|satin|lace|knit|canvas|corduroy/.test(d))?1:0);
+    const visual=(+(t.match(/score: (\d+)%/)?.[1]||0))/100;
+    const off=!crossOk(h.textContent,name,same);
+    return {m,same,score:(off?-100:0)+weigh(same)+extra+visual+(type(name)===type(h.textContent)?0.25:0)}}).sort((a,b)=>b.score-a.score);
+  const list=all[0].parentElement;
+  rank.forEach((r,i)=>{list.append(r.m);if(i)r.m.classList.add('br-extra');if(r.same.length)r.m.append(el('small','br-why','Same details: '+r.same.join(', ')))});
+  if(rank.length>1){const b=el('button','br-btn','Show '+(rank.length-1)+' more');b.type='button';
+    b.onclick=()=>{rank.forEach(r=>r.m.classList.remove('br-extra'));b.remove()};list.append(b)}
+}
+
+function similar(){
+  const box=document.querySelector('#detailContent'),h=box&&box.querySelector('h2,h3');
+  if(!h||box.querySelector('.br-sim')||!data.length)return;
+  const normUrl=u=>String(u||'').trim().replace(/#.*$/,'').replace(/\/$/,'');
+  const modalUrls=[...box.querySelectorAll('a[href]')].map(a=>normUrl(a.href)).filter(Boolean);
+  const me=(modalUrls.length&&data.find(x=>link(x)&&modalUrls.includes(normUrl(link(x)))))||data.find(x=>x.title.trim()===h.textContent.trim());if(!me)return;
+  const pool=data.filter(x=>x!==me&&x.title!==me.title&&x.active!==false&&link(x)&&pic(x)).map(x=>{
+    const why=shared(me.title,x.title);let score=weigh(why)+(type(x.title)===type(me.title)?0.5:0);
+    if(price(me)&&price(x))score+=Math.max(0,1-Math.abs(price(x)-price(me))/price(me));
+    return {x,score,why}}).filter(p=>p.why.length&&crossOk(me.title,p.x.title,p.why));
+  // Photo matches come first when the visual job has results for this item.
+  const byLink=new Map(data.map(x=>[link(x),x]));
+  const seenBy=(looks[link(me)]||[]).map(([u])=>byLink.get(u)).filter(x=>x&&x.active!==false&&pic(x)).slice(0,4).map(x=>({x,why:shared(me.title,x.title),photo:true}));
+  // Pick one at a time, marking down sellers already shown, so one shop can't fill the row.
+  const picks=[],seen={};
+  while(picks.length<4&&pool.length){
+    pool.sort((a,b)=>(b.score-2*(seen[b.x.source]||0))-(a.score-2*(seen[a.x.source]||0)));
+    const p=pool.shift();seen[p.x.source]=(seen[p.x.source]||0)+1;picks.push(p)}
+  if(seenBy.length)picks.splice(0,picks.length,...seenBy);
+  if(!picks.length)return;
+  const wrap=el('div','br-sim'),row=el('div','br-row');wrap.append(el('h3','',seenBy.length?'Looks similar (compared by photo)':'Similar finds you can buy (matched by name)'),row);
+  picks.forEach(({x,why,photo})=>{if(!/^https?:/i.test(link(x)))return;const a=el('a');a.href=link(x);a.target='_blank';a.rel='noopener';
+    const img=el('img');img.src=pic(x);img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';
+    a.append(img,el('div','',x.title),el('b','',price(x)?'$'+price(x).toFixed(2):'See price'),el('div','',why.length?'Names share: '+why.join(', '):photo?'Photo resemblance':''));row.append(a)});
+  box.append(wrap);
+}
+function run(){document.querySelectorAll('.card').forEach(tidyCard);similar()}
+let queued=false;
+new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;run()})}).observe(document.body,{childList:true,subtree:true});run();
+})();
+</script>
+</body></html>
