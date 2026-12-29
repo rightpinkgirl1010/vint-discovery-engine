@@ -1,5 +1,6 @@
 import unittest
 import marketplace_collectors as mc
+import marketplace_catalog as catalog
 
 
 class MarketplaceCollectorTests(unittest.TestCase):
@@ -65,6 +66,19 @@ class MarketplaceCollectorTests(unittest.TestCase):
         self.assertEqual(len(second), 8)
         self.assertNotEqual(first, second)
         self.assertEqual(len(set(first + second)), 16)
+
+    def test_ebay_access_block_is_not_advertised_as_automatic_collection(self):
+        capabilities = catalog.get_capabilities("eBay")
+        self.assertFalse(capabilities["automaticCollectionAvailable"])
+        self.assertEqual(capabilities["status"], "search_link_only")
+        self.assertIn("ebay.com/sch/", catalog.search_url("eBay", "vintage goth jacket"))
+
+    def test_other_restricted_marketplaces_keep_manual_search_fallback(self):
+        for name in ("Depop", "Mercari", "Vinted", "Etsy"):
+            with self.subTest(marketplace=name):
+                capabilities = catalog.get_capabilities(name)
+                self.assertFalse(capabilities["automaticCollectionAvailable"])
+                self.assertTrue(capabilities["manualImportAvailable"])
 
 
 if __name__ == "__main__":
