@@ -95,6 +95,39 @@ def save_geocoded_sale_events(rows, path="data/geocoded_sales.json", updated=Non
     temporary.replace(target)
     return payload["events"]
 
+_WITHHELD_ADDRESS_PATTERN = re.compile(
+    r"\b(?:street\s+|full\s+|exact\s+)?(?:address|location)\s+"
+    r"(?:(?:is|will\s+be|to\s+be|being)\s+)?"
+    r"(?:withheld|hidden|released|provided|revealed|disclosed|sent|shared|available)\b",
+    re.I,
+)
+
+
+def _address_is_withheld(row):
+    """Recognize withheld-address flags and common public-event release wording."""
+    flag = row.get("address_withheld")
+    if flag is True or str(flag or "").strip().casefold() in {"true", "yes", "1"}:
+        return True
+    if row.get("address") is None and (row.get("address_release_at") or row.get("location_release_at")):
+        return True
+    text = " ".join(
+        str(row.get(key) or "")
+        for key in ("address", "street_address", "location", "description", "notes", "details")
+    )
+    if _WITHHELD_ADDRESS_PATTERN.search(text):
+        return True
+    lowered = text.casefold()
+    return any(phrase in lowered for phrase in (
+        "address to be released",
+        "address will be released",
+        "location to be released",
+        "location will be released",
+        "full address after registration",
+        "address after registration",
+        "address upon registration",
+    ))
+
+
 def enrich_sale_events(rows, cache_path=".cache/geocode_cache.json", radius_miles=DEFAULT_RADIUS_MILES):
     """Geocode exact public addresses or approximate explicitly named neighborhoods."""
     cache_file = pathlib.Path(cache_path)
@@ -111,9 +144,7 @@ def enrich_sale_events(rows, cache_path=".cache/geocode_cache.json", radius_mile
             continue
         row["is_sale_event"] = True
         # A withheld address must remain visible as an event, but must never be geocoded or pinned.
-        if row.get("address_withheld") is True or (
-            row.get("address") is None and (row.get("address_release_at") or row.get("location_release_at"))
-        ):
+        if _address_is_withheld(row):
             row["address"] = None
             row["address_withheld"] = True
             row["latitude"] = None
