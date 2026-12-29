@@ -8,15 +8,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 class PublicFavoritesTests(unittest.TestCase):
-    def test_saved_finds_do_not_use_browser_local_storage(self):
+    def test_saved_finds_use_shared_api_when_configured_and_label_local_fallback(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
-        self.assertNotIn("data/favorites_config.json", html)
-        self.assertNotIn("/api/favorites", html)
-        self.assertNotIn("syncSharedFavorites", html)
+        self.assertIn("./data/favorites_config.json", html)
+        self.assertIn("/api/favorites", html)
+        self.assertIn("async function refreshSharedFavorites()", html)
+        self.assertIn("async function toggleFavorite(key)", html)
+        self.assertIn("Device-only list. Saved finds stay in this browser and are not shared with other visitors.", html)
+        self.assertIn("Shared list. Saves and unsaves appear for everyone visiting this public site.", html)
         self.assertIn("localStorage.getItem('attic-radar-favorites'", html)
         self.assertIn("localStorage.setItem('attic-radar-favorites'", html)
-        self.assertIn("function toggleFavorite(key)", html)
-        self.assertIn("Saved in this browser. Your list stays available when you return on this device.", html)
 
     def test_database_schema_has_unique_shared_item_ids(self):
         schema = (ROOT / "worker" / "migrations" / "0001_create_favorites.sql").read_text(encoding="utf-8")
