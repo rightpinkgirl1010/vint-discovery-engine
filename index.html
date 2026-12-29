@@ -771,7 +771,7 @@ async function toggleFavorite(key){
   $('#statusText').textContent='Shared saves are not connected yet. The heart will work as soon as the shared-save service is configured.';
   return false;
  }
- if(!itemKey||itemKey.length>160){
+ if(!itemKey||itemKey.length>1024){
   $('#statusText').textContent='That saved-find ID is not valid.';
   return false;
  }
