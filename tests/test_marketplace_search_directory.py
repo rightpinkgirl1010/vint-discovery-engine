@@ -54,7 +54,7 @@ class MarketplaceSearchDirectoryTests(unittest.TestCase):
             self.assertEqual(params[QUERY_KEYS[platform]][0], query)
             by_term.setdefault(term, set()).add(platform)
 
-        self.assertGreaterEqual(len(by_term), 300)
+        self.assertGreaterEqual(len(by_term), 310)
         self.assertTrue(by_term)
         self.assertTrue(all(platforms == set(EXPECTED_HOSTS) for platforms in by_term.values()))
         self.assertEqual(len(self.searches), len(by_term) * len(EXPECTED_HOSTS))
@@ -79,7 +79,13 @@ class MarketplaceSearchDirectoryTests(unittest.TestCase):
             "Dooney Bourke bags",
             "Brighton handbags",
             "leather boots size 10",
+            "women shoes size 10",
             "women shoes size 12",
+            "women boots size 10",
+            "women boots size 11",
+            "women boots size 12",
+            "wide width shoes size 10",
+            "wide width boots size 11",
             "Ecko Unltd vintage jeans",
             "Brahmin vintage handbags",
         ):
