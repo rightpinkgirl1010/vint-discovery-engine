@@ -340,6 +340,40 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.page.locator("#allGrid [data-delete-manual]").first.click()
         self.assertIn("removed", self.page.locator("#manualImportStatus").inner_text().lower())
 
+    def test_local_save_still_works_when_shared_favorites_is_not_configured(self):
+        original = self.payloads["favorites_config.json"]
+        self.payloads["favorites_config.json"] = {"api_url": ""}
+        context = self.browser.new_context()
+        try:
+            page = context.new_page()
+            self._attach_routes(page)
+            page.goto(f"{self.base_url}/index.html", wait_until="domcontentloaded")
+            page.wait_for_function(
+                "() => document.querySelector('#statusText')?.textContent.includes('Inventory loaded')"
+            )
+            save = page.locator("#recentGrid [data-save]").first
+            self.assertFalse(save.is_disabled(), "A missing shared API must not disable local saving.")
+            save.click()
+            page.wait_for_function(
+                "() => document.querySelector('#statSaved')?.textContent.trim() === '1'"
+            )
+            self.assertEqual(page.evaluate("localStorage.getItem('attic-radar-favorites')"), '["fixture-000"]')
+
+            page.reload(wait_until="domcontentloaded")
+            page.wait_for_function(
+                "() => document.querySelector('#statusText')?.textContent.includes('Inventory loaded')"
+            )
+            page.locator('button[data-view="saved"]').click()
+            self.assertEqual(page.locator("#savedGrid .card").count(), 1)
+            page.locator("#savedGrid [data-save]").first.click()
+            page.wait_for_function(
+                "() => document.querySelector('#statSaved')?.textContent.trim() === '0'"
+            )
+            self.assertEqual(page.evaluate("localStorage.getItem('attic-radar-favorites')"), "[]")
+        finally:
+            context.close()
+            self.payloads["favorites_config.json"] = original
+
     def test_shared_favorites_sync_between_separate_visitors(self):
         self.click_view("overview")
         self.page.locator("#recentGrid [data-save]").first.click()
