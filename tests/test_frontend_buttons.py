@@ -221,6 +221,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.click_view("finds")
         self.assertEqual(self.page.locator("#allGrid .card").count(), 2)
 
+        self.click_view("collection")
         with self.page.expect_download() as download_info:
             self.page.locator("#exportSearchConfig").click()
         self.assertEqual(download_info.value.suggested_filename, "attic-radar-search-config.json")
