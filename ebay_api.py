@@ -19,24 +19,36 @@ SEARCH_URL = "https://api.ebay.com/buy/browse/v1/item_summary/search"
 SCOPE = "https://api.ebay.com/oauth/api_scope"
 MAX_QUERIES = 8
 MAX_RESULTS = 180
+PAGE_SIZE = 50
+MAX_PAGES_PER_QUERY = (MAX_RESULTS + PAGE_SIZE - 1) // PAGE_SIZE
 
 
 class EbayApiError(RuntimeError):
-    def __init__(self, message, status=None):
+    def __init__(self, message, status=None, retry_after=None):
         super().__init__(message)
         self.status = status
+        self.retry_after = retry_after
 
 
 def _json_request(url, headers, data=None, timeout=25):
     request = urllib.request.Request(url, data=data, headers=headers, method="POST" if data is not None else "GET")
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            return json.loads(response.read().decode("utf-8"))
+            raw = response.read().decode("utf-8", errors="replace")
+            payload = json.loads(raw)
     except urllib.error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="replace")[:240]
-        raise EbayApiError(f"eBay API HTTP {exc.code}: {detail}", exc.code) from exc
+        try:
+            detail = exc.read().decode("utf-8", errors="replace")[:240]
+        except Exception:
+            detail = ""
+        retry_after = exc.headers.get("Retry-After") if exc.headers else None
+        suffix = f" (Retry-After: {retry_after})" if retry_after else ""
+        raise EbayApiError(f"eBay API HTTP {exc.code}: {detail}{suffix}", exc.code, retry_after=retry_after) from exc
     except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
         raise EbayApiError(f"eBay API request failed: {str(exc)[:180]}") from exc
+    if not isinstance(payload, dict):
+        raise EbayApiError("Malformed eBay API JSON response: expected object")
+    return payload
 
 
 def _token(client_id, client_secret):
@@ -49,10 +61,10 @@ def _token(client_id, client_secret):
         "Authorization": "Basic " + encoded,
         "Content-Type": "application/x-www-form-urlencoded",
     }, data=payload)
-    token = result.get("access_token")
-    if not token:
+    token = result.get("access_token") if isinstance(result, dict) else None
+    if not isinstance(token, str) or not token.strip():
         raise EbayApiError("eBay OAuth response did not include an access token")
-    return token
+    return token.strip()
 
 
 def _rotate(queries, limit, now):
@@ -67,7 +79,16 @@ def _rotate(queries, limit, now):
     return [queries[(start + index) % len(queries)] for index in range(limit)]
 
 
+def _total_count(payload):
+    total = payload.get("total")
+    if isinstance(total, bool) or not isinstance(total, int) or total < 0:
+        return None
+    return total
+
+
 def _listing(item, checked, query):
+    if not isinstance(item, dict):
+        return None
     item_id = str(item.get("itemId") or "").strip()
     url = str(item.get("itemWebUrl") or "").strip()
     if not item_id or not url.startswith("https://www.ebay.com/itm/"):
@@ -75,11 +96,13 @@ def _listing(item, checked, query):
     title = " ".join(str(item.get("title") or "").split()).strip()
     if len(title) < 3:
         return None
-    price = item.get("price") or {}
-    image = item.get("image") or {}
-    shipping = (item.get("shippingOptions") or [{}])[0] or {}
-    shipping_cost = shipping.get("shippingCost") or {}
-    location = item.get("itemLocation") or {}
+    price = item.get("price") if isinstance(item.get("price"), dict) else {}
+    image = item.get("image") if isinstance(item.get("image"), dict) else {}
+    shipping_options = item.get("shippingOptions")
+    shipping = shipping_options[0] if isinstance(shipping_options, list) and shipping_options and isinstance(shipping_options[0], dict) else {}
+    shipping_cost = shipping.get("shippingCost") if isinstance(shipping.get("shippingCost"), dict) else {}
+    location = item.get("itemLocation") if isinstance(item.get("itemLocation"), dict) else {}
+    loc_parts = [str(location.get(k) or "").strip() for k in ("city", "stateOrProvince")]
     identity = hashlib.sha1(item_id.encode("utf-8")).hexdigest()[:18]
     return {
         "id": "ebay|" + identity,
@@ -93,7 +116,7 @@ def _listing(item, checked, query):
         "source": "eBay",
         "condition": str(item.get("condition") or ""),
         "listed": str(item.get("itemCreationDate") or ""),
-        "location": ", ".join(str(location.get(k) or "").strip() for k in ("city", "stateOrProvince") if location.get(k)),
+        "location": ", ".join(part for part in loc_parts if part),
         "offers": False,
         "local": False,
         "checked": checked,
@@ -108,7 +131,7 @@ def collect(settings, previous, now, environ=None):
     """Return fresh API results and a source-health record; preserve old rows on failure."""
     env = os.environ if environ is None else environ
     old = [{**row, "active": False, "availability_status": "unverified"}
-           for row in previous if row.get("source") == "eBay"]
+           for row in (previous or []) if isinstance(row, dict) and row.get("source") == "eBay"]
     settings = settings if isinstance(settings, dict) else {}
     if not settings.get("enabled", False):
         return old, {"name": "eBay", "status": "off", "count": len(old),
@@ -129,29 +152,61 @@ def collect(settings, previous, now, environ=None):
         token = _token(client_id, client_secret)
         found = {}
         errors = []
+        blocked_error = None
         for query in selected:
-            params = urllib.parse.urlencode({"q": query, "limit": "50"})
-            payload = _json_request(SEARCH_URL + "?" + params, {
-                "Authorization": "Bearer " + token,
-                "X-EBAY-C-MARKETPLACE-ID": "EBAY_US",
-                "Accept": "application/json",
-            })
-            for item in payload.get("itemSummaries", []) or []:
-                row = _listing(item, now, query)
-                if row:
-                    prior = found.get(row["id"])
-                    if prior:
-                        prior["search_queries"].append(query)
-                    else:
-                        found[row["id"]] = row
+            if len(found) >= MAX_RESULTS or blocked_error is not None:
+                break
+            offset = 0
+            for _page in range(MAX_PAGES_PER_QUERY):
+                params = {"q": query, "limit": str(PAGE_SIZE)}
+                if offset > 0:
+                    params["offset"] = str(offset)
+                try:
+                    payload = _json_request(SEARCH_URL + "?" + urllib.parse.urlencode(params), {
+                        "Authorization": "Bearer " + token,
+                        "X-EBAY-C-MARKETPLACE-ID": "EBAY_US",
+                        "Accept": "application/json",
+                    })
+                except EbayApiError as exc:
+                    errors.append(exc)
+                    if exc.status in (401, 403, 429):
+                        blocked_error = exc
+                    break
+                if not isinstance(payload, dict):
+                    break
+                summaries = payload.get("itemSummaries")
+                if not isinstance(summaries, list) or not summaries:
+                    break
+                for item in summaries:
+                    row = _listing(item, now, query)
+                    if row:
+                        prior = found.get(row["id"])
+                        if prior:
+                            if query not in prior["search_queries"]:
+                                prior["search_queries"].append(query)
+                        else:
+                            found[row["id"]] = row
+                offset += len(summaries)
+                total = _total_count(payload)
+                has_next = bool(payload.get("next"))
+                if len(found) >= MAX_RESULTS or (total is not None and offset >= total) or (not has_next and total is None):
+                    break
         fresh = list(found.values())[:MAX_RESULTS]
+        if not fresh and errors:
+            primary_error = blocked_error or errors[-1]
+            status = "blocked" if primary_error.status in (401, 403, 429) else "unavailable"
+            return old, {"name": "eBay", "status": status, "count": len(old),
+                         "message": str(primary_error)[:220], "checked": now}
         if not fresh:
             return old, {"name": "eBay", "status": "empty", "count": len(old),
                          "message": f"Browse API completed {len(selected)} searches but returned no valid listing summaries; previous rows retained as unverified.",
                          "checked": now}
         merged = connectors.dedupe(fresh + old)[:MAX_RESULTS]
+        message = f"{len(fresh)} listings from {len(selected)} official Browse API searches"
+        if errors:
+            message += f" ({len(errors)} partial error(s): {str(errors[-1])[:120]})"
         return merged, {"name": "eBay", "status": "ok", "count": len(merged),
-                        "message": f"{len(fresh)} listings from {len(selected)} official Browse API searches",
+                        "message": message,
                         "checked": now}
     except EbayApiError as exc:
         status = "blocked" if exc.status in (401, 403, 429) else "unavailable"
