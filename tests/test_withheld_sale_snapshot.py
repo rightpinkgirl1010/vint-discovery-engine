@@ -31,9 +31,14 @@ class WithheldSaleSnapshotTests(unittest.TestCase):
     def test_raw_listing_snapshot_keeps_only_advertiser_placeholder_not_a_guessed_address(self):
         payload = json.loads((ROOT / "data/listings.json").read_text(encoding="utf-8"))
         event = next(row for row in payload["sales"] if row.get("id") == EVENT_ID)
-        self.assertIn("address withheld", str(event.get("address", "")).casefold())
-        self.assertNotIn("latitude", event)
-        self.assertNotIn("longitude", event)
+        # The raw public snapshot preserves the advertiser's notice in its
+        # description, but never stores it as a mappable street address.
+        self.assertIsNone(event.get("address"))
+        self.assertTrue(event.get("address_withheld"))
+        self.assertIn("address is withheld", str(event.get("description", "")).casefold())
+        self.assertIsNone(event.get("latitude"))
+        self.assertIsNone(event.get("longitude"))
+        self.assertEqual(event.get("geocode_status"), "location_not_specific")
         self.assertEqual(event.get("location_release_at"), RELEASE_AT)
         self.assertEqual(event.get("url"), SOURCE_URL)
 
