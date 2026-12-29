@@ -34,7 +34,7 @@ def _record_text(record):
     # before applying the same attribute vocabulary used for listings.
     text = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", text)
     text = re.sub(r"[_/\\-]+", " ", text)
-    return re.sub(r"\\s+", " ", text).lower().strip()
+    return re.sub(r"\s+", " ", text).lower().strip()
 
 
 _TYPE_RULES = [
@@ -121,15 +121,15 @@ _SILHOUETTE_PATTERNS = {
 
 
 _PATTERN_PATTERNS = {
-    "plaid": r"\\b(plaid|tartan|checkered|checked)\\b",
-    "stripe": r"\\b(stripe|striped|pinstripe)\\b",
-    "floral": r"\\b(floral|flower print|botanical)\\b",
-    "animal print": r"\\b(animal print|leopard|zebra|snake print|snakeskin)\\b",
-    "paisley": r"\\b(paisley)\\b",
-    "polka dot": r"\\b(polka dot|polka-dot|polka dots)\\b",
-    "houndstooth": r"\\b(houndstooth)\\b",
-    "argyle": r"\\b(argyle)\\b",
-    "geometric": r"\\b(geometric)\\b",
+    "plaid": r"\b(plaid|tartan|checkered|checked)\\b",
+    "stripe": r"\b(stripe|striped|pinstripe)\\b",
+    "floral": r"\b(floral|flower print|botanical)\\b",
+    "animal print": r"\b(animal print|leopard|zebra|snake print|snakeskin)\\b",
+    "paisley": r"\b(paisley)\\b",
+    "polka dot": r"\b(polka dot|polka-dot|polka dots)\\b",
+    "houndstooth": r"\b(houndstooth)\\b",
+    "argyle": r"\b(argyle)\\b",
+    "geometric": r"\b(geometric)\\b",
 }
  
 _STYLE_PATTERNS = {
