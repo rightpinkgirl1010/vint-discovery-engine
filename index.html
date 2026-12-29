@@ -634,9 +634,9 @@ async function load(){
   const sourceCards=allSources.map(s=>{
    const state=String(s.status||'unknown').toLowerCase().replace(/[^a-z0-9_-]/g,'');
    const category=txt(s.category,'Marketplace & connected feeds');
-   const count=Number(s.count||0);
+   const count=Number(s.count||0),discovered=s.discovered_count==null?null:Number(s.discovered_count);
    const unit=/research|auction|inspiration|collectibles|newspaper/i.test(category)?'articles':'kept';
-   return '<div class="source-item" data-source-category="'+esc(category)+'"><div class="source-top"><span>'+esc(txt(s.name,'Unknown source'))+' <small class="source-category">'+esc(category)+'</small></span><span class="source-state '+state+'">'+esc(String(s.status||'unknown').replaceAll('_',' '))+'</span></div><div class="source-message">'+esc(txt(s.message,'No details supplied by collector'))+' · '+count.toLocaleString()+' '+unit+(s.checked?' · checked '+esc(new Date(s.checked).toLocaleString()):'')+'</div></div>';
+   return '<div class="source-item" data-source-category="'+esc(category)+'"><div class="source-top"><span>'+esc(txt(s.name,'Unknown source'))+' <small class="source-category">'+esc(category)+'</small></span><span class="source-state '+state+'">'+esc(String(s.status||'unknown').replaceAll('_',' '))+'</span></div><div class="source-message">'+esc(txt(s.message,'No details supplied by collector'))+' · '+(discovered==null?count.toLocaleString()+' '+unit:count.toLocaleString()+' eligible / '+discovered.toLocaleString()+' discovered')+(s.checked?' · checked '+esc(new Date(s.checked).toLocaleString()):'')+'</div></div>';
   });
   const states=allSources.map(s=>String(s.status||'unknown').toLowerCase());
   const workingCount=states.filter(state=>['ok','snapshot'].includes(state)).length;
