@@ -52,6 +52,15 @@ class EbayBrowseApiTests(unittest.TestCase):
     @patch.dict("os.environ", {"EBAY_CLIENT_ID": "test-id", "EBAY_CLIENT_SECRET": "test-secret"})
     @patch("ebay_api._token", return_value="test-token")
     @patch("ebay_api._json_request", side_effect=ebay_api.EbayApiError("eBay API HTTP 403: denied", 403))
+    def test_missing_api_price_currency_is_not_assumed_to_be_usd(self):
+        row = ebay_api._listing({
+            "itemId": "v1|unknown-currency",
+            "title": "Vintage denim jacket",
+            "itemWebUrl": "https://www.ebay.com/itm/unknown-currency",
+            "price": {"value": "45.00"},
+        })
+        self.assertIsNone(row["currency"])
+
     def test_api_block_keeps_prior_rows_unverified(self, request, token):
         old = [{"id": "eBay|old", "source": "eBay", "title": "Old listing", "active": True}]
         rows, status = ebay_api.collect(
