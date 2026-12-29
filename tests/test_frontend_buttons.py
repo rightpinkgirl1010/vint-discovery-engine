@@ -616,7 +616,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
                 timeout=15000,
             )
             page.locator('button[data-view="sales"]').click()
-            card = page.locator("#salesGrid .sale-event-card")
+            card = page.locator('#salesGrid [data-sale-id="date-only-sale-fixture"]')
             card.wait_for()
             date_text = card.locator(".sale-event-date").inner_text()
             self.assertIn("Thu, Jan 1, 2099", date_text)
