@@ -187,17 +187,61 @@ def us_shipping_status_from_page(page):
     return "unknown"
 
 
+US_SHIPPING_DOMAIN_CACHE = {}
+
+
 def check_us_shipping(url):
-    """Check a public product page for explicit US shipping evidence; never guess."""
+    """Check a product and its seller shipping policy; unknown is never treated as yes."""
     parsed = urllib.parse.urlsplit(str(url or ""))
     if parsed.scheme not in {"http", "https"} or not parsed.netloc:
         return "unknown"
+    root = f"{parsed.scheme}://{parsed.netloc}"
     try:
         if not allowed(url):
             return "unknown"
         response = requests.get(url, headers={"User-Agent": AGENT}, timeout=12)
         response.raise_for_status()
-        return us_shipping_status_from_page(response.text)
+        status = us_shipping_status_from_page(response.text)
+        if status != "unknown":
+            return status
+        if root in US_SHIPPING_DOMAIN_CACHE:
+            return US_SHIPPING_DOMAIN_CACHE[root]
+
+        policy_urls = []
+        for href, label in re.findall(
+            r"""<a\b[^>]*href=["']([^"']+)["'][^>]*>(.*?)</a>""",
+            response.text, re.I | re.S,
+        ):
+            label_text = re.sub(r"<[^>]+>", " ", html.unescape(label))
+            if re.search(r"shipping|delivery", href + " " + label_text, re.I):
+                policy_urls.append(urllib.parse.urljoin(url, html.unescape(href)))
+        policy_urls.extend([
+            root + "/policies/shipping-policy",
+            root + "/pages/shipping-policy",
+            root + "/pages/shipping",
+        ])
+        seen = set()
+        for policy_url in policy_urls:
+            policy_url = canonical(policy_url)
+            if policy_url in seen or urllib.parse.urlsplit(policy_url).netloc != parsed.netloc:
+                continue
+            seen.add(policy_url)
+            try:
+                if not allowed(policy_url):
+                    continue
+                policy_response = requests.get(
+                    policy_url, headers={"User-Agent": AGENT}, timeout=10,
+                )
+                if not policy_response.ok:
+                    continue
+                policy_status = us_shipping_status_from_page(policy_response.text)
+                if policy_status != "unknown":
+                    US_SHIPPING_DOMAIN_CACHE[root] = policy_status
+                    return policy_status
+            except (requests.RequestException, PermissionError, ValueError):
+                continue
+        US_SHIPPING_DOMAIN_CACHE[root] = "unknown"
+        return "unknown"
     except (requests.RequestException, PermissionError, ValueError):
         return "unknown"
 
