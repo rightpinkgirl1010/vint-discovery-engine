@@ -14,7 +14,7 @@ class CollectorSyntaxTests(unittest.TestCase):
         self.assertIn('Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8")', workflow)
         self.assertIn('output.write(f"should_run={should_run_value}\\n")', workflow)
         self.assertIn('print(f"Photo listings: {photo_count}")', workflow)
-        self.assertIn("push:\\n    branches: [main]", workflow)
+        self.assertIn("on:\n  push:\n    branches: [main]", workflow)
         self.assertIn('".github/workflows/match-pinterest.yml"', workflow)
 
 
