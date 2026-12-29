@@ -176,14 +176,12 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
                 return
             route.fulfill(status=200, content_type="application/json", body=json.dumps(payload))
 
-        page.add_init_script("""() => {
-            window.ATTIC_RADAR_FIREBASE_CONFIG = {
+        page.add_init_script("""window.ATTIC_RADAR_FIREBASE_CONFIG = {
                 apiKey: "test-api-key",
                 authDomain: "attic-radar-test.firebaseapp.com",
                 projectId: "attic-radar-test",
                 appId: "test-app-id"
-            };
-        }""")
+            };""")
         page.route("**/data/*.json*", fulfill_data)
         page.route(
             "https://www.gstatic.com/firebasejs/13.5.1/**",
