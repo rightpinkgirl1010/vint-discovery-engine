@@ -156,22 +156,20 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
             raise auth_error
         return []
     print(f"Pinterest accepted the {accepted_name} credential.", flush=True)
-    selected = [
-        board for board in boards
-        if {_normalized_board_name(board.get("name")), _normalized_board_name(
-            str(board.get("url") or "").rstrip("/").rsplit("/", 1)[-1]
-        )} & TARGET_BOARD_NAMES
-    ]
+    # /boards returns boards owned by the authenticated Pinterest account.
+    # The configured token is for WrightCountryQue, so include that account's
+    # boards alongside the five explicitly requested boards. Do not fetch other
+    # users' profiles or publish the local Pins image folder.
+    selected = list(boards)
     found_names = [str(board.get("name") or "") for board in selected]
     print(
-        f"Pinterest API authenticated; account boards={len(boards)}, "
-        f"target boards found={len(selected)}: {', '.join(found_names) or 'none'}",
+        f"Pinterest API authenticated; importing {len(selected)} boards from "
+        f"the WrightCountryQue account: {', '.join(found_names) or 'none'}",
         flush=True,
     )
     if not selected:
         raise LookupError(
-            "Pinterest API authenticated but none of the configured original boards "
-            "were found. Check the account and board names."
+            "Pinterest API authenticated but the WrightCountryQue account has no accessible boards."
         )
     output, seen, global_excluded, board_batches = [], set(), set(), []
 
@@ -181,7 +179,7 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
         board_url = str(board.get("url") or "")
         board_slug = board_url.rstrip("/").rsplit("/", 1)[-1]
         board_names = {_normalized_board_name(board_name), _normalized_board_name(board_slug)}
-        if not board_id or not (board_names & TARGET_BOARD_NAMES):
+        if not board_id:
             continue
         print(f"Pinterest board selected: {board_name}", flush=True)
 
@@ -271,7 +269,7 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
                 seen.add(key)
     print(
         f"Pinterest import complete: {len(output)} image references from "
-        f"{len(selected)} original boards.",
+        f"{len(selected)} WrightCountryQue/original boards.",
         flush=True,
     )
     if not output:
