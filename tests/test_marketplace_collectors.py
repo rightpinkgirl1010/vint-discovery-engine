@@ -66,10 +66,10 @@ class MarketplaceCollectorTests(unittest.TestCase):
         self.assertNotEqual(first, second)
         self.assertEqual(len(set(first + second)), 16)
 
-    def test_ebay_access_block_is_not_advertised_as_automatic_collection(self):
+    def test_ebay_advertises_official_api_with_credentials_required(self):
         capabilities = catalog.get_capabilities("eBay")
-        self.assertFalse(capabilities["automaticCollectionAvailable"])
-        self.assertEqual(capabilities["status"], "search_link_only")
+        self.assertTrue(capabilities["automaticCollectionAvailable"])
+        self.assertEqual(capabilities["status"], "credentials_required")
         self.assertIn("ebay.com/sch/", catalog.search_url("eBay", "vintage goth jacket"))
 
     def test_other_restricted_marketplaces_keep_manual_search_fallback(self):
