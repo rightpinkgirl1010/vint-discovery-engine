@@ -554,9 +554,6 @@ body[data-active-view="collection"] .ar-v2-toolbar {
 }
 
 /* Deduplicate redundant search/map controls when primary header controls already exist */
-body.ar-has-primary-search .topbar .search {
-  display: none !important;
-}
 body.ar-has-primary-map #ar-v2-map-pill,
 body.ar-has-primary-map .ar-map-pill {
   display: none !important;
