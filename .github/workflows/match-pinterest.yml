@@ -1,5 +1,9 @@
 name: Pinterest matching
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/match-pinterest.yml"
   schedule:
     - cron: "47 * * * *" # Resume the matching queue between hourly collection runs.
   workflow_dispatch:
@@ -16,6 +20,8 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main
       - name: Check whether Pinterest photos remain to be matched
         id: backlog
         env:
@@ -83,6 +89,7 @@ jobs:
         run: COLLECT_STAGE=match python -u collector.py
         env:
           PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN }}
+          PIN_MATCH_BATCH_LIMIT: "1000"
       - name: Save matching progress to main
         if: steps.backlog.outputs.should_run == 'true'
         run: |
