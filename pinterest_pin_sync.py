@@ -40,30 +40,49 @@ def pin_id(value):
     return None
 
 def category_for_path(path, root):
+    """Return a category only for the six approved board groups.
+
+    Support both gallery-dl's nested Pinterest paths and the user's existing
+    Pins/<approved-board>/ folders, where image files may be stored directly.
+    """
     try:
         parts = path.relative_to(root).parts
     except ValueError:
         return None
+    normalized = [re.sub(r"[_-]+", " ", part).casefold().strip() for part in parts]
+    approved = {
+        "outfits": "Outfits",
+        "on top": "On Top",
+        "bottom bitches": "Bottom Bitches",
+        "bags baby": "Bags Baby",
+        "twinkle toes": "Twinkle Toes",
+        "wrightcountryque": "WrightCountryQue",
+    }
+    # Existing local board folders are explicitly scoped; nested files inherit
+    # only the approved top-level board name.
+    if normalized and normalized[0] in approved:
+        return approved[normalized[0]]
     folded = [part.casefold() for part in parts]
     if "pinterest" not in folded:
         return None
     pinterest_index = folded.index("pinterest")
-    prefix = tuple(re.sub(r"[_-]+", " ", part).casefold() for part in parts[:pinterest_index])
+    prefix = normalized[:pinterest_index]
     account_parts = folded[pinterest_index + 1:]
     if not account_parts:
         return None
-    if prefix == ("wrightcountryque",) and "wrightcountryque" in account_parts:
+    if "wrightcountryque" in account_parts:
         return "WrightCountryQue"
     if "rightpinkgirl10" not in account_parts:
         return None
-    allowed = {
-        ("outfits",): "Outfits",
-        ("on top",): "On Top",
-        ("bottom bitches",): "Bottom Bitches",
-        ("bags baby",): "Bags Baby",
-        ("twinkle toes",): "Twinkle Toes",
-    }
-    return allowed.get(prefix)
+    # gallery-dl layouts can put the board before or after the account folder.
+    candidates = prefix + [
+        re.sub(r"[_-]+", " ", part).casefold().strip()
+        for part in account_parts[account_parts.index("rightpinkgirl10") + 1:]
+    ]
+    for candidate in candidates:
+        if candidate in approved and approved[candidate] != "WrightCountryQue":
+            return approved[candidate]
+    return None
 def sha256(path):
     h = hashlib.sha256()
     with path.open("rb") as f:
