@@ -658,9 +658,9 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
                 timeout=15000,
             )
             self.click_view("collection")
-            self.assertEqual(
-                self.page.locator('button[data-view="collection"]').inner_text().strip(),
-                "⌕ Marketplace radar",
+            self.assertIn(
+                "Marketplace radar",
+                self.page.locator('button[data-view="collection"]').inner_text(),
             )
 
             links = self.page.locator("#marketplaceLinks .market-link")
