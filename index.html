@@ -683,9 +683,16 @@ function eventCard(x){
  const key=id(x),name=title(x)||'Local sale',start=x.start_date||x.event_date||x.sale_date,end=x.end_date;
  const date=eventDate(start,{weekday:'short',month:'short',day:'numeric',year:'numeric'})||'Date not supplied';
  const time=eventTime(start),finish=eventTime(end);
- const endDate=eventDate(end,{month:'short',day:'numeric',year:'numeric'}),startDay=eventDate(start,{month:'short',day:'numeric',year:'numeric'});
- const dateRange=endDate&&startDay&&endDate!==startDay?' – '+endDate:'';
- const timeLabel=time?(finish?time+'–'+finish:time):'Time not supplied';
+ const startDateKey=eventDate(start,{month:'short',day:'numeric',year:'numeric'});
+ const endDateKey=eventDate(end,{month:'short',day:'numeric',year:'numeric'});
+ const endDateLabel=eventDate(end,{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+ const multiDay=Boolean(startDateKey&&endDateKey&&startDateKey!==endDateKey);
+ const dateRange=multiDay?' – '+endDateLabel:'';
+ let timeLabel='Hours not supplied';
+ if(time){
+  if(multiDay)timeLabel='Opens '+time+(finish?' · final day ends '+finish:' · final-day hours not supplied');
+  else timeLabel=finish?time+'–'+finish:'Opens '+time+' · closing time not supplied';
+ }
  const city=[x.city,x.state].filter(Boolean).join(', '),address=x.address?String(x.address):'Street address not yet released';
  const release=x.location_release_at||x.address_release_at,releaseDate=eventDate(release,{month:'short',day:'numeric',year:'numeric'}),releaseTime=eventTime(release);
  const releaseText=releaseDate?'Expected address release: '+releaseDate+(releaseTime?' '+releaseTime:''):'';
