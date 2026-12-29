@@ -119,6 +119,7 @@ def parse_rss(xml_bytes):
         image_match = re.search(r'<img\b[^>]*\bsrc=["\']([^"\']+)', html.unescape(desc), re.I)
         image_url = html.unescape(image_match.group(1)) if image_match else None
         if image_url and excluded(image_url):
+            continue
         entries.append({"id":pid,"pin_id":pid,"category":"Outfits","source":"pinterest-rss",
                         "title":title,"url":link,"description":desc,"image_url":image_url,
                         "published":fields.get("pubdate") or fields.get("published") or fields.get("updated")})
