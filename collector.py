@@ -369,6 +369,8 @@ else:
             print("::warning::Photo comparison failed; publishing listings without new match scores:", e)
     
     shop_state = shop_all_progress(listings)
+    if previous_shop_all.get("archetype_matching"):
+        shop_state["archetype_matching"] = previous_shop_all["archetype_matching"]
     pin_progress = pinterest_match_progress(
         listings, pin_key, pin_reference_count, MATCH_LIMIT,
         processed_this_run=processed_this_run, checked=NOW,
