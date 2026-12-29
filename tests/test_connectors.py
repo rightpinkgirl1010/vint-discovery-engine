@@ -34,6 +34,17 @@ class Feeds(unittest.TestCase):
     def test_keyword_filter(self):
         self.assertEqual(connectors.parse(ATOM, "B", ["purse"]), [])
 
+    def test_opaque_mystery_bundle_is_filtered_from_feed(self):
+        feed = b"""<rss version="2.0"><channel><item><title>Vintage graphic tee mystery bundle</title>
+        <link>https://example.test/mystery</link><description>Random shirts selected by seller.</description></item></channel></rss>"""
+        self.assertEqual(connectors.parse(feed, "A"), [])
+
+    def test_documented_bulk_lot_is_kept_in_feed(self):
+        feed = b"""<rss version="2.0"><channel><item><title>Vintage 10-Piece Mystery Clothing Bundle</title>
+        <link>https://example.test/documented</link><description>Mixed shirts, pants, and jackets; all pieces shown.</description></item></channel></rss>"""
+        [row] = connectors.parse(feed, "A")
+        self.assertEqual(row["title"], "Vintage 10-Piece Mystery Clothing Bundle")
+
     def test_duplicates(self):
         [a] = connectors.parse(RSS, "A")
         b = dict(a, id="other", url="https://EXAMPLE.test/a/", image="")
