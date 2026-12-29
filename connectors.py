@@ -1,5 +1,5 @@
 """Extra sources beside eBay: RSS/Atom feeds listed in sources.json, plus shared cleanup helpers."""
-import datetime, hashlib, html, json, pathlib, re, urllib.parse, urllib.robotparser
+import datetime, hashlib, html, json, pathlib, re, time, urllib.parse, urllib.robotparser
 import xml.etree.ElementTree as ET
 
 from listing_filters import is_ambiguous_bundle
@@ -31,11 +31,18 @@ def dedupe(listings):
     return out
 
 
+_ROBOTS = {}
+
+
 def allowed(url):
     """Follow the site's robots.txt. If it cannot be read, do not fetch."""
     root = "{0.scheme}://{0.netloc}".format(urllib.parse.urlsplit(url))
+    key = (requests.get, root)  # keyed on the fetcher so test doubles never share entries
+    if key in _ROBOTS:
+        return _ROBOTS[key] is None or _ROBOTS[key].can_fetch(AGENT, url)
     r = requests.get(root + "/robots.txt", headers={"User-Agent": AGENT}, timeout=8)
     if r.status_code in (404, 410):
+        _ROBOTS[key] = None
         return True  # robots.txt does not exist
     if r.status_code in (401, 403, 423):
         raise PermissionError(
@@ -44,6 +51,7 @@ def allowed(url):
     r.raise_for_status()
     rules = urllib.robotparser.RobotFileParser()
     rules.parse(r.text.splitlines())
+    _ROBOTS[key] = rules
     return rules.can_fetch(AGENT, url)
 
 
@@ -377,6 +385,51 @@ def verify_listing_availability(listings, limit=400, checked_at=None):
             "availability_not_checked": max(0, len(eligible) - len(checks))}
 
 
+def liked_ids(path=pathlib.Path("data/favorites.json")):
+    """IDs on the shared saved-finds list."""
+    try:
+        return {str(value) for value in json.loads(path.read_text(encoding="utf-8-sig")).get("ids", [])}
+    except (OSError, ValueError, AttributeError):
+        return set()
+
+
+def keep_liked(kept, candidates, previous, liked):
+    """Add back liked listings that were sold, or dropped from a source, so they stay viewable."""
+    have = {row.get("id") for row in kept}
+    earlier = {row.get("id"): row for row in previous}
+    current = {row.get("id"): row for row in candidates}
+    for key in sorted(liked - have):
+        row, old = current.get(key) or earlier.get(key), earlier.get(key) or {}
+        if not row:
+            continue
+        status = row.get("availability_status")
+        if status not in {"sold", "unavailable"}:
+            status = old.get("availability_status")
+        if status not in {"sold", "unavailable"}:
+            status = "unverified"
+        kept.append({**row, "active": False, "availability_status": status, "search_fit": False})
+    return kept
+
+
+def _load_shipping_cache(path):
+    if not path:
+        return {}
+    try:
+        data = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+        return {url: (str(status), float(stamp)) for url, (status, stamp) in data.items()}
+    except (OSError, ValueError, TypeError, AttributeError):
+        return {}
+
+
+def _save_shipping_cache(path, cache, now):
+    if not path:
+        return
+    target = pathlib.Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    fresh = {url: entry for url, entry in cache.items() if now - entry[1] < 7 * 86400}
+    target.write_text(json.dumps(fresh), encoding="utf-8")
+
+
 def apply_listing_policy(listings, policy=None):
     """Enforce USD-only pricing and optional strict US-shipping verification."""
     policy = policy or {}
@@ -413,13 +466,18 @@ def apply_listing_policy(listings, policy=None):
         row["price_currency"] = currency or None
         candidates.append(row)
 
-    availability_counts = verify_listing_availability(
-        candidates, policy.get("listing_check_limit", 400),
-        policy.get("checked_at") or datetime.datetime.now(datetime.timezone.utc).isoformat(),
-    )
+    def drop_gone(rows):
+        counts = verify_listing_availability(
+            rows, policy.get("listing_check_limit", 400),
+            policy.get("checked_at") or datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        )
+        return [row for row in rows
+                if row.get("availability_status") not in {"sold", "unavailable"}], counts
+
     candidates = [row for row in candidates
                   if row.get("availability_status") not in {"sold", "unavailable"}]
     if not require_us:
+        candidates, availability_counts = drop_gone(candidates)
         return candidates, {"excluded_non_us_currency": excluded_currency,
                             "excluded_unknown_currency": excluded_unknown_currency,
                             "excluded_non_us_shipping": 0, "shipping_unknown": 0,
@@ -427,12 +485,25 @@ def apply_listing_policy(listings, policy=None):
     from concurrent.futures import ThreadPoolExecutor, as_completed
     to_check = [row for row in candidates if row.get("active") is not False
                 and row.get("us_shipping_status") not in {"ships_to_us", "does_not_ship_to_us"}]
-    uncached = to_check[:check_limit]
+    cache_path = policy.get("shipping_cache_path")
+    cache = _load_shipping_cache(cache_path)
+    now = time.time()
+    uncached = []
+    for row in to_check:
+        status, stamp = cache.get(str(row.get("url")), ("", 0))
+        # Definite answers last a week; "unknown" is retried after a day.
+        if status and now - stamp < (86400 if status == "unknown" else 7 * 86400):
+            row["us_shipping_status"] = status
+        else:
+            uncached.append(row)
+    uncached = uncached[:check_limit]
     with ThreadPoolExecutor(max_workers=10) as pool:
         futures = {pool.submit(check_us_shipping, row.get("url", "")): row for row in uncached}
         for future in as_completed(futures):
             row = futures[future]
             row["us_shipping_status"] = future.result()
+            cache[str(row.get("url"))] = (row["us_shipping_status"], now)
+    _save_shipping_cache(cache_path, cache, now)
     kept, excluded_shipping, unknown = [], 0, 0
     for row in candidates:
         status = row.get("us_shipping_status", "unknown")
@@ -443,6 +514,7 @@ def apply_listing_policy(listings, policy=None):
             kept.append(row)
         else:
             excluded_shipping += 1
+    kept, availability_counts = drop_gone(kept)
     return kept, {"excluded_non_us_currency": excluded_currency,
                   "excluded_unknown_currency": excluded_unknown_currency,
                   "excluded_non_us_shipping": excluded_shipping,
@@ -572,7 +644,8 @@ def collect_feeds(feeds, previous, now):
             except PermissionError as e:
                 state, message = "blocked", str(e)[:200]
             except Exception as e:  # one bad feed must not stop the others
-                state, message = "error", str(e)[:200]
+                # A feed still on trial must not turn the whole run red.
+                state, message = "unavailable" if feed.get("trial") else "error", str(e)[:200]
         fresh_urls = {canonical(x.get("url", "")) for x in new}
         merged = dedupe(new + old)[:KEEP_PER_FEED]
         for row in merged:

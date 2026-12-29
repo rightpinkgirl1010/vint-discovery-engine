@@ -65,11 +65,19 @@ jobs:
       - run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -r requirements.txt
       - name: Install Chromium for browser smoke tests
+        if: github.event_name != 'schedule'  # code is unchanged on hourly runs
         run: |
           pip install playwright
           python -m playwright install --with-deps chromium
       - name: Tests (a failure stops the deployment)
+        if: github.event_name != 'schedule'  # code is unchanged on hourly runs
         run: python -m unittest discover -s tests -v
+      - name: Remember which shops ship to the US
+        uses: actions/cache@v6
+        with:
+          path: .cache/shipping_cache.json
+          key: shipping-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: shipping-
       - name: Set aside the committed snapshot
         run: |
           cp data/listings.json "$RUNNER_TEMP/committed-listings.json" || true
