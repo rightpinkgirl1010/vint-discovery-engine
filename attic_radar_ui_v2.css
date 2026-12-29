@@ -31,6 +31,45 @@ h1, h2, h3, .ar-serif, .brand-title, .site-title {
   letter-spacing: -0.01em;
 }
 
+/* Warm olive/charcoal styling for footer & Privacy links (eliminates default #0000ee blue) */
+a {
+  color: var(--ar-olive);
+  text-decoration-color: rgba(47, 65, 47, 0.35);
+  text-underline-offset: 2px;
+}
+
+a:visited {
+  color: var(--ar-muted);
+}
+
+a:hover {
+  color: var(--ar-olive-hover);
+  text-decoration-color: var(--ar-olive-hover);
+}
+
+footer, .site-footer, .ar-v2-footer {
+  border-top: 1px solid var(--ar-border);
+  background: var(--ar-surface);
+  color: var(--ar-muted);
+  padding: 18px 24px;
+  font-size: 0.84rem;
+}
+
+footer a, footer a:visited,
+.site-footer a, .site-footer a:visited,
+a[href*="privacy" i], a[href*="privacy" i]:visited {
+  color: var(--ar-olive) !important;
+  text-decoration: underline;
+  text-decoration-color: rgba(47, 65, 47, 0.38);
+  text-underline-offset: 3px;
+  font-weight: 500;
+}
+
+footer a:hover, .site-footer a:hover, a[href*="privacy" i]:hover {
+  color: var(--ar-ink) !important;
+  text-decoration-color: var(--ar-ink);
+}
+
 /* Collapse duplicate headers & redundant board filters on desktop */
 @media (min-width: 900px) {
   .ar-duplicate-hidden {
@@ -104,7 +143,7 @@ h1, h2, h3, .ar-serif, .brand-title, .site-title {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   padding: 12px 24px;
   background: rgba(251, 248, 242, 0.94);
   backdrop-filter: blur(8px);
@@ -118,15 +157,15 @@ h1, h2, h3, .ar-serif, .brand-title, .site-title {
   border-radius: 8px;
   background: #fff;
   color: var(--ar-ink);
-  font-size: 0.88rem;
+  font-size: 0.86rem;
 }
 
 .ar-v2-toolbar input[type="search"] {
-  flex: 1 1 220px;
-  min-width: 180px;
+  flex: 1 1 200px;
+  min-width: 170px;
 }
 
-.ar-v2-btn, .ar-toggle-pill {
+.ar-v2-btn, .ar-toggle-pill, .ar-map-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -137,13 +176,27 @@ h1, h2, h3, .ar-serif, .brand-title, .site-title {
   color: var(--ar-ink);
   font-size: 0.82rem;
   font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-.ar-v2-btn:hover, .ar-toggle-pill:hover {
+.ar-v2-btn:hover, .ar-toggle-pill:hover, .ar-map-pill:hover {
   border-color: var(--ar-olive);
   color: var(--ar-olive);
+}
+
+.ar-map-pill {
+  background: var(--ar-olive-soft);
+  border-color: rgba(47, 65, 47, 0.35);
+  color: var(--ar-olive);
+}
+
+.ar-map-pill:hover {
+  background: var(--ar-olive);
+  border-color: var(--ar-olive);
+  color: #fbf8f2;
 }
 
 .ar-toggle-pill.is-active,
@@ -156,6 +209,45 @@ h1, h2, h3, .ar-serif, .brand-title, .site-title {
 .ar-v2-btn--primary:hover {
   background: var(--ar-olive-hover);
   color: #fbf8f2;
+}
+
+.ar-saved-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 4px 3px 10px;
+  border: 1px solid var(--ar-border);
+  border-radius: 999px;
+  background: var(--ar-bg);
+}
+
+.ar-saved-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ar-olive);
+  white-space: nowrap;
+}
+
+.ar-saved-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border: 1px solid var(--ar-border);
+  border-radius: 999px;
+  background: var(--ar-surface);
+  color: var(--ar-ink);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ar-saved-action:hover {
+  border-color: var(--ar-olive);
+  color: var(--ar-olive);
 }
 
 .ar-count-badge {
@@ -174,6 +266,17 @@ h1, h2, h3, .ar-serif, .brand-title, .site-title {
   stroke-linecap: round;
   stroke-linejoin: round;
   flex-shrink: 0;
+}
+
+.ar-glyph-svg {
+  width: 13px;
+  height: 13px;
+  vertical-align: -2px;
+  display: inline-block;
+}
+
+.ar-badge-reconciled {
+  display: none !important;
 }
 
 /* Responsive 1/2/3/4-column grid */
@@ -323,7 +426,9 @@ h1, h2, h3, .ar-serif, .brand-title, .site-title {
 
 /* ?embed=1 Notion compact mode */
 body.ar-embed-mode .ar-v2-header,
-body.ar-embed-mode .ar-info-strip {
+body.ar-embed-mode .ar-info-strip,
+body.ar-embed-mode footer,
+body.ar-embed-mode .site-footer {
   display: none !important;
 }
 
