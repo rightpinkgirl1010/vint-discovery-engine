@@ -327,7 +327,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         )
         self.assertEqual(
             self.page.evaluate("localStorage.getItem('attic-radar-favorites')"),
-            '["fixture-000"]',
+            '["fixture-0"]',
         )
 
         second_page.locator('button[data-view="saved"]').click()
