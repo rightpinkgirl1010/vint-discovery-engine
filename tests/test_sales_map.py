@@ -104,6 +104,36 @@ class SaleMapTests(unittest.TestCase):
         self.assertEqual(result["source_url"], "https://example.com/sale")
         self.assertEqual(result["geocode_status"], "location_not_specific")
 
+    def test_withheld_location_wording_never_uses_street_or_neighborhood_geocoding(self):
+        rows = [
+            {"id": "street-placeholder", "title": "Estate Sale", "event_type": "public_sale",
+             "street_address": "Full address will be released after registration",
+             "city": "Frederick", "state": "MD", "neighborhood": "Downtown"},
+            {"id": "description-placeholder", "title": "Estate Sale", "event_type": "public_sale",
+             "description": "The location is sent to attendees the night before the event.",
+             "city": "Frederick", "state": "MD", "neighborhood": "Downtown"},
+            {"id": "address-placeholder", "title": "Estate Sale", "event_type": "public_sale",
+             "address": "Address withheld by advertiser",
+             "city": "Frederick", "state": "MD", "neighborhood": "Downtown"},
+        ]
+        with mock.patch.object(sales, "geocode_public_address") as street_geo, \
+             mock.patch.object(sales, "geocode_neighborhood") as neighborhood_geo, \
+             tempfile.TemporaryDirectory() as folder:
+            result = sales.enrich_sale_events(
+                rows, cache_path=pathlib.Path(folder) / "cache.json"
+            )
+        self.assertEqual(len(result), 3)
+        for row in result:
+            with self.subTest(id=row["id"]):
+                self.assertTrue(row["address_withheld"])
+                self.assertIsNone(row["address"])
+                self.assertIsNone(row["latitude"])
+                self.assertIsNone(row["longitude"])
+                self.assertIsNone(row["within_search_radius"])
+                self.assertEqual(row["geocode_status"], "location_not_specific")
+        street_geo.assert_not_called()
+        neighborhood_geo.assert_not_called()
+
     def test_geocoded_sale_snapshot_round_trips_coordinates_and_precision(self):
         rows = [{
             "id": "historic-1", "title": "Public Sale", "event_date": "1914-03-25",
