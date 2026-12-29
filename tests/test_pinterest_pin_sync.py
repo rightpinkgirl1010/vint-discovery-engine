@@ -11,7 +11,7 @@ class PinterestPinSyncTests(unittest.TestCase):
         self.tmp=tempfile.TemporaryDirectory(); self.root=Path(self.tmp.name)/"Pins"; self.root.mkdir()
     def tearDown(self): self.tmp.cleanup()
     def write(self, rel, content=b"same image bytes"):
-        path=self.root/Path(rel.replace("\\\\","/")); path.parent.mkdir(parents=True,exist_ok=True); path.write_bytes(content); return path
+        path=self.root/Path(rel.replace("\\","/")); path.parent.mkdir(parents=True,exist_ok=True); path.write_bytes(content); return path
     def test_nested_gallery_dl_paths_both_accounts_and_sections(self):
         self.write(r"Outfits\pinterest\rightpinkgirl10\Outfits__pinterest_e1_123456789.jpg",b"a")
         self.write(r"On Top\pinterest\rightpinkgirl10\On_Top__pinterest_e1_223456789.jpg",b"b")
@@ -40,7 +40,6 @@ class PinterestPinSyncTests(unittest.TestCase):
         self.assertEqual(rows[0]["sha256"],hashlib.sha256(b"identical").hexdigest())
         other=self.root/"other"/"Outfits"/"pinterest"/"rightpinkgirl10"; other.mkdir(parents=True)
         (other/"a_pinterest_e1_323456789.jpg").write_bytes(b"one"); (other/"b_pinterest_e1_323456789.jpg").write_bytes(b"two")
-        self.assertEqual(len(sync.scan_local_images(other.parents[2])),0) if False else None
         rows=sync.scan_local_images(self.root/"other"); self.assertEqual(len(rows),1)
     def test_cumulative_rss_merge_preserves_old_and_dedupes(self):
         old=[{"id":"111111111","title":"Old pin","url":"https://www.pinterest.com/pin/111111111/"}]
