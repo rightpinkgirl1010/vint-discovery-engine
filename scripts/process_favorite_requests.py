@@ -201,6 +201,34 @@ def finish_issue(token: str, repo: str, issue_number: int, comment: str) -> None
     )
 
 
+def request_result_note(
+    action: str,
+    accepted: list[str],
+    rejected: list[str],
+    before: set[str],
+) -> str:
+    """Describe actual changes, not merely valid IDs in a repeated request."""
+    if action == "save":
+        changed_ids = [item_id for item_id in accepted if item_id not in before]
+        if changed_ids:
+            note = f"Added to the public saved-finds list: {len(changed_ids)} item(s)."
+        elif accepted:
+            note = "No change was needed; all requested items are already in the public saved-finds list."
+        else:
+            note = "No changes were made because none of the submitted IDs belong to the current public inventory or saved list."
+    else:
+        changed_ids = [item_id for item_id in accepted if item_id in before]
+        if changed_ids:
+            note = f"Removed from the public saved-finds list: {len(changed_ids)} item(s)."
+        elif accepted:
+            note = "No change was needed; none of the requested items were in the public saved-finds list."
+        else:
+            note = "No changes were made because none of the submitted IDs belong to the current public inventory or saved list."
+    if rejected:
+        note += f" Rejected {len(rejected)} unknown or unavailable item ID(s)."
+    return note
+
+
 def main() -> int:
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
@@ -235,15 +263,10 @@ def main() -> int:
             continue
         try:
             action, ids = parse_request(body)
+            before_request = set(updated)
             updated, accepted, rejected, did_change = apply_request(updated, action, ids, allowed_ids)
             changed = changed or did_change
-            if accepted:
-                phrase = "Added to" if action == "save" else "Removed from"
-                note = f"{phrase} the public saved-finds list: {len(accepted)} item(s)."
-            else:
-                note = "No changes were made because none of the submitted IDs belong to the current public inventory or saved list."
-            if rejected:
-                note += f" Rejected {len(rejected)} unknown or unavailable item ID(s)."
+            note = request_result_note(action, accepted, rejected, before_request)
             pending.append((issue, note))
         except (ValueError, json.JSONDecodeError) as error:
             rejected_requests.append((issue, f"No saved-find changes were made: {error}"))
@@ -255,11 +278,10 @@ def main() -> int:
     if changed:
         commit_favorites(updated, favorite_path)
         print(f"Committed {len(updated)} shared saved-find ID(s) to data/favorites.json.")
+        dispatch_pages(token, repo)
+        print("Requested a GitHub Pages redeployment.")
     else:
-        print("Requests were valid but did not change the shared favorites file.")
-
-    dispatch_pages(token, repo)
-    print("Requested a GitHub Pages redeployment.")
+        print("No shared favorites changes were needed; skipped the GitHub Pages redeployment.")
 
     for issue, note in pending:
         finish_issue(
