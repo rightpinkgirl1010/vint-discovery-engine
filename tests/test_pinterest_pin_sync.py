@@ -63,6 +63,15 @@ class PinterestPinSyncTests(unittest.TestCase):
         self.assertEqual(sync.board_section("WrightCountryQue"), ("WrightCountryQue", ""))
         self.assertIsNone(sync.board_section("Unapproved Board"))
 
+    def test_committed_pins_folders_are_discovered_by_the_same_scanner(self):
+        repository_pins = Path(__file__).resolve().parents[1] / "Pins"
+        rows = sync.scan_local_images(repository_pins)
+        self.assertGreater(len(rows), 0)
+        self.assertEqual(
+            {row["category"] for row in rows},
+            {"Bottom Bitches", "On Top", "Bags Baby", "Twinkle Toes"},
+        )
+
     def test_skips_mp4_and_non_images(self):
         self.write(r"Outfits\pinterest\rightpinkgirl10\clip_pinterest_e1_123456789.mp4")
         self.write(r"Outfits\pinterest\rightpinkgirl10\notes.txt")
