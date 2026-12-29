@@ -48,7 +48,7 @@ The local image index is limited to the approved board folders and paths. Non-im
 
 ## Marketplace and source coverage
 
-The search workspace should contain direct live-search shortcuts on eBay, Mercari, and Depop, using a curated list of vintage and resale phrases plus a custom query input. Keep these links visually separate from collected product cards and source counts. The current catalog has 305 unique search terms and 915 destination links. Search-link availability does not imply permission to automate collection.
+The search workspace should contain direct live-search shortcuts on eBay, Mercari, and Depop, using a curated list of vintage and resale phrases plus a custom query input. Keep these links visually separate from collected product cards and source counts. The current catalog has 311 unique search terms and 933 destination links. Search-link availability does not imply permission to automate collection.
 
 
 The goal is broad resale discovery, but source access must be permitted and honest.
