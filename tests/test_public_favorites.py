@@ -35,6 +35,10 @@ class PublicFavoritesTests(unittest.TestCase):
         self.assertIn("issues: write", workflow)
         self.assertIn("actions: write", workflow)
         self.assertIn("scripts/process_favorite_requests.py", workflow)
+        processor = (ROOT / "scripts" / "process_favorite_requests.py").read_text(encoding="utf-8")
+        self.assertIn("git", processor.lower())
+        self.assertIn("git push origin HEAD:main", processor)
+        self.assertIn("deploy-pages.yml/dispatches", processor)
         self.assertNotIn("cloudflare", workflow.lower())
 
     def test_request_parser_and_known_listing_validation(self):
