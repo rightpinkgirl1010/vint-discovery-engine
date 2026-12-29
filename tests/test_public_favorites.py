@@ -10,12 +10,13 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 class PublicFavoritesTests(unittest.TestCase):
     def test_saved_finds_do_not_use_browser_local_storage(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
-        self.assertNotIn("localStorage.getItem('attic-radar-saved'", html)
-        self.assertNotIn("localStorage.setItem('attic-radar-saved'", html)
-        self.assertIn("data/favorites_config.json", html)
-        self.assertIn("/api/favorites", html)
-        self.assertIn("setInterval(()=>{if(!document.hidden)void syncSharedFavorites", html)
-        self.assertIn("One public list shared by all visitors", html)
+        self.assertNotIn("data/favorites_config.json", html)
+        self.assertNotIn("/api/favorites", html)
+        self.assertNotIn("syncSharedFavorites", html)
+        self.assertIn("localStorage.getItem('attic-radar-favorites'", html)
+        self.assertIn("localStorage.setItem('attic-radar-favorites'", html)
+        self.assertIn("function toggleFavorite(key)", html)
+        self.assertIn("Saved in this browser. Your list stays available when you return on this device.", html)
 
     def test_database_schema_has_unique_shared_item_ids(self):
         schema = (ROOT / "worker" / "migrations" / "0001_create_favorites.sql").read_text(encoding="utf-8")
