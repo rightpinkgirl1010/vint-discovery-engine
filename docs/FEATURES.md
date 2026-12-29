@@ -9,7 +9,7 @@ The Pinterest, visual matching and Census context foundations described here are
 - Visual ranking helper returns up to five matches per listing, with each match's board, similarity score, image URL, and pin URL.
 - Listing cards show the board names and similarity percentages for the additional visual matches.
 - Saved finds use one Git-backed public list in `data/favorites.json`. A heart opens a pre-filled GitHub issue; after the visitor confirms **Create issue**, GitHub Actions validates the item ID, commits the shared file, and republishes the site. No Cloudflare account, external database, paid service, or browser write token is required. Visitors need a GitHub account to submit the request. See `docs/shared-favorites-setup.md`.
-- Explicitly sold listings are hidden from discovery, but remain visible in Saved finds when the browser has saved them.
+- Explicitly sold listings are hidden from discovery, but remain visible in Saved finds when their ID is in the shared Git-backed list.
 - Census geocoding helper converts a publicly advertised sale address into coordinates and a Census block-group GEOID.
 - ACS 2024 5-year block-group context returns aggregate median income, median owner-occupied home value and estimated housing construction year. The map renders visible dotted boundaries, selectable blue-to-red value coloring and stronger fill for older housing; it does not collect or display resident age.
 - A separate integration test workflow runs offline unit tests and Python compilation on the integration branch. It does not run the collector or deploy the site.
