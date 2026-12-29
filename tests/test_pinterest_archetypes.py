@@ -30,9 +30,7 @@ class PinterestArchetypeTests(unittest.TestCase):
         pin = {"section": "On Top", "title": "Something cute"}
         self.assertEqual(item_type(pin), "unknown")
         archetypes = build_section_archetypes([pin])
-        self.assertEqual(len(archetypes), 1)
-        self.assertIn("fashion item", archetypes[0]["descriptor"])
-        self.assertNotIn("on top", archetypes[0]["descriptor"])
+        self.assertEqual(archetypes, [])
 
     def test_archetype_ids_are_stable_and_reference_ids_are_deduplicated(self):
         pins = [self.pins[0], {**self.pins[0], "title": self.pins[0]["title"]}]
@@ -41,6 +39,29 @@ class PinterestArchetypeTests(unittest.TestCase):
         self.assertEqual(first, second)
         self.assertEqual(first[0]["reference_count"], 2)
         self.assertEqual(first[0]["pin_ids"], ["1"])
+
+    def test_camel_case_reference_filenames_are_normalized_into_product_categories(self):
+        archetypes = build_section_archetypes([
+            {"section": "Twinkle Toes", "title": "Black-Leather-KneeHigh-Boots"},
+            {"section": "Bags Baby", "title": "Black-Leather-Dior-ShoulderBag-ContrastStiching"},
+        ])
+        shoe = next(item for item in archetypes if item["section"] == "Twinkle Toes")
+        bag = next(item for item in archetypes if item["section"] == "Bags Baby")
+        self.assertIn("shoe", shoe["descriptor"])
+        self.assertIn("black", shoe["descriptor"])
+        self.assertIn("handbag", bag["descriptor"])
+        self.assertIn("leather", bag["descriptor"])
+
+    def test_social_tags_and_affiliate_fragments_do_not_become_archetypes(self):
+        pins = [
+            {"section": "Pinterest feed", "title": "outfitinspo affiliate amazon shopmy"},
+            {"section": "Pinterest feed", "title": "click here for more outfit inspiration"},
+        ]
+        self.assertEqual(build_section_archetypes(pins), [])
+
+    def test_archetype_labels_are_attribute_based_not_numbered(self):
+        archetypes = build_section_archetypes(self.pins)
+        self.assertTrue(all(item["label"] and not item["label"].startswith("Archetype") for item in archetypes))
 
     def test_invalid_or_empty_metadata_does_not_create_fake_section_matches(self):
         self.assertEqual(build_section_archetypes([{}, None, "not a pin"]), [])

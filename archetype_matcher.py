@@ -107,7 +107,7 @@ def _open_image(source):
 
 def _archetype_key(archetypes):
     payload = json.dumps(archetypes, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(("pinterest-archetypes-v1|" + payload).encode("utf-8")).hexdigest()[:16]
+    return hashlib.sha256(("pinterest-archetypes-v2|" + payload).encode("utf-8")).hexdigest()[:16]
 
 
 def run():
@@ -150,6 +150,10 @@ def run():
         todo.append(row)
 
     selected = balanced_match_batch(todo, MAX_PHOTOS_PER_RUN)
+    print(
+        "Pinterest reference sections: " + ", ".join(sorted({item["section"] for item in archetypes})),
+        flush=True,
+    )
     print(
         f"Pinterest archetype lane: {len(archetypes)} descriptors across "
         f"{len({a['section'] for a in archetypes})} sections; "
