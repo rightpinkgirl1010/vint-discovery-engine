@@ -444,9 +444,9 @@ const staticAssets = new Map([
   ["/map_ui_v2.js", "map_ui_v2.js"],
 ]);
 
-for (const [route, filename] of staticAssets.entries()) {
+for (const [route, filename] of staticAssets.entries()) { const contentType = filename.endsWith(".css") ? "text/css; charset=utf-8" : "application/javascript; charset=utf-8";
   app.get(route, (_req, res) => {
-    res.sendFile(path.join(__dirname, filename));
+    res.setHeader("Content-Type", contentType); res.sendFile(path.join(__dirname, filename));
   });
 }
 
