@@ -197,11 +197,12 @@ def load_pins():
             diagnostics["api_status"] = "error"
             diagnostics["api_error"] = str(e)[:180]
             print("Pinterest API import failed:", str(e)[:240], flush=True)
-            raise RuntimeError(
-                "Pinterest API import failed. Check that the configured GitHub "
-                "secret contains a valid Pinterest OAuth access token with board-read "
-                "permissions, and that the original boards are shared with that account."
-            ) from e
+            print(
+                "Pinterest API is unavailable; continuing with authorized local/RSS "
+                "references. Replace the repository's Pinterest OAuth access-token "
+                "secret to restore account-board imports.",
+                flush=True,
+            )
     # Deduplicate identical images without discarding richer Pinterest metadata.
     unique, seen = [], {}
     for pin in pins:
