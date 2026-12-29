@@ -47,7 +47,13 @@ _ITEM_GROUPS = {
 
 def documented_bundle_categories(title, description=""):
     text = f"{title or ''} {description or ''}"
-    return {group for group, pattern in _ITEM_GROUPS.items() if re.search(pattern, text, re.I)}
+    groups = {group for group, pattern in _ITEM_GROUPS.items() if re.search(pattern, text, re.I)}
+    # "Grab bag" is bundle language, not proof that an actual handbag is included.
+    if re.search(r"\bgrab[\s-]?bags?\b", text, re.I) and not re.search(
+        r"\b(?:handbags?|purses?|totes?|clutches?|crossbodies)\b", text, re.I
+    ):
+        groups.discard("bags")
+    return groups
 
 
 def is_ambiguous_bundle(title, description=""):
