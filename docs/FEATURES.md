@@ -8,8 +8,8 @@ The Pinterest, visual matching and Census context foundations described here are
 - Existing local `Pins/` and `pins/` folders remain supported. Subfolder names are retained as board labels.
 - Visual ranking helper returns up to five matches per listing, with each match's board, similarity score, image URL, and pin URL.
 - Listing cards show the board names and similarity percentages for the additional visual matches.
-- Saved finds use the public Cloudflare D1 + Worker list when a Worker URL is deployed in `data/favorites_config.json`; all visitors can add/remove and see the same IDs. If no Worker URL exists, the site clearly falls back to device-only localStorage and does not claim cross-visitor sync. See `docs/shared-favorites-setup.md`.
-- Explicitly sold listings are hidden from discovery, but remain visible in Saved finds when the browser has saved them.
+- Saved finds use one Git-backed public list in `data/favorites.json`. A heart opens a pre-filled GitHub issue; after the visitor confirms **Create issue**, GitHub Actions validates the item ID, commits the shared file, and republishes the site. No Cloudflare account, external database, paid service, or browser write token is required. Visitors need a GitHub account to submit the request. See `docs/shared-favorites-setup.md`.
+- Explicitly sold listings are hidden from discovery, but remain visible in Saved finds when their ID is in the shared Git-backed list.
 - Census geocoding helper converts a publicly advertised sale address into coordinates and a Census block-group GEOID.
 - ACS 2024 5-year block-group context returns aggregate median income, median owner-occupied home value and estimated housing construction year. The map renders visible dotted boundaries, selectable blue-to-red value coloring and stronger fill for older housing; it does not collect or display resident age.
 - A separate integration test workflow runs offline unit tests and Python compilation on the integration branch. It does not run the collector or deploy the site.
@@ -29,17 +29,9 @@ Add repository Actions secrets only after reviewing provider terms and authorizi
 - `PIN_MATCH_BATCH_LIMIT`: Optional integer controlling how many listing photos are processed per Pinterest image-matching batch run (defaults to `240`, clamped between `1` and `1000`).
 - `COLLECT_STAGE`: Optional pipeline stage selector for `collector.py` (defaults to `all`, case-insensitive). Supported stages: `all`, `marketplace` (skips reference loading and exits after checkpoint), `match` (runs image matching and exits non-zero on error, writing `failed=true` to `GITHUB_OUTPUT`), and `research` (reuses the marketplace checkpoint for research and historical archive lookup).
 
-### Optional Cloudflare Workers (`worker/favorites.mjs`, `worker/ebay-deletion.js`)
+### Optional eBay account-deletion endpoint (`worker/ebay-deletion.js`)
 
-These are only needed if you deploy the optional Cloudflare Workers; the default website requires zero Cloudflare setup for saved finds.
-
-- `DB` (`worker/favorites.mjs`): Cloudflare D1 database binding storing the `favorites` table (required for `/api/health` and `/api/favorites`; returns HTTP `503` if missing).
-- `ALLOWED_ORIGINS` (`worker/favorites.mjs`): Optional comma-separated list of allowed CORS origins. Defaults to the project's GitHub Pages origin (`rightpinkgirl1010.github.io` over HTTPS); disallowed `Origin` headers receive HTTP `403`.
-- `VERIFICATION_TOKEN` (`worker/ebay-deletion.js`): Secret concatenated with `challenge_code` and `ENDPOINT_URL` to compute the SHA-256 `challengeResponse` for eBay GET verification.
-- `ENDPOINT_URL` (`worker/ebay-deletion.js`): Full public URL of the eBay Marketplace Account Deletion Worker endpoint, used in SHA-256 GET challenge verification.
-- `EBAY_ID` and `EBAY_SECRET` (`worker/ebay-deletion.js`): eBay application credentials used by the Worker to request an OAuth token and fetch notification public keys for ECDSA signature verification (separate from `EBAY_CLIENT_ID` / `EBAY_CLIENT_SECRET` used by `ebay_api.py`).
-
-Census API requests do not require a key for normal small-volume requests.
+The separate eBay marketplace account-deletion endpoint is unrelated to saved finds. The Git-backed favorites feature does not deploy or call a Cloudflare Worker.
 
 ## Important limits / not yet implemented
 
