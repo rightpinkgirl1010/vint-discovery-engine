@@ -1,11 +1,13 @@
 {
   "filters": {
-    "allowed_currencies": ["USD"],
+    "allowed_currencies": [
+      "USD"
+    ],
     "require_us_shipping": true,
     "exclude_unverified_shipping": true,
     "shipping_check_limit": 600
   },
-"feeds": [
+  "feeds": [
     {
       "name": "The Atomic Shop",
       "url": "https://theatomicshopcbus.com/collections/all.atom",
@@ -254,6 +256,206 @@
         "fur",
         "plaid"
       ]
+    },
+    {
+      "name": "Half Shell Vintage — Shoes",
+      "url": "https://half-shell-vintage.com/collections/shoes.atom",
+      "enabled": true
+    },
+    {
+      "name": "Botablu — Boots",
+      "url": "https://botablu.com/collections/boots.atom",
+      "enabled": true
+    },
+    {
+      "name": "American Deadstock — Shoes",
+      "url": "https://americandeadstock.com/collections/shoes.atom",
+      "enabled": true
+    },
+    {
+      "name": "Vintage 90s",
+      "url": "https://www.vintage90s.com/collections/all.atom",
+      "enabled": true
+    },
+    {
+      "name": "Mint Market — Shoes",
+      "url": "https://mintmarket.com/collections/shoes.atom",
+      "enabled": true
+    },
+    {
+      "name": "The Shoe Archives",
+      "url": "https://theshoearchives.com/collections/all.atom",
+      "enabled": true
+    },
+    {
+      "name": "Lee Hill Vintage — Shoes",
+      "url": "https://leehillvintage.com/collections/shoes.atom",
+      "enabled": true
+    },
+    {
+      "name": "Alchemy Archive — Shoes",
+      "url": "https://alchemyrchv.com/collections/shoes.atom",
+      "enabled": true
+    },
+    {
+      "name": "The Kit Vintage — Boots",
+      "url": "https://thekitvintage.com/collections/boots.atom",
+      "enabled": true
+    },
+    {
+      "name": "3 Sisters Archive — Shoes",
+      "url": "https://3sistersarchive.com/collections/shoes.atom",
+      "enabled": true
+    },
+    {
+      "name": "Bona Drag — Shoes",
+      "url": "https://bonadrag.com/collections/shoes.atom",
+      "enabled": true
+    },
+    {
+      "name": "T.U.K. Shoes — Creepers",
+      "url": "https://www.tukshoes.com/collections/creepers.atom",
+      "enabled": true
+    },
+    {
+      "name": "T.U.K. Shoes",
+      "url": "https://www.tukshoes.com/collections/all.atom",
+      "enabled": true
+    },
+    {
+      "name": "Demonia Cult — Boots",
+      "url": "https://demoniacult.com/collections/boots.atom",
+      "enabled": true
+    },
+    {
+      "name": "YRU Shoes — Boots",
+      "url": "https://yrushoes.com/collections/boots.atom",
+      "enabled": true
+    },
+    {
+      "name": "Foxblood — Shoes",
+      "url": "https://foxblood.com/collections/shoes.atom",
+      "enabled": true
+    },
+    {
+      "name": "Killstar US — Footwear",
+      "url": "https://us.killstar.com/collections/womens-footwear.atom",
+      "enabled": true
+    },
+    {
+      "name": "UNIF — Shoes",
+      "url": "https://www.unifclothing.com/collections/shoes.atom",
+      "enabled": true
+    },
+    {
+      "name": "Noctex — Shoes",
+      "url": "https://www.shopnoctex.com/collections/shoes.atom",
+      "enabled": true
+    },
+    {
+      "name": "Shoptery — Shoes",
+      "url": "https://shoptery.com/collections/shoes.atom",
+      "enabled": true
+    },
+    {
+      "name": "Unique Vintage — Shoes",
+      "url": "https://www.unique-vintage.com/collections/shoes.atom",
+      "enabled": true
+    },
+    {
+      "name": "John Fluevog — Women",
+      "url": "https://www.fluevog.com/collections/womens.atom",
+      "enabled": true
+    },
+    {
+      "name": "Jeffrey Campbell",
+      "url": "https://jeffreycampbellshoes.com/collections/all.atom",
+      "enabled": true
+    },
+    {
+      "name": "Naked Wolfe",
+      "url": "https://nakedwolfe.com/collections/all.atom",
+      "enabled": true
+    },
+    {
+      "name": "The Frye Company — Boots",
+      "url": "https://www.thefryecompany.com/collections/womens-boots.atom",
+      "enabled": true
+    },
+    {
+      "name": "Sandy Liang — Shoes",
+      "url": "https://www.sandyliang.info/collections/shoes.atom",
+      "enabled": true
+    },
+    {
+      "name": "Lisa Says Gah — Shoes",
+      "url": "https://lisasaysgah.com/collections/shoes.atom",
+      "enabled": true
+    },
+    {
+      "name": "Kitteny — Shoes",
+      "url": "https://kitteny.com/collections/shoes.atom",
+      "enabled": true
+    },
+    {
+      "name": "Memery US",
+      "url": "https://memery.us/collections/all.atom",
+      "enabled": true
+    },
+    {
+      "name": "American Duchess",
+      "url": "https://www.americanduchess.com/collections/all.atom",
+      "enabled": true
+    },
+    {
+      "name": "Re-Mix Vintage Shoes",
+      "url": "https://remixvintageshoes.com/collections/all.atom",
+      "enabled": true
+    },
+    {
+      "name": "Matisse Footwear",
+      "url": "https://www.matissefootwear.com/collections/all.atom",
+      "enabled": true
+    },
+    {
+      "name": "Archive Vintage",
+      "url": "https://archivevintage.com/collections/all.atom",
+      "enabled": true
+    },
+    {
+      "name": "Into Archive",
+      "url": "https://intoarchive.com/collections/all.atom",
+      "enabled": true
+    },
+    {
+      "name": "Feathers Boutique Vintage",
+      "url": "https://feathersboutiquevintage.com/collections/all.atom",
+      "enabled": true
+    },
+    {
+      "name": "Twofold Vintage",
+      "url": "https://twofoldvintage.com/collections/all.atom",
+      "enabled": true
+    },
+    {
+      "name": "Sophia's Gallery",
+      "url": "https://sophiasgallery.com/collections/all.atom",
+      "enabled": true
+    },
+    {
+      "name": "Front General Store",
+      "url": "https://frontgeneralstore.com/collections/all.atom",
+      "enabled": true
+    },
+    {
+      "name": "Berriez",
+      "url": "https://shopberriez.com/collections/all.atom",
+      "enabled": true
+    },
+    {
+      "name": "Revice Denim",
+      "url": "https://www.revicedenim.com/collections/all.atom",
+      "enabled": true
     }
   ],
   "depop": {
