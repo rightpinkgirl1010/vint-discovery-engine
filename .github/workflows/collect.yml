@@ -25,6 +25,7 @@ on:
     - cron: "17 * * * *"  # Hourly collection cadence; Depop test limits are enforced in depop.py
   workflow_dispatch:
 permissions:
+  actions: write
   contents: write
   pages: write
   id-token: write
@@ -205,6 +206,11 @@ jobs:
         uses: actions/deploy-pages@v5
         with:
           artifact_name: completed-pages
+      - name: Queue Pinterest matching for the latest saved listings
+        if: steps.collect.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run match-pinterest.yml --ref main
       - name: Report a failed search
         if: steps.collect.outcome == 'failure'
         run: |
