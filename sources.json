@@ -9,6 +9,8 @@
   },
   "feeds": [
     {"name": "Balagan Vintage", "url": "https://balaganvintage.com/collections/all.atom", "trial": true},
+    {"name": "Vintage Hours", "url": "https://shopvintagehours.com/collections/all.atom", "trial": true},
+    {"name": "Imber Vintage", "url": "https://imbervintage.com/collections/all.atom", "trial": true},
     {"name": "Oliver Street Vintage", "url": "https://oliverstreetvintage.com/collections/all.atom", "trial": true, "include": ["bag", "purse", "boot", "shoe", "heel", "jacket", "coat", "dress", "skirt", "top", "jeans", "belt"]},
     {"name": "Couture Collective", "url": "https://shopcouturecollective.com/collections/all.atom", "trial": true},
     {"name": "Lot 1 Vintage", "url": "https://lot1vintage.com/collections/all.atom", "trial": true},
