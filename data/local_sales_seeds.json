@@ -1,0 +1,284 @@
+{
+  "updated": "2026-12-29T18:56:40Z",
+  "policy": {
+    "zero_cost_public_sources_only": true,
+    "respect_robots_txt": true,
+    "stop_on_http_status": [401, 403, 423],
+    "no_anti_bot_bypass": true,
+    "no_fabricated_fields": true,
+    "preserve_withheld_address_events": true,
+    "withheld_address_note": "Keep address null when not publicly posted yet, preserve dates, hours, city, state, ZIP, organizer, source URL, and location_release_at so events stay visible with city/ZIP context and pick up exact street addresses automatically once published."
+  },
+  "sources": [
+    {
+      "id": "seed-carroll-county-ag-center",
+      "name": "Carroll County Ag Center Indoor Flea Market",
+      "category": "flea_market",
+      "city": "Westminster",
+      "state": "MD",
+      "zip": "21157",
+      "url": "https://carrollcountyagcenter.com/event-calendar/"
+    },
+    {
+      "id": "seed-chartreuse-and-co",
+      "name": "Chartreuse & Co Tag Sales",
+      "category": "vintage_market",
+      "city": "Frederick",
+      "state": "MD",
+      "zip": "21704",
+      "url": "https://chartreuseandco.com/tag-sales/"
+    },
+    {
+      "id": "seed-del-ray-vintage-flea",
+      "name": "Del Ray Vintage & Flea",
+      "category": "vintage_flea_market",
+      "city": "Alexandria",
+      "state": "VA",
+      "zip": null,
+      "url": "https://www.visitdelray.com/latest-events/"
+    },
+    {
+      "id": "seed-dc-big-flea-dtc-expo",
+      "name": "DC Big Flea / DTC Expo",
+      "category": "antique_flea_market",
+      "city": "Sterling",
+      "state": "VA",
+      "zip": "20166",
+      "url": "https://dtcexpocenter.com/event/dc-big-flea-january-2027/"
+    },
+    {
+      "id": "seed-washington-winter-show",
+      "name": "Washington Winter Show",
+      "category": "antique_show",
+      "city": "Washington",
+      "state": "DC",
+      "zip": "20016",
+      "url": "https://www.washingtonwintershow.org/2027-show"
+    },
+    {
+      "id": "seed-gateway-gallery-auction",
+      "name": "Gateway Gallery Auction",
+      "category": "estate_auction",
+      "city": "Chambersburg",
+      "state": "PA",
+      "zip": "17202",
+      "url": "https://www.gatewayauction.com/auctions/january-2-2027-estate-auction-home-and-garden/"
+    },
+    {
+      "id": "seed-attic-overflow",
+      "name": "Attic Overflow Estate Sales",
+      "category": "estate_sale",
+      "city": "Mount Airy",
+      "state": "MD",
+      "zip": "21771",
+      "url": "https://www.atticoverflow.com/estate-sales"
+    },
+    {
+      "id": "seed-eventeny-baltimore-bound-market",
+      "name": "Baltimore Bound Market (Eventeny)",
+      "category": "vintage_market",
+      "city": "Baltimore",
+      "state": "MD",
+      "zip": null,
+      "url": "https://www.eventeny.com/events/december-baltimore-bound-market-36065/"
+    },
+    {
+      "id": "seed-humanitix-totally-rad-vintage-fest-baltimore",
+      "name": "Totally Rad Vintage Fest - Baltimore (Humanitix)",
+      "category": "vintage_market",
+      "city": "Baltimore",
+      "state": "MD",
+      "zip": "21201",
+      "url": "https://events.humanitix.com/totally-rad-vintage-fest-baltimore"
+    },
+    {
+      "id": "seed-humanitix-totally-rad-vintage-fest-host",
+      "name": "Totally Rad Vintage Fest Host Schedule (Humanitix)",
+      "category": "vintage_market",
+      "city": null,
+      "state": null,
+      "zip": null,
+      "url": "https://events.humanitix.com/host/62158c93143cd20bbe74c1bf"
+    },
+    {
+      "id": "seed-fleamarkethours-maryland",
+      "name": "FleaMarketHours Maryland",
+      "category": "flea_market_directory",
+      "city": null,
+      "state": "MD",
+      "zip": null,
+      "url": "https://fleamarkethours.com/maryland/"
+    },
+    {
+      "id": "seed-strasburg-emporium",
+      "name": "The Strasburg Emporium",
+      "category": "antique_mall",
+      "city": "Strasburg",
+      "state": "VA",
+      "zip": "22652",
+      "url": "https://www.thestrasburgemporium.com/"
+    },
+    {
+      "id": "seed-i81-flea-market",
+      "name": "I-81 Flea Market (Martinsburg WV)",
+      "category": "flea_market",
+      "city": "Martinsburg",
+      "state": "WV",
+      "zip": null,
+      "url": "http://i81fleamarket.nova-antiques.com/"
+    },
+    {
+      "id": "seed-esnet-md-frederick",
+      "name": "EstateSales.NET Frederick MD",
+      "category": "estate_sale_search",
+      "city": "Frederick",
+      "state": "MD",
+      "zip": null,
+      "url": "https://www.estatesales.net/MD/Frederick"
+    },
+    {
+      "id": "seed-esnet-md-hagerstown",
+      "name": "EstateSales.NET Hagerstown MD",
+      "category": "estate_sale_search",
+      "city": "Hagerstown",
+      "state": "MD",
+      "zip": null,
+      "url": "https://www.estatesales.net/MD/Hagerstown"
+    },
+    {
+      "id": "seed-esnet-md-westminster",
+      "name": "EstateSales.NET Westminster MD",
+      "category": "estate_sale_search",
+      "city": "Westminster",
+      "state": "MD",
+      "zip": null,
+      "url": "https://www.estatesales.net/MD/Westminster"
+    },
+    {
+      "id": "seed-esnet-md-rockville",
+      "name": "EstateSales.NET Rockville MD",
+      "category": "estate_sale_search",
+      "city": "Rockville",
+      "state": "MD",
+      "zip": null,
+      "url": "https://www.estatesales.net/MD/Rockville"
+    },
+    {
+      "id": "seed-esnet-md-gaithersburg",
+      "name": "EstateSales.NET Gaithersburg MD",
+      "category": "estate_sale_search",
+      "city": "Gaithersburg",
+      "state": "MD",
+      "zip": null,
+      "url": "https://www.estatesales.net/MD/Gaithersburg"
+    },
+    {
+      "id": "seed-esnet-md-bethesda-20814",
+      "name": "EstateSales.NET Bethesda MD (20814)",
+      "category": "estate_sale_search",
+      "city": "Bethesda",
+      "state": "MD",
+      "zip": "20814",
+      "url": "https://www.estatesales.net/MD/Bethesda/20814"
+    },
+    {
+      "id": "seed-esnet-md-bethesda-20817",
+      "name": "EstateSales.NET Bethesda MD (20817)",
+      "category": "estate_sale_search",
+      "city": "Bethesda",
+      "state": "MD",
+      "zip": "20817",
+      "url": "https://www.estatesales.net/MD/Bethesda/20817"
+    },
+    {
+      "id": "seed-esnet-md-baltimore",
+      "name": "EstateSales.NET Baltimore MD",
+      "category": "estate_sale_search",
+      "city": "Baltimore",
+      "state": "MD",
+      "zip": null,
+      "url": "https://www.estatesales.net/MD/Baltimore"
+    },
+    {
+      "id": "seed-esnet-va-leesburg",
+      "name": "EstateSales.NET Leesburg VA",
+      "category": "estate_sale_search",
+      "city": "Leesburg",
+      "state": "VA",
+      "zip": null,
+      "url": "https://www.estatesales.net/VA/Leesburg"
+    },
+    {
+      "id": "seed-esnet-va-alexandria",
+      "name": "EstateSales.NET Alexandria VA",
+      "category": "estate_sale_search",
+      "city": "Alexandria",
+      "state": "VA",
+      "zip": null,
+      "url": "https://www.estatesales.net/VA/Alexandria"
+    },
+    {
+      "id": "seed-esnet-pa-gettysburg",
+      "name": "EstateSales.NET Gettysburg PA",
+      "category": "estate_sale_search",
+      "city": "Gettysburg",
+      "state": "PA",
+      "zip": null,
+      "url": "https://www.estatesales.net/PA/Gettysburg"
+    },
+    {
+      "id": "seed-esnet-pa-chambersburg",
+      "name": "EstateSales.NET Chambersburg PA",
+      "category": "estate_sale_search",
+      "city": "Chambersburg",
+      "state": "PA",
+      "zip": null,
+      "url": "https://www.estatesales.net/PA/Chambersburg"
+    },
+    {
+      "id": "seed-esorg-md-frederick",
+      "name": "EstateSales.org Frederick MD",
+      "category": "estate_sale_search",
+      "city": "Frederick",
+      "state": "MD",
+      "zip": null,
+      "url": "https://estatesales.org/estate-sales/MD/Frederick"
+    },
+    {
+      "id": "seed-esorg-md-baltimore",
+      "name": "EstateSales.org Baltimore MD",
+      "category": "estate_sale_search",
+      "city": "Baltimore",
+      "state": "MD",
+      "zip": null,
+      "url": "https://estatesales.org/estate-sales/MD/Baltimore"
+    },
+    {
+      "id": "seed-esorg-dc-washington",
+      "name": "EstateSales.org Washington DC",
+      "category": "estate_sale_search",
+      "city": "Washington",
+      "state": "DC",
+      "zip": null,
+      "url": "https://estatesales.org/estate-sales/DC/Washington"
+    },
+    {
+      "id": "seed-esorg-pa-gettysburg",
+      "name": "EstateSales.org Gettysburg PA",
+      "category": "estate_sale_search",
+      "city": "Gettysburg",
+      "state": "PA",
+      "zip": null,
+      "url": "https://estatesales.org/estate-sales/pa/gettysburg"
+    },
+    {
+      "id": "seed-auctionzip-frederick-md",
+      "name": "AuctionZip Frederick Auction Company LLC",
+      "category": "auction_search",
+      "city": "Frederick",
+      "state": "MD",
+      "zip": "21702",
+      "url": "https://www.auctionzip.com/MD-Auctioneers/559789.html"
+    }
+  ]
+}
