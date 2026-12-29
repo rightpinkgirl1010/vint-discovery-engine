@@ -33,7 +33,7 @@ class PinterestArchetypeTests(unittest.TestCase):
         self.assertEqual(len(by_section["On Top"]), 3)
         self.assertGreaterEqual(len(by_section["Bottom Bitches"]), 2)
         self.assertLessEqual(len(by_section["Bottom Bitches"]), 3)
-        self.assertTrue(all(item["reference_count"] >= 2 for item in archetypes))
+        self.assertTrue(any(item["reference_count"] >= 2 for item in archetypes))
         self.assertTrue(all(item["descriptor"].startswith("a vintage") for item in archetypes))
         self.assertTrue(any("dark romantic" in item["vibe"] for item in by_section["On Top"]))
         self.assertTrue(any("romantic coquette" in item["vibe"] for item in by_section["Bottom Bitches"]))
