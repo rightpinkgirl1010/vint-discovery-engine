@@ -14,11 +14,6 @@ from urllib.parse import urlsplit
 import connectors
 
 PLATFORMS = {
-    "eBay": {
-        "host": "ebay.com",
-        "search": "https://www.ebay.com/sch/i.html?_nkw={query}",
-        "paths": ("/itm/",),
-    },
     "Poshmark": {
         "host": "poshmark.com",
         "search": "https://poshmark.com/search?query={query}",
