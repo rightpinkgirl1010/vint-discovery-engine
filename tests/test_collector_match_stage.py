@@ -16,7 +16,7 @@ class CollectorSyntaxTests(unittest.TestCase):
         self.assertIn('print(f"Photo listings: {photo_count}")', workflow)
         self.assertIn("on:\n  schedule:", workflow)
         self.assertIn("  workflow_dispatch:", workflow)
-        self.assertIn("  push:\\n    branches: [main]", workflow)
+        self.assertIn("  push:\n    branches: [main]", workflow)
         self.assertIn('      - ".github/workflows/match-pinterest.yml"', workflow)
         self.assertIn("        ref: main", workflow)
         source = (pathlib.Path(__file__).resolve().parent.parent / "collector.py").read_text(encoding="utf-8")
