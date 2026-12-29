@@ -84,13 +84,8 @@ def _features(pin):
     if category == "unknown" and not (colors or materials or silhouettes or explicit_styles or details):
         return None
     vibe = _infer_vibe(colors, materials, silhouettes, explicit_styles, details)
-    category_key = category if category != "unknown" else (
-        sorted(materials)[0] if materials else
-        sorted(colors)[0] if colors else "fashion item"
-    )
     return {
         "category": category,
-        "category_key": category_key,
         "colors": set(colors),
         "materials": set(materials),
         "silhouettes": set(silhouettes),
@@ -136,7 +131,8 @@ def _aggregate(members):
     materials = Counter(value for x in members for value in x["materials"])
     silhouettes = Counter(value for x in members for value in x["silhouettes"])
     details = Counter(value for x in members for value in x["details"])
-    category = categories.most_common(1)[0][0] if categories else "fashion item"
+    top_category, top_count = categories.most_common(1)[0] if categories else ("fashion item", 0)
+    category = top_category if top_count / max(1, len(members)) >= 0.5 else "fashion items"
     return {
         "category": category,
         "colors": [x for x, _ in colors.most_common(2)],
@@ -171,19 +167,16 @@ def build_section_archetypes(pins, max_archetypes=3):
         features = _features(pin)
         if not features:
             continue
-        key = (features["vibe"], features["category_key"])
+        key = features["vibe"]
         grouped[section][key].append((pin, features))
 
     output = []
     for section in sorted(grouped, key=str.casefold):
         clusters = sorted(
             grouped[section].items(),
-            key=lambda pair: (-len(pair[1]), pair[0][0].casefold(), pair[0][1].casefold()),
+            key=lambda pair: (-len(pair[1]), pair[0].casefold()),
         )[:max(1, int(max_archetypes or 3))]
-        for vibe, category_key in (key for key, _ in clusters):
-            pass
-        for index, (key, records) in enumerate(clusters, start=1):
-            vibe, _ = key
+        for index, (vibe, records) in enumerate(clusters, start=1):
             members = [features for _, features in records]
             aggregate = _aggregate(members)
             descriptor = _describe(vibe, aggregate)
