@@ -94,6 +94,114 @@
       "name": "Style Paradise Vintage",
       "url": "https://www.styleparadise.com/collections/all.atom",
       "enabled": true
+    },
+    {
+      "name": "Last Rites Vintage",
+      "url": "https://www.shoplastrites.com/collections/all.atom",
+      "enabled": true,
+      "include": [
+        "vintage",
+        "goth",
+        "lace",
+        "leather",
+        "velvet",
+        "silk",
+        "boots",
+        "bag",
+        "skirt",
+        "dress",
+        "top",
+        "jacket",
+        "coat"
+      ]
+    },
+    {
+      "name": "Goth With Glitter — Preloved",
+      "url": "https://gothwithglitter.com/collections/preloved-section.atom",
+      "enabled": true,
+      "include": [
+        "preloved",
+        "vintage",
+        "goth",
+        "punk",
+        "grunge",
+        "y2k",
+        "lace",
+        "leather",
+        "boots",
+        "bag",
+        "skirt",
+        "dress",
+        "top",
+        "jacket"
+      ]
+    },
+    {
+      "name": "Bad Moon Vintage",
+      "url": "https://shopbadmoon.com/collections/all.atom",
+      "enabled": true,
+      "include": [
+        "vintage",
+        "secondhand",
+        "witchy",
+        "whimsical",
+        "alternative",
+        "goth",
+        "grunge",
+        "lace",
+        "leather",
+        "velvet",
+        "boots",
+        "bag",
+        "skirt",
+        "dress",
+        "top",
+        "jacket"
+      ]
+    },
+    {
+      "name": "Ragstock Vintage",
+      "url": "https://ragstock.com/collections/all.atom",
+      "enabled": true,
+      "include": [
+        "vintage",
+        "y2k",
+        "90s",
+        "80s",
+        "70s",
+        "grunge",
+        "denim",
+        "leather",
+        "band tee",
+        "jacket",
+        "coat",
+        "dress",
+        "skirt",
+        "jeans",
+        "bag"
+      ]
+    },
+    {
+      "name": "Thrifted",
+      "url": "https://thrifted.com/collections/all.atom",
+      "enabled": true,
+      "include": [
+        "vintage",
+        "y2k",
+        "90s",
+        "80s",
+        "70s",
+        "grunge",
+        "goth",
+        "denim",
+        "leather",
+        "dress",
+        "skirt",
+        "jeans",
+        "bag",
+        "jacket",
+        "coat"
+      ]
     }
   ],
   "depop": {
