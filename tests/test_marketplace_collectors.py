@@ -30,7 +30,7 @@ class MarketplaceCollectorTests(unittest.TestCase):
 
     def test_rejects_credentials_and_non_https_image_urls(self):
         rows = mc.parse_cards([{
-            "href": "/itm/vintage-top/123", "title": "Vintage top", "price": "$10",
+            "href": "/listing/vintage-top-123", "title": "Vintage top", "price": "$10",
             "image": "http://images.example/top.jpg"
         }], "Poshmark", "now")
         self.assertEqual(rows[0]["image"], "")
