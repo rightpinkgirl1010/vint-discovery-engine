@@ -13,7 +13,7 @@ class FrontendSyntaxTests(unittest.TestCase):
             self.skipTest("Node.js is not installed in this test environment")
         html_path = pathlib.Path(__file__).resolve().parent.parent / "index.html"
         document = html_path.read_text(encoding="utf-8")
-        scripts = re.findall(r"<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>", document, re.IGNORECASE)
+        scripts = re.findall(r"<script(?:\s[^>]*)?>([\s\S]*?)</script>", document, re.IGNORECASE)
         self.assertTrue(scripts, "index.html should contain its application script")
         for index, script in enumerate(scripts):
             with self.subTest(script=index):
