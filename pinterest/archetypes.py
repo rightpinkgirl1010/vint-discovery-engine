@@ -244,8 +244,12 @@ def build_visual_archetypes(pins, embeddings, max_archetypes=3):
                 str(pin.get("pin_id") or pin.get("src") or pin.get("title") or "")
                 for _, pin, _ in members
             } - {""})
+            centroid = section_centers[cluster_index]
+            centroid_fingerprint = hashlib.sha1(
+                np.round(centroid, 4).tobytes()
+            ).hexdigest()[:12]
             identity = hashlib.sha1(
-                (section + "|" + descriptor + "|" + "|".join(pin_ids)).encode("utf-8")
+                (section + "|" + descriptor + "|" + "|".join(pin_ids) + "|" + centroid_fingerprint).encode("utf-8")
             ).hexdigest()[:12]
             archetypes.append({
                 "id": identity,
@@ -255,8 +259,9 @@ def build_visual_archetypes(pins, embeddings, max_archetypes=3):
                 "descriptor": descriptor,
                 "reference_count": len(members),
                 "pin_ids": pin_ids,
+                "centroid_fingerprint": centroid_fingerprint,
             })
-            centroids.append(section_centers[cluster_index])
+            centroids.append(centroid)
     if not centroids:
         return [], np.empty((0, vectors.shape[1]), dtype=np.float32)
     return archetypes, np.vstack(centroids).astype(np.float32)
