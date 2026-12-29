@@ -268,6 +268,10 @@
     var fitMode = readJson(STORAGE_KEYS.fitMode, "contain");
     var showBelow = Boolean(cfg.showBelowThreshold);
     var savedCount = countFavorites(readJson(STORAGE_KEYS.favorites, {}));
+    var hasMapLink = Boolean(document.querySelector('a[href="map.html"]'));
+    var mapControlHtml = hasMapLink
+      ? '<button type="button" id="ar-v2-map-pill" class="ar-map-pill" data-href="map.html">' + ICONS.mapPin + '<span>Local Map &amp; Events</span></button>'
+      : '<a class="ar-map-pill" href="map.html">' + ICONS.mapPin + '<span>Local Map &amp; Events</span></a>';
 
     var bar = document.createElement("div");
     bar.className = "ar-v2-toolbar";
@@ -282,7 +286,7 @@
         '<option value="price-asc">Sort: Price low–high</option>' +
         '<option value="price-desc">Sort: Price high–low</option>' +
       '</select>' +
-      '<a class="ar-map-pill" href="map.html">' + ICONS.mapPin + '<span>Local Map &amp; Events</span></a>' +
+      mapControlHtml +
       '<button type="button" id="ar-v2-fit-toggle" class="ar-toggle-pill' + (fitMode === "fill" ? " is-active" : "") + '">' +
         ICONS.frame + '<span>' + (fitMode === "fill" ? "Fill" : "Contain") + '</span>' +
       '</button>' +
@@ -311,6 +315,12 @@
     var exportBtn = document.getElementById("ar-v2-export-favs");
     var importBtn = document.getElementById("ar-v2-import-favs");
     var importInput = document.getElementById("ar-v2-import-input");
+    var mapBtn = document.getElementById("ar-v2-map-pill");
+    if (mapBtn) {
+      mapBtn.addEventListener("click", function () {
+        if (root.location) root.location.href = "map.html";
+      });
+    }
 
     if (cfg.sort) sortEl.value = cfg.sort;
 
