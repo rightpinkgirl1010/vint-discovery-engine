@@ -4,6 +4,8 @@ Section names are grouping labels only. Product categories, colors, materials,
 silhouettes and aesthetic cues are extracted from each pin's own metadata.
 """
 from collections import Counter, defaultdict
+
+import numpy as np
 import hashlib
 import re
 
@@ -156,6 +158,108 @@ def _describe(vibe, aggregate):
     parts.append("styled in a " + vibe + " aesthetic")
     return ", ".join(parts)
 
+
+def _normalized_centroid(vectors):
+    mean = np.asarray(vectors, dtype=np.float32).mean(axis=0)
+    norm = float(np.linalg.norm(mean))
+    return mean / norm if norm else mean
+
+
+def _cluster_vectors(vectors, count, iterations=20):
+    vectors = np.asarray(vectors, dtype=np.float32)
+    vectors = vectors / np.maximum(np.linalg.norm(vectors, axis=1, keepdims=True), 1e-12)
+    count = max(1, min(int(count), len(vectors)))
+    chosen = [0]
+    while len(chosen) < count:
+        similarity = vectors @ vectors[chosen].T
+        nearest = similarity.max(axis=1)
+        nearest[chosen] = 1.0
+        chosen.append(int(np.argmin(nearest)))
+    centers = vectors[chosen].copy()
+    labels = np.zeros(len(vectors), dtype=np.int32)
+    for _ in range(iterations):
+        labels = (vectors @ centers.T).argmax(axis=1)
+        updated = centers.copy()
+        for index in range(count):
+            members = vectors[labels == index]
+            if len(members):
+                updated[index] = _normalized_centroid(members)
+        if np.allclose(updated, centers, atol=1e-5):
+            centers = updated
+            break
+        centers = updated
+    labels = (vectors @ centers.T).argmax(axis=1)
+    return labels, centers
+
+
+def build_visual_archetypes(pins, embeddings, max_archetypes=3):
+    """Cluster reference images within each section and aggregate their metadata."""
+    vectors = np.asarray(embeddings, dtype=np.float32)
+    if len(pins or []) != len(vectors) or not len(vectors):
+        return [], np.empty((0, 0), dtype=np.float32)
+    grouped = defaultdict(list)
+    for index, pin in enumerate(pins):
+        if not isinstance(pin, dict):
+            continue
+        raw_section = str(pin.get("section") or pin.get("board") or "Unsectioned").strip()
+        section = re.sub(r"[_-]+", " ", raw_section)
+        features = _features(pin)
+        if features:
+            grouped[section].append((index, pin, features))
+
+    archetypes, centroids = [], []
+    for section in sorted(grouped, key=str.casefold):
+        records = grouped[section]
+        size = len(records)
+        cluster_count = min(
+            max(1, int(max_archetypes or 3)),
+            3 if size >= 9 else 2 if size >= 4 else 1,
+        )
+        section_vectors = vectors[[record[0] for record in records]]
+        labels, section_centers = _cluster_vectors(section_vectors, cluster_count)
+        for cluster_index in range(cluster_count):
+            members = [records[i] for i, label in enumerate(labels) if int(label) == cluster_index]
+            if not members:
+                continue
+            features = [item[2] for item in members]
+            aggregate = _aggregate(features)
+            colors = set(value for item in features for value in item["colors"])
+            materials = set(value for item in features for value in item["materials"])
+            silhouettes = set(value for item in features for value in item["silhouettes"])
+            styles = set(value for item in features for value in item["styles"])
+            details = set(value for item in features for value in item["details"])
+            vibe = _infer_vibe(colors, materials, silhouettes, styles, details)
+            descriptor = _describe(vibe, aggregate)
+            vibe_words = set(vibe.split())
+            label_parts = [vibe]
+            for term in (
+                aggregate["colors"][0] if aggregate["colors"] else "",
+                aggregate["materials"][0] if aggregate["materials"] else "",
+                aggregate["category"] if aggregate["category"] not in ("fashion item", "fashion items") else "",
+            ):
+                if term and term not in vibe_words and term not in label_parts:
+                    label_parts.append(term)
+            label = " ".join(label_parts[:4])
+            pin_ids = sorted({
+                str(pin.get("pin_id") or pin.get("src") or pin.get("title") or "")
+                for _, pin, _ in members
+            } - {""})
+            identity = hashlib.sha1(
+                (section + "|" + descriptor + "|" + "|".join(pin_ids)).encode("utf-8")
+            ).hexdigest()[:12]
+            archetypes.append({
+                "id": identity,
+                "section": section,
+                "label": label,
+                "vibe": vibe,
+                "descriptor": descriptor,
+                "reference_count": len(members),
+                "pin_ids": pin_ids,
+            })
+            centroids.append(section_centers[cluster_index])
+    if not centroids:
+        return [], np.empty((0, vectors.shape[1]), dtype=np.float32)
+    return archetypes, np.vstack(centroids).astype(np.float32)
 
 def build_section_archetypes(pins, max_archetypes=3):
     """Aggregate pins into up to three style archetypes for each Pinterest section."""
