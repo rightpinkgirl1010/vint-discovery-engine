@@ -210,7 +210,14 @@ def collect_feeds(feeds, previous, now):
     listings, status = [], []
     for number, feed in enumerate(feeds, 1):
         name = str(feed.get("name") or f"Feed {number}")
-        old = [{**x, "active": False, "availability_status": "unverified"} for x in previous if x.get("source") == name]
+        old = [{**x, "active": False, "availability_status": "unverified"} for x in previous
+               if x.get("source") == name and (
+                   name.strip().casefold() != "thrifted"
+                   or (
+                       urllib.parse.urlsplit(str(x.get("url") or "")).netloc.lower().removeprefix("www.") == "thrifted.com"
+                       and re.match(r"^/products/[^/]+/?$", urllib.parse.urlsplit(str(x.get("url") or "")).path)
+                   )
+               )]
         new, state, message = [], "off", "Switched off in sources.json"
         if feed.get("enabled", True):
             print(f"[{number}/{len(feeds)}] Checking {name}...", flush=True)
