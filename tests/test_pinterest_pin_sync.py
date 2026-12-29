@@ -19,6 +19,7 @@ class PinterestPinSyncTests(unittest.TestCase):
         self.write(r"Bags Baby\pinterest\rightpinkgirl10\Bags_Baby__pinterest_e1_423456789.png",b"d")
         self.write(r"Twinkle Toes\pinterest\rightpinkgirl10\Twinkle_Toes__pinterest_e1_523456789.webp",b"e")
         self.write(r"WrightCountryQue\pinterest\wrightcountryque\Closet__pinterest_623456789.jpg",b"f")
+        self.write(r"Other Board\pinterest\rightpinkgirl10\NotAllowed__pinterest_e1_723456789.jpg",b"g")
         rows=sync.scan_local_images(self.root); self.assertEqual({x["category"] for x in rows},set(sync.CATEGORIES)); self.assertEqual(len(rows),6)
     def test_skips_mp4_and_non_images(self):
         self.write(r"Outfits\pinterest\rightpinkgirl10\clip_pinterest_e1_123456789.mp4")
