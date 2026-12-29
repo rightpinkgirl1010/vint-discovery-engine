@@ -41,6 +41,30 @@ class MatchingTests(unittest.TestCase):
         self.assertEqual(result[0]["evidence"]["material"], "match")
         self.assertEqual(result[0]["evidence"]["silhouette"], "match")
 
+    def test_camel_case_reference_titles_reveal_color_material_and_silhouette(self):
+        listing = {"title": "Black leather oversized jacket"}
+        pin = {"title": "AltBlackLeatherOversizeJacket"}
+        result = rank_pin_matches([.78], [{"src": "pin", **pin}], listing=listing)
+        self.assertEqual(item_type(pin), "outerwear")
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["evidence"]["color"], "match")
+        self.assertEqual(result[0]["evidence"]["material"], "match")
+        self.assertEqual(result[0]["evidence"]["silhouette"], "match")
+        self.assertTrue(result[0]["qualified_visual_match"])
+
+    def test_pattern_overlap_is_visual_corroboration(self):
+        listing = {"title": "Vintage red plaid wool skirt"}
+        pin = {"title": "Red tartan wool skirt"}
+        result = rank_pin_matches([.72], [{"src": "pin", **pin}], listing=listing)
+        self.assertEqual(result[0]["evidence"]["pattern"], "match")
+        self.assertTrue(result[0]["qualified_visual_match"])
+
+    def test_pattern_conflicts_reduce_similarity(self):
+        listing = {"title": "Vintage red plaid wool skirt"}
+        pin = {"title": "Blue floral cotton skirt"}
+        evidence_score = calibrated_similarity(.90, listing, pin)
+        self.assertLess(evidence_score, .50)
+
     def test_structured_color_and_material_fields_are_used(self):
         listing = {"title": "Vintage sweater", "color": "red", "material": "wool"}
         pin = {"title": "Vintage sweater", "color": "blue", "material": "cotton"}
