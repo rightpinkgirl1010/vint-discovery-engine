@@ -54,17 +54,17 @@ def parse_price(value):
     number=float(found.group(0).replace(',','')) if found else None
     currency=''
     upper=text.upper()
-    if '$' in text:
-        currency='CAD' if 'CAD' in upper else 'USD'
+    if 'CAD' in upper or upper.startswith('C' + '$'):
+        currency='CAD'
+    elif 'AUD' in upper or upper.startswith('A' + '$'):
+        currency='AUD'
+    elif 'USD' in upper or upper.startswith('US' + '$'):
+        currency='USD'
     elif '€' in text or 'EUR' in upper:
         currency='EUR'
     elif '£' in text or 'GBP' in upper:
         currency='GBP'
-    else:
-        for code in ('USD','CAD','EUR','GBP','AUD'):
-            if code in upper:
-                currency=code
-                break
+    # A bare dollar sign is ambiguous across USD, CAD, AUD, and other currencies.
     return number,currency
 
 def normalize(platform, records):
@@ -77,8 +77,11 @@ def normalize(platform, records):
         image=r.get('image') or r.get('image_url') or r.get('thumbnail') or ''
         if isinstance(image,dict): image=image.get('url','')
         price=r.get('price','')
-        if isinstance(price,dict): price=price.get('amount',price.get('value',''))
-        out.append(dict(platform=platform,title=title,price=str(price),currency=str(r.get('currency') or ''),image=str(image),url=url,description=str(r.get('description') or '')))
+        currency=r.get('currency') or ''
+        if isinstance(price,dict):
+            currency=price.get('currency') or currency
+            price=price.get('amount',price.get('value',''))
+        out.append(dict(platform=platform,title=title,price=str(price),currency=str(currency),image=str(image),url=url,description=str(r.get('description') or '')))
     return out
 
 def _csv_safe(value):
