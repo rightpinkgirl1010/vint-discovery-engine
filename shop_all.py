@@ -167,7 +167,7 @@ CARRIED_MATCH_FIELDS = (
 
 def carry_match_results(rows, previous):
     """Keep matching metadata when a refreshed listing still uses the same photo."""
-    earlier = {row.get("id"): row for row in previous}
+    earlier = {row.get("id"): row for row in previous if row.get("id")}
     for row in rows:
         old = earlier.get(row.get("id"))
         if old and row.get("image") and old.get("image") == row.get("image"):
