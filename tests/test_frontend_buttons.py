@@ -51,6 +51,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         source = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn("'unavailable','out_of_stock','outofstock','ended','removed','discontinued'", source)
         self.assertIn("safeHttps(x.url)&&(!x.image||safeHttps(x.image))", source)
+        self.assertIn("Number(x.pinArchetypeVersion)===Number(shopAll.archetype_matching?.version||0)", source)
 
     @classmethod
     def setUpClass(cls):
