@@ -7,7 +7,7 @@ Live address: `https://rightpinkgirl1010.github.io/vint-discovery-engine/` (REPO
 ```
 vint-discovery-engine/
 index.html                  the website (its CSS and JavaScript are inside it)
-collector.py                searches eBay and writes data/listings.json
+collector.py                collects permitted feeds and optional official eBay API listings
 requirements.txt            Python packages (torch is installed by the workflow)
  README.md
  data/
@@ -23,7 +23,7 @@ pins/                       optional: your own pin images (.jpg .png .webp)
 
 1. The website and published listing data are public because the project uses free GitHub Pages.
 2. eBay rendered search-page collection is disabled after an HTTP 403 response. The collector does not retry or bypass the block. eBay's official Browse API production access is restricted to approved partners; developer credentials alone do not guarantee production access.
-3. If a marketplace refuses a request or presents an access challenge, the collector stops that source and retains its previous successful listings.
+3. If a marketplace refuses a request or presents an access challenge, the collector stops that source and retains its previous successful listings. eBay uses only its official Browse API; its blocked rendered search page is never scraped or retried.
 
 ## Setup
 
@@ -38,11 +38,15 @@ pins/                       optional: your own pin images (.jpg .png .webp)
 
 1. Open **Actions > collect > Run workflow**.
 2. Open the latest run and inspect **Collect marketplace listings and publish first checkpoint**.
-3. eBay search terms remain available for direct search links, but automated eBay collection is not active. Existing eBay snapshots are unverified until a permitted source refreshes them.
-4. Do not re-enable rendered eBay collection unless access is explicitly permitted and no challenge is returned. Prefer an approved official integration if one becomes available.
-5. A source status of `blocked` or `unavailable` means that source did not refresh. Its previous listings are retained as unverified rather than being replaced with an empty result.
+3. eBay collection uses the official Browse API only. Without credentials, its status is `not_configured`; no rendered search-page scraping is attempted.
+4. A source status of `blocked` or `unavailable` means that source did not refresh. Its previous listings are retained as unverified rather than being replaced with an empty result.
 
-No `EBAY_ID` or `EBAY_SECRET` repository secrets are used by this workflow. The old account-deletion Worker under `worker/` is not part of marketplace collection.
+### Optional eBay API setup
+1. Create an application in the [eBay Developer Program](https://developer.ebay.com/).
+2. Request production access for the Buy Browse API. Production access is approval-based; developer keys alone may not be sufficient.
+3. In the repository, open **Settings > Secrets and variables > Actions > New repository secret**.
+4. Add `EBAY_CLIENT_ID` and `EBAY_CLIENT_SECRET` as separate secrets. Never commit these values or paste them into chat.
+5. The next collection run will use the official API. If the credentials are missing, expired, or denied, the collector reports `not_configured`, `unavailable`, or `blocked` and preserves old rows as unverified. It does not retry access challenges or fall back to scraping.
 
 ## Committing listings to the repository (optional, off)
 To turn it on: **Settings > Secrets and variables > Actions > Variables**, add `COMMIT_LISTINGS` with the value `true`.
