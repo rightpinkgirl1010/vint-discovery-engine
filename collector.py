@@ -28,16 +28,15 @@ def write(listings, updated, sources, error=None, sales=None, shop_all=None):
         except Exception as exc:
             print("::warning::Existing listings snapshot could not be read for empty-result protection:", str(exc)[:160])
     if not listings and previous_data.get("listings"):
-        listings = connectors.preserve_last_good_listings(listings, previous_data["listings"])
-        updated = previous_data.get("updated") or updated
-        if shop_all is None:
-            shop_all = previous_data.get("shop_all")
-        print(f"::warning::Refusing to replace {len(listings)} saved listings with an empty result; previous snapshot retained.", flush=True)
+        print(f"::warning::Refusing to replace {len(previous_data['listings'])} saved listings with an empty result; previous snapshot retained.", flush=True)
+    listings, updated, shop_all, sales = connectors.preserve_snapshot_state(
+        listings, updated, previous_data, shop_all=shop_all, sales=sales
+    )
     listings, excluded_names = filter_excluded_listings(listings)
     if excluded_names:
         print(f"Excluded {excluded_names} listing(s) naming restricted brands/people from the saved inventory.", flush=True)
     sources = connectors.add_source_history(sources, previous_data.get("sources", []), NOW)
-    data = {"updated": updated, "listings": listings, "sales": sales or [], "sources": sources}
+    data = {"updated": updated, "listings": listings, "sales": sales, "sources": sources}
     if shop_all is not None:
         data["shop_all"] = shop_all
     if error:
@@ -245,7 +244,11 @@ def load_pins():
     return unique
 
 
-MATCH_LIMIT = min(max(1, int(os.environ.get("PIN_MATCH_BATCH_LIMIT", "240"))), 1000)
+try:
+    _pin_match_batch_limit = int(os.environ.get("PIN_MATCH_BATCH_LIMIT", "240").strip() or "240")
+except (TypeError, ValueError):
+    _pin_match_batch_limit = 240
+MATCH_LIMIT = min(max(1, _pin_match_batch_limit), 1000)
 MAX_PIN_REFERENCES = 500
 
 STAGE = os.environ.get("COLLECT_STAGE", "all").strip().lower()
@@ -330,7 +333,10 @@ else:
             ]
         sources.extend(marketplace_status)
         ebay_status = next((item for item in marketplace_status if item.get("name") == "eBay"), {})
-        marketplace_search_succeeded = ebay_status.get("status") in {"ok", "partial"}
+        marketplace_search_succeeded = (
+            depop_status.get("status") in {"ok", "partial"}
+            or any(item.get("status") in {"ok", "partial"} for item in marketplace_status)
+        )
     
         featured_listings, featured_status = load_featured()
         sources.append(featured_status)
@@ -348,10 +354,13 @@ else:
             eligibility_policy = source_config.get("filters", {})
         except Exception:
             eligibility_policy = {}
+        before_policy_listings = listings
         listings, eligibility_counts = connectors.apply_listing_policy(listings, eligibility_policy)
+        sources = connectors.reconcile_source_counts(sources, before_policy_listings, listings)
         print(
             "Inventory eligibility: "
             f"{eligibility_counts['excluded_non_us_currency']} non-USD listings and "
+            f"{eligibility_counts.get('excluded_unknown_currency', 0)} listings with unknown currency excluded; "
             f"{eligibility_counts['excluded_non_us_shipping']} listings without verified US shipping excluded; "
             f"{eligibility_counts.get('sold_confirmed', 0)} explicitly sold and "
             f"{eligibility_counts.get('unavailable_confirmed', 0)} unavailable listings removed; "
@@ -575,12 +584,16 @@ for old in previous_geocoded:
             if old.get(field) is not None:
                 current[field] = old[field]
 
-sale_events = enrich_sale_events(list(event_by_id.values()))
-save_geocoded_sale_events(sale_events, path="data/geocoded_sales.json", updated=NOW)
-print(
-    f"Geocoded sale snapshot saved: {sum(1 for row in sale_events if row.get('latitude') is not None and row.get('longitude') is not None)}/{len(sale_events)} events have coordinates.",
-    flush=True,
-)
+try:
+    sale_events = enrich_sale_events(list(event_by_id.values()))
+    save_geocoded_sale_events(sale_events, path="data/geocoded_sales.json", updated=NOW)
+    print(
+        f"Geocoded sale snapshot saved: {sum(1 for row in sale_events if row.get('latitude') is not None and row.get('longitude') is not None)}/{len(sale_events)} events have coordinates.",
+        flush=True,
+    )
+except Exception as exc:
+    print("::warning::Sale event geocoding/enrichment unavailable:", str(exc)[:180], flush=True)
+    sale_events = list(event_by_id.values())
 # Free local/state parcel summaries, historic newspaper discoveries, and NWS forecast.
 # Each provider fails independently; prior data is retained when a request fails.
 try:
