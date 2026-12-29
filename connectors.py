@@ -258,7 +258,24 @@ def apply_listing_policy(listings, policy=None):
     candidates, excluded_currency = [], 0
     for row in listings:
         amount = row.get("price")
-        currency = str(row.get("price_currency") or row.get("currency") or ("USD" if amount not in (None, "") else "")).upper()
+        raw_amount = str(amount or "")
+        explicit_currency = str(row.get("price_currency") or row.get("currency") or "").upper()
+        if not explicit_currency:
+            if re.search(r"£|\bGBP\b", raw_amount, re.I):
+                explicit_currency = "GBP"
+            elif re.search(r"€|\bEUR\b", raw_amount, re.I):
+                explicit_currency = "EUR"
+            elif re.search(r"\bCAD\b|C\$|CA\$", raw_amount, re.I):
+                explicit_currency = "CAD"
+            elif re.search(r"\bAUD\b|A\$", raw_amount, re.I):
+                explicit_currency = "AUD"
+            elif re.search(r"\bNZD\b|NZ\$", raw_amount, re.I):
+                explicit_currency = "NZD"
+            elif re.search(r"\bUSD\b|US\$", raw_amount, re.I):
+                explicit_currency = "USD"
+            else:
+                explicit_currency = "USD" if amount not in (None, "") else ""
+        currency = explicit_currency
         if amount not in (None, "") and currency not in allowed_currencies:
             excluded_currency += 1
             continue
