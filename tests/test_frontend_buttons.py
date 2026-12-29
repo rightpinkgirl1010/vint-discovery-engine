@@ -469,7 +469,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.assertEqual(self.page.locator("#savedGrid .card").count(), 1)
 
         self.page.evaluate("() => { window.__favoriteIssueUrls = []; }")
-        self.page.locator('#recentGrid [data-save="fixture-0"]').click()
+        self.page.locator('#savedGrid [data-save="fixture-0"]').click()
         request = self.last_github_issue_request()
         self.assertEqual(request, {"version": 1, "action": "remove", "ids": ["fixture-0"]})
 
