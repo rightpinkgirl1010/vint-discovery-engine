@@ -8,7 +8,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 class PublicFavoritesTests(unittest.TestCase):
-    def test_saved_finds_do_not_use_browser_local_storage(self):
+    def test_saved_finds_use_browser_local_storage_only(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertNotIn("data/favorites_config.json", html)
         self.assertNotIn("/api/favorites", html)
