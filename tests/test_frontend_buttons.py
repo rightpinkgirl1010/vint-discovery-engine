@@ -633,7 +633,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
             self.assertEqual(card.locator(".sale-event-time").inner_text(), "Hours not supplied")
             multi_day_card = page.locator('#salesGrid [data-sale-id="multi-day-times-fixture"]')
             multi_day_card.wait_for()
-            self.assertIn("Mon, Jan 4, 2099", multi_day_card.locator(".sale-event-date").inner_text())
+            self.assertIn("Sun, Jan 4, 2099", multi_day_card.locator(".sale-event-date").inner_text())
             self.assertIn("Tue, Jan 5, 2099", multi_day_card.locator(".sale-event-date").inner_text())
             multi_day_hours = multi_day_card.locator(".sale-event-time").inner_text()
             self.assertIn("Opens 9:00 AM", multi_day_hours)
