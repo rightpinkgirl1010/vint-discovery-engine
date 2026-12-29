@@ -202,12 +202,16 @@
     stopsEl.innerHTML = '';
     const stops = visibleCards.map((c) => {
       const title = c.querySelector('h3')?.textContent?.trim() || 'Sale stop';
-      const addr = c.querySelector('p')?.textContent?.trim() || 'Frederick, MD';
+      // Map cards render event date first, location second, and source third.
+      // Never turn the date/source paragraph into a Google Maps waypoint.
+      const paragraphs = Array.from(c.querySelectorAll('p'));
+      const addr = String(c.dataset.routeAddress || paragraphs[1]?.textContent || '').trim();
+      if (!addr || /^(address not published|not provided|unknown)$/i.test(addr)) return null;
       const li = document.createElement('li');
-      li.textContent = title;
+      li.textContent = title + ' · ' + addr;
       stopsEl.appendChild(li);
       return encodeURIComponent(addr);
-    });
+    }).filter(Boolean);
 
     if (stops.length >= 2) {
       const origin = stops[0];
