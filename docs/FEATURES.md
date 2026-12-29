@@ -8,6 +8,7 @@ The Pinterest, visual matching and Census context foundations described here are
 - Existing local `Pins/` and `pins/` folders remain supported. Subfolder names are retained as board labels.
 - Visual ranking helper returns up to five matches per listing, with each match's board, similarity score, image URL, and pin URL.
 - Listing cards show the board names and similarity percentages for the additional visual matches.
+- Explicitly sold listings are hidden from discovery, but remain visible in Saved finds when the browser has saved them.
 - Census geocoding helper converts a publicly advertised sale address into coordinates and a Census block-group GEOID.
 - ACS 2024 5-year block-group context helper returns aggregate householder age-by-tenure, median year built, median income and median owner-occupied value, retaining margins of error.
 - A separate integration test workflow runs offline unit tests and Python compilation on the integration branch. It does not run the collector or deploy the site. It does not run the collector or deploy the site.
@@ -17,7 +18,7 @@ The Pinterest, visual matching and Census context foundations described here are
 
 Add this repository Actions secret only after reviewing Pinterest's developer terms and authorizing a read-only app:
 
-- `PINTEREST_ACCESS_TOKEN`: OAuth access token with permission to read the account's boards and pins. Do not paste it into code or commit it.
+- `PINTEREST_ACCESS_TOKEN` (preferred), `PINTREST_API_KEY_TOKEN`, or `PINTEREST_API_KEY_TOKEN`: OAuth access token with permission to read the account's boards and pins. Do not paste it into code or commit it. An app/client key alone is not an access token.
 
 Census API requests do not require a key for normal small-volume requests.
 

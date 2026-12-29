@@ -157,3 +157,18 @@ def pinterest_match_progress(rows, reference_key, reference_count, batch_limit,
         "batch_limit": int(batch_limit or 0),
         "checked": checked,
     }
+
+
+CARRIED_MATCH_FIELDS = (
+    "sim", "visual_similarity", "pinMatches", "pin", "pinUrl", "pinKey", "pinMatchImageKey",
+    "pinArchetypeMatches", "pinArchetypeKey", "pinArchetypeImageKey",
+)
+
+
+def carry_match_results(rows, previous):
+    """Keep matching metadata when a refreshed listing still uses the same photo."""
+    earlier = {row.get("id"): row for row in previous}
+    for row in rows:
+        old = earlier.get(row.get("id"))
+        if old and row.get("image") and old.get("image") == row.get("image"):
+            row.update({key: old[key] for key in CARRIED_MATCH_FIELDS if key in old and key not in row})

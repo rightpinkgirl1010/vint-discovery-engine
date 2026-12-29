@@ -5,12 +5,12 @@ import requests
 from PIL import Image, ImageOps
 import connectors
 from matching import rank_pin_matches
-from pinterest.api import load_board_pins
+from pinterest.api import access_token, load_board_pins
 from location.sales import enrich_sale_events
 from historical_sales import collect_historical_sales
 from location.public_sources import collect_public_sources
 from shop_all import (TARGET_MATCHED, progress as shop_all_progress, balanced_match_batch,
-                      pin_image_key, pinterest_match_progress)
+                      pin_image_key, pinterest_match_progress, carry_match_results)
 
 FEEDS = ["https://www.pinterest.com/rightpinkgirl10/outfits.rss"]
 NOW = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -145,8 +145,15 @@ def load_pins():
                                  "fingerprint": image_fingerprint(image)})
                 except Exception as e:
                     print("Pin photo skipped:", e)
+    api_photo_count = 0
+    token = access_token()
+    if not token:
+        print("Pinterest API token is not configured; using local/RSS references only.", flush=True)
     try:
+        if not token:
+            raise LookupError("Pinterest API token is not configured")
         board_pins = load_board_pins(
+            token=token,
             max_boards=100, max_pins_per_board=MAX_PIN_REFERENCES,
             max_total_pins=MAX_PIN_REFERENCES,
         )
@@ -160,11 +167,17 @@ def load_pins():
                 try:
                     image = future.result()
                     pins.append({**pin, "img": image, "fingerprint": image_fingerprint(image)})
+                    api_photo_count += 1
                 except Exception as e:
                     print("Pinterest API image skipped:", pin.get("pin_id", ""), str(e)[:140])
-        print(f"Loaded {len(pins)} Pinterest API reference photos (cap {MAX_PIN_REFERENCES}).", flush=True)
+        print(
+            f"Loaded {api_photo_count}/{len(board_pins)} Pinterest API reference photos "
+            f"(cap {MAX_PIN_REFERENCES}).",
+            flush=True,
+        )
     except Exception as e:
-        print("Pinterest API unavailable:", str(e)[:200])
+        if token:
+            print("Pinterest API unavailable; local/RSS references remain usable:", str(e)[:200])
     # Deduplicate identical images without discarding richer Pinterest metadata.
     unique, seen = [], {}
     for pin in pins:
@@ -277,6 +290,7 @@ else:
     
     with_photo = [x for x in listings if x.get("image")]
     prior_pin_progress = previous_shop_all.get("pinterest_matching") or {}
+    carry_match_results(listings, previous)
     pin_key = hashlib.sha1(("product-identity-v9|" + "|".join(
         ":".join((p.get("src", ""), p.get("fingerprint", ""), p.get("title", ""),
                   p.get("description", ""), p.get("section", ""))) for p in pins
@@ -288,6 +302,7 @@ else:
     )
     selected_ids = set()
     processed_this_run = 0
+    matching_error = None
     if pins and with_photo:
         try:
             from sentence_transformers import SentenceTransformer
@@ -367,6 +382,7 @@ else:
             print(f"Pinterest batch saved: {processed_this_run}/{len(selected_ids)} selected photos completed.", flush=True)
         except Exception as e:
             print("::warning::Photo comparison failed; publishing listings without new match scores:", e)
+            matching_error = str(e)[:180]
     
     shop_state = shop_all_progress(listings)
     if previous_shop_all.get("archetype_matching"):
@@ -379,13 +395,14 @@ else:
     sources = [source for source in sources if source.get("name") != "Pinterest image matching"]
     sources.append({
         "name": "Pinterest image matching",
-        "status": "ok" if pin_progress["status"] == "complete" else (
+        "status": "error" if matching_error else "ok" if pin_progress["status"] == "complete" else (
             "partial" if pin_progress["status"] == "pending" else "unavailable"
         ),
         "count": pin_progress["processed"],
         "message": (
             f'{pin_progress["processed"]}/{pin_progress["photo_listings"]} listing photos matched; '
             f'{pin_progress["pending"]} still queued; {pin_progress["reference_count"]} reference photos loaded'
+            + (f"; comparison failed: {matching_error}" if matching_error else "")
         ),
         "checked": NOW,
     })
@@ -405,8 +422,11 @@ else:
     # Publish a durable marketplace checkpoint before slower historical/public research.
     write(keep, updated, sources, sales=match_sales if STAGE == "match" else [], shop_all=shop_state)
     print(f"MARKETPLACE CHECKPOINT READY: {len(keep)} listings; {shop_state['pinterest_matched_active']}/{TARGET_MATCHED} active Pinterest matches at 50%+; research can continue.", flush=True)
+    if matching_error and STAGE == "match" and os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+            output.write("failed=true\n")
     if STAGE in {"marketplace", "match"}:
-        raise SystemExit(0)
+        raise SystemExit(1 if matching_error and STAGE == "match" else 0)
 
 # Research articles are independent of marketplace discovery and run after the first deploy.
 try:

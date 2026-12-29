@@ -1,6 +1,7 @@
 import unittest
 from unittest import mock
 
+import requests
 from pinterest import api
 
 
@@ -18,6 +19,32 @@ class PinterestAPITests(unittest.TestCase):
         with mock.patch.dict("os.environ", {}, clear=True), mock.patch.object(api, "_request") as request:
             self.assertEqual(api.load_board_pins(), [])
             request.assert_not_called()
+
+    def test_supported_secret_names_resolve_to_the_api_access_token(self):
+        for name in api.TOKEN_ENV_VARS:
+            with self.subTest(name=name), mock.patch.dict("os.environ", {name: "test-token"}, clear=True):
+                self.assertEqual(api.access_token(), "test-token")
+
+    def test_retries_rate_limit_and_transient_server_errors(self):
+        responses = [
+            mock.Mock(status_code=503, headers={}, json=mock.Mock(return_value={})),
+            mock.Mock(status_code=200, headers={}, json=mock.Mock(return_value={"items": []})),
+        ]
+        with mock.patch.object(api.requests, "get", side_effect=responses) as get, \
+                mock.patch.object(api.time, "sleep") as sleep:
+            self.assertEqual(api._request("/boards", "test-token"), {"items": []})
+        self.assertEqual(get.call_count, 2)
+        sleep.assert_called_once()
+
+    def test_does_not_retry_invalid_credentials(self):
+        response = mock.Mock(status_code=401, headers={})
+        response.raise_for_status.side_effect = requests.HTTPError(response=response)
+        with mock.patch.object(api.requests, "get", return_value=response) as get, \
+                mock.patch.object(api.time, "sleep") as sleep:
+            with self.assertRaises(requests.HTTPError):
+                api._request("/boards", "test-token")
+        get.assert_called_once()
+        sleep.assert_not_called()
 
     def test_extracts_original_image_url(self):
         media = {"images": {

@@ -3,7 +3,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from matching import calibrated_similarity, item_type, rank_pin_matches
+from matching import calibrated_similarity, item_type, pin_type, rank_pin_matches
 
 
 class MatchingTests(unittest.TestCase):
@@ -25,6 +25,30 @@ class MatchingTests(unittest.TestCase):
         self.assertEqual(item_type({"title": "Vintage fur lined long coat"}), "outerwear")
         self.assertEqual(item_type({"title": "Oversized brown leather jacket"}), "outerwear")
         self.assertEqual(item_type({"title": "Brown cable knit sweater"}), "knitwear")
+
+    def test_compound_and_plural_item_names_are_normalized(self):
+        self.assertEqual(item_type({"title": "Black ShoulderBag"}), "handbag")
+        self.assertEqual(item_type({"title": "Denim PufferCoat"}), "outerwear")
+        self.assertEqual(item_type({"title": "Low rise boot cut jeans"}), "pants")
+        self.assertEqual(item_type({"title": "O-ring shoulder strap bag"}), "handbag")
+        self.assertEqual(item_type({"title": "Vegan leather wristlet"}), "handbag")
+
+    def test_common_apparel_terms_are_typed_for_matching(self):
+        self.assertEqual(item_type({"title": "Edwardian cotton petticoat"}), "skirt")
+        self.assertEqual(item_type({"title": "Short-sleeve sweatshirt"}), "hoodie")
+        self.assertEqual(item_type({"title": "Rugby stripe button-down"}), "shirt")
+        self.assertEqual(item_type({"title": "Mexican suede poncho"}), "outerwear")
+        self.assertEqual(item_type({"title": "Military coveralls"}), "jumpsuit")
+        self.assertEqual(item_type({"title": "Herringbone suit"}), "suit")
+        self.assertEqual(item_type({"title": "Royale Flat - Taupe Grey"}), "shoe")
+
+    def test_only_unambiguous_reference_sections_supply_missing_type(self):
+        self.assertEqual(pin_type({"title": "Coach Ergo", "section": "bags-baby"}), "handbag")
+        self.assertEqual(pin_type({"title": "Vintage look", "section": "On Top"}), "unknown")
+
+    def test_faux_leather_is_not_misread_as_real_leather(self):
+        from matching import _MATERIAL_PATTERNS, _extract
+        self.assertEqual(_extract({"title": "Vegan leather bag"}, _MATERIAL_PATTERNS), {"faux leather"})
 
     def test_section_label_cannot_make_shirt_dress_match_coat(self):
         listing = {"title": "Vintage 1970s Handmade Red Blue Tan Stripe Knit Shirt Dress"}

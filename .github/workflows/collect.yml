@@ -21,6 +21,10 @@ on:
       - "sources.json"
       - "depop.py"
       - "connectors.py"
+      - "matching.py"
+      - "pinterest/api.py"
+      - "pick_snapshot.py"
+      - "shop_all.py"
   schedule:
     - cron: "17 * * * *"  # Hourly collection cadence; Depop test limits are enforced in depop.py
   workflow_dispatch:
@@ -53,6 +57,8 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Tests (a failure stops the deployment)
         run: python -m unittest discover -s tests -v
+      - name: Set aside the committed snapshot
+        run: cp data/listings.json "$RUNNER_TEMP/committed-listings.json" || true
       - name: Restore the last collected listings
         uses: actions/cache/restore@v6
         with:
@@ -66,12 +72,14 @@ jobs:
             .cache/geocode_cache.json
           key: listings-${{ github.run_id }}
           restore-keys: listings-
+      - name: Keep whichever snapshot has the newest matching progress
+        run: python3 pick_snapshot.py "$RUNNER_TEMP/committed-listings.json" data/listings.json
       - id: collect
         name: Collect marketplace listings and publish first checkpoint
         run: COLLECT_STAGE=marketplace python -u collector.py
         continue-on-error: true
         env:
-          PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN }}
+          PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN || secrets.PINTREST_API_KEY_TOKEN || secrets.PINTEREST_API_KEY_TOKEN }}
           GEOAPIFY_API_KEY: ${{ secrets.GEOAPIFY_API_KEY }}
       - id: persist_marketplace
         name: Persist non-empty marketplace listings immediately
@@ -133,7 +141,7 @@ jobs:
         run: python -u archetype_matcher.py
         continue-on-error: true
         env:
-          PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN }}
+          PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN || secrets.PINTREST_API_KEY_TOKEN || secrets.PINTEREST_API_KEY_TOKEN }}
       - name: Persist preliminary Pinterest archetype hints
         if: steps.archetype.outcome == 'success'
         run: |
@@ -180,10 +188,10 @@ jobs:
         run: COLLECT_STAGE=match python -u collector.py
         continue-on-error: true
         env:
-          PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN }}
+          PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN || secrets.PINTREST_API_KEY_TOKEN || secrets.PINTEREST_API_KEY_TOKEN }}
           PIN_MATCH_BATCH_LIMIT: "1000"
       - name: Persist Pinterest matching progress to main
-        if: steps.pinterest_match.outcome == 'success'
+        if: steps.pinterest_match.outcome == 'success' || steps.pinterest_match.outputs.failed == 'true'
         run: |
           set -euo pipefail
           git fetch origin main
@@ -252,7 +260,7 @@ jobs:
         with:
           artifact_name: completed-pages
       - name: Report a failed search
-        if: steps.collect.outcome == 'failure'
+        if: steps.collect.outcome == 'failure' || steps.pinterest_match.outcome == 'failure' || steps.pinterest_match.outputs.failed == 'true'
         run: |
-          echo "::error::The site was published, but a source failed. Open the 'collect' step above."
+          echo "::error::The site was published, but collection or Pinterest matching failed. Open the failing step above."
           exit 1

@@ -21,6 +21,12 @@ class CollectorSyntaxTests(unittest.TestCase):
         source = (pathlib.Path(__file__).resolve().parent.parent / "collector.py").read_text(encoding="utf-8")
         self.assertIn('MATCH_LIMIT = min(max(1, int(os.environ.get("PIN_MATCH_BATCH_LIMIT", "240"))), 1000)', source)
         self.assertIn('PIN_MATCH_BATCH_LIMIT: "1000"', workflow)
+        self.assertIn("id: match", workflow)
+        self.assertIn("steps.match.outputs.failed == 'true'", workflow)
+        self.assertIn("secrets.PINTREST_API_KEY_TOKEN", workflow)
+        self.assertIn("secrets.PINTEREST_API_KEY_TOKEN", workflow)
+        self.assertIn('"pinterest/api.py"', (pathlib.Path(__file__).resolve().parent.parent /
+                                              ".github" / "workflows" / "collect.yml").read_text(encoding="utf-8"))
 
 
     def test_dedicated_match_stage_is_present_and_skips_marketplace_collection(self):
@@ -41,16 +47,19 @@ class CollectorSyntaxTests(unittest.TestCase):
         self.assertIn('"index.html"', collect)
         self.assertIn('"map.html"', collect)
         self.assertIn('"privacy.html"', collect)
+        self.assertIn('"pick_snapshot.py"', collect)
         self.assertIn("Match the remaining Pinterest listing photos", collect)
         self.assertIn("COLLECT_STAGE=match python -u collector.py", collect)
         self.assertIn('PIN_MATCH_BATCH_LIMIT: "1000"', collect)
         self.assertIn("Persist Pinterest matching progress to main", collect)
+        self.assertIn("steps.pinterest_match.outputs.failed == 'true'", collect)
         self.assertLess(collect.index("Match the remaining Pinterest listing photos"),
                         collect.index("Enrich marketplace checkpoint with historical and public research"))
         self.assertLess(collect.index("Match the remaining Pinterest listing photos"),
                         collect.index("Keep these listings for the next run"))
         self.assertIn("  workflow_dispatch:", static_deploy)
         self.assertNotIn("  push:", static_deploy)
+        self.assertIn("pick_snapshot.py", static_deploy)
 
     def test_qualified_matches_publish_before_slow_research_enrichment(self):
         root = pathlib.Path(__file__).resolve().parent.parent

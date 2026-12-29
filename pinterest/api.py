@@ -1,24 +1,59 @@
 """Read-only Pinterest API v5 importer for boards owned by the authorized account.
 
-Provide PINTEREST_ACCESS_TOKEN as a GitHub Actions secret. The token is never
-written to listing data or logs. Requests are opt-in and read-only.
+Provide a Pinterest OAuth access token as a GitHub Actions secret. Supported
+secret names are PINTEREST_ACCESS_TOKEN, PINTEREST_API_KEY_TOKEN, and
+PINTREST_API_KEY_TOKEN. The token is never written to listing data or logs.
+Requests are opt-in and read-only.
 """
 import os
+import time
 import requests
 
 API = "https://api.pinterest.com/v5"
 EXCLUDED_SECTION_NAMES = {"baby me"}
+TOKEN_ENV_VARS = (
+    "PINTEREST_ACCESS_TOKEN",
+    "PINTEREST_API_KEY_TOKEN",
+    "PINTREST_API_KEY_TOKEN",
+)
+RETRYABLE_STATUSES = {429, 500, 502, 503, 504}
+
+
+def access_token():
+    """Resolve supported Actions secret names without exposing the token."""
+    for name in TOKEN_ENV_VARS:
+        token = os.getenv(name, "").strip()
+        if token:
+            return token
+    return ""
 
 
 def _request(path, token, params=None, timeout=25):
-    response = requests.get(
-        API + path,
-        headers={"Authorization": "Bearer " + token, "Accept": "application/json"},
-        params=params or {},
-        timeout=timeout,
-    )
-    response.raise_for_status()
-    return response.json()
+    for attempt in range(3):
+        try:
+            response = requests.get(
+                API + path,
+                headers={"Authorization": "Bearer " + token, "Accept": "application/json"},
+                params=params or {},
+                timeout=timeout,
+            )
+            if response.status_code in RETRYABLE_STATUSES and attempt < 2:
+                retry_after = response.headers.get("Retry-After", "")
+                try:
+                    delay = min(5.0, max(0.0, float(retry_after)))
+                except ValueError:
+                    delay = 1.0 * (attempt + 1)
+                time.sleep(delay)
+                continue
+            response.raise_for_status()
+            return response.json()
+        except requests.RequestException as exc:
+            response = getattr(exc, "response", None)
+            if attempt == 2 or (
+                response is not None and response.status_code not in RETRYABLE_STATUSES
+            ):
+                raise
+            time.sleep(1.0 * (attempt + 1))
 
 
 def _image_url(media):
@@ -62,7 +97,7 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
     be excluded without discarding the user's other outfit-reference sections.
     Board-level pins are also read for unsectioned pins; duplicates are removed.
     """
-    token = (token or os.getenv("PINTEREST_ACCESS_TOKEN", "")).strip()
+    token = (token or access_token()).strip()
     if not token:
         return []
     boards = _paged_items("/boards", token, max_boards)

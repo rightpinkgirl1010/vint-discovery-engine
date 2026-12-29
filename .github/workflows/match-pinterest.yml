@@ -21,7 +21,7 @@ jobs:
       - name: Check whether Pinterest photos remain to be matched
         id: backlog
         env:
-          HAS_PIN_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN != '' }}
+          HAS_PIN_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN != '' || secrets.PINTREST_API_KEY_TOKEN != '' || secrets.PINTEREST_API_KEY_TOKEN != '' }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
           python - <<'PY'
@@ -81,13 +81,15 @@ jobs:
           pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt
       - name: Match the next saved-listing batch against Pinterest
+        id: match
         if: steps.backlog.outputs.should_run == 'true'
         run: COLLECT_STAGE=match python -u collector.py
+        continue-on-error: true
         env:
-          PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN }}
+          PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN || secrets.PINTREST_API_KEY_TOKEN || secrets.PINTEREST_API_KEY_TOKEN }}
           PIN_MATCH_BATCH_LIMIT: "1000"
       - name: Save matching progress to main
-        if: steps.backlog.outputs.should_run == 'true'
+        if: steps.backlog.outputs.should_run == 'true' && (steps.match.outcome == 'success' || steps.match.outputs.failed == 'true')
         run: |
           set -euo pipefail
           git fetch origin main
@@ -128,3 +130,8 @@ jobs:
         uses: actions/deploy-pages@v5
         with:
           artifact_name: pinterest-matched-pages
+      - name: Report Pinterest matching failure
+        if: steps.match.outcome == 'failure' || steps.match.outputs.failed == 'true'
+        run: |
+          echo "::error::Pinterest matching failed after saving any completed batch. Open the matching step above."
+          exit 1
