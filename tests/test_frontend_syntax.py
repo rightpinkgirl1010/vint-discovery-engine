@@ -56,7 +56,7 @@ console.log(JSON.stringify({{actual,order:all.map(x=>x.id)}}));
             self.skipTest("Node.js is not installed in this test environment")
         html_path = pathlib.Path(__file__).resolve().parent.parent / "index.html"
         document = html_path.read_text(encoding="utf-8")
-        script = re.findall(r"<script(?:\s[^>]*)?>([\s\S]*?)</script>", document, re.IGNORECASE)[0]
+        script = next((item for item in re.findall(r"<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>", document, re.IGNORECASE) if item.strip()), "")
         sold_start = script.index("isSold=x=>")
         visible_start = script.index(",listingVisible=", sold_start)
         sold = script[sold_start + len("isSold="):visible_start]
