@@ -105,8 +105,17 @@ def _paged_items(path, token, limit):
     return items
 
 
+def _clean_pin_url(value):
+    url = str(value or "").strip()
+    return url if url.startswith(("http://", "https://")) else ""
+
+
+
 def _pin_key(pin):
-    return str(pin.get("id") or pin.get("link") or "")
+    if not isinstance(pin, dict):
+        return ""
+        
+    return str(pin.get("id") or pin.get("link") or "").strip()
 
 
 def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_total_pins=3000):
@@ -193,7 +202,7 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
                 if getattr(exc.response, "status_code", None) not in {403, 404}:
                     raise
                 continue
-            if section_name.strip().casefold() in EXCLUDED_SECTION_NAMES:
+            if _normalized_board_name(section_name) in EXCLUDED_SECTION_NAMES or section_name.strip().casefold() in EXCLUDED_SECTION_NAMES:
                 global_excluded.update(_pin_key(pin) for pin in section_pins if _pin_key(pin))
             else:
                 section_items.extend({**pin, "_section_name": section_name} for pin in section_pins)
@@ -213,6 +222,8 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
             break
         board_seen = set()
         for pin in candidates:
+            if not isinstance(pin, dict):
+                continue
             if len(output) >= max_total_pins:
                 break
             key = _pin_key(pin)
@@ -225,12 +236,12 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
                 continue
             output.append({
                 "src": src,
-                "url": str(pin.get("link") or ""),
+                "url": _clean_pin_url(pin.get("link")),                
                 "board": board_name,
                 "section": str(pin.get("_section_name") or ""),
-                "title": str(pin.get("title") or ""),
-                "description": str(pin.get("description") or ""),
-                "pin_id": str(pin.get("id") or ""),
+                "title": str(pin.get("title") or "").strip(),
+                "description": str(pin.get("description") or "").strip(),
+                "pin_id": str(pin.get("id") or "").strip(),
             })
             if key:
                 seen.add(key)

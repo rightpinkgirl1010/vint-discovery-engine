@@ -3,6 +3,7 @@
 Pinterest board and section names are organizational labels, never garment evidence.
 Scores combine image-model similarity with explicit listing/reference attributes.
 """
+import math
 import re
 import unicodedata
 from listing_filters import is_excluded_listing, is_excluded_reference
@@ -12,24 +13,59 @@ def _norm(value):
     return re.sub(r"[^a-z0-9]+", " ", unicodedata.normalize("NFKD", str(value or "")).lower()).strip()
 
 
+def _safe_unit_score(value):
+    try:
+        num = float(value)
+    except (TypeError, ValueError):
+        return 0.0
+    if not math.isfinite(num):
+        return 0.0
+    return max(0.0, min(1.0, num))
+
+
+def _clean_url(value):
+    url = str(value or "").strip()
+    return url if url.startswith(("http://", "https://")) else ""
+
+
 def _record_text(record):
     if isinstance(record, str):
         text = record
     elif not isinstance(record, dict):
         return ""
     else:
-        fields = [str(record.get(k) or "") for k in (
+        fields = []
+        for k in (
             "title", "description", "category", "subcategory", "name", "type",
             "color", "colour", "material", "fabric", "upper_material", "model", "model_name"
-        )]
+        ):
+            val = record.get(k)
+            if isinstance(val, (list, tuple)):
+                joined = " ".join(str(v).strip() for v in val if v is not None and str(v).strip())
+                if joined:
+                    fields.append(joined)
+            elif val:
+                fields.append(str(val))
         aspects = record.get("item_aspects") or record.get("localizedAspects") or {}
         if isinstance(aspects, dict):
-            fields.extend(f"{k} {v}" for k, v in aspects.items())
+            for k, v in aspects.items():
+                if isinstance(v, (list, tuple)):
+                    v_str = " ".join(str(x).strip() for x in v if x is not None and str(x).strip())
+                else:
+                    v_str = str(v or "")
+                fields.append(f"{k} {v_str}")
         elif isinstance(aspects, list):
-            fields.extend(f"{a.get('name', '')} {a.get('value', '')}"
-                          for a in aspects if isinstance(a, dict))
+            for a in aspects:
+                if isinstance(a, dict):
+                    v = a.get("value", "")
+                    if isinstance(v, (list, tuple)):
+                        v_str = " ".join(str(x).strip() for x in v if x is not None and str(x).strip())
+                    else:
+                        v_str = str(v or "")
+                    fields.append(f"{a.get('name', '')} {v_str}")
         # Deliberately omit board and section: names such as "On Top" are not item types.
         text = " ".join(fields)
+    text = re.sub(r"https?://\S+", " ", text)
     # Pinterest reference filenames/titles often concatenate attributes
     # (e.g. RichBrown, ShoulderBag, PrincessCut). Split those boundaries
     # before applying the same attribute vocabulary used for listings.
@@ -67,6 +103,18 @@ _COMPOUNDS = [
     (r"ankleboots?|heeledboots", "boots"),
     (r"kittenheels|stilettos?|slingbacks?", "heels"),
     (r"wristlets?", "handbag"),
+    (r"miniskirts?", "mini skirt"),
+    (r"midiskirts?", "midi skirt"),
+    (r"maxiskirts?", "maxi skirt"),
+    (r"crossbodys?|crossbodybags?", "crossbody"),
+    (r"totebags?", "tote"),
+    (r"combatboots?|chelseaboots?|kneehighboots?|ridingboots?", "boots"),
+    (r"balletflats?", "flats"),
+    (r"maryjanes?", "mary jane"),
+    (r"cardigans?", "cardigan"),
+    (r"slipdress(?:es)?", "dress"),
+    (r"minidress(?:es)?", "dress"),
+    (r"maxidress(?:es)?", "dress"),
 ]
 
 
@@ -96,16 +144,16 @@ _COLOR_PATTERNS = {
     "black": r"\b(black|jet black)\b",
     "white": r"\b(white|ivory|off white)\b",
     "cream": r"\b(cream|ecru)\b",
-    "brown": r"\b(brown|chocolate|espresso|cognac)\b",
+    "brown": r"\b(brown|chocolate|espresso|cognac|taupe|mahogany|caramel)\b",
     "tan": r"\b(tan|camel|beige|khaki)\b",
-    "red": r"\b(red|burgundy|maroon|wine)\b",
+    "red": r"\b(red|burgundy|maroon|wine|oxblood|crimson)\b",
     "pink": r"\b(pink|rose|blush|magenta)\b",
     "orange": r"\b(orange|rust|terracotta)\b",
     "yellow": r"\b(yellow|mustard)\b",
     "green": r"\b(green|olive|sage|emerald)\b",
-    "blue": r"\b(blue|navy|teal|turquoise|cobalt)\b",
+    "blue": r"\b(blue|navy|teal|turquoise|cobalt|indigo)\b",
     "purple": r"\b(purple|violet|lavender|plum)\b",
-    "gray": r"\b(gray|grey|charcoal|silver)\b",
+    "gray": r"\b(gray|grey|heather grey|charcoal|silver)\b",
 }
 
 
@@ -126,6 +174,13 @@ _MATERIAL_PATTERNS = {
     "fur": r"\b(fur|faux fur|faux-fur|shearling)\b",
     "nylon": r"\b(nylon)\b",
     "polyester": r"\b(polyester)\b",
+    "linen": r"\b(linen)\b",
+    "chiffon": r"\b(chiffon)\b",
+    "flannel": r"\b(flannel)\b",
+    "tweed": r"\b(tweed)\b",
+    "mesh": r"\b(mesh)\b",
+    "fleece": r"\b(fleece)\b",
+    "chambray": r"\b(chambray)\b",
 }
 
 
@@ -208,6 +263,14 @@ def _field(record, names):
         for name in names:
             if normalized.get(name):
                 return _norm(normalized[name])
+    elif isinstance(aspects, list):
+        normalized = {}
+        for item in aspects:
+            if isinstance(item, dict) and item.get("name"):
+                normalized[_norm(item["name"]).replace(" ", "_")] = item.get("value", "")
+        for name in names:
+            if normalized.get(name):
+                return _norm(normalized[name])
     return ""
 
 
@@ -273,15 +336,31 @@ def _evidence_summary(evidence, identity=False, brand_conflict=False):
     return " · ".join(parts) if parts else "Image resemblance only; listing attributes do not confirm a match"
 
 
-def calibrated_similarity(raw_score, listing, pin, exact=False):
-    raw = max(0.0, min(1.0, float(raw_score)))
+def _score_details(raw_score, listing, pin, exact=False):
+    raw = _safe_unit_score(raw_score)
+    breakdown = {
+        "base_visual": round(0.36 + raw * 0.43, 4),
+        "corroboration_count": 0,
+        "identity_bonus": False,
+        "brand_conflict": False,
+        "cap_applied": None,
+    }
     if is_excluded_listing(listing) or is_excluded_reference(pin):
-        return 0.0
+        breakdown["base_visual"] = 0.0
+        breakdown["cap_applied"] = "excluded"
+        return 0.0, breakdown
     if exact:
-        return min(0.60, raw)
+        score = min(0.60, raw)
+        breakdown["base_visual"] = round(raw, 4)
+        if raw > 0.60:
+            breakdown["cap_applied"] = "exact_reuse"
+        return score, breakdown
     listing_type, reference_type = item_type(listing), pin_type(pin)
     if listing_type == "unknown" or reference_type == "unknown" or listing_type != reference_type:
-        return min(0.25, raw * 0.25)
+        score = min(0.25, raw * 0.25)
+        breakdown["base_visual"] = round(raw * 0.25, 4)
+        breakdown["cap_applied"] = "type_mismatch"
+        return score, breakdown
 
     evidence = _evidence(listing, pin)
     left_brand, right_brand = _brand(listing, pin)
@@ -314,11 +393,26 @@ def calibrated_similarity(raw_score, listing, pin, exact=False):
     if brand_conflict:
         score *= 0.82  # brand is secondary to visual properties
     corroboration = sum(evidence[k] == "match" for k in ("color", "material", "silhouette", "pattern"))
+    breakdown["corroboration_count"] = corroboration
+    breakdown["brand_conflict"] = brand_conflict
     if not identity and corroboration == 0:
+        if score > 0.62:
+            breakdown["cap_applied"] = "no_corroboration"
         score = min(score, 0.62)
     if identity and raw >= 0.78 and corroboration >= 1 and not brand_conflict:
-        score = max(score, min(0.94, 0.87 + (raw - 0.78) * 0.30))
-    return round(max(0.0, min(0.94, score)), 4)
+        boosted = min(0.94, 0.87 + (raw - 0.78) * 0.30)
+        if boosted > score:
+            breakdown["identity_bonus"] = True
+            score = boosted
+    if score > 0.94:
+        breakdown["cap_applied"] = "max_score"
+    final_score = round(max(0.0, min(0.94, score)), 4)
+    return final_score, breakdown
+
+
+def calibrated_similarity(raw_score, listing, pin, exact=False):
+    score, _ = _score_details(raw_score, listing, pin, exact=exact)
+    return score
 
 
 def rank_pin_matches(scores, pins, limit=5, threshold=0.0, listing=None, exact_indices=None):
@@ -330,9 +424,11 @@ def rank_pin_matches(scores, pins, limit=5, threshold=0.0, listing=None, exact_i
         if index >= len(pins):
             continue
         pin = pins[index]
+        if not isinstance(pin, dict):
+            continue
         if is_excluded_listing(listing) or is_excluded_reference(pin):
             continue
-        raw = max(0.0, min(1.0, float(score)))
+        raw = _safe_unit_score(score)
         reused = index in reused_indices
         if raw < threshold and not reused:
             continue
@@ -342,29 +438,43 @@ def rank_pin_matches(scores, pins, limit=5, threshold=0.0, listing=None, exact_i
                 continue
             if raw < 0.25:
                 continue
-        similarity = raw if listing is None else calibrated_similarity(raw, listing, pin, exact=reused)
-        ranked.append((similarity, raw, index, reused))
+        if listing is None:
+            similarity, breakdown = raw, {
+                "base_visual": round(raw, 4),
+                "corroboration_count": 0,
+                "identity_bonus": False,
+                "brand_conflict": False,
+                "cap_applied": None,
+            }
+        else:
+            similarity, breakdown = _score_details(raw, listing, pin, exact=reused)
+        ranked.append((similarity, raw, index, reused, breakdown))
     ranked.sort(key=lambda item: (-item[0], -item[1], item[2]))
     matches, seen = [], set()
-    for similarity, raw, index, reused in ranked:
+    for similarity, raw, index, reused, breakdown in ranked:
         pin = pins[index]
-        src = pin.get("src", "")
+        src = str(pin.get("src") or "").strip()
         if src in seen:
             continue
         seen.add(src)
-        same_type = item_type(listing) == pin_type(pin) and item_type(listing) != "unknown"
         left_brand, right_brand = _brand(listing, pin)
         conflict = bool(left_brand and right_brand and left_brand != right_brand)
         identity = bool(listing is not None and _identity_evidence(listing, pin))
         evidence = _evidence(listing, pin) if listing is not None else {}
+        corroboration_count = breakdown["corroboration_count"]
         matches.append({
-            "src": src, "url": pin.get("url", ""), "board": pin.get("board", "Pinterest"),
-            "section": pin.get("section", ""), "title": pin.get("title", ""),
+            "src": src,
+            "url": _clean_url(pin.get("url")),
+            "board": str(pin.get("board") or "Pinterest").strip(),
+            "section": str(pin.get("section") or "").strip(),
+            "title": str(pin.get("title") or "").strip(),
             "sim": round(similarity, 3), "raw_sim": round(raw, 3),
             "item_type": pin_type(pin), "listing_type": item_type(listing) if listing is not None else "unknown",
             "exact": False, "image_reuse_warning": reused, "same_model_evidence": identity,
             "evidence": evidence,
-            "qualified_visual_match": bool(identity or sum(evidence.get(k) == "match" for k in ("color", "material", "silhouette", "pattern")) >= 1),
+            "corroboration_count": corroboration_count,
+            "score_breakdown": breakdown,
+            "qualified_visual_match": bool(identity or corroboration_count >= 1),
             "match_reason": _evidence_summary(evidence, identity, conflict)
                 if listing is not None else "Image resemblance · listing details unavailable",
         })

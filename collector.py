@@ -462,7 +462,12 @@ else:
                     row.pop("pin", None)
                     row.pop("pinUrl", None)
                     if matches:
-                        row["pin"], row["pinUrl"] = matches[0]["src"], matches[0]["url"]
+                        top_src = str(matches[0].get("src") or "").strip()
+                        top_url = str(matches[0].get("url") or "").strip()
+                        if top_src:
+                            row["pin"] = top_src
+                        if top_url:
+                            row["pinUrl"] = top_url
                 print(
                     f"Visual matching progress: {min(start + len(batch), len(with_photo))}/"
                     f"{len(with_photo)} selected listing photos processed",
