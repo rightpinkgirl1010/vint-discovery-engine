@@ -24,6 +24,7 @@ on:
       - "matching.py"
       - "pinterest/api.py"
       - "pick_snapshot.py"
+      - "location/sales.py"
       - "shop_all.py"
   schedule:
     - cron: "17 * * * *"  # Hourly collection cadence; Depop test limits are enforced in depop.py
@@ -235,6 +236,32 @@ jobs:
       - name: Enrich marketplace checkpoint with historical and public research
         run: COLLECT_STAGE=research python -u collector.py
         continue-on-error: true
+      - name: Persist geocoded sale locations to main
+        if: steps.collect.outcome == 'success'
+        run: |
+          set -euo pipefail
+          if [ ! -s data/geocoded_sales.json ]; then
+            echo "::warning::No geocoded sale snapshot was created; leaving the last saved pin data unchanged."
+            exit 0
+          fi
+          git fetch origin main
+          persist_dir="$(mktemp -d)"
+          git worktree add "$persist_dir" origin/main
+          mkdir -p "$persist_dir/data"
+          cp data/geocoded_sales.json "$persist_dir/data/geocoded_sales.json"
+          git -C "$persist_dir" config user.name "github-actions[bot]"
+          git -C "$persist_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$persist_dir" add data/geocoded_sales.json
+          if git -C "$persist_dir" diff --cached --quiet; then
+            echo "Geocoded sale locations are already current."
+            exit 0
+          fi
+          git -C "$persist_dir" commit -m "Save geocoded public sale locations"
+          if ! git -C "$persist_dir" push origin HEAD:main; then
+            git -C "$persist_dir" fetch origin main
+            git -C "$persist_dir" rebase origin/main
+            git -C "$persist_dir" push origin HEAD:main
+          fi
       - name: Keep these listings for the next run
         uses: actions/cache/save@v6
         with:
