@@ -26,7 +26,7 @@ For the intended product and the acceptance standard, see [PRODUCT_VISION.md](PR
 - Matching is batched and resumable. The matching workflow runs on a schedule and can be started manually.
 
 ### Marketplace search directory
-- 305 curated vintage/resale search terms are linked across eBay, Mercari, and Depop (915 live search links total).
+- 311 curated vintage/resale search terms are linked across eBay, Mercari, and Depop (933 live search links total).
 - Search terms can be filtered by text/topic and marketplace; the directory shows a bounded first page with a show-all control.
 - A custom query opens live searches on all three sites.
 - These are manual links, not imported listings; they do not increase inventory counts.
