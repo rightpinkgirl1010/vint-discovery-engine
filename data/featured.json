@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T20:46:53Z",
+  "updated": "2026-12-29T20:48:24Z",
   "mode": "curated_snapshot",
   "note": "Curated marketplace search shortcuts are live links, not scraped listing cards. Automatic collection is limited to permitted sources.",
   "listings": [
@@ -5310,8 +5310,98 @@
       "name": "Depop · vintage rhinestone shoulder bag",
       "query": "vintage rhinestone shoulder bag",
       "url": "https://www.depop.com/search/?q=vintage%20rhinestone%20shoulder%20bag"
+    },
+    {
+      "name": "eBay · women shoes size 10",
+      "query": "women shoes size 10",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=women%20shoes%20size%2010"
+    },
+    {
+      "name": "Mercari · women shoes size 10",
+      "query": "women shoes size 10",
+      "url": "https://www.mercari.com/search/?keyword=women%20shoes%20size%2010"
+    },
+    {
+      "name": "Depop · women shoes size 10",
+      "query": "women shoes size 10",
+      "url": "https://www.depop.com/search/?q=women%20shoes%20size%2010"
+    },
+    {
+      "name": "eBay · women boots size 10",
+      "query": "women boots size 10",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=women%20boots%20size%2010"
+    },
+    {
+      "name": "Mercari · women boots size 10",
+      "query": "women boots size 10",
+      "url": "https://www.mercari.com/search/?keyword=women%20boots%20size%2010"
+    },
+    {
+      "name": "Depop · women boots size 10",
+      "query": "women boots size 10",
+      "url": "https://www.depop.com/search/?q=women%20boots%20size%2010"
+    },
+    {
+      "name": "eBay · women boots size 11",
+      "query": "women boots size 11",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=women%20boots%20size%2011"
+    },
+    {
+      "name": "Mercari · women boots size 11",
+      "query": "women boots size 11",
+      "url": "https://www.mercari.com/search/?keyword=women%20boots%20size%2011"
+    },
+    {
+      "name": "Depop · women boots size 11",
+      "query": "women boots size 11",
+      "url": "https://www.depop.com/search/?q=women%20boots%20size%2011"
+    },
+    {
+      "name": "eBay · women boots size 12",
+      "query": "women boots size 12",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=women%20boots%20size%2012"
+    },
+    {
+      "name": "Mercari · women boots size 12",
+      "query": "women boots size 12",
+      "url": "https://www.mercari.com/search/?keyword=women%20boots%20size%2012"
+    },
+    {
+      "name": "Depop · women boots size 12",
+      "query": "women boots size 12",
+      "url": "https://www.depop.com/search/?q=women%20boots%20size%2012"
+    },
+    {
+      "name": "eBay · wide width shoes size 10",
+      "query": "wide width shoes size 10",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=wide%20width%20shoes%20size%2010"
+    },
+    {
+      "name": "Mercari · wide width shoes size 10",
+      "query": "wide width shoes size 10",
+      "url": "https://www.mercari.com/search/?keyword=wide%20width%20shoes%20size%2010"
+    },
+    {
+      "name": "Depop · wide width shoes size 10",
+      "query": "wide width shoes size 10",
+      "url": "https://www.depop.com/search/?q=wide%20width%20shoes%20size%2010"
+    },
+    {
+      "name": "eBay · wide width boots size 11",
+      "query": "wide width boots size 11",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=wide%20width%20boots%20size%2011"
+    },
+    {
+      "name": "Mercari · wide width boots size 11",
+      "query": "wide width boots size 11",
+      "url": "https://www.mercari.com/search/?keyword=wide%20width%20boots%20size%2011"
+    },
+    {
+      "name": "Depop · wide width boots size 11",
+      "query": "wide width boots size 11",
+      "url": "https://www.depop.com/search/?q=wide%20width%20boots%20size%2011"
     }
   ],
-  "searches_total": 915,
+  "searches_total": 933,
   "searches_note": "Curated vintage/resale search terms across eBay, Mercari, and Depop. Category labels are kept for display; URLs use only the cleaned product search phrase."
 }
