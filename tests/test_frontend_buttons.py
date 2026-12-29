@@ -33,6 +33,7 @@ def listing(index):
         "image": "https://example.com/photo.jpg",
         "url": f"https://example.com/listing/{index}",
         "description": "A fixture listing for browser interaction tests.",
+      "signals": {"opportunity_score": 25 if index == 1 else 65, "score_breakdown": {"fixture": "test data"}},
     }
     if index == 0:
         item["pinMatches"] = [{
@@ -404,6 +405,11 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.click_view("finds")
         self.page.locator("#searchInput").fill("My manual vintage handbag")
         self.assertGreater(self.page.locator("#allGrid [data-delete-manual]").count(), 0)
+        self.assertEqual(
+            self.page.locator("#allGrid [data-delete-manual]").first.evaluate("(node) => node.closest('.card').getAttribute('data-below-threshold')"),
+            "false",
+            "Manual entries without a collector score must not be hidden as verified low-score listings.",
+        )
         self.page.locator("#allGrid [data-delete-manual]").first.click()
         self.assertIn("removed", self.page.locator("#manualImportStatus").inner_text().lower())
 
