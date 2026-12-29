@@ -56,6 +56,15 @@ class MatchingTests(unittest.TestCase):
         self.assertLessEqual(calibrated_similarity(.98, listing, pin), .25)
         self.assertEqual(rank_pin_matches([.98], [pin], listing=listing), [])
 
+    def test_unconfirmed_fallback_can_show_closest_pin_without_claiming_a_match(self):
+        result = rank_pin_matches(
+            [0.19], [{"src": "Pins/reference.jpg", "title": "Vintage reference"}],
+            listing=None,
+        )
+        self.assertEqual(len(result), 1)
+        self.assertFalse(result[0]["qualified_visual_match"])
+        self.assertEqual(result[0]["match_reason"], "Image resemblance · listing details unavailable")
+
     def test_color_material_and_silhouette_are_separately_reported(self):
         listing = {"title": "Red oversized chunky knit wool sweater"}
         pin = {"title": "Red oversized chunky knit wool sweater"}
