@@ -223,15 +223,28 @@ def load_pins():
         )
     except Exception as e:
         if token:
+            status_code = getattr(getattr(e, "response", None), "status_code", None)
             diagnostics["api_status"] = "error"
             diagnostics["api_error"] = str(e)[:180]
-            print("Pinterest API import failed:", str(e)[:240], flush=True)
-            print(
-                "Pinterest API is unavailable; continuing with authorized local/RSS "
-                "references. Replace the repository's Pinterest OAuth access-token "
-                "secret to restore account-board imports.",
-                flush=True,
-            )
+            if status_code in {401, 403, 423}:
+                diagnostics["api_http_status"] = status_code
+                print(
+                    f"::warning::Pinterest API returned HTTP {status_code}; "
+                    "rotate PINTEREST_ACCESS_TOKEN in GitHub Actions Secrets to restore board imports.",
+                    flush=True,
+                )
+                print(
+                    f"Pinterest API unavailable (HTTP {status_code}); continuing with authorized local/RSS references.",
+                    flush=True,
+                )
+            else:
+                print("Pinterest API import failed:", str(e)[:240], flush=True)
+                print(
+                    "Pinterest API is unavailable; continuing with authorized local/RSS "
+                    "references. Verify or rotate PINTEREST_ACCESS_TOKEN in GitHub Actions "
+                    "Secrets if authentication has expired.",
+                    flush=True,
+                )
     # Deduplicate identical images without discarding richer Pinterest metadata.
     unique, seen = [], {}
     for pin in pins:
