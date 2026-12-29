@@ -11,6 +11,7 @@ from process_favorite_requests import (  # noqa: E402
     apply_request,
     parse_request,
     public_listing_ids,
+    request_result_note,
 )
 
 
@@ -72,6 +73,29 @@ class PublicFavoritesTests(unittest.TestCase):
         self.assertEqual(accepted, ["listing-1"])
         self.assertEqual(rejected, ["unknown"])
         self.assertTrue(changed)
+
+    def test_duplicate_save_is_reported_as_already_saved(self):
+        note = request_result_note("save", ["listing-1"], [], {"listing-1"})
+        self.assertEqual(
+            note,
+            "No change was needed; all requested items are already in the public saved-finds list.",
+        )
+
+    def test_remove_of_unsaved_item_is_reported_as_noop(self):
+        note = request_result_note("remove", ["listing-1"], [], set())
+        self.assertEqual(
+            note,
+            "No change was needed; none of the requested items were in the public saved-finds list.",
+        )
+
+    def test_mixed_request_reports_only_actual_changes(self):
+        note = request_result_note(
+            "save", ["listing-1", "listing-2"], ["unknown"], {"listing-1"}
+        )
+        self.assertEqual(
+            note,
+            "Added to the public saved-finds list: 1 item(s). Rejected 1 unknown or unavailable item ID(s).",
+        )
 
     def test_request_rejects_bad_action_and_oversized_batch(self):
         with self.assertRaises(ValueError):
