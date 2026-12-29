@@ -111,7 +111,6 @@ def is_ambiguous_bundle(title, description=""):
     if _STRONG_AMBIGUITY.search(text):
         documented = (
             (explicit_contents and len(categories) >= 2)
-            or (quantity and len(categories) >= 3)
             or (explicit_contents and quantity and len(categories) >= 1 and detailed)
         )
         return not documented
