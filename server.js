@@ -445,7 +445,7 @@ const staticAssets = new Map([
 ]);
 
 for (const [route, filename] of staticAssets.entries()) {
-  app.get(route, (_req, res) => {
+  app.get(route, (_req, res) => { if (filename.endsWith(".css")) res.setHeader("Content-Type", "text/css; charset=utf-8"); else if (filename.endsWith(".js")) res.setHeader("Content-Type", "application/javascript; charset=utf-8");
     res.sendFile(path.join(__dirname, filename));
   });
 }
