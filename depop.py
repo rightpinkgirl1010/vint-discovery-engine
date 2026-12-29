@@ -330,14 +330,17 @@ def collect(config, previous, now):
                             else:
                                 print(f"Depop search {query_number}: retry {attempt + 1}/{max_retries}: {detail}", flush=True)
                                 time.sleep(retry_delay)
-                    if not succeeded and gate_state["limited"]:
+                    if blocked_reason or (not succeeded and gate_state["limited"]:)
                         break
             finally:
                 browser.close()
 
         if gate_state["limited"]:
             failures.append("A configured Depop request ceiling was reached; collection stopped safely")
-        if not response_count:
+       if blocked_reason:
+           status.update(status="blocked", message=blocked_reason)
+           return old, status
+       if not response_count:
             raise RuntimeError("No valid product records were found in Depop JSON responses. Check navigation status, request failures, and endpoint diagnostics above.")
         fresh = connectors.dedupe(list(found.values()))[:MAX_RESULTS]
         if not fresh:
