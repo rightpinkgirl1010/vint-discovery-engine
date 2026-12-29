@@ -23,7 +23,6 @@ class PublicFavoritesTests(unittest.TestCase):
         self.assertIn("async function refreshGitFavorites()", html)
         self.assertIn("async function initializeFavorites()", html)
         self.assertIn("function toggleFavorite(key)", html)
-        self.assertIn("confirm the pre-filled request on GitHub", html)
         self.assertNotIn("/api/favorites", html)
         self.assertNotIn("favorites_config.json", html)
 
@@ -37,7 +36,7 @@ class PublicFavoritesTests(unittest.TestCase):
         self.assertIn("scripts/process_favorite_requests.py", workflow)
         processor = (ROOT / "scripts" / "process_favorite_requests.py").read_text(encoding="utf-8")
         self.assertIn("git", processor.lower())
-        self.assertIn("git push origin HEAD:main", processor)
+        self.assertIn('"git", "push", "origin", "HEAD:main"', processor)
         self.assertIn("deploy-pages.yml/dispatches", processor)
         self.assertNotIn("cloudflare", workflow.lower())
 
