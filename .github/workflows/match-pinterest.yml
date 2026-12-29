@@ -5,6 +5,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  pages: write
+  id-token: write
 concurrency:
   group: collect
   cancel-in-progress: false
@@ -20,7 +22,7 @@ jobs:
           HAS_PIN_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN != '' }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
-          python - <<'PY' >> "$GITHUB_OUTPUT"
+          python - <<'PY'
           import json
           import os
           from pathlib import Path
@@ -54,7 +56,9 @@ jobs:
           print(f"Photo listings: {photo_count}")
           print(f"Remaining matching queue: {pending}")
           print(f"Pinterest references available: {has_references}")
-          print("should_run=" + ("true" if should_run else "false"))
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+    output.write("should_run=" + ("true" if should_run else "false") + "\\n")
+print("should_run=" + ("true" if should_run else "false"))
           PY
       - uses: actions/setup-python@v7
         if: steps.backlog.outputs.should_run == 'true'
@@ -98,3 +102,23 @@ jobs:
             git -C "$persist_dir" rebase origin/main
             git -C "$persist_dir" push origin HEAD:main
           fi
+
+      - name: Assemble refreshed website after matching
+        if: steps.backlog.outputs.should_run == 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          cp -r index.html map.html privacy.html data _site/
+          rm -f _site/data/geocode_cache.json
+          for d in pins Pins; do if [ -d "$d" ]; then cp -r "$d" _site/; fi; done
+      - name: Upload refreshed website
+        if: steps.backlog.outputs.should_run == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+          name: pinterest-matched-pages
+      - name: Publish refreshed Pinterest matches
+        if: steps.backlog.outputs.should_run == 'true'
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: pinterest-matched-pages
