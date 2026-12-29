@@ -161,13 +161,11 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
             timeout=15000,
         )
         self.page.wait_for_function(
-            "() => { const button = document.querySelector('#recentGrid [data-save]'); return button && !button.disabled; }",
+            "() => { const note = document.querySelector('#favoritesModeNote')?.textContent || ''; return note.includes('Live shared list') || note.includes('Shared saves are not connected'); }",
             timeout=15000,
         )
-        self.page.wait_for_function(
-            "() => document.querySelector('#favoritesModeNote')?.textContent.includes('Live shared list')",
-            timeout=15000,
-        )
+        note = self.page.locator("#favoritesModeNote").inner_text()
+        self.assertIn("Live shared list", note, "Shared favorites failed to initialize: " + note)
 
     def _attach_routes(self, page):
         def fulfill_data(route):
