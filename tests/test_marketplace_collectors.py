@@ -5,7 +5,6 @@ import marketplace_collectors as mc
 class MarketplaceCollectorTests(unittest.TestCase):
     def test_parse_valid_listing_for_each_marketplace(self):
         cases = {
-            "eBay": ("/itm/vintage-black-lace-top/123456789012", "https://i.ebayimg.com/images/g/photo/s-l1600.jpg"),
             "Poshmark": ("/listing/vintage-black-lace-top-123", "https://poshmark.com/image.jpg"),
             "Mercari": ("/us/item/m123456789", "https://mercari.com/image.jpg"),
             "Vinted": ("/items/123456789-vintage-top", "https://vinted.com/image.jpg"),
@@ -25,22 +24,22 @@ class MarketplaceCollectorTests(unittest.TestCase):
         rows = mc.parse_cards([
             {"href": "https://example.com/listing/1", "title": "Fake listing", "price": "$10"},
             {"href": "/sch/i.html?_nkw=lace", "title": "Search results", "price": "$10"}],
-            "eBay", "now")
+            "Poshmark", "now")
         self.assertEqual(rows, [])
 
     def test_rejects_credentials_and_non_https_image_urls(self):
         rows = mc.parse_cards([{
-            "href": "/itm/vintage-top/123", "title": "Vintage top", "price": "$10",
+            "href": "/listing/vintage-top-123", "title": "Vintage top", "price": "$10",
             "image": "http://images.example/top.jpg"
-        }], "eBay", "now")
+        }], "Poshmark", "now")
         self.assertEqual(rows[0]["image"], "")
 
-    def test_enabled_collector_requires_explicit_authorization_flag(self):
+    def test_ebay_routes_to_official_api_and_never_to_rendered_search(self):
         old = [{"id": "ebay|old", "source": "eBay", "url": "https://www.ebay.com/itm/old",
                 "title": "Old listing", "active": True}]
-        # The authorization guard runs before importing or launching Playwright.
+        # Missing app credentials produce a clear not-configured status.
         rows, statuses = mc.collect({"ebay": {"enabled": True, "queries": ["lace"]}}, old, "now")
-        self.assertEqual(statuses[0]["status"], "blocked")
+        self.assertEqual(statuses[0]["status"], "not_configured")
         self.assertFalse(rows[0]["active"])
         self.assertEqual(rows[0]["availability_status"], "unverified")
 
