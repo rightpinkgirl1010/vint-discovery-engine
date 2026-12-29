@@ -40,16 +40,17 @@ def pin_id(value):
     return None
 
 def category_for_path(path, root):
-    """Return a category only for the six approved board groups.
+    """Return a category only for approved local boards and Pinterest accounts.
 
-    Support both gallery-dl's nested Pinterest paths and the user's existing
-    Pins/<approved-board>/ folders, where image files may be stored directly.
+    Existing Pins/<board>/ folders are trusted board-scoped collections and may
+    contain images directly. gallery-dl paths are also supported, but nested
+    account folders must match the approved account for that board.
     """
     try:
         parts = path.relative_to(root).parts
     except ValueError:
         return None
-    normalized = [re.sub(r"[_-]+", " ", part).casefold().strip() for part in parts]
+
     approved = {
         "outfits": "Outfits",
         "on top": "On Top",
@@ -58,39 +59,51 @@ def category_for_path(path, root):
         "twinkle toes": "Twinkle Toes",
         "wrightcountryque": "WrightCountryQue",
     }
+    normalized = [re.sub(r"[_-]+", " ", part).casefold().strip() for part in parts]
     folded = [part.casefold() for part in parts]
     pinterest_index = folded.index("pinterest") if "pinterest" in folded else None
 
-    # A trusted top-level board folder may contain plain local images. If it
-    # also contains a gallery-dl Pinterest path, require the matching account.
+    # Direct images in one of the user's approved board folders are in scope.
+    # If the folder contains a nested Pinterest path, enforce its account too.
     if normalized and normalized[0] in approved:
-        board = approved[normalized[0]]
+        category = approved[normalized[0]]
         if pinterest_index is not None:
-            nested_accounts = folded[pinterest_index + 1:]
-            expected_account = "wrightcountryque" if board == "WrightCountryQue" else "rightpinkgirl10"
-            if not nested_accounts or nested_accounts[0] != expected_account:
+            accounts = folded[pinterest_index + 1:]
+            expected = "wrightcountryque" if category == "WrightCountryQue" else "rightpinkgirl10"
+            if not accounts or accounts[0] != expected:
                 return None
-        return board
+        return category
 
+    # gallery-dl can place the username before or after the board directory.
     if pinterest_index is None:
         return None
-    prefix = normalized[:pinterest_index]
-    account_parts = folded[pinterest_index + 1:]
-    if not account_parts:
+    accounts = folded[pinterest_index + 1:]
+    if not accounts:
         return None
-    if account_parts[0] == "wrightcountryque":
+    if accounts[0] == "wrightcountryque":
         return "WrightCountryQue"
-    if account_parts[0] != "rightpinkgirl10":
+    if accounts[0] != "rightpinkgirl10":
         return None
-    # gallery-dl layouts can put the board before or after the account folder.
-    candidates = prefix + [
+
+    candidates = normalized[:pinterest_index] + [
         re.sub(r"[_-]+", " ", part).casefold().strip()
-        for part in account_parts[1:]
+        for part in accounts[1:]
     ]
     for candidate in candidates:
         if candidate in approved and approved[candidate] != "WrightCountryQue":
             return approved[candidate]
     return None
+def board_section(category):
+    """Map a trusted category to the Pinterest board and optional section."""
+    if category == "WrightCountryQue":
+        return "WrightCountryQue", ""
+    if category == "Outfits":
+        return "Outfits", ""
+    if category in {"On Top", "Bottom Bitches", "Bags Baby", "Twinkle Toes"}:
+        return "Outfits", category
+    return None
+
+
 def sha256(path):
     h = hashlib.sha256()
     with path.open("rb") as f:
