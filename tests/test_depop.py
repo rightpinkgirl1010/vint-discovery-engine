@@ -76,7 +76,7 @@ class DepopTests(unittest.TestCase):
         }, "now"), [])
 
     @mock.patch("depop.connectors.allowed", return_value=True)
-    @mock.patch("depop.time.sleep")
+    @mock.patch("time.sleep")
     @mock.patch("playwright.sync_api.sync_playwright")
     def test_http_403_stops_all_remaining_searches(self, playwright, sleep, allowed):
         previous = [{"id": "depop|old", "source": "Depop"}]
