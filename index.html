@@ -554,7 +554,7 @@ function renderPinterestProgress(rows){
  }
  const archetype=shopAll.archetype_matching&&typeof shopAll.archetype_matching==='object'&&Number(shopAll.archetype_matching.version)>=2?shopAll.archetype_matching:null;
  if(archetype&&Number(archetype.photo_listings||0)>0){
-  detail.textContent+=' Fast style hints: '+Number(archetype.processed||0).toLocaleString()+'/'+Number(archetype.photo_listings||0).toLocaleString()+' photos (preliminary only; not counted as verified matches).';
+  const method=archetype.clustering_method==='clip-image-centroid'?'CLIP image clusters':'metadata fallback';detail.textContent+=' Fast visual archetypes: '+Number(archetype.processed||0).toLocaleString()+'/'+Number(archetype.photo_listings||0).toLocaleString()+' photos via '+method+' (preliminary only; not counted as verified matches).';
  }
  button.hidden=pending<=0||state?.status==='no_photo_listings';
 }
