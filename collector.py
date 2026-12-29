@@ -173,10 +173,9 @@ def load_pins():
             if re.search(r"\bbaby[\s_-]+me\b", decoded_path):
                 continue
             category = (entry or {}).get("category") or "Outfits"
-            board = "WrightCountryQue" if category == "WrightCountryQue" else "Outfits"
             reference = {"src": urllib.parse.quote(p.as_posix()), "url": (entry or {}).get("url") or "",
-                         "reference_source": "local", "board": board,
-                         "section": category if category not in ("Outfits", "WrightCountryQue") else "",
+                         "reference_source": "local", "board": category,
+                         "section": "",
                          "pin_id": (entry or {}).get("pin_id"), "sha256": (entry or {}).get("sha256"),
                          "title": (entry or {}).get("title") or re.sub(r"[_-]+", " ", p.stem)}
             if is_excluded_reference(reference):
