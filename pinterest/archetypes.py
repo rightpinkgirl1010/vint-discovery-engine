@@ -121,10 +121,7 @@ def _infer_vibe(colors, materials, silhouettes, styles, details):
         return "90s casual"
     if materials & {"leather"} and colors & earth:
         return "western vintage"
-    return " ".join(sorted(explicit)) if explicit else (
-        "classic " + (sorted(materials)[0] if materials else
-                      sorted(colors)[0] if colors else "vintage")
-    )
+    return " ".join(sorted(explicit)) if explicit else "classic vintage"
 
 
 def _aggregate(members):
@@ -147,10 +144,13 @@ def _aggregate(members):
 def _describe(vibe, aggregate):
     product = aggregate["category"]
     parts = ["a vintage fashion product photo" if product == "fashion items" else f"a vintage {product} product photo"]
-    if aggregate["colors"]:
-        parts.append("in " + " and ".join(aggregate["colors"]))
-    if aggregate["materials"]:
-        parts.append("featuring " + " and ".join(aggregate["materials"]))
+    vibe_words = set(vibe.split())
+    colors = [value for value in aggregate["colors"] if value not in vibe_words]
+    materials = [value for value in aggregate["materials"] if value not in vibe_words]
+    if colors:
+        parts.append("in " + " and ".join(colors))
+    if materials:
+        parts.append("featuring " + " and ".join(materials))
     if aggregate["silhouettes"]:
         parts.append("with a " + aggregate["silhouettes"][0] + " silhouette")
     if aggregate["details"]:
