@@ -10,6 +10,7 @@ import html
 import json
 import re
 import time
+import zlib
 from html.parser import HTMLParser
 from urllib.parse import unquote, urlparse
 
@@ -17,18 +18,19 @@ import requests
 
 
 def _get_retry(url, **kwargs):
-    """Make one short, bounded public-archive request; the next scheduled run can retry."""
-    last = None
-    for attempt in range(MAX_RETRIES + 1):
+    """Make bounded public-archive requests with retries on transient errors."""
+    last_exc = None
+    attempts = MAX_RETRIES + 1
+    for attempt in range(attempts):
         try:
             response = requests.get(url, **kwargs)
             response.raise_for_status()
             return response
         except requests.RequestException as exc:
-            last = exc
-            if attempt < MAX_RETRIES:
-                time.sleep(1.0 * (attempt + 1))
-    raise RuntimeError(f"Archive request failed after {MAX_RETRIES + 1} attempts ({TIMEOUT}s timeout each): {last}") from last
+            last_exc = exc
+            if attempt + 1 < attempts:
+                continue
+    raise RuntimeError(f"Archive request failed after {attempts} attempts ({TIMEOUT}s timeout each): {last_exc}") from last_exc
 
 START = (dt.date.today() - dt.timedelta(days=365 * 5)).strftime("%Y%m%d")
 END = dt.date.today().strftime("%Y%m%d")
@@ -81,7 +83,7 @@ class PageText(HTMLParser):
 
 
 def _date(value):
-    value = re.sub(r"\s+", " ", value or "").strip()
+    value = re.sub(r"\s+", " ", str(value or "")).strip()
     for fmt in ("%B %d, %Y", "%b %d, %Y", "%m/%d/%Y", "%m/%d/%y",
                 "%B %d %Y", "%b %d %Y"):
         try:
@@ -130,6 +132,8 @@ def _location_from_url(url):
 
 
 def _extract(url, body, source, captured, seed_url=""):
+    if not isinstance(body, str) or not body.strip():
+        return None
     parser = PageText()
     try:
         parser.feed(body)
@@ -149,7 +153,7 @@ def _extract(url, body, source, captured, seed_url=""):
     if not city and seed_url:
         city, state, seed_zip = _location_from_url(seed_url)
         zipcode = zipcode or seed_zip
-    key = hashlib.sha1((url + "|" + start).encode()).hexdigest()[:20]
+    key = hashlib.sha1((url + "|" + start).encode("utf-8", errors="replace")).hexdigest()[:20]
     row = {
         "id": "archive|" + key, "title": title, "description": "Recovered from a public web-archive snapshot. Confirm details with the original source.",
         "event_type": "public_sale", "event_date": start, "start_date": start, "end_date": end,
@@ -168,28 +172,45 @@ def _extract(url, body, source, captured, seed_url=""):
 
 
 def _wayback_urls(seed):
-    params = {"url": seed + "/*", "matchType": "prefix", "from": START, "to": END,
+    params = {"url": seed.rstrip("/") + "/*", "matchType": "prefix", "from": START, "to": END,
               "output": "json", "filter": "statuscode:200", "collapse": "urlkey",
               "fl": "timestamp,original", "limit": str(MAX_PAGES)}
     response = _get_retry("https://web.archive.org/cdx/search/cdx", params=params,
                           headers=HEADERS, timeout=TIMEOUT)
-    rows = response.json()
+    try:
+        rows = response.json()
+    except ValueError as exc:
+        raise RuntimeError(f"Malformed Wayback CDX JSON response: {exc}") from exc
     if not isinstance(rows, list) or len(rows) < 2:
         return []
-    return [(str(row[0]), str(row[1])) for row in rows[1:]
-            if len(row) >= 2 and str(row[1]).startswith("http")]
+    result = []
+    for row in rows[1:]:
+        if not isinstance(row, (list, tuple)) or len(row) < 2:
+            continue
+        ts = str(row[0]).strip()
+        orig = str(row[1]).strip()
+        if ts and orig.startswith(("http://", "https://")):
+            result.append((ts, orig))
+    return result
 
 
 def _commoncrawl_urls(seed):
     # Common Crawl's free CDX index is queried across a small set of recent crawl indexes.
     info = _get_retry("https://index.commoncrawl.org/collinfo.json", headers=HEADERS, timeout=TIMEOUT)
-    all_indexes = info.json()
+    try:
+        all_indexes = info.json()
+    except ValueError as exc:
+        raise RuntimeError(f"Malformed Common Crawl index response: {exc}") from exc
+    if not isinstance(all_indexes, list):
+        return []
     indexes_by_year = {}
     for item in all_indexes:
+        if not isinstance(item, dict):
+            continue
         match = re.search(r"CC-MAIN-(20\d{2})", str(item.get("id", "")))
         if match and int(match.group(1)) >= dt.date.today().year - 5:
             indexes_by_year.setdefault(match.group(1), item)
-    indexes = list(indexes_by_year.values())[:1]  # newest available crawl only; avoid serial multi-year index scans
+    indexes = [indexes_by_year[year] for year in sorted(indexes_by_year, reverse=True)[:1]]  # newest available crawl only; avoid serial multi-year index scans
     found, index_errors = [], []
     per_index_limit = max(1, MAX_PAGES // max(1, len(indexes)))
     for index in indexes:
@@ -199,18 +220,28 @@ def _commoncrawl_urls(seed):
         if not api:
             continue
         try:
-            response = requests.get(api, params={"url": seed + "/*", "output": "json",
+            response = requests.get(api, params={"url": seed.rstrip("/") + "/*", "output": "json",
                 "filter": "status:200", "collapse": "urlkey", "pageSize": str(per_index_limit)},
                 headers=HEADERS, timeout=TIMEOUT)
             if response.ok:
                 for line in response.text.splitlines()[:per_index_limit]:
+                    if not line.strip():
+                        continue
                     try:
                         row = json.loads(line)
-                        found.append((str(row.get("timestamp", "")), str(row.get("url", "")),
-                                      str(row.get("filename", "")), int(row.get("offset", 0)),
-                                      int(row.get("length", 0))))
+                        if not isinstance(row, dict):
+                            continue
+                        url = str(row.get("url", "")).strip()
+                        filename = str(row.get("filename", "")).strip()
+                        offset = int(row.get("offset", 0))
+                        length = int(row.get("length", 0))
+                        if url.startswith(("http://", "https://")) and filename and offset >= 0 and length > 0:
+                            found.append((str(row.get("timestamp", "")).strip(), url,
+                                          filename, offset, length))
                     except (ValueError, TypeError):
                         continue
+            else:
+                index_errors.append(f"HTTP {response.status_code} from Common Crawl CDX")
         except requests.RequestException as exc:
             index_errors.append(str(exc)[:140])
             continue
@@ -220,12 +251,18 @@ def _commoncrawl_urls(seed):
 
 
 def _commoncrawl_page(filename, offset, length):
+    if not isinstance(filename, str) or not filename.strip():
+        return ""
+    if (isinstance(offset, bool) or not isinstance(offset, int) or offset < 0 or
+            isinstance(length, bool) or not isinstance(length, int) or length <= 0):
+        return ""
+    filename = filename.strip().lstrip("/")
     response = _get_retry("https://data.commoncrawl.org/" + filename,
         headers={**HEADERS, "Range": f"bytes={offset}-{offset + length - 1}"}, timeout=TIMEOUT)
     raw = response.content
     try:
         raw = gzip.decompress(raw)
-    except OSError:
+    except (OSError, EOFError, zlib.error):
         pass
     # WARC record header then HTTP response header then HTML payload.
     split = raw.find(b"\r\n\r\n")
@@ -263,10 +300,10 @@ def collect_historical_sales(now=None):
                             captured, url, filename, offset, length = record
                             if not (url and filename and length):
                                 continue
+                            if len(captured) < 8 or not captured[:8].isdigit() or not (START <= captured[:8] <= END):
+                                continue
                             page = _commoncrawl_page(filename, offset, length)
                             row = _extract(url, page, source_name, captured, seed_url=seed)
-                        if source_name == "Common Crawl" and not (START <= captured[:8] <= END):
-                            continue
                         if row and row["id"] not in seen:
                             seen.add(row["id"])
                             events.append(row)
@@ -277,9 +314,10 @@ def collect_historical_sales(now=None):
             except Exception as exc:
                 errors.append(str(exc)[:160])
             print(f"  {source_name}: {count} dated events", flush=True)
+            is_degraded = any(code in err for err in errors for code in ("503", "502", "504", "429"))
             status.append({"name": source_name + " · " + host,
-                "status": "ok" if count else "empty" if not errors else "degraded" if "503" in errors[-1] or "502" in errors[-1] or "504" in errors[-1] or "429" in errors[-1] else "unavailable",
+                "status": "ok" if count else "empty" if not errors else "degraded" if is_degraded else "unavailable",
                 "count": count, "message": (f"{count} dated historical event(s) recovered; archive captures are not sale dates."
-                    if count else ("Archive temporarily rate-limited or unavailable; retry on the next scheduled collection. Previously recovered events are retained." if errors and any(code in errors[-1] for code in ("503", "502", "504", "429")) else errors[-1] if errors else "No dated sale pages were recoverable for this archive path.")),
+                    if count else ("Archive temporarily rate-limited or unavailable; retry on the next scheduled collection. Previously recovered events are retained." if is_degraded else errors[-1] if errors else "No dated sale pages were recoverable for this archive path.")),
                 "checked": now})
     return events, status

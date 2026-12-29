@@ -1,6 +1,8 @@
+import io
 import pathlib
 import sys
 import unittest
+import urllib.error
 from unittest.mock import patch
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
@@ -65,6 +67,147 @@ class EbayBrowseApiTests(unittest.TestCase):
         self.assertEqual(status["status"], "blocked")
         self.assertFalse(rows[0]["active"])
         self.assertEqual(rows[0]["availability_status"], "unverified")
+
+    def test_whitespace_credentials_reports_not_configured(self):
+        rows, status = ebay_api.collect(
+            {"enabled": True, "queries": ["vintage jacket"]},
+            [],
+            "2026-12-29T00:00:00Z",
+            environ={"EBAY_CLIENT_ID": "   ", "EBAY_CLIENT_SECRET": "\t\n"},
+        )
+        self.assertEqual(status["status"], "not_configured")
+        self.assertEqual(rows, [])
+
+    @patch.dict("os.environ", {"EBAY_CLIENT_ID": "test-id", "EBAY_CLIENT_SECRET": "test-secret"})
+    @patch("ebay_api._token", return_value="test-token")
+    @patch("ebay_api._json_request")
+    def test_pagination_fetches_subsequent_offset_and_dedupes_queries(self, request, token):
+        item_100 = {
+            "itemId": "v1|100",
+            "title": "Vintage jacket one",
+            "itemWebUrl": "https://www.ebay.com/itm/100",
+        }
+        item_200 = {
+            "itemId": "v1|200",
+            "title": "Vintage jacket two",
+            "itemWebUrl": "https://www.ebay.com/itm/200",
+        }
+        request.side_effect = [
+            {
+                "total": 2,
+                "next": ebay_api.SEARCH_URL + "?offset=1",
+                "itemSummaries": [item_100],
+            },
+            {
+                "total": 2,
+                "itemSummaries": [item_100, item_200],
+            },
+        ]
+        rows, status = ebay_api.collect(
+            {"enabled": True, "queries": ["vintage jacket"]},
+            [],
+            "2026-12-29T00:00:00Z",
+        )
+        self.assertEqual(status["status"], "ok")
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(request.call_count, 2)
+        self.assertIn("offset=1", request.call_args_list[1].args[0])
+        dup_row = next(r for r in rows if r["url"].endswith("/100"))
+        self.assertEqual(dup_row["search_queries"], ["vintage jacket"])
+
+    @patch.dict("os.environ", {"EBAY_CLIENT_ID": "test-id", "EBAY_CLIENT_SECRET": "test-secret"})
+    @patch("ebay_api._token", return_value="test-token")
+    @patch("ebay_api._json_request", side_effect=ebay_api.EbayApiError("eBay API HTTP 429: limited", 429, retry_after="60"))
+    def test_rate_limit_stops_immediately_without_retrying_other_queries(self, request, token):
+        old = [{"id": "eBay|old", "source": "eBay", "title": "Old listing", "active": True}]
+        rows, status = ebay_api.collect(
+            {"enabled": True, "queries": ["vintage jacket", "vintage coat"]},
+            old,
+            "2026-12-29T00:00:00Z",
+        )
+        self.assertEqual(status["status"], "blocked")
+        self.assertEqual(request.call_count, 1)
+        self.assertFalse(rows[0]["active"])
+
+    def test_json_request_rejects_non_object_payload_and_captures_retry_after(self):
+        class FakeResponse:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, exc_type, exc, tb):
+                return False
+
+            def read(self):
+                return b"[]"
+
+        with patch("ebay_api.urllib.request.urlopen", return_value=FakeResponse()):
+            with self.assertRaisesRegex(ebay_api.EbayApiError, "expected object"):
+                ebay_api._json_request(ebay_api.SEARCH_URL, {})
+
+        http_err = urllib.error.HTTPError(
+            ebay_api.SEARCH_URL,
+            429,
+            "Too Many Requests",
+            {"Retry-After": "120"},
+            io.BytesIO(b"rate limited"),
+        )
+        with patch("ebay_api.urllib.request.urlopen", side_effect=http_err):
+            with self.assertRaises(ebay_api.EbayApiError) as ctx:
+                ebay_api._json_request(ebay_api.SEARCH_URL, {})
+        exc = ctx.exception
+        self.assertEqual(exc.status, 429)
+        self.assertEqual(exc.retry_after, "120")
+        self.assertIn("Retry-After: 120", str(exc))
+
+    def test_malformed_listing_and_previous_rows_are_handled_safely(self):
+        self.assertIsNone(ebay_api._listing(None, "now", "q"))
+        self.assertIsNone(ebay_api._listing("not-a-dict", "now", "q"))
+        row = ebay_api._listing(
+            {
+                "itemId": "v1|300",
+                "title": "Vintage denim jacket",
+                "itemWebUrl": "https://www.ebay.com/itm/300",
+                "price": "bad",
+                "image": "bad",
+                "shippingOptions": [None],
+                "itemLocation": {"city": "   ", "stateOrProvince": "MD"},
+            },
+            "now",
+            "q",
+        )
+        self.assertIsNotNone(row)
+        self.assertIsNone(row["price"])
+        self.assertIsNone(row["ship"])
+        self.assertEqual(row["image"], "")
+        self.assertEqual(row["location"], "MD")
+
+    @patch("ebay_api._json_request", return_value={"access_token": "   "})
+    def test_blank_access_token_raises_ebay_api_error(self, request):
+        with self.assertRaises(ebay_api.EbayApiError):
+            ebay_api._token("test-id", "test-secret")
+
+    @patch.dict("os.environ", {"EBAY_CLIENT_ID": "test-id", "EBAY_CLIENT_SECRET": "test-secret"})
+    @patch("ebay_api._token", return_value="test-token")
+    @patch("ebay_api._json_request")
+    def test_partial_query_error_preserves_earlier_results(self, request, token):
+        request.side_effect = [
+            {
+                "itemSummaries": [{
+                    "itemId": "v1|400",
+                    "title": "Vintage wool coat",
+                    "itemWebUrl": "https://www.ebay.com/itm/400",
+                }]
+            },
+            ebay_api.EbayApiError("eBay API HTTP 503: unavailable", 503),
+        ]
+        rows, status = ebay_api.collect(
+            {"enabled": True, "queries": ["vintage jacket", "vintage coat"]},
+            [None, {"source": "eBay", "id": "old", "title": "Old","url": "https://www.ebay.com/itm/999",  "active": True}],
+            "2026-12-29T00:00:00Z",
+        )
+        self.assertEqual(status["status"], "ok")
+        self.assertIn("partial error", status["message"])
+        self.assertTrue(any(r.get("url", "").endswith("/400") for r in rows))
 
     @patch("ebay_api.collect", return_value=([], {
         "name": "eBay", "status": "not_configured", "count": 0,

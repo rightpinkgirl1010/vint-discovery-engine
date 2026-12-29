@@ -128,6 +128,114 @@ class HistoricalSalesTests(unittest.TestCase):
         rows = historical_sales._wayback_urls("https://www.estatesales.net/MD/Frederick")
         self.assertEqual(rows, [("20240101", "https://www.estatesales.net/MD/Frederick/123")])
 
+    @mock.patch.object(historical_sales.requests, "get")
+    def test_wayback_cdx_skips_malformed_rows_and_bad_json(self, get):
+        seed = historical_sales.SEEDS[0]
+        response = mock.Mock()
+        response.raise_for_status.return_value = None
+        response.json.return_value = [
+            ["timestamp", "original"],
+            None,
+            "not-a-list",
+            {"timestamp": "20240101"},
+            ["", seed + "/empty-ts"],
+            ["20240102", seed + "/valid"],
+        ]
+        get.return_value = response
+        rows = historical_sales._wayback_urls(seed + "/")
+        self.assertEqual(rows, [("20240102", seed + "/valid")])
+
+        response.json.side_effect = ValueError("not json")
+        with self.assertRaisesRegex(RuntimeError, "Malformed Wayback CDX JSON"):
+            historical_sales._wayback_urls(seed + "/")
+
+    @mock.patch.object(historical_sales.requests, "get")
+    def test_commoncrawl_handles_malformed_jsonl_and_rate_limit(self, get):
+        import json
+        seed = historical_sales.SEEDS[0]
+        older_api = seed + "/cc-older"
+        newer_api = seed + "/cc-newer"
+        this_year = dt.date.today().year
+        older_year = this_year - 1
+        info_resp = mock.Mock()
+        info_resp.raise_for_status.return_value = None
+        info_resp.json.return_value = [
+            "bad-entry",
+            {"id": f"CC-MAIN-{older_year}-10", "cdx-api": older_api},
+            {"id": f"CC-MAIN-{this_year}-10", "cdx-api": newer_api},
+        ]
+        valid_line = json.dumps({
+            "timestamp": "20260101",
+            "url": seed + "/1",
+            "filename": "crawl-data/a.warc.gz",
+            "offset": "10",
+            "length": "100",
+        })
+        cdx_ok = mock.Mock(ok=True, status_code=200)
+        cdx_ok.text = "\n".join(["null", "[]", valid_line])
+        get.side_effect = [info_resp, cdx_ok]
+        found = historical_sales._commoncrawl_urls(seed)
+        self.assertEqual(len(found), 1)
+        self.assertEqual(get.call_args_list[1].args[0], newer_api)
+
+        cdx_429 = mock.Mock(ok=False, status_code=429, text="")
+        get.side_effect = [info_resp, cdx_429]
+        with self.assertRaisesRegex(RuntimeError, "HTTP 429"):
+            historical_sales._commoncrawl_urls(seed)
+
+    @mock.patch.object(historical_sales.requests, "get")
+    def test_commoncrawl_page_guards_range_and_truncated_gzip(self, get):
+        self.assertEqual(historical_sales._commoncrawl_page("a.warc.gz", 0, 0), "")
+        self.assertEqual(historical_sales._commoncrawl_page("a.warc.gz", -1, 100), "")
+        get.assert_not_called()
+
+        response = mock.Mock(content=b"\x1f\x8b\x08\x00truncated")
+        response.raise_for_status.return_value = None
+        get.return_value = response
+        page = historical_sales._commoncrawl_page("/crawl-data/a.warc.gz", 10, 50)
+        self.assertIsInstance(page, str)
+        requested_url = get.call_args.args[0]
+        self.assertNotIn("//", requested_url.replace("https://", ""))
+
+    @mock.patch.object(historical_sales, "SEEDS", ("https://www.estatesales.net/MD/Frederick",))
+    @mock.patch.object(historical_sales, "_wayback_urls", return_value=[])
+    @mock.patch.object(historical_sales, "_commoncrawl_urls", return_value=[
+        ("2024", "https://www.estatesales.net/MD/Frederick/123", "a.warc.gz", 0, 10),
+        ("19990101", "https://www.estatesales.net/MD/Frederick/123", "a.warc.gz", 0, 10),
+    ])
+    @mock.patch.object(historical_sales, "_commoncrawl_page")
+    def test_collect_skips_commoncrawl_fetch_when_capture_date_invalid_or_out_of_range(
+        self, cc_page, cc_urls, wb_urls
+    ):
+        events, _statuses = historical_sales.collect_historical_sales(now="2026-12-29T00:00:00Z")
+        self.assertEqual(cc_page.call_count, 0)
+        self.assertEqual(events, [])
+
+    @mock.patch.object(historical_sales, "SEEDS", ("https://www.estatesales.net/MD/Frederick",))
+    @mock.patch.object(historical_sales, "_wayback_urls", return_value=[
+        ("20260101", "https://www.estatesales.net/MD/Frederick/123"),
+        ("20260102", "https://www.estatesales.net/MD/Frederick/123"),
+    ])
+    @mock.patch.object(historical_sales, "_commoncrawl_urls", return_value=[])
+    @mock.patch.object(historical_sales, "_get_retry", side_effect=[
+        RuntimeError("Archive request skipped after one 5s attempt: 503 Server Error"),
+        RuntimeError("Archive request skipped after one 5s attempt: Read timed out"),
+    ])
+    def test_collect_reports_degraded_if_any_error_was_rate_limit_or_503(
+        self, get_retry, cc_urls, wb_urls
+    ):
+        _events, statuses = historical_sales.collect_historical_sales(now="2026-12-29T00:00:00Z")
+        self.assertEqual(statuses[0]["status"], "degraded")
+
+    def test_extract_and_date_handle_non_string_inputs(self):
+        self.assertEqual(historical_sales._date(None), "")
+        self.assertIsNone(historical_sales._extract(
+            "https://www.estatesales.net/MD/Frederick/123",
+            None,
+            "Common Crawl",
+            "20261201",
+        ))
+
 
 if __name__ == "__main__":
     unittest.main()
