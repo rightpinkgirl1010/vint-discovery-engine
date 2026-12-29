@@ -11,6 +11,18 @@ import requests
 
 API = "https://api.pinterest.com/v5"
 EXCLUDED_SECTION_NAMES = {"baby me"}
+# Original Attic Radar reference boards, normalized across punctuation/case.
+TARGET_BOARD_NAMES = {
+    "outfits",
+    "twinkle toes",
+    "bags baby",
+    "on top",
+    "bottom bitches",
+}
+
+
+def _normalized_board_name(value):
+    return " ".join("".join(ch.lower() if ch.isalnum() else " " for ch in str(value or "")).split())
 TOKEN_ENV_VARS = (
     "PINTEREST_ACCESS_TOKEN",
     "PINTEREST_API_KEY_TOKEN",
@@ -101,21 +113,36 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
     if not token:
         return []
     boards = _paged_items("/boards", token, max_boards)
+    selected = [
+        board for board in boards
+        if {_normalized_board_name(board.get("name")), _normalized_board_name(
+            str(board.get("url") or "").rstrip("/").rsplit("/", 1)[-1]
+        )} & TARGET_BOARD_NAMES
+    ]
+    found_names = [str(board.get("name") or "") for board in selected]
+    print(
+        f"Pinterest API authenticated; account boards={len(boards)}, "
+        f"target boards found={len(selected)}: {', '.join(found_names) or 'none'}",
+        flush=True,
+    )
+    if not selected:
+        raise LookupError(
+            "Pinterest API authenticated but none of the configured original boards "
+            "were found. Check the account and board names."
+        )
     output, seen, global_excluded = [], set(), set()
 
-    for board in boards:
+    for board in selected:
         if len(output) >= max_total_pins:
             break
         board_id = str(board.get("id") or "")
         board_name = str(board.get("name") or "Pinterest")
         board_url = str(board.get("url") or "")
-        board_slug = board_url.rstrip("/").rsplit("/", 1)[-1].casefold()
-        # The user's Outfits board contains the clothing/accessory sections used
-        # as style references. Ignore unrelated Pinterest boards on the account.
-        if (not board_id or
-                (board_name.strip().casefold() not in {"outfits", "outfit"}
-                 and board_slug not in {"outfits", "outfit"})):
+        board_slug = board_url.rstrip("/").rsplit("/", 1)[-1]
+        board_names = {_normalized_board_name(board_name), _normalized_board_name(board_slug)}
+        if not board_id or not (board_names & TARGET_BOARD_NAMES):
             continue
+        print(f"Pinterest board selected: {board_name}", flush=True)
 
         section_items = []
         try:
@@ -167,4 +194,14 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
             })
             if key:
                 seen.add(key)
+    print(
+        f"Pinterest import complete: {len(output)} image references from "
+        f"{len(selected)} original boards.",
+        flush=True,
+    )
+    if not output:
+        raise LookupError(
+            "Pinterest API authenticated and found the original boards, "
+            "but returned no usable pin images."
+        )
     return output
