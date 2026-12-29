@@ -227,7 +227,7 @@ def collect(config, previous, now):
         queries, state.get("query_offset", 0), max_searches
     )
     print(
-        f"Depop rotating query batch: {len(queries)} of {len(config['queries'])} "
+        f"Depop rotating query batch: {len(queries)} of {len(config.get('queries') or DEFAULT_QUERIES)} "
         f"configured searches; next offset {next_query_offset}",
         flush=True,
     )
