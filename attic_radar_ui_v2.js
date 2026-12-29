@@ -1,0 +1,554 @@
+/* Attic Radar UI v2 — Zero-dependency Editorial Enhancement Layer (Polish Pass) */
+(function (root) {
+  "use strict";
+
+  var STORAGE_KEYS = {
+    favorites: "attic-radar-favorites",
+    feedback: "attic-radar-feedback",
+    searchConfig: "attic-radar-search-config",
+    toolbarPrefs: "attic-radar-toolbar-prefs",
+    fitMode: "attic-radar-fit-mode"
+  };
+
+  var TOTAL_ACTIVE_ITEMS = 286;
+
+  var PRESERVED_BRANDS = {
+    allsaints: "AllSaints",
+    mcqueen: "McQueen",
+    iphone: "iPhone",
+    ipad: "iPad",
+    ipod: "iPod",
+    ebay: "eBay",
+    macbook: "MacBook",
+    youtube: "YouTube",
+    tiktok: "TikTok",
+    airpods: "AirPods",
+    playstation: "PlayStation"
+  };
+
+  var ICONS = {
+    search: '<svg class="ar-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+    heart: '<svg class="ar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>',
+    info: '<svg class="ar-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10v6M12 7h.01"/></svg>',
+    sliders: '<svg class="ar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>',
+    frame: '<svg class="ar-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/></svg>',
+    mapPin: '<svg class="ar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>',
+    download: '<svg class="ar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>',
+    upload: '<svg class="ar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V9m0 0l-4 4m4-4l4 4M5 5h14"/></svg>',
+    spark: '<svg class="ar-icon ar-glyph-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></svg>'
+  };
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function safeUrl(raw) {
+    if (!raw) return "#";
+    try {
+      var u = new URL(String(raw), "https://example.com");
+      return u.protocol === "http:" || u.protocol === "https:" ? u.href : "#";
+    } catch (_) {
+      return "#";
+    }
+  }
+
+  function humanizeTitle(raw) {
+    if (!raw) return "";
+    return String(raw).replace(/\b([A-Za-z][A-Za-z0-9'\u2019]*)\b/g, function (token) {
+      var key = token.toLowerCase();
+      if (PRESERVED_BRANDS[key]) return PRESERVED_BRANDS[key];
+      if (token.indexOf("'") !== -1 || token.indexOf("\u2019") !== -1) return token;
+      return token
+        .replace(/([a-z])([A-Z])/g, "$1 $2")
+        .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2");
+    });
+  }
+
+  function isEmbedMode(search) {
+    var qs = typeof search === "string"
+      ? search
+      : (root.location ? root.location.search : "");
+    return new URLSearchParams(qs).get("embed") === "1";
+  }
+
+  function readJson(key, fallback) {
+    try {
+      if (!root.localStorage) return fallback;
+      var raw = root.localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function writeJson(key, value) {
+    try {
+      if (root.localStorage) root.localStorage.setItem(key, JSON.stringify(value));
+    } catch (_) { /* storage unavailable */ }
+  }
+
+  function countFavorites(favs) {
+    if (!favs) return 0;
+    if (Array.isArray(favs)) return favs.length;
+    if (typeof favs === "object") {
+      var count = 0;
+      var keys = Object.keys(favs);
+      for (var i = 0; i < keys.length; i++) {
+        if (favs[keys[i]]) count++;
+      }
+      return count;
+    }
+    return 0;
+  }
+
+  function exportFavoritesJson() {
+    var data = readJson(STORAGE_KEYS.favorites, {});
+    return JSON.stringify(data, null, 2);
+  }
+
+  function importFavoritesJson(rawJson) {
+    var parsed = JSON.parse(rawJson);
+    if (!parsed || typeof parsed !== "object") {
+      throw new Error("Invalid favorites JSON payload");
+    }
+    var existing = readJson(STORAGE_KEYS.favorites, {});
+    var merged;
+    if (Array.isArray(parsed)) {
+      merged = Array.isArray(existing) ? existing.slice() : [];
+      for (var i = 0; i < parsed.length; i++) {
+        if (merged.indexOf(parsed[i]) === -1) merged.push(parsed[i]);
+      }
+    } else {
+      merged = (!Array.isArray(existing) && existing && typeof existing === "object")
+        ? Object.assign({}, existing)
+        : {};
+      var keys = Object.keys(parsed);
+      for (var k = 0; k < keys.length; k++) {
+        var id = keys[k];
+        if (parsed[id]) merged[id] = parsed[id];
+      }
+    }
+    writeJson(STORAGE_KEYS.favorites, merged);
+    updateSavedBadge();
+    var importedIds = Array.isArray(merged)
+      ? merged.map(String)
+      : Object.keys(merged).filter(function (id) { return Boolean(merged[id]); });
+    if (root.dispatchEvent && typeof root.CustomEvent === "function") {
+      root.dispatchEvent(new CustomEvent("attic-radar:import-favorites", { detail: importedIds }));
+    }
+    return merged;
+  }
+
+  function updateSavedBadge() {
+    if (typeof document === "undefined") return;
+    var el = document.getElementById("ar-v2-saved-count");
+    if (el) el.textContent = "Saved (" + countFavorites(readJson(STORAGE_KEYS.favorites, {})) + ")";
+  }
+
+  function getOpportunityTier(score) {
+    var n = Number(score) || 0;
+    if (n >= 75) return { label: "High " + n, cls: "ar-pill--high" };
+    if (n >= 50) return { label: "Good " + n, cls: "ar-pill--mid" };
+    return { label: "Score " + n, cls: "ar-pill--low" };
+  }
+
+  function collapseDuplicateChrome() {
+    if (typeof document === "undefined") return;
+    var headers = document.querySelectorAll("header");
+    if (headers.length > 1) {
+      for (var i = 1; i < headers.length; i++) {
+        headers[i].classList.add("ar-duplicate-hidden");
+      }
+    }
+    var filterBars = document.querySelectorAll(".board-filters, [data-board-filters]");
+    if (filterBars.length > 1) {
+      for (var j = 1; j < filterBars.length; j++) {
+        filterBars[j].classList.add("ar-duplicate-hidden");
+      }
+    }
+  }
+
+  function enhanceCardTitles() {
+    if (typeof document === "undefined") return;
+    var nodes = document.querySelectorAll(
+      ".listing-card h2, .listing-card h3, .item-card h2, .item-card h3, " +
+      ".card h2, .card h3, .listing-title, .item-title, .ar-v2-title"
+    );
+    for (var i = 0; i < nodes.length; i++) {
+      var text = nodes[i].textContent;
+      var fixed = humanizeTitle(text);
+      if (fixed && fixed !== text) nodes[i].textContent = fixed;
+    }
+  }
+
+  function reconcileCardBadges() {
+    if (typeof document === "undefined") return;
+    var cards = document.querySelectorAll("[data-listing-card], .listing-card, .item-card, .card, .ar-v2-card");
+    for (var i = 0; i < cards.length; i++) {
+      var badges = cards[i].querySelectorAll(".badge, .pill, .tag, .match-badge, .score-badge, .ar-pill, span");
+      var hasVisualScore = false;
+      var belowNodes = [];
+      for (var j = 0; j < badges.length; j++) {
+        var b = badges[j];
+        if (b.children.length > 1) continue;
+        var t = (b.textContent || "").trim().toLowerCase();
+        if (/visual\s+match\s+score\s*[:\u00b7]?\s*\d+%/.test(t)) {
+          hasVisualScore = true;
+        } else if (/search\s+match\s*[\u00b7\-:]?\s*below\s+50%/.test(t)) {
+          belowNodes.push(b);
+        }
+      }
+      if (hasVisualScore && belowNodes.length > 0) {
+        for (var k = 0; k < belowNodes.length; k++) {
+          belowNodes[k].classList.add("ar-badge-reconciled");
+        }
+      }
+    }
+  }
+
+  function replaceMissingGlyphs() {
+    if (typeof document === "undefined" || !document.body) return;
+    var walker = document.createTreeWalker(document.body, 4 /* NodeFilter.SHOW_TEXT */);
+    var matches = [];
+    var node;
+    while ((node = walker.nextNode())) {
+      if (/[\u25AF\uFFFD]/.test(node.nodeValue)) matches.push(node);
+    }
+    for (var i = 0; i < matches.length; i++) {
+      var txtNode = matches[i];
+      var parent = txtNode.parentNode;
+      if (!parent || parent.tagName === "SCRIPT" || parent.tagName === "STYLE") continue;
+      var parts = txtNode.nodeValue.split(/[\u25AF\uFFFD]+/);
+      var frag = document.createDocumentFragment();
+      for (var p = 0; p < parts.length; p++) {
+        if (parts[p]) frag.appendChild(document.createTextNode(parts[p]));
+        if (p < parts.length - 1) {
+          var holder = document.createElement("span");
+          holder.innerHTML = ICONS.spark;
+          frag.appendChild(holder.firstChild);
+        }
+      }
+      parent.replaceChild(frag, txtNode);
+    }
+  }
+
+  function enhanceImages() {
+    if (typeof document === "undefined") return;
+    var imgs = document.querySelectorAll("img");
+    for (var i = 0; i < imgs.length; i++) {
+      if (!imgs[i].getAttribute("loading")) imgs[i].setAttribute("loading", "lazy");
+      if (!imgs[i].getAttribute("decoding")) imgs[i].setAttribute("decoding", "async");
+    }
+  }
+
+  function applyFitMode(mode) {
+    if (typeof document === "undefined" || !document.body) return;
+    var isFill = mode === "fill";
+    document.body.classList.toggle("ar-fit-fill", isFill);
+    writeJson(STORAGE_KEYS.fitMode, isFill ? "fill" : "contain");
+  }
+
+  function triggerDownload(filename, content) {
+    try {
+      var blob = new Blob([content], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (_) { /* ignore */ }
+  }
+
+  function injectToolbarIfMissing() {
+    if (typeof document === "undefined") return;
+    if (document.querySelector(".ar-v2-toolbar")) return;
+
+    var cfg = readJson(STORAGE_KEYS.toolbarPrefs, {});
+    var fitMode = readJson(STORAGE_KEYS.fitMode, "contain");
+    var showBelow = cfg.showBelowThreshold !== false;
+    var savedCount = countFavorites(readJson(STORAGE_KEYS.favorites, []));
+    var hasMapLink = Boolean(document.querySelector('a[href="map.html"]'));
+    var mapControlHtml = hasMapLink
+      ? '<button type="button" id="ar-v2-map-pill" class="ar-map-pill" data-href="map.html">' + ICONS.mapPin + '<span>Local Map &amp; Events</span></button>'
+      : '<a class="ar-map-pill" href="map.html">' + ICONS.mapPin + '<span>Local Map &amp; Events</span></a>';
+
+    var bar = document.createElement("div");
+    bar.className = "ar-v2-toolbar";
+    bar.setAttribute("role", "region");
+    bar.setAttribute("aria-label", "Attic Radar controls");
+    bar.innerHTML =
+      ICONS.search +
+      '<input type="search" id="ar-v2-search" placeholder="Search listings, styles, makers…" value="' + escapeHtml(cfg.query || "") + '">' +
+      '<select id="ar-v2-sort" aria-label="Sort listings">' +
+        '<option value="opportunity">Sort: Opportunity</option>' +
+        '<option value="match">Sort: Pinterest match</option>' +
+        '<option value="price-asc">Sort: Price low–high</option>' +
+        '<option value="price-desc">Sort: Price high–low</option>' +
+      '</select>' +
+      mapControlHtml +
+      '<button type="button" id="ar-v2-fit-toggle" class="ar-toggle-pill' + (fitMode === "fill" ? " is-active" : "") + '">' +
+        ICONS.frame + '<span>' + (fitMode === "fill" ? "Fill" : "Contain") + '</span>' +
+      '</button>' +
+      '<button type="button" id="ar-v2-below-toggle" class="ar-toggle-pill' + (showBelow ? " is-active" : "") + '" aria-pressed="' + showBelow + '">' +
+        ICONS.sliders + '<span>Show below-threshold (' + TOTAL_ACTIVE_ITEMS + ')</span>' +
+      '</button>' +
+      '<span class="ar-saved-group" role="group" aria-label="Saved finds backup">' +
+        '<span class="ar-saved-badge">' + ICONS.heart + '<span id="ar-v2-saved-count">Saved (' + savedCount + ')</span></span>' +
+        '<button type="button" id="ar-v2-export-favs" class="ar-saved-action" title="Export Saved Finds JSON">' + ICONS.download + '<span>Export</span></button>' +
+        '<button type="button" id="ar-v2-import-favs" class="ar-saved-action" title="Import Saved Finds JSON">' + ICONS.upload + '<span>Import</span></button>' +
+        '<input type="file" id="ar-v2-import-input" accept="application/json,.json" hidden>' +
+      '</span>' +
+      '<span class="ar-count-badge" id="ar-v2-count">' + TOTAL_ACTIVE_ITEMS + ' active items</span>';
+
+    var host = document.querySelector("header") || document.body.firstElementChild;
+    if (host && host.parentNode) {
+      host.parentNode.insertBefore(bar, host.nextSibling);
+    } else {
+      document.body.insertBefore(bar, document.body.firstChild);
+    }
+
+    var searchEl = document.getElementById("ar-v2-search");
+    var sortEl = document.getElementById("ar-v2-sort");
+    var fitBtn = document.getElementById("ar-v2-fit-toggle");
+    var belowBtn = document.getElementById("ar-v2-below-toggle");
+    var exportBtn = document.getElementById("ar-v2-export-favs");
+    var importBtn = document.getElementById("ar-v2-import-favs");
+    var importInput = document.getElementById("ar-v2-import-input");
+    var mapBtn = document.getElementById("ar-v2-map-pill");
+    if (mapBtn) {
+      mapBtn.addEventListener("click", function () {
+        if (root.location) root.location.href = "map.html";
+      });
+    }
+
+    if (cfg.sort) sortEl.value = cfg.sort;
+
+    function saveConfig(patch) {
+      var next = Object.assign({}, readJson(STORAGE_KEYS.toolbarPrefs, {}), patch);
+      writeJson(STORAGE_KEYS.toolbarPrefs, next);
+      root.dispatchEvent(new CustomEvent("attic-radar:config-change", { detail: next }));
+    }
+
+    function filterCards() {
+      var q = (searchEl.value || "").trim().toLowerCase();
+      var includeBelow = belowBtn.classList.contains("is-active");
+      var cards = document.querySelectorAll(
+        "#recentGrid .card, #allGrid .card, #matchesGrid .card, #savedGrid .card, #salesGrid .card, [data-listing-card], .listing-card, .item-card, .ar-v2-card"
+      );
+      var visible = 0;
+      var belowCount = 0;
+      for (var i = 0; i < cards.length; i++) {
+        var card = cards[i];
+        var inProtectedGrid = Boolean(card.closest && card.closest("#savedGrid, #salesGrid"));
+        var text = (card.textContent || "").toLowerCase();
+        var isBelow = card.classList.contains("is-below-threshold") || card.getAttribute("data-below-threshold") === "true";
+        if (isBelow) belowCount++;
+        var show = (!q || text.indexOf(q) !== -1) && (includeBelow || !isBelow || inProtectedGrid);
+        card.style.display = show ? "" : "none";
+        if (show) visible++;
+      }
+      var countEl = document.getElementById("ar-v2-count");
+      if (countEl) countEl.textContent = visible + " / " + (cards.length || TOTAL_ACTIVE_ITEMS) + " items";
+      var belowLabel = belowBtn.querySelector("span");
+      if (belowLabel) belowLabel.textContent = (includeBelow ? "Showing" : "Show") + " below-threshold (" + belowCount + ")";
+    }
+
+    var primarySearch = document.getElementById("searchInput");
+    searchEl.addEventListener("input", function () {
+      saveConfig({ query: searchEl.value });
+      if (primarySearch) {
+        primarySearch.value = searchEl.value;
+        primarySearch.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      filterCards();
+    });
+
+    if (primarySearch) {
+      root.addEventListener("input", function (evt) {
+        if (evt && evt.target === primarySearch && searchEl.value !== primarySearch.value) {
+          searchEl.value = primarySearch.value;
+          saveConfig({ query: searchEl.value });
+          filterCards();
+        }
+      });
+    }
+
+    var sortMap = {
+      opportunity: "score",
+      match: "pinterest",
+      "price-asc": "price-low",
+      "price-desc": "price-high"
+    };
+    var primarySort = document.getElementById("sortSelect");
+    if (cfg.sort && sortMap[cfg.sort] && primarySort) {
+      primarySort.value = sortMap[cfg.sort];
+    }
+    sortEl.addEventListener("change", function () {
+      saveConfig({ sort: sortEl.value });
+      if (primarySort && sortMap[sortEl.value]) {
+        primarySort.value = sortMap[sortEl.value];
+        primarySort.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    });
+
+    fitBtn.addEventListener("click", function () {
+      var nextFill = !document.body.classList.contains("ar-fit-fill");
+      applyFitMode(nextFill ? "fill" : "contain");
+      fitBtn.classList.toggle("is-active", nextFill);
+      fitBtn.querySelector("span").textContent = nextFill ? "Fill" : "Contain";
+    });
+
+    belowBtn.addEventListener("click", function () {
+      var next = !belowBtn.classList.contains("is-active");
+      belowBtn.classList.toggle("is-active", next);
+      belowBtn.setAttribute("aria-pressed", String(next));
+      saveConfig({ showBelowThreshold: next });
+      filterCards();
+    });
+
+    exportBtn.addEventListener("click", function () {
+      triggerDownload("attic-radar-favorites.json", exportFavoritesJson());
+    });
+
+    importBtn.addEventListener("click", function () {
+      importInput.value = "";
+      importInput.click();
+    });
+
+    importInput.addEventListener("change", function (evt) {
+      var file = evt.target && evt.target.files ? evt.target.files[0] : null;
+      if (!file || !root.FileReader) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          importFavoritesJson(String(reader.result || "{}"));
+        } catch (_) { /* ignore malformed JSON */ }
+      };
+      reader.readAsText(file);
+    });
+
+    root.addEventListener("storage", function (evt) {
+      if (!evt || evt.key === STORAGE_KEYS.favorites) updateSavedBadge();
+    });
+
+    filterCards();
+    if (typeof MutationObserver !== "undefined") {
+      var grids = ["recentGrid", "allGrid", "matchesGrid", "savedGrid", "salesGrid"];
+      var observer = new MutationObserver(filterCards);
+      grids.forEach(function (id) {
+        var grid = document.getElementById(id);
+        if (grid) observer.observe(grid, { childList: true, subtree: true });
+      });
+    }
+  }
+
+  function renderCard(item) {
+    var tier = getOpportunityTier(item.opportunityScore);
+    var matchPct = item.matchScore != null ? Math.round(Number(item.matchScore) * (item.matchScore <= 1 ? 100 : 1)) : null;
+    var below = Boolean(item.belowThreshold);
+    var favs = readJson(STORAGE_KEYS.favorites, {});
+    var isFav = Boolean(favs && favs[item.id]);
+    var cleanTitle = humanizeTitle(item.title || "Untitled listing");
+
+    return (
+      '<article class="ar-v2-card' + (below ? " is-below-threshold" : "") + '" data-id="' + escapeHtml(item.id) + '" data-below-threshold="' + below + '">' +
+        '<div class="ar-v2-media">' +
+          '<div class="ar-pills">' +
+            '<span class="ar-pill ' + tier.cls + '">' + escapeHtml(tier.label) + '</span>' +
+            (matchPct != null ? '<span class="ar-pill ar-pill--match">' + escapeHtml(matchPct) + '% match</span>' : "") +
+          '</div>' +
+          '<img src="' + escapeHtml(safeUrl(item.imageUrl)) + '" alt="' + escapeHtml(cleanTitle) + '" loading="lazy" decoding="async">' +
+          '<button type="button" class="ar-fit-btn" data-action="toggle-card-fit">Contain / Fill</button>' +
+        '</div>' +
+        '<div class="ar-v2-body">' +
+          '<h3 class="ar-v2-title">' + escapeHtml(cleanTitle) + '</h3>' +
+          '<div class="ar-v2-meta">' +
+            '<span class="ar-v2-price">' + escapeHtml(item.price || "") + '</span>' +
+            '<span>' + escapeHtml(item.source || "") + '</span>' +
+          '</div>' +
+          '<div class="ar-v2-actions">' +
+            '<a class="ar-v2-btn ar-v2-btn--primary" href="' + escapeHtml(safeUrl(item.url)) + '" target="_blank" rel="noopener noreferrer">View</a>' +
+            '<button type="button" class="ar-v2-btn' + (isFav ? " is-active" : "") + '" data-action="favorite" data-id="' + escapeHtml(item.id) + '">' + ICONS.heart + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</article>'
+    );
+  }
+
+  function enhanceExistingDom() {
+    if (typeof document === "undefined" || !document.body) return;
+    if (isEmbedMode()) document.body.classList.add("ar-embed-mode");
+    applyFitMode(readJson(STORAGE_KEYS.fitMode, "contain"));
+    collapseDuplicateChrome();
+    enhanceCardTitles();
+    reconcileCardBadges();
+    replaceMissingGlyphs();
+    enhanceImages();
+    injectToolbarIfMissing();
+    updateSavedBadge();
+  }
+
+  var api = {
+    STORAGE_KEYS: STORAGE_KEYS,
+    TOTAL_ACTIVE_ITEMS: TOTAL_ACTIVE_ITEMS,
+    PRESERVED_BRANDS: PRESERVED_BRANDS,
+    escapeHtml: escapeHtml,
+    safeUrl: safeUrl,
+    humanizeTitle: humanizeTitle,
+    isEmbedMode: isEmbedMode,
+    getOpportunityTier: getOpportunityTier,
+    countFavorites: countFavorites,
+    exportFavoritesJson: exportFavoritesJson,
+    importFavoritesJson: importFavoritesJson,
+    reconcileCardBadges: reconcileCardBadges,
+    replaceMissingGlyphs: replaceMissingGlyphs,
+    renderCard: renderCard,
+    enhanceExistingDom: enhanceExistingDom,
+    getFavorites: function () { return readJson(STORAGE_KEYS.favorites, {}); },
+    setFavorite: function (id, val) {
+      var favs = readJson(STORAGE_KEYS.favorites, []);
+      var list = Array.isArray(favs)
+        ? favs.map(String)
+        : Object.keys(favs || {}).filter(function (key) { return Boolean(favs[key]); });
+      list = list.filter(function (value) { return value !== String(id); });
+      if (val) list.push(String(id));
+      writeJson(STORAGE_KEYS.favorites, list);
+      updateSavedBadge();
+      if (root.dispatchEvent && typeof root.CustomEvent === "function") {
+        root.dispatchEvent(new CustomEvent("attic-radar:import-favorites", { detail: list }));
+      }
+      return list;
+    },
+    getFeedback: function () { return readJson(STORAGE_KEYS.feedback, {}); },
+    setFeedback: function (id, val) {
+      var fb = readJson(STORAGE_KEYS.feedback, {});
+      fb[id] = val;
+      writeJson(STORAGE_KEYS.feedback, fb);
+      return fb;
+    },
+    getSearchConfig: function () { return readJson(STORAGE_KEYS.searchConfig, {}); },
+    setSearchConfig: function (cfg) {
+      writeJson(STORAGE_KEYS.searchConfig, cfg || {});
+      return cfg;
+    }
+  };
+
+  root.AtticRadarUIv2 = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", enhanceExistingDom);
+    } else {
+      enhanceExistingDom();
+    }
+  }
+})(typeof window !== "undefined" ? window : globalThis);

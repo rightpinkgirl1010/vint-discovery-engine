@@ -1,7 +1,10 @@
 import json
 import pathlib
+import sys
 import tempfile
 import unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 from pick_snapshot import pick
 from shop_all import carry_match_results

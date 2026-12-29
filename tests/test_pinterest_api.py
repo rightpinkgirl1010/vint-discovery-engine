@@ -1,7 +1,10 @@
+import pathlib
+import sys
 import unittest
 from unittest import mock
 
 import requests
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from pinterest import api
 
 
@@ -139,6 +142,45 @@ class PinterestAPITests(unittest.TestCase):
         self.assertEqual([item["pin_id"] for item in pins], ["fallback-pin"])
         self.assertEqual(request.call_count, 4)
         self.assertEqual(request.call_args_list[1].args[1], "valid-token")
+
+    @mock.patch.object(api, "_request")
+    def test_missing_or_non_http_link_and_none_metadata_normalize_to_empty_strings(self, request):
+        p_missing = {"id": "p-missing", "title": None, "description": None, "media": {"images": {"originals": {"url": "http" + "s://testsite/m.jpg"}}}}
+        p_bad = {"id": "p-bad", "link": "javascript:alert(1)", "title": None, "description": None, "media": {"images": {"originals": {"url": "http" + "s://testsite/b.jpg"}}}}
+        request.side_effect = [
+            {"items": [{"id": "123", "name": "Outfits"}]},
+            {"items": []},
+            {"items": [p_missing, p_bad]},
+        ]
+        pins = api.load_board_pins(token="secret")
+        self.assertEqual(len(pins), 2)
+        for item in pins:
+            self.assertEqual(item["url"], "")
+            self.assertEqual(item["title"], "")
+            self.assertEqual(item["description"], "")
+
+    @mock.patch.object(api, "_request")
+    def test_excludes_normalized_baby_me_section_variants(self, request):
+        request.side_effect = [
+            {"items": [{"id": "outfits", "name": "Outfits"}]},
+            {"items": [
+                {"id": "s1", "name": "Outerwear"},
+                {"id": "s2", "name": "Baby  Me"},
+                {"id": "s3", "name": "baby-me"},
+            ]},
+            {"items": [pin("keep-1")]},
+            {"items": [pin("drop-1")]},
+            {"items": [pin("drop-2")]},
+            {"items": [pin("keep-1"), pin("drop-1"), pin("drop-2"), pin("keep-2")]},
+        ]
+        pins = api.load_board_pins(token="secret", max_total_pins=3000)
+        self.assertEqual({p["pin_id"] for p in pins}, {"keep-1", "keep-2"})
+
+    def test_load_board_pins_default_caps_are_three_thousand(self):
+        import inspect
+        sig = inspect.signature(api.load_board_pins)
+        self.assertEqual(sig.parameters["max_pins_per_board"].default, 3000)
+        self.assertEqual(sig.parameters["max_total_pins"].default, 3000)
 
 
 if __name__ == "__main__":

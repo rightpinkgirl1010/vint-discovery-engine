@@ -103,7 +103,7 @@ class HistoricalSalesTests(unittest.TestCase):
     def test_map_search_expands_across_local_classifieds_and_radius(self):
         root = pathlib.Path(__file__).resolve().parent.parent
         page = (root / "map.html").read_text(encoding="utf-8")
-        self.assertIn('<option value="75" selected>75 miles</option>', page)
+        self.assertRegex(page, r'(?is)<option\b(?=[^>]*\bvalue\s*=\s*["\x27]75["\x27])(?=[^>]*\bselected\b)[^>]*>[^<]*75\s+miles[^<]*</option>')
         self.assertIn('<option value="100">100 miles</option>', page)
         for host in ("baltimore.craigslist.org", "washingtondc.craigslist.org",
                      "frederick.craigslist.org", "hagerstown.craigslist.org"):
@@ -113,11 +113,11 @@ class HistoricalSalesTests(unittest.TestCase):
         self.assertNotIn("within_search_radius!==false", page)
 
     @mock.patch.object(historical_sales.requests, "get")
-    def test_wayback_does_not_retry_temporary_503(self, get):
+    def test_wayback_retries_temporary_503_with_bounded_attempts(self, get):
         get.side_effect = historical_sales.requests.HTTPError("503 Service Unavailable")
-        with self.assertRaisesRegex(RuntimeError, "one 5s attempt"):
+        with self.assertRaisesRegex(RuntimeError, r"3 attempts \(5s timeout each\)"):
             historical_sales._wayback_urls("https://www.estatesales.net/MD/Frederick")
-        self.assertEqual(get.call_count, 1)
+        self.assertEqual(get.call_count, historical_sales.MAX_RETRIES + 1)
 
     @mock.patch.object(historical_sales.requests, "get")
     def test_wayback_cdx_uses_original_url_column(self, get):

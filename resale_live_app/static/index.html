@@ -126,7 +126,7 @@
 
         card.append(element('div', row.platform));
         card.append(element('h3', row.title));
-        const price = row.price && row.currency ? `${row.currency} ${row.price}` : (row.price || 'Price unavailable');
+        const price = row.price && row.currency ? `${row.currency} ${row.price}` : (row.price ? `${row.price} (currency unverified)` : 'Price unavailable');
         card.append(element('p', price));
         const meta = element('div');
         meta.className = 'meta';

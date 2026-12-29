@@ -41,6 +41,23 @@ def write(listings, updated, sources, error=None, sales=None, shop_all=None):
         data["shop_all"] = shop_all
     if error:
         data["error"] = error
+    # Attach the standalone opportunity analyzer and optional local-event route
+    # order to the real collected snapshot. Keep collection resilient if an
+    # optional enrichment dependency is unavailable.
+    try:
+        from enrich_listings import enrich_payload
+        data = enrich_payload(data, order_events=True)
+        enriched_count = sum(
+            1 for item in data.get("listings", [])
+            if isinstance(item, dict) and isinstance(item.get("signals"), dict)
+        )
+        if enriched_count:
+            print(f"Applied listing-signal analysis to {enriched_count} saved listings.", flush=True)
+        routed_count = len(data.get("routed_sales", []))
+        if routed_count:
+            print(f"Prepared {routed_count} local sale route stop(s).", flush=True)
+    except Exception as exc:
+        print("::warning::Optional listing-signal/route enrichment unavailable:", str(exc)[:180], flush=True)
     tmp = OUT.with_suffix(".tmp")
     tmp.write_text(json.dumps(data), encoding="utf-8")
     tmp.replace(OUT)
@@ -462,7 +479,12 @@ else:
                     row.pop("pin", None)
                     row.pop("pinUrl", None)
                     if matches:
-                        row["pin"], row["pinUrl"] = matches[0]["src"], matches[0]["url"]
+                        top_src = str(matches[0].get("src") or "").strip()
+                        top_url = str(matches[0].get("url") or "").strip()
+                        if top_src:
+                            row["pin"] = top_src
+                        if top_url:
+                            row["pinUrl"] = top_url
                 print(
                     f"Visual matching progress: {min(start + len(batch), len(with_photo))}/"
                     f"{len(with_photo)} selected listing photos processed",

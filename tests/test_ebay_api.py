@@ -1,8 +1,11 @@
 import io
+import pathlib
+import sys
 import unittest
 import urllib.error
 from unittest.mock import patch
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 import ebay_api
 import marketplace_collectors
 

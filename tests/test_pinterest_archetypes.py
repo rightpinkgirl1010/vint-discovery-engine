@@ -1,8 +1,11 @@
+import pathlib
+import sys
 import unittest
 from pathlib import Path
 
 import numpy as np
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from pinterest.archetypes import build_section_archetypes, build_visual_archetypes
 from matching import item_type
 
@@ -116,12 +119,54 @@ class PinterestArchetypeTests(unittest.TestCase):
 
     def test_fast_matcher_marks_hints_as_version_four(self):
         source = (Path(__file__).resolve().parent.parent / "archetype_matcher.py").read_text(encoding="utf-8")
-        self.assertIn('row["pinArchetypeVersion"] = 4', source)
-        self.assertIn('"version": 4', source)
-        self.assertIn("build_visual_archetypes", source)
+        import ast; tree = ast.parse(source); row_versions = {n.value.value for n in ast.walk(tree) if isinstance(n, ast.Assign) and isinstance(n.value, ast.Constant) and any(isinstance(t, ast.Subscript) and isinstance(t.slice, ast.Constant) and t.slice.value == "pinArchetypeVersion" for t in n.targets)}
+        meta_versions = {v.value for n in ast.walk(tree) if isinstance(n, ast.Dict) for k, v in zip(n.keys, n.values) if isinstance(k, ast.Constant) and k.value == "version" and isinstance(v, ast.Constant)}; self.assertEqual(row_versions, {4}); self.assertEqual(meta_versions, {4})
+        imported = {a.name for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) for a in n.names}; self.assertIn("build_visual_archetypes", imported)
 
     def test_invalid_or_empty_metadata_does_not_create_fake_section_matches(self):
         self.assertEqual(build_section_archetypes([{}, None, "not a pin"]), [])
+
+    def test_y2k_token_is_preserved_during_pin_normalization(self):
+        archetypes = build_section_archetypes([
+            {"section": "On Top", "title": "Y2K black satin top"},
+            {"section": "On Top", "title": "Y2KDress black satin"},
+        ])
+        self.assertEqual(len(archetypes), 1)
+        self.assertEqual(archetypes[0]["vibe"], "y2k")
+
+    def test_hyphenated_detail_terms_match_after_normalization(self):
+        archetypes = build_section_archetypes([
+            {"section": "Bags Baby", "title": "Black silver-tone leather bag"},
+            {"section": "Bottom Bitches", "title": "Gold-tone metallic mini skirt"},
+        ])
+        self.assertEqual(len(archetypes), 2)
+        for item in archetypes:
+            self.assertIn("metallic", item["descriptor"])
+
+    def test_extra_material_patterns_contribute_to_archetype_inference(self):
+        archetypes = build_section_archetypes([
+            {"section": "On Top", "title": "White chiffon ruffle blouse"},
+        ])
+        self.assertEqual(len(archetypes), 1)
+        self.assertEqual(archetypes[0]["vibe"], "romantic coquette")
+        self.assertIn("chiffon", archetypes[0]["descriptor"])
+
+    def test_section_names_collapse_separators_and_whitespace(self):
+        archetypes = build_section_archetypes([
+            {"pin_id": "1", "section": "On-Top", "title": "Black velvet lace top"},
+            {"pin_id": "2", "section": "On--Top", "title": "Black velvet lace blouse"},
+            {"pin_id": "3", "section": "On  Top", "title": "Burgundy satin lace shirt"},
+        ])
+        self.assertEqual(len(archetypes), 1)
+        self.assertEqual(archetypes[0]["section"], "On Top")
+        self.assertEqual(archetypes[0]["reference_count"], 3)
+
+    def test_section_archetype_labels_do_not_duplicate_vibe_words(self):
+        archetypes = build_section_archetypes([
+            {"section": "On Top", "title": "Y2K satin top"},
+        ])
+        self.assertEqual(len(archetypes), 1)
+        self.assertEqual(archetypes[0]["label"].lower().split().count("y2k"), 1)
 
 
 if __name__ == "__main__":
