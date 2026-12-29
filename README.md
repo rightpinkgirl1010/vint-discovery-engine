@@ -24,7 +24,7 @@ The dashboard's counts come from the loaded data files; they are not fixed promi
 
 ### Marketplace search directory
 
-The collection workspace provides 305 curated vintage/resale search terms and 915 live links across **eBay, Mercari, and Depop**. The directory can be filtered by term/platform, expanded from its first 48 results, and used with a custom search box that opens the same query on all three sites. These links are manual destinations, not collected product cards. Automated Depop collection remains disabled pending verifiable permission; eBay collection remains official Browse API only and requires approved credentials.
+The collection workspace provides 311 curated vintage/resale search terms and 933 live links across **eBay, Mercari, and Depop**. The directory can be filtered by term/platform, expanded from its first 48 results, and used with a custom search box that opens the same query on all three sites. These links are manual destinations, not collected product cards. Automated Depop collection remains disabled pending verifiable permission; eBay collection remains official Browse API only and requires approved credentials.
 
 ### Collection and publishing
 
