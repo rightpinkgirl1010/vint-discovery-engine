@@ -436,6 +436,10 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.click_view("finds")
         self.page.locator("#searchInput").fill("My manual vintage handbag")
         self.assertGreater(self.page.locator("#allGrid [data-delete-manual]").count(), 0)
+        self.assertTrue(
+            self.page.locator("#allGrid [data-delete-manual]").first.locator("xpath=ancestor::article[1]").locator("[data-save]").is_disabled(),
+            "Browser-only manual entries cannot be saved to the shared repository list.",
+        )
         self.assertEqual(
             self.page.locator("#allGrid [data-delete-manual]").first.evaluate("(node) => node.closest('.card').getAttribute('data-below-threshold')"),
             "false",
