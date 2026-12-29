@@ -13,6 +13,22 @@ ATOM = b"""<feed xmlns="http://www.w3.org/2005/Atom" xmlns:s="http://jadedpixel.
 
 
 class Feeds(unittest.TestCase):
+
+    def test_source_counts_show_eligible_rows_separately_from_discovered_rows(self):
+        before = [
+            {"source": "Shop A", "platform": "Shop A", "id": "1"},
+            {"source": "Shop A", "platform": "Shop A", "id": "2"},
+            {"source": "Shop A", "platform": "Shop A", "id": "3"},
+        ]
+        after = [before[0], before[2]]
+        reports = [{"name": "Shop A", "status": "ok", "count": 3}]
+        connectors.reconcile_source_counts(reports, before, after)
+        self.assertEqual(reports[0]["discovered_count"], 3)
+        self.assertEqual(reports[0]["count"], 2)
+        self.assertEqual(reports[0]["active_count"], 2)
+        self.assertEqual(reports[0]["excluded_count"], 1)
+
+
     def test_rss(self):
         [x] = connectors.parse(RSS, "A")  # the javascript: link is rejected
         self.assertEqual((x["image"], x["price"], x["listed"][:10]), ("https://example.test/a.jpg", None, "2026-12-27"))
