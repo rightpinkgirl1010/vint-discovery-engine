@@ -233,7 +233,9 @@
 
   function injectSourceDrawer() {
     if (document.querySelector('.v2-drawer')) return;
-    const sources = Array.from(document.querySelectorAll('article.source'));
+    // The public-data boxes below fill in later, so their placeholders are not search sources.
+    const sources = Array.from(document.querySelectorAll('article.source'))
+      .filter((el) => !el.closest('#publicContext, #locDiscoveries'));
     if (!sources.length) return;
 
     const drawer = document.createElement('section');
