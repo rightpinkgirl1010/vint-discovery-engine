@@ -76,6 +76,23 @@ class ShopAllTests(unittest.TestCase):
         self.assertEqual(state["pinterest_matched_active"], 0)
 
 
+    def test_preliminary_archetype_affinity_never_counts_as_a_qualified_pinterest_match(self):
+        row = self.listing(
+            sim=0,
+            visual_similarity=0,
+            pinMatches=[],
+            pinArchetypeMatches=[{
+                "section": "On Top",
+                "descriptor": "a vintage black lace shirt",
+                "affinity": 0.91,
+                "stage": "preliminary",
+            }],
+        )
+        state = progress([row], self.now)
+        self.assertEqual(state["pinterest_matched_active"], 0)
+        self.assertEqual(state["search_parameter_fallbacks"], 1)
+        self.assertEqual(state["listings"][0]["shop_all_match_tier"], "search")
+
     def test_photo_matching_budget_is_balanced_across_feeds(self):
         from shop_all import balanced_match_batch
         rows = [
