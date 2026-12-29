@@ -334,7 +334,7 @@
       "geocode_precision": "full_match",
       "map_precision": "address_range",
       "geocoder": "Geoapify Geocoding API",
-      "geocode_confidence": 1.0,
+      "geocode_confidence": 1,
       "is_sale_event": true
     },
     {
@@ -389,7 +389,9 @@
       "within_search_radius": null,
       "address_withheld": true,
       "latitude": null,
-      "longitude": null
+      "longitude": null,
+      "address_release_at": "2027-01-01T09:00:00-05:00",
+      "source_url": "https://frontdoor.estatesales.net/MD/Finksburg/21048/5191590"
     }
   ]
 }
