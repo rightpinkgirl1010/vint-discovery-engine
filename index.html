@@ -659,7 +659,7 @@ const isEmbed=new URLSearchParams(location.search).get('embed')==='1';if(isEmbed
 }
 function eventDateValue(value){
  if(!value)return null;
- const raw=String(value).trim(),dateOnly=/^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(raw);
+ const raw=String(value).trim(),dateOnly=/^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
  let d;
  if(dateOnly){
   const year=Number(dateOnly[1]),month=Number(dateOnly[2]),day=Number(dateOnly[3]);
@@ -671,7 +671,7 @@ function eventDateValue(value){
 function eventDate(value,options){const d=eventDateValue(value);return d?new Intl.DateTimeFormat(undefined,options).format(d):'';}
 function eventTime(value){
  const raw=String(value||'').trim();
- return /[T ]\\d{2}:\\d{2}/.test(raw)?eventDate(value,{hour:'numeric',minute:'2-digit'}):'';
+ return /[T ]\d{2}:\d{2}/.test(raw)?eventDate(value,{hour:'numeric',minute:'2-digit'}):'';
 }
 function eventCard(x){
  const key=id(x),name=title(x)||'Local sale',start=x.start_date||x.event_date||x.sale_date,end=x.end_date;
