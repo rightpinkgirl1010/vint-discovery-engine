@@ -14,8 +14,9 @@ class CollectorSyntaxTests(unittest.TestCase):
         self.assertIn('Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8")', workflow)
         self.assertIn('output.write(f"should_run={should_run_value}\\n")', workflow)
         self.assertIn('print(f"Photo listings: {photo_count}")', workflow)
-        self.assertIn("on:\n  push:\n    branches: [main]", workflow)
-        self.assertIn('".github/workflows/match-pinterest.yml"', workflow)
+        self.assertIn("on:\n  schedule:", workflow)
+        self.assertIn("  workflow_dispatch:", workflow)
+        self.assertNotIn("  push:", workflow)
 
 
     def test_dedicated_match_stage_is_present_and_skips_marketplace_collection(self):
@@ -23,6 +24,11 @@ class CollectorSyntaxTests(unittest.TestCase):
         self.assertIn('if STAGE == "match":', source)
         self.assertIn("Pinterest-only mode:", source)
         self.assertIn('if STAGE in {"marketplace", "match"}:', source)
+
+    def test_marketplace_stage_skips_slow_reference_photo_downloads(self):
+        source = (pathlib.Path(__file__).resolve().parent.parent / "collector.py").read_text(encoding="utf-8")
+        self.assertIn('pins = [] if STAGE == "marketplace" else load_pins()', source)
+        self.assertIn('prior_pin_progress.get("reference_key") if STAGE == "marketplace" else None', source)
 
 
 if __name__ == "__main__":

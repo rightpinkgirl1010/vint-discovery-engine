@@ -201,7 +201,9 @@ if STAGE == "research":
     broken = [x.get("name", "unknown source") for x in sources if x.get("status") == "error"]
 else:
     previous_updated, previous, previous_shop_all = read_previous()
-    pins = load_pins()
+    # The marketplace checkpoint uses the lightweight archetype pass. Full image-to-image
+    # reference downloads and CLIP ranking run in the separate slower matching workflow.
+    pins = [] if STAGE == "marketplace" else load_pins()
     pins = sorted(pins, key=lambda pin: (
         str(pin.get("fingerprint") or ""),
         str(pin.get("src") or ""),
@@ -274,10 +276,16 @@ else:
         listings = connectors.dedupe(feed_listings + depop_listings + marketplace_listings + featured_listings)
     
     with_photo = [x for x in listings if x.get("image")]
+    prior_pin_progress = previous_shop_all.get("pinterest_matching") or {}
     pin_key = hashlib.sha1(("product-identity-v8|" + "|".join(
         ":".join((p.get("src", ""), p.get("fingerprint", ""), p.get("title", ""),
                   p.get("description", ""), p.get("section", ""))) for p in pins
-    )).encode()).hexdigest()[:12] if pins else None
+    )).encode()).hexdigest()[:12] if pins else (
+        prior_pin_progress.get("reference_key") if STAGE == "marketplace" else None
+    )
+    pin_reference_count = len(pins) if pins else (
+        int(prior_pin_progress.get("reference_count", 0) or 0) if STAGE == "marketplace" else 0
+    )
     selected_ids = set()
     processed_this_run = 0
     if pins and with_photo:
@@ -361,8 +369,10 @@ else:
             print("::warning::Photo comparison failed; publishing listings without new match scores:", e)
     
     shop_state = shop_all_progress(listings)
+    if previous_shop_all.get("archetype_matching"):
+        shop_state["archetype_matching"] = previous_shop_all["archetype_matching"]
     pin_progress = pinterest_match_progress(
-        listings, pin_key if pins else None, len(pins), MATCH_LIMIT,
+        listings, pin_key, pin_reference_count, MATCH_LIMIT,
         processed_this_run=processed_this_run, checked=NOW,
     )
     shop_state["pinterest_matching"] = pin_progress
