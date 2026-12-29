@@ -154,7 +154,7 @@ def load_pins():
         manifest_loaded = True
         for entry in manifest.get("local_reference_photos", []):
             if isinstance(entry, dict) and entry.get("file"):
-                manifest_local[pathlib.PurePosixPath(str(entry["file"]).replace("\\\\", "/")).as_posix()] = entry
+                manifest_local[pathlib.PurePosixPath(str(entry["file"])).as_posix()] = entry
         manifest_rss = [entry for entry in manifest.get("rss_pins", []) if isinstance(entry, dict)]
     except (OSError, ValueError, TypeError):
         manifest = {}
@@ -170,7 +170,7 @@ def load_pins():
             if not manifest_loaded and not ("pinterest" in parts and ("rightpinkgirl10" in parts or "wrightcountryque" in parts)):
                 continue
             decoded_path = urllib.parse.unquote(relative).casefold()
-            if re.search(r"\\bbaby[\\s_-]+me\\b", decoded_path):
+            if re.search(r"\bbaby[\s_-]+me\b", decoded_path):
                 continue
             category = (entry or {}).get("category") or "Outfits"
             board = "WrightCountryQue" if category == "WrightCountryQue" else "Outfits"
