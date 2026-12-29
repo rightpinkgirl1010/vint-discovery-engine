@@ -55,10 +55,11 @@ def _load_reference_metadata():
     except Exception as exc:
         print("Pinterest API metadata unavailable:", str(exc)[:180], flush=True)
         if access_token():
-            raise RuntimeError(
-                "Configured Pinterest API credentials were rejected or the original "
-                "boards could not be read. See the API diagnostic above."
-            ) from exc
+            print(
+                "Continuing the preliminary Pinterest pass with local/RSS references; "
+                "replace the repository's Pinterest OAuth access-token secret to restore account imports.",
+                flush=True,
+            )
 
     for feed in FEEDS:
         try:
