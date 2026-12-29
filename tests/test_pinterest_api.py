@@ -119,5 +119,27 @@ class PinterestAPITests(unittest.TestCase):
         self.assertEqual(len(pins), 250)
 
 
+    @mock.patch.object(api, "_request")
+    def test_falls_back_to_next_configured_secret_after_401(self, request):
+        unauthorized = requests.HTTPError(
+            response=mock.Mock(status_code=401)
+        )
+        request.side_effect = [
+            unauthorized,
+            {"items": [{"id": "123", "name": "Outfits"}]},
+            {"items": []},
+            {"items": [pin("fallback-pin")]},
+        ]
+        env = {
+            "PINTEREST_ACCESS_TOKEN": "expired-token",
+            "PINTEREST_API_KEY_TOKEN": "valid-token",
+        }
+        with mock.patch.dict("os.environ", env, clear=True):
+            pins = api.load_board_pins()
+        self.assertEqual([item["pin_id"] for item in pins], ["fallback-pin"])
+        self.assertEqual(request.call_count, 4)
+        self.assertEqual(request.call_args_list[1].args[1], "valid-token")
+
+
 if __name__ == "__main__":
     unittest.main()
