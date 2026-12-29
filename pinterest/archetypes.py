@@ -143,7 +143,8 @@ def _aggregate(members):
 
 
 def _describe(vibe, aggregate):
-    parts = [f"a vintage {aggregate['category']} product photo"]
+    product = aggregate["category"]
+    parts = ["a vintage fashion product photo" if product == "fashion items" else f"a vintage {product} product photo"]
     if aggregate["colors"]:
         parts.append("in " + " and ".join(aggregate["colors"]))
     if aggregate["materials"]:
@@ -185,7 +186,7 @@ def build_section_archetypes(pins, max_archetypes=3):
                 label_parts.append(aggregate["colors"][0])
             if aggregate["materials"]:
                 label_parts.append(aggregate["materials"][0])
-            if aggregate["category"] != "fashion item":
+            if aggregate["category"] not in ("fashion item", "fashion items"):
                 label_parts.append(aggregate["category"])
             label = " ".join(label_parts[:4])
             pin_ids = sorted({
