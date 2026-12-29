@@ -760,7 +760,7 @@ function empty(head,body){return '<div class="empty"><strong>'+esc(head)+'</stro
 function renderMarketplace(){
  const q=($('#marketSearchFilter')?.value||'').trim().toLowerCase(),platformFilter=$('#marketPlatform')?.value||'all';
  const filtered=marketSearches.filter(s=>!isExcludedSearch(s)&&(platformFilter==='all'||String(s.name).startsWith(platformFilter+' · '))&&(!q||String(s.name).toLowerCase().includes(q)));
- const topics=['FUBU','Phat Farm','Rocawear','Enyce','Southpole','Baby Phat','Pelle Pelle','Coogi','Coach','Dooney & Bourke','Etienne Aigner','Brighton','90s graphic tee','Y2K bundles'];
+ const topics=['FUBU','Phat Farm','Rocawear','Wu Wear','Enyce','Southpole','Baby Phat','Pelle Pelle','Coogi','Ecko Unltd','Karl Kani','Avirex','Coach','Dooney & Bourke','Brahmin','Etienne Aigner','Brighton','90s graphic tee','Y2K bundles'];
  const visibleLimit=48,visible=marketSearchesExpanded?filtered:filtered.slice(0,visibleLimit);
  $('#marketTotal').textContent=marketSearches.length.toLocaleString()+' searches';
  $('#marketTopics').innerHTML=topics.map(t=>'<button class="topic-chip" data-market-topic="'+esc(t)+'">'+esc(t)+'</button>').join('');
