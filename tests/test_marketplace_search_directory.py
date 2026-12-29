@@ -47,7 +47,11 @@ class MarketplaceSearchDirectoryTests(unittest.TestCase):
             self.assertIn(parsed.hostname, EXPECTED_HOSTS[platform])
             params = parse_qs(parsed.query)
             self.assertIn(QUERY_KEYS[platform], params)
-            self.assertEqual(params[QUERY_KEYS[platform]][0], term)
+            query = item.get("query", "")
+            self.assertTrue(query)
+            self.assertNotIn(" · ", query)
+            self.assertEqual(query, " ".join(query.split()))
+            self.assertEqual(params[QUERY_KEYS[platform]][0], query)
             by_term.setdefault(term, set()).add(platform)
 
         self.assertGreaterEqual(len(by_term), 250)
