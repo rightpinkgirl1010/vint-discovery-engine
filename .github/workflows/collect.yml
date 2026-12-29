@@ -4,6 +4,15 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/collect.yml"
+      - "index.html"
+      - "map.html"
+      - "privacy.html"
+      - "pins/**"
+      - "Pins/**"
+      - "data/featured.json"
+      - "data/local_sales.json"
+      - "data/local_directory.json"
+      - "data/newspaper_sales_seed.json"
       - "collector.py"
       - "archetype_matcher.py"
       - "pinterest/archetypes.py"
