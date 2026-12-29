@@ -136,7 +136,7 @@ class CollectorSyntaxTests(unittest.TestCase):
         for name in ("collect.yml", "match-pinterest.yml", "deploy-pages.yml"):
             with self.subTest(workflow=name):
                 source = (root / name).read_text(encoding="utf-8")
-                match = re.search(r"(?m)^  group: ([^\\s#]+)", source)
+                match = re.search(r"(?m)^  group: ([^\s#]+)", source)
                 self.assertIsNotNone(match, f"{name} must have a concurrency group")
                 groups.add(match.group(1))
                 self.assertIn("cancel-in-progress: false", source)
