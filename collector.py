@@ -245,7 +245,11 @@ def load_pins():
     return unique
 
 
-MATCH_LIMIT = min(max(1, int(os.environ.get("PIN_MATCH_BATCH_LIMIT", "240"))), 1000)
+try:
+    _pin_match_batch_limit = int(os.environ.get("PIN_MATCH_BATCH_LIMIT", "240").strip() or "240")
+except (TypeError, ValueError):
+    _pin_match_batch_limit = 240
+MATCH_LIMIT = min(max(1, _pin_match_batch_limit), 1000)
 MAX_PIN_REFERENCES = 500
 
 STAGE = os.environ.get("COLLECT_STAGE", "all").strip().lower()
@@ -577,12 +581,16 @@ for old in previous_geocoded:
             if old.get(field) is not None:
                 current[field] = old[field]
 
-sale_events = enrich_sale_events(list(event_by_id.values()))
-save_geocoded_sale_events(sale_events, path="data/geocoded_sales.json", updated=NOW)
-print(
-    f"Geocoded sale snapshot saved: {sum(1 for row in sale_events if row.get('latitude') is not None and row.get('longitude') is not None)}/{len(sale_events)} events have coordinates.",
-    flush=True,
-)
+try:
+    sale_events = enrich_sale_events(list(event_by_id.values()))
+    save_geocoded_sale_events(sale_events, path="data/geocoded_sales.json", updated=NOW)
+    print(
+        f"Geocoded sale snapshot saved: {sum(1 for row in sale_events if row.get('latitude') is not None and row.get('longitude') is not None)}/{len(sale_events)} events have coordinates.",
+        flush=True,
+    )
+except Exception as exc:
+    print("::warning::Sale event geocoding/enrichment unavailable:", str(exc)[:180], flush=True)
+    sale_events = list(event_by_id.values())
 # Free local/state parcel summaries, historic newspaper discoveries, and NWS forecast.
 # Each provider fails independently; prior data is retained when a request fails.
 try:
