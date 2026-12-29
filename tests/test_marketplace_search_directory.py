@@ -54,7 +54,7 @@ class MarketplaceSearchDirectoryTests(unittest.TestCase):
             self.assertEqual(params[QUERY_KEYS[platform]][0], query)
             by_term.setdefault(term, set()).add(platform)
 
-        self.assertGreaterEqual(len(by_term), 250)
+        self.assertGreaterEqual(len(by_term), 300)
         self.assertTrue(by_term)
         self.assertTrue(all(platforms == set(EXPECTED_HOSTS) for platforms in by_term.values()))
         self.assertEqual(len(self.searches), len(by_term) * len(EXPECTED_HOSTS))
@@ -80,6 +80,8 @@ class MarketplaceSearchDirectoryTests(unittest.TestCase):
             "Brighton handbags",
             "leather boots size 10",
             "women shoes size 12",
+            "Ecko Unltd vintage jeans",
+            "Brahmin vintage handbags",
         ):
             with self.subTest(term=required):
                 self.assertIn(required, terms)
@@ -107,6 +109,9 @@ class MarketplaceSearchDirectoryTests(unittest.TestCase):
         self.assertIn('id="marketQuickQuery"', self.index)
         self.assertIn('id="runMarketSearch"', self.index)
         self.assertIn("runMarketplaceSearch()", self.index)
+        self.assertIn("https://www.ebay.com/sch/i.html?_nkw='+encoded", self.index)
+        self.assertIn("https://www.mercari.com/search/?keyword='+encoded", self.index)
+        self.assertIn("https://www.depop.com/search/?q='+encoded", self.index)
 
 
 if __name__ == "__main__":
