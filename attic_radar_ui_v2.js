@@ -273,7 +273,7 @@
 
     var cfg = readJson(STORAGE_KEYS.toolbarPrefs, {});
     var fitMode = readJson(STORAGE_KEYS.fitMode, "contain");
-    var showBelow = cfg.showBelowThreshold !== false;
+    var showBelow = cfg.showBelowThreshold === true;
     var savedCount = countFavorites(readJson(STORAGE_KEYS.favorites, []));
     var hasMapLink = Boolean(document.querySelector('a[href="map.html"]'));
     var mapControlHtml = hasMapLink
