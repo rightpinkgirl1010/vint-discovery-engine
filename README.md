@@ -135,3 +135,14 @@ The scheduled collector also refreshes `data/public_sources.json` without API ke
 The map's **Public-data context** section displays parcel summaries, NWS forecast periods and Library of Congress results. The **Parcel boundaries** control requests up to 1,000 outlines for the current Frederick-area map extent directly from the county GIS service. If that service is unavailable, the existing sale map and Census property-context layer continue to work.
 
 All integrations are best-effort and isolated. A provider outage must not stop the site from publishing. The collector requires no eBay API credentials. Pinterest and optional public-data integrations may still use their separately configured tokens or keys. Free public services still have usage limits and terms; automated access is limited to the configured and authorized collection methods.
+
+## Attic Radar marketplace search directory
+
+The public website's marketplace radar contains 285 curated vintage/resale search terms, linked across **eBay, Mercari, and Depop** (855 live search shortcuts). The directory includes vintage streetwear labels, bags, shoes, clothing, bundles, and estate-sale wording. Visitors can filter the saved terms or enter a new query to open it on all three marketplaces at once.
+
+These links open the marketplaces' live search pages. They are not represented as scraped product cards and do not imply that a listing was imported into Attic Radar.
+
+- The visible search directory and its term/link data live in `index.html` and `data/featured.json`.
+- Depop and Mercari automated collection remain disabled until verifiable permission for automated collection is available.
+- eBay collection remains limited to the official Browse API and requires production access plus repository credentials.
+- Marketplace challenges, blocks, and rate limits are respected. No login automation, access-control bypass, paid scraping provider, or required paid API is used.
