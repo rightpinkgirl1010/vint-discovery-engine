@@ -1,10 +1,12 @@
-
 __pycache__/
 *.py[cod]
 
 # Local Python environments and credentials
 .venv/
 .env
+
+# Node dependencies (installed automatically in dev/build)
+node_modules/
 
 # Generated public-address geocoding cache (kept out of Pages output)
 .cache/
