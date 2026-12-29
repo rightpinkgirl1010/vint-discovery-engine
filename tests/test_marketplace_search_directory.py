@@ -1,0 +1,93 @@
+"""Regression tests for the public three-marketplace search directory."""
+import json
+import pathlib
+import re
+import unittest
+from urllib.parse import parse_qs, unquote_plus, urlparse
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+FEATURED = ROOT / "data" / "featured.json"
+INDEX = ROOT / "index.html"
+
+EXPECTED_HOSTS = {
+    "eBay": {"www.ebay.com", "ebay.com"},
+    "Mercari": {"www.mercari.com", "mercari.com"},
+    "Depop": {"www.depop.com", "depop.com"},
+}
+QUERY_KEYS = {"eBay": "_nkw", "Mercari": "keyword", "Depop": "q"}
+EXCLUDED = re.compile(r"\\b(?:sean|akademiks)\\b", re.IGNORECASE)
+
+
+class MarketplaceSearchDirectoryTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.featured = json.loads(FEATURED.read_text(encoding="utf-8"))
+        cls.searches = cls.featured.get("searches", [])
+        cls.index = INDEX.read_text(encoding="utf-8")
+
+    def test_only_depop_mercari_and_ebay_are_in_the_search_directory(self):
+        platforms = {
+            item.get("name", "").split(" · ", 1)[0]
+            for item in self.searches
+            if " · " in item.get("name", "")
+        }
+        self.assertEqual(platforms, set(EXPECTED_HOSTS))
+
+    def test_every_term_has_a_valid_live_link_on_all_three_platforms(self):
+        by_term = {}
+        for item in self.searches:
+            name = item.get("name", "")
+            self.assertIn(" · ", name)
+            platform, term = name.split(" · ", 1)
+            self.assertIn(platform, EXPECTED_HOSTS)
+            parsed = urlparse(item.get("url", ""))
+            self.assertEqual(parsed.scheme, "https")
+            self.assertIn(parsed.hostname, EXPECTED_HOSTS[platform])
+            params = parse_qs(parsed.query)
+            self.assertIn(QUERY_KEYS[platform], params)
+            self.assertEqual(unquote_plus(params[QUERY_KEYS[platform]][0]), term)
+            by_term.setdefault(term, set()).add(platform)
+
+        self.assertGreaterEqual(len(by_term), 250)
+        self.assertTrue(by_term)
+        self.assertTrue(all(platforms == set(EXPECTED_HOSTS) for platforms in by_term.values()))
+        self.assertEqual(len(self.searches), len(by_term) * len(EXPECTED_HOSTS))
+
+    def test_disallowed_brand_terms_are_absent(self):
+        for item in self.searches:
+            haystack = item.get("name", "") + " " + unquote_plus(item.get("url", ""))
+            self.assertIsNone(EXCLUDED.search(haystack), haystack)
+
+    def test_core_vintage_searches_remain_available(self):
+        terms = {
+            item["name"].split(" · ", 1)[1]
+            for item in self.searches
+            if " · " in item.get("name", "")
+        }
+        for required in (
+            "FUBU jackets",
+            "Phat Farm denim",
+            "Rocawear jackets",
+            "Wu Wear tees",
+            "vintage Coach bags",
+            "Dooney Bourke bags",
+            "Brighton handbags",
+            "leather boots size 10",
+            "women shoes size 12",
+        ):
+            with self.subTest(term=required):
+                self.assertIn(required, terms)
+
+    def test_website_exposes_three_platform_filter_and_custom_search(self):
+        self.assertIn('<option>eBay</option>', self.index)
+        self.assertIn('<option>Mercari</option>', self.index)
+        self.assertIn('<option>Depop</option>', self.index)
+        self.assertNotIn('<option>Poshmark</option>', self.index)
+        self.assertNotIn('<option>Vinted</option>', self.index)
+        self.assertIn('id="marketQuickQuery"', self.index)
+        self.assertIn('id="runMarketSearch"', self.index)
+        self.assertIn("runMarketplaceSearch()", self.index)
+
+
+if __name__ == "__main__":
+    unittest.main()
