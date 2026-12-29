@@ -126,12 +126,27 @@ class Feeds(unittest.TestCase):
 
 
     def test_listing_availability_classifier_only_marks_explicit_status(self):
-        self.assertEqual(connectors.listing_availability_from_page('<p>Sold out</p>'), "sold")
-        self.assertEqual(connectors.listing_availability_from_page('<p>Out of stock</p>'), "unavailable")
+        self.assertEqual(connectors.listing_availability_from_page('<p>Sold out</p>'), "unknown")
+        self.assertEqual(connectors.listing_availability_from_page('<p>Out of stock</p>'), "unknown")
         self.assertEqual(connectors.listing_availability_from_page('<p>Beautiful vintage jacket</p>'), "unknown")
         self.assertEqual(connectors.listing_availability_from_page(
-            '<script type="application/ld+json">{"offers":{"availability":"https://schema.org/InStock"}}</script>'
+            '<script type="application/ld+json">{"@type":"Product","offers":{"availability":"https://schema.org/InStock"}}</script>'
         ), "active")
+
+    def test_availability_uses_only_the_primary_product_not_related_products(self):
+        page = '''<script type="application/ld+json">{"@graph":[
+          {"@type":"Product","url":"https://shop.test/products/main","offers":{"availability":"https://schema.org/InStock"}},
+          {"@type":"Product","url":"https://shop.test/products/related","offers":{"availability":"https://schema.org/SoldOut"}}
+        ]}</script>'''
+        self.assertEqual(connectors.listing_availability_from_page(page, "https://shop.test/products/main"), "active")
+        self.assertEqual(connectors.listing_availability_from_page(page, "https://shop.test/products/related"), "sold")
+
+    def test_ambiguous_multiple_products_without_matching_url_remain_unknown(self):
+        page = '''<script type="application/ld+json">{"@graph":[
+          {"@type":"Product","offers":{"availability":"https://schema.org/InStock"}},
+          {"@type":"Product","offers":{"availability":"https://schema.org/SoldOut"}}
+        ]}</script>'''
+        self.assertEqual(connectors.listing_availability_from_page(page), "unknown")
 
     def test_shipping_classifier_requires_explicit_us_evidence(self):
         self.assertEqual(
@@ -210,6 +225,17 @@ class Feeds(unittest.TestCase):
         })
         self.assertEqual([row["id"] for row in kept], ["usd"])
         self.assertEqual(counts["excluded_non_us_currency"], 2)
+
+    def test_inventory_policy_excludes_unknown_currency_instead_of_assuming_usd(self):
+        rows = [
+            {"id": "unknown", "price": "24.00", "active": False},
+            {"id": "usd", "price": "25.00", "price_currency": "USD", "active": False},
+        ]
+        kept, counts = connectors.apply_listing_policy(rows, {
+            "allowed_currencies": ["USD"], "require_us_shipping": False,
+        })
+        self.assertEqual([row["id"] for row in kept], ["usd"])
+        self.assertEqual(counts["excluded_unknown_currency"], 1)
 
 
 if __name__ == "__main__":
