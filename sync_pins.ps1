@@ -12,6 +12,10 @@ $PinsPath = if ([System.IO.Path]::IsPathRooted($PinsRoot)) { $PinsRoot } else { 
 New-Item -ItemType Directory -Force -Path $PinsPath | Out-Null
 $Targets = @(
     "https://www.pinterest.com/rightpinkgirl10/outfits/",
+    "https://www.pinterest.com/rightpinkgirl10/twinkle-toes/",
+    "https://www.pinterest.com/rightpinkgirl10/bags-baby/",
+    "https://www.pinterest.com/rightpinkgirl10/on-top/",
+    "https://www.pinterest.com/rightpinkgirl10/bottom-bitches/",
     "https://www.pinterest.com/wrightcountryque/"
 )
 foreach ($Url in $Targets) {
