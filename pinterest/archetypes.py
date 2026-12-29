@@ -51,7 +51,7 @@ def _pin_signature(pin):
     materials = tuple(sorted(_extract(normalized, _MATERIAL_PATTERNS)))
     silhouettes = tuple(sorted(_extract(normalized, _SILHOUETTE_PATTERNS)))
     styles = tuple(sorted(
-        _extract(normalized, _STYLE_PATTERNS) | _extract(normalized, VIBE_PATTERNS)
+        (_extract(normalized, _STYLE_PATTERNS) | _extract(normalized, VIBE_PATTERNS)) - {"vintage", "retro"}
     ))
     if category == "unknown" and not (colors or materials or silhouettes or styles):
         return None
