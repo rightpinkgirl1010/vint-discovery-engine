@@ -30,7 +30,7 @@
       "event_date": "2027-01-02T09:00:00-05:00",
       "start_date": "2027-01-02T09:00:00-05:00",
       "end_date": "2027-01-03T14:00:00-05:00",
-      "address": "Address withheld by advertiser, Finksburg, MD 21048, USA",
+      "address": null,
       "city": "Finksburg",
       "state": "MD",
       "zip": "21048",
@@ -39,7 +39,14 @@
       "url": "https://frontdoor.estatesales.net/MD/Finksburg/21048/5191590",
       "status": "scheduled",
       "checked": "2026-12-28T23:00:00Z",
-      "location_release_at": "2027-01-01T09:00:00-05:00"
+      "location_release_at": "2027-01-01T09:00:00-05:00",
+      "latitude": null,
+      "longitude": null,
+      "address_withheld": true,
+      "geocode_status": "location_not_specific",
+      "within_search_radius": null,
+      "address_release_at": "2027-01-01T09:00:00-05:00",
+      "source_url": "https://frontdoor.estatesales.net/MD/Finksburg/21048/5191590"
     }
   ]
 }
