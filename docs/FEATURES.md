@@ -8,7 +8,7 @@ The Pinterest, visual matching and Census context foundations described here are
 - Existing local `Pins/` and `pins/` folders remain supported. Subfolder names are retained as board labels.
 - Visual ranking helper returns up to five matches per listing, with each match's board, similarity score, image URL, and pin URL.
 - Listing cards show the board names and similarity percentages for the additional visual matches.
-- Saved finds default to browser-local `localStorage` with cross-tab sync via the native `storage` event and zero Cloudflare setup required (PR #88). The D1 shared list (`worker/favorites.mjs`) remains optional if Cloudflare secrets are configured later; see `docs/shared-favorites-setup.md`.
+- Saved finds use the public Cloudflare D1 + Worker list when a Worker URL is deployed in `data/favorites_config.json`; all visitors can add/remove and see the same IDs. If no Worker URL exists, the site clearly falls back to device-only localStorage and does not claim cross-visitor sync. See `docs/shared-favorites-setup.md`.
 - Explicitly sold listings are hidden from discovery, but remain visible in Saved finds when the browser has saved them.
 - Census geocoding helper converts a publicly advertised sale address into coordinates and a Census block-group GEOID.
 - ACS 2024 5-year block-group context returns aggregate median income, median owner-occupied home value and estimated housing construction year. The map renders visible dotted boundaries, selectable blue-to-red value coloring and stronger fill for older housing; it does not collect or display resident age.

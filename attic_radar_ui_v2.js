@@ -134,6 +134,12 @@
     }
     writeJson(STORAGE_KEYS.favorites, merged);
     updateSavedBadge();
+    var importedIds = Array.isArray(merged)
+      ? merged.map(String)
+      : Object.keys(merged).filter(function (id) { return Boolean(merged[id]); });
+    if (root.dispatchEvent && typeof root.CustomEvent === "function") {
+      root.dispatchEvent(new CustomEvent("attic-radar:import-favorites", { detail: importedIds }));
+    }
     return merged;
   }
 
@@ -333,29 +339,62 @@
     function filterCards() {
       var q = (searchEl.value || "").trim().toLowerCase();
       var includeBelow = belowBtn.classList.contains("is-active");
-      var cards = document.querySelectorAll("[data-listing-card], .listing-card, .item-card, .ar-v2-card");
+      var cards = document.querySelectorAll(
+        "#recentGrid .card, #allGrid .card, #matchesGrid .card, #savedGrid .card, #salesGrid .card, [data-listing-card], .listing-card, .item-card, .ar-v2-card"
+      );
       var visible = 0;
+      var belowCount = 0;
       for (var i = 0; i < cards.length; i++) {
         var card = cards[i];
         var text = (card.textContent || "").toLowerCase();
         var isBelow = card.classList.contains("is-below-threshold") || card.getAttribute("data-below-threshold") === "true";
+        if (isBelow) belowCount++;
         var show = (!q || text.indexOf(q) !== -1) && (includeBelow || !isBelow);
         card.style.display = show ? "" : "none";
         if (show) visible++;
       }
       var countEl = document.getElementById("ar-v2-count");
-      if (countEl && cards.length > 0) {
-        countEl.textContent = visible + " / " + (cards.length || TOTAL_ACTIVE_ITEMS) + " items";
-      }
+      if (countEl) countEl.textContent = visible + " / " + (cards.length || TOTAL_ACTIVE_ITEMS) + " items";
+      var belowLabel = belowBtn.querySelector("span");
+      if (belowLabel) belowLabel.textContent = "Show below-threshold (" + belowCount + ")";
     }
 
+    var primarySearch = document.getElementById("searchInput");
     searchEl.addEventListener("input", function () {
       saveConfig({ query: searchEl.value });
+      if (primarySearch) {
+        primarySearch.value = searchEl.value;
+        primarySearch.dispatchEvent(new Event("input", { bubbles: true }));
+      }
       filterCards();
     });
 
+    if (primarySearch) {
+      root.addEventListener("input", function (evt) {
+        if (evt && evt.target === primarySearch && searchEl.value !== primarySearch.value) {
+          searchEl.value = primarySearch.value;
+          saveConfig({ query: searchEl.value });
+          filterCards();
+        }
+      });
+    }
+
+    var sortMap = {
+      opportunity: "score",
+      match: "pinterest",
+      "price-asc": "price-low",
+      "price-desc": "price-high"
+    };
+    var primarySort = document.getElementById("sortSelect");
+    if (cfg.sort && sortMap[cfg.sort] && primarySort) {
+      primarySort.value = sortMap[cfg.sort];
+    }
     sortEl.addEventListener("change", function () {
       saveConfig({ sort: sortEl.value });
+      if (primarySort && sortMap[sortEl.value]) {
+        primarySort.value = sortMap[sortEl.value];
+        primarySort.dispatchEvent(new Event("change", { bubbles: true }));
+      }
     });
 
     fitBtn.addEventListener("click", function () {
@@ -399,6 +438,14 @@
     });
 
     filterCards();
+    if (typeof MutationObserver !== "undefined") {
+      var grids = ["recentGrid", "allGrid", "matchesGrid", "savedGrid", "salesGrid"];
+      var observer = new MutationObserver(filterCards);
+      grids.forEach(function (id) {
+        var grid = document.getElementById(id);
+        if (grid) observer.observe(grid, { childList: true, subtree: true });
+      });
+    }
   }
 
   function renderCard(item) {
@@ -465,10 +512,19 @@
     enhanceExistingDom: enhanceExistingDom,
     getFavorites: function () { return readJson(STORAGE_KEYS.favorites, {}); },
     setFavorite: function (id, val) {
-      var favs = readJson(STORAGE_KEYS.favorites, {});
-      favs[id] = Boolean(val);
+      var favs = readJson(STORAGE_KEYS.favorites, []);
+      if (Array.isArray(favs)) {
+        favs = favs.map(String).filter(function (value) { return value !== String(id); });
+        if (val) favs.push(String(id));
+      } else {
+        favs[id] = Boolean(val);
+      }
       writeJson(STORAGE_KEYS.favorites, favs);
       updateSavedBadge();
+      if (root.dispatchEvent && typeof root.CustomEvent === "function") {
+        var ids = Array.isArray(favs) ? favs : Object.keys(favs).filter(function (key) { return Boolean(favs[key]); });
+        root.dispatchEvent(new CustomEvent("attic-radar:import-favorites", { detail: ids }));
+      }
       return favs;
     },
     getFeedback: function () { return readJson(STORAGE_KEYS.feedback, {}); },

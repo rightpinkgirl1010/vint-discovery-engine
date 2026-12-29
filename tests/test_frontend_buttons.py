@@ -33,6 +33,7 @@ def listing(index):
         "image": "https://example.com/photo.jpg",
         "url": f"https://example.com/listing/{index}",
         "description": "A fixture listing for browser interaction tests.",
+      "signals": {"opportunity_score": 25 if index == 1 else 65, "score_breakdown": {"fixture": "test data"}},
     }
     if index == 0:
         item["pinMatches"] = [{
@@ -102,7 +103,8 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
                     },
                 },
             },
-            "featured.json": {
+            "favorites_config.json": {"api_url": ""},
+                        "featured.json": {
                 "updated": "2026-12-29T00:00:00Z",
                 "listings": [],
                 "searches": [
@@ -160,6 +162,10 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
             "() => { const button = document.querySelector('#recentGrid [data-save]'); return button && !button.disabled; }",
             timeout=15000,
         )
+        self.page.wait_for_function(
+            "() => document.querySelector('#favoritesModeNote')?.textContent.includes('Device-only fallback')",
+            timeout=15000,
+        )
 
     def _attach_routes(self, page):
         def fulfill_data(route):
@@ -201,6 +207,21 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.assertIn("Open matching workflow", self.page.locator("#runPinterestMatching").inner_text())
         self.assertEqual(self.page.locator('a[href="map.html"]').count(), 1)
 
+    def test_v2_toolbar_controls_drive_main_search_sort_and_threshold(self):
+        self.page.locator("#ar-v2-search").wait_for(timeout=5000)
+        toolbar_search = self.page.locator("#ar-v2-search")
+        toolbar_search.fill("Vintage test handbag 001")
+        self.assertEqual(self.page.locator("#searchInput").input_value(), "Vintage test handbag 001")
+        self.assertEqual(self.page.locator("#allGrid .card").count(), 1)
+
+        self.page.locator("#ar-v2-sort").select_option("price-asc")
+        self.assertEqual(self.page.locator("#sortSelect").input_value(), "price-low")
+
+        card = self.page.locator("#allGrid .card").first
+        self.assertEqual(card.get_attribute("data-below-threshold"), "true")
+        self.assertEqual(card.evaluate("(node) => getComputedStyle(node).display"), "none")
+        self.page.locator("#ar-v2-below-toggle").click()
+        self.assertNotEqual(card.evaluate("(node) => getComputedStyle(node).display"), "none")
 
     def test_search_config_save_filter_export_import_and_persistence(self):
         self.click_view("collection")
@@ -310,9 +331,12 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.assertTrue(self.page.locator("#matches").evaluate("(node) => node.classList.contains('active')"))
         self.page.locator('[data-board-filter="shoes"]').click()
         self.assertTrue(self.page.locator('[data-board-filter="shoes"]').evaluate("(node) => node.classList.contains('active')"))
+        page_errors = []
+        self.page.on("pageerror", lambda error: page_errors.append(str(error)))
         self.click_view("overview")
         self.page.locator('[data-category="handbag"]').click()
         self.assertEqual(self.page.locator("#findCategory").input_value(), "handbag")
+        self.assertEqual(page_errors, [], "Category controls must not throw browser JavaScript errors.")
 
     def test_marketplace_search_and_exclusions(self):
         self.click_view("collection")
@@ -381,8 +405,102 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.click_view("finds")
         self.page.locator("#searchInput").fill("My manual vintage handbag")
         self.assertGreater(self.page.locator("#allGrid [data-delete-manual]").count(), 0)
+        self.assertEqual(
+            self.page.locator("#allGrid [data-delete-manual]").first.evaluate("(node) => node.closest('.card').getAttribute('data-below-threshold')"),
+            "false",
+            "Manual entries without a collector score must not be hidden as verified low-score listings.",
+        )
         self.page.locator("#allGrid [data-delete-manual]").first.click()
         self.assertIn("removed", self.page.locator("#manualImportStatus").inner_text().lower())
+
+    def test_shared_favorites_sync_between_separate_visitors_and_import(self):
+        self.payloads["favorites_config.json"] = {"api_url": self.base_url}
+        shared_ids = set()
+
+        def attach_worker_route(page):
+            def handle_favorites(route):
+                if route.request.method == "GET":
+                    payload = {"ok": True, "favorites": sorted(shared_ids), "count": len(shared_ids)}
+                    route.fulfill(
+                        status=200,
+                        content_type="application/json",
+                        body=json.dumps(payload),
+                    )
+                    return
+                body = json.loads(route.request.post_data or "{}")
+                item_id = body.get("id")
+                if body.get("saved") is True:
+                    shared_ids.add(item_id)
+                elif body.get("saved") is False:
+                    shared_ids.discard(item_id)
+                route.fulfill(
+                    status=200,
+                    content_type="application/json",
+                    body=json.dumps({"ok": True, "id": item_id, "saved": body.get("saved")}),
+                )
+
+            page.route(self.base_url + "/api/favorites**", handle_favorites)
+
+        second_context = None
+        try:
+            attach_worker_route(self.page)
+            self.page.reload(wait_until="domcontentloaded")
+            self.page.wait_for_function(
+                "() => document.querySelector('#favoritesModeNote')?.textContent.includes('Shared list connected')",
+                timeout=15000,
+            )
+
+            # A second browser context has isolated localStorage, like a different visitor/device.
+            second_context = self.browser.new_context(accept_downloads=True)
+            second_page = second_context.new_page()
+            self._attach_routes(second_page)
+            attach_worker_route(second_page)
+            second_page.goto(f"{self.base_url}/index.html", wait_until="domcontentloaded")
+            second_page.wait_for_function(
+                "() => document.querySelector('#statusText')?.textContent.includes('Inventory loaded')",
+                timeout=15000,
+            )
+            second_page.wait_for_function(
+                "() => document.querySelector('#favoritesModeNote')?.textContent.includes('Shared list connected')",
+                timeout=15000,
+            )
+
+            self.page.locator("#recentGrid [data-save]").first.click()
+            self.page.wait_for_function("() => document.querySelector('#statSaved')?.textContent.trim() === '1'")
+            self.assertEqual(shared_ids, {"fixture-0"})
+
+            second_page.evaluate("() => window.dispatchEvent(new Event('focus'))")
+            second_page.locator('button[data-view="saved"]').click()
+            second_page.wait_for_function(
+                "() => document.querySelectorAll('#savedGrid .card').length === 1",
+                timeout=5000,
+            )
+            self.assertIn("fixture-0", shared_ids)
+
+            # The v2 import control must write imported IDs to the same Worker list.
+            second_page.locator("#ar-v2-import-input").set_input_files({
+                "name": "saved-finds.json",
+                "mimeType": "application/json",
+                "buffer": json.dumps(["fixture-1"]).encode("utf-8"),
+            })
+            second_page.wait_for_function(
+                "() => document.querySelector('#statSaved')?.textContent.trim() === '2'",
+                timeout=10000,
+            )
+            self.assertEqual(shared_ids, {"fixture-0", "fixture-1"})
+
+            second_page.locator('#savedGrid [data-save="fixture-0"]').click()
+            second_page.wait_for_function(
+                "() => document.querySelector('#statSaved')?.textContent.trim() === '1'",
+                timeout=5000,
+            )
+            self.assertEqual(shared_ids, {"fixture-1"})
+            self.page.evaluate("() => window.dispatchEvent(new Event('focus'))")
+            self.page.wait_for_function("() => document.querySelector('#statSaved')?.textContent.trim() === '1'")
+        finally:
+            if second_context:
+                second_context.close()
+            self.payloads["favorites_config.json"] = {"api_url": ""}
 
     def test_local_favorites_persist_and_sync_between_tabs(self):
         self.click_view("overview")

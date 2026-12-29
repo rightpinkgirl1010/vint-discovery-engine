@@ -1,21 +1,15 @@
 # Saved finds and optional public shared list
 
-## Default behavior: browser-local saved finds (PR #88)
+## Frontend behavior
 
-By default, Attic Radar stores saved finds locally in your browser using `localStorage`.
+The frontend reads `data/favorites_config.json` at startup.
 
-- **Zero Cloudflare setup required:** Save/Unsave buttons work immediately without a favorites API, D1 database, or Cloudflare Worker.
-- **Cross-tab sync:** Open tabs in the same browser stay in sync automatically via the browser's native `storage` event.
-- **Persistence:** Saved listing IDs persist across refreshes and browser restarts on the same browser and device.
-- **Scope:** Because the default list is browser-local, it does **not** sync across separate browsers, devices, or unrelated visitors.
+- If `api_url` contains the deployed Worker base URL, the frontend loads `GET /api/favorites`, writes add/remove changes with `POST /api/favorites`, refreshes after writes, on tab focus, and periodically while the page is open.
+- The public list is shared by all visitors and is intentionally editable by anyone. It is not a private per-user list.
+- If the Worker URL is empty, the site uses browser-local `localStorage` and labels the scope as device-only.
+- If a Worker URL is configured but the Worker is unreachable, saves are paused. The frontend does not silently create a private local copy that looks like a shared save.
+- Imported saved IDs from the dashboard are sent to the same Worker when shared mode is active.
 
-No API configuration checks, network polling, or remote service waits are active in the default frontend flow.
-
-## Optional Cloudflare D1 shared list
-
-If you later choose to run a public shared list across all visitors and devices, this repository also retains the optional Cloudflare D1 + Worker setup (`worker/favorites.mjs`). Note that the current default frontend does not call this Worker unless reconnected to it.
-
-If enabled, the optional shared list is intentionally public and editable: anyone who visits the public website can add or remove a saved item. Do not use it for private notes or personal information.
 
 ### One-time GitHub setup (optional)
 
