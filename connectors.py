@@ -589,6 +589,32 @@ def collect_feeds(feeds, previous, now):
     return listings, status
 
 
+
+def reconcile_source_counts(statuses, before_policy, after_policy):
+    """Report eligible inventory counts separately from pre-policy discoveries."""
+    source_names = {
+        str(row.get("source") or row.get("platform") or "")
+        for row in before_policy if isinstance(row, dict)
+    }
+    for report in statuses:
+        name = str(report.get("name") or "")
+        if not name or name not in source_names:
+            continue
+        eligible = [
+            row for row in after_policy
+            if isinstance(row, dict)
+            and name in {str(row.get("source") or ""), str(row.get("platform") or "")}
+        ]
+        discovered = int(report.get("count") or 0)
+        active = sum(1 for row in eligible if row.get("active") is not False)
+        report["discovered_count"] = discovered
+        report["count"] = len(eligible)
+        report["active_count"] = active
+        report["retained_unverified_count"] = len(eligible) - active
+        report["excluded_count"] = max(0, discovered - len(eligible))
+    return statuses
+
+
 def preserve_last_good_listings(candidate, previous):
     """Never replace a non-empty saved inventory with an empty collector result."""
     return candidate if candidate else previous
