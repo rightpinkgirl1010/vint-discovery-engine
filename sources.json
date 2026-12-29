@@ -218,6 +218,34 @@
         "velvet",
         "lace",
         "wool"
+      ],
+    {
+      "name": "F AS IN FRANK",
+      "url": "https://www.fasinfrankvintage.com/collections/all.atom",
+      "enabled": true,
+      "include": [
+        "vintage",
+        "1980s",
+        "1990s",
+        "2000s",
+        "coat",
+        "jacket",
+        "bag",
+        "handbag",
+        "shoe",
+        "boot",
+        "dress",
+        "skirt",
+        "top",
+        "blouse",
+        "sweater",
+        "denim",
+        "leather",
+        "velvet",
+        "lace",
+        "wool",
+        "fur",
+        "plaid"
       ]
     }
   ],
