@@ -66,13 +66,6 @@ jobs:
         env:
           PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN }}
           GEOAPIFY_API_KEY: ${{ secrets.GEOAPIFY_API_KEY }}
-      - id: archetype
-        name: Fast Pinterest archetype pre-match
-        if: steps.collect.outcome == 'success'
-        run: python -u archetype_matcher.py
-        continue-on-error: true
-        env:
-          PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN }}
       - id: persist_marketplace
         name: Persist non-empty marketplace listings immediately
         if: steps.collect.outcome == 'success'
@@ -127,6 +120,53 @@ jobs:
         uses: actions/deploy-pages@v5
         with:
           artifact_name: marketplace-pages
+      - id: archetype
+        name: Fast Pinterest archetype pre-match
+        if: steps.collect.outcome == 'success'
+        run: python -u archetype_matcher.py
+        continue-on-error: true
+        env:
+          PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN }}
+      - name: Persist preliminary Pinterest archetype hints
+        if: steps.archetype.outcome == 'success'
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          persist_dir="$(mktemp -d)"
+          git worktree add "$persist_dir" origin/main
+          mkdir -p "$persist_dir/data"
+          cp data/listings.json "$persist_dir/data/listings.json"
+          git -C "$persist_dir" config user.name "github-actions[bot]"
+          git -C "$persist_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$persist_dir" add data/listings.json
+          if git -C "$persist_dir" diff --cached --quiet; then
+            echo "No new archetype hints to persist."
+            exit 0
+          fi
+          git -C "$persist_dir" commit -m "Publish preliminary Pinterest archetype hints"
+          if ! git -C "$persist_dir" push origin HEAD:main; then
+            git -C "$persist_dir" fetch origin main
+            git -C "$persist_dir" rebase origin/main
+            git -C "$persist_dir" push origin HEAD:main
+          fi
+      - name: Assemble archetype-hint checkpoint
+        if: steps.archetype.outcome == 'success'
+        run: |
+          mkdir -p _site
+          cp -r index.html map.html privacy.html data _site/
+          rm -f _site/data/geocode_cache.json
+          for d in pins Pins; do if [ -d "$d" ]; then cp -r "$d" _site/; fi; done
+      - name: Upload archetype-hint checkpoint
+        if: steps.archetype.outcome == 'success'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+          name: archetype-pages
+      - name: Deploy archetype-hint checkpoint
+        if: steps.archetype.outcome == 'success'
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: archetype-pages
       - name: Enrich marketplace checkpoint with historical and public research
         run: COLLECT_STAGE=research python -u collector.py
         continue-on-error: true
