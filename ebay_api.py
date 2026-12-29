@@ -56,8 +56,8 @@ def _token(client_id, client_secret):
         "Authorization": "Basic " + encoded,
         "Content-Type": "application/x-www-form-urlencoded",
     }, data=payload)
-    token = result.get("access_token")
-    if not token:
+    token = result.get("access_token") if isinstance(result, dict) else None
+    if not isinstance(token, str) or not token.strip():
         raise EbayApiError("eBay OAuth response did not include an access token")
     return token
 
@@ -75,6 +75,8 @@ def _rotate(queries, limit, now):
 
 
 def _listing(item, checked, query):
+    if not isinstance(item, dict):
+        return None
     item_id = str(item.get("itemId") or "").strip()
     url = str(item.get("itemWebUrl") or "").strip()
     if not item_id or not url.startswith(("https://www.ebay.com/itm/", "https://ebay.com/itm/")):
@@ -116,8 +118,9 @@ def _listing(item, checked, query):
 def collect(settings, previous, now, environ=None):
     """Return fresh API results and a source-health record; preserve old rows on failure."""
     env = os.environ if environ is None else environ
+    previous = previous if isinstance(previous, list) else []
     old = [{**row, "active": False, "availability_status": "unverified"}
-           for row in previous if row.get("source") == "eBay"]
+           for row in previous if isinstance(row, dict) and row.get("source") == "eBay"]
     settings = settings if isinstance(settings, dict) else {}
     if not settings.get("enabled", False):
         return old, {"name": "eBay", "status": "off", "count": len(old),
@@ -159,25 +162,42 @@ def collect(settings, previous, now, environ=None):
         errors = []
         for query in selected:
             params = urllib.parse.urlencode({"q": query, "limit": "50"})
-            try:
-                payload = _json_request(SEARCH_URL + "?" + params, {
-                    "Authorization": "Bearer " + token,
-                    "X-EBAY-C-MARKETPLACE-ID": "EBAY_US",
-                    "Accept": "application/json",
-                })
-            except EbayApiError as exc:
-                if exc.status in (401, 403, 429):
-                    raise
-                errors.append(f"{query}: {str(exc)[:80]}")
-                continue
-            for item in payload.get("itemSummaries", []) or []:
-                row = _listing(item, now, query)
-                if row:
-                    prior = found.get(row["id"])
-                    if prior:
-                        prior["search_queries"].append(query)
-                    else:
-                        found[row["id"]] = row
+            page_url = SEARCH_URL + "?" + params
+            seen_pages = set()
+            for _page in range(4):
+                if page_url in seen_pages:
+                    break
+                seen_pages.add(page_url)
+                try:
+                    payload = _json_request(page_url, {
+                        "Authorization": "Bearer " + token,
+                        "X-EBAY-C-MARKETPLACE-ID": "EBAY_US",
+                        "Accept": "application/json",
+                    })
+                except EbayApiError as exc:
+                    if exc.status in (401, 403, 429):
+                        raise
+                    errors.append(f"{query}: {str(exc)[:80]}")
+                    break
+                for item in payload.get("itemSummaries", []) or []:
+                    row = _listing(item, now, query)
+                    if row:
+                        prior = found.get(row["id"])
+                        if prior:
+                            if query not in prior["search_queries"]:
+                                prior["search_queries"].append(query)
+                        else:
+                            found[row["id"]] = row
+                next_url = payload.get("next")
+                if not isinstance(next_url, str) or not next_url:
+                    break
+                parsed_next = urllib.parse.urlparse(next_url)
+                parsed_search = urllib.parse.urlparse(SEARCH_URL)
+                if (parsed_next.scheme != "https"
+                        or parsed_next.netloc != parsed_search.netloc
+                        or parsed_next.path != parsed_search.path):
+                    break
+                page_url = next_url
         fresh = list(found.values())[:MAX_RESULTS]
         if not fresh:
             if errors:
