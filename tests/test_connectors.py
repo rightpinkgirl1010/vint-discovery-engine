@@ -14,6 +14,33 @@ ATOM = b"""<feed xmlns="http://www.w3.org/2005/Atom" xmlns:s="http://jadedpixel.
 
 class Feeds(unittest.TestCase):
 
+    def test_empty_checkpoint_preserves_last_good_listings_matches_and_sales(self):
+        previous = {
+            "updated": "2026-12-28T12:00:00Z",
+            "listings": [{"id": "old", "url": "https://shop.test/item", "title": "Old listing"}],
+            "shop_all": {"active_listings": 17, "pinterest_matched_active": 9},
+            "sales": [{"id": "sale-1", "title": "Historical sale"}],
+        }
+        rows, updated, shop_all, sales = connectors.preserve_snapshot_state(
+            [], "2026-12-29T12:00:00Z", previous,
+            shop_all={"active_listings": 0}, sales=[],
+        )
+        self.assertEqual([row["id"] for row in rows], ["old"])
+        self.assertEqual(updated, previous["updated"])
+        self.assertEqual(shop_all, previous["shop_all"])
+        self.assertEqual(sales, previous["sales"])
+
+    def test_nonempty_checkpoint_uses_new_progress_and_sales(self):
+        previous = {"listings": [{"id": "old"}], "sales": [{"id": "old-sale"}]}
+        rows, updated, shop_all, sales = connectors.preserve_snapshot_state(
+            [{"id": "new"}], "new-time", previous,
+            shop_all={"active_listings": 1}, sales=[{"id": "new-sale"}],
+        )
+        self.assertEqual(rows, [{"id": "new"}])
+        self.assertEqual(updated, "new-time")
+        self.assertEqual(shop_all, {"active_listings": 1})
+        self.assertEqual(sales, [{"id": "new-sale"}])
+
     def test_source_counts_show_eligible_rows_separately_from_discovered_rows(self):
         before = [
             {"source": "Shop A", "platform": "Shop A", "id": "1"},
