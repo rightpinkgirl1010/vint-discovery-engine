@@ -23,6 +23,7 @@ jobs:
           python - <<'PY' >> "$GITHUB_OUTPUT"
           import json
           import os
+          import sys
           from pathlib import Path
 
           snapshot_path = Path("data/listings.json")
@@ -51,9 +52,11 @@ jobs:
           manual = os.environ.get("EVENT_NAME") == "workflow_dispatch"
           should_run = manual or (int(pending or 0) > 0 and has_references)
 
-          print(f"Photo listings: {photo_count}")
-          print(f"Remaining matching queue: {pending}")
-          print(f"Pinterest references available: {has_references}")
+          # GitHub's output file accepts key=value records only. Keep diagnostics
+          # on stderr so ordinary log lines cannot corrupt GITHUB_OUTPUT.
+          print(f"Photo listings: {photo_count}", file=sys.stderr)
+          print(f"Remaining matching queue: {pending}", file=sys.stderr)
+          print(f"Pinterest references available: {has_references}", file=sys.stderr)
           print("should_run=" + ("true" if should_run else "false"))
           PY
       - uses: actions/setup-python@v7
