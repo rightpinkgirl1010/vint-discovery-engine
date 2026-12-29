@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Zero-dependency Pinterest reference pin indexer for the approved Attic Radar sources."""
 from __future__ import annotations
-import argparse, hashlib, json, os, re, sys, tempfile, time
+import argparse, hashlib, html, json, os, re, sys, tempfile, time
 import urllib.error, urllib.parse, urllib.robotparser, urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -104,8 +104,10 @@ def parse_rss(xml_bytes):
         if p.netloc and p.netloc.casefold() not in ("pinterest.com","www.pinterest.com"): continue
         pid = pin_id(link) or pin_id(fields.get("guid",""))
         if not pid: continue
+        image_match = re.search(r'<img\\b[^>]*\\bsrc=["\\']([^"\\']+)', html.unescape(desc), re.I)
+        image_url = html.unescape(image_match.group(1)) if image_match else None
         entries.append({"id":pid,"pin_id":pid,"category":"Outfits","source":"pinterest-rss",
-                        "title":title,"url":link,"description":desc,
+                        "title":title,"url":link,"description":desc,"image_url":image_url,
                         "published":fields.get("pubdate") or fields.get("published") or fields.get("updated")})
     return entries
 
@@ -194,7 +196,7 @@ def main(argv=None):
             except (urllib.error.URLError,RuntimeError,TimeoutError) as e:
                 warning=f"RSS unavailable ({e}); using existing archive"
         cached=merge_rss_cache(old,incoming)
-        if warning is None: atomic_write(a.cache,cached)
+        if warning is None or not a.cache.exists(): atomic_write(a.cache,cached)
         manifest=build_manifest(local,cached); atomic_write(a.output,manifest)
         s=manifest["summary"]
         print(f"{s['local_reference_photos']} local reference photos · {s['rss_pins']} RSS pins · {s['categories']} categories")
