@@ -394,14 +394,18 @@
     var primarySort = document.getElementById("sortSelect");
     if (cfg.sort && sortMap[cfg.sort] && primarySort) {
       primarySort.value = sortMap[cfg.sort];
-    }
+    } var reverseSortMap = { score: "opportunity", pinterest: "match", deal: "deal", newest: "newest", "price-low": "price-asc", "price-high": "price-desc" };
+    function parseCardPrice(card) { var el = card.querySelector(".price, .ar-v2-price"); var txt = el ? (el.textContent || "").replace(/,/g, "") : ""; var m = txt.match(/-?\d+(?:\.\d+)?/); var v = m ? parseFloat(m[0]) : NaN; return isFinite(v) ? v : Infinity; } function parseCardOpportunity(card) { var badge = card.querySelector(".opp-badge"); var m = badge ? (badge.textContent || "").match(/(\d+(?:\.\d+)?)\s*\/\s*100/) : null; if (!m) m = (card.textContent || "").match(/Opportunity\s+(\d+(?:\.\d+)?)/i); var v = m ? parseFloat(m[1]) : NaN; return isFinite(v) ? v : -1; }
+    function parseCardMatchScore(card) { var els = card.querySelectorAll(".tag, .pin-match, .ar-pill--match"); var best = -1; for (var i = 0; i < els.length; i++) { var m = (els[i].textContent || "").match(/(\d+(?:\.\d+)?)\s*%/); if (m) { var v = parseFloat(m[1]); if (isFinite(v) && v > best) best = v; } } return best; } function parseCardDealScore(card) { var m = parseCardMatchScore(card); var p = parseCardPrice(card); var opp = parseCardOpportunity(card); return 0.65 * (m > 0 ? Math.min(1, m / 100) : 0) + 0.25 * (p === Infinity ? 0.08 : 1 / (1 + Math.max(0, p) / 100)) + 0.10 * (opp > 0 ? Math.min(1, opp / 100) : 0); } function parseCardDate(card) { var ts = Date.parse(card.getAttribute("data-listed") || card.getAttribute("data-date") || ""); return isFinite(ts) ? ts : 0; }
+    function compareCards(a, b, mode) { var ai = Number(a.dataset.arOrigIdx || 0); var bi = Number(b.dataset.arOrigIdx || 0); if (mode === "price-asc") { var pa = parseCardPrice(a), pb = parseCardPrice(b); if (pa !== pb) return pa === Infinity ? 1 : (pb === Infinity ? -1 : pa - pb); return ai - bi; } if (mode === "price-desc") { var pa2 = parseCardPrice(a), pb2 = parseCardPrice(b); if (pa2 !== pb2) return pa2 === Infinity ? 1 : (pb2 === Infinity ? -1 : pb2 - pa2); return ai - bi; } if (mode === "opportunity") { var oa = parseCardOpportunity(a), ob = parseCardOpportunity(b); if (oa !== ob) return ob - oa; return ai - bi; } if (mode === "match") { var ma = parseCardMatchScore(a), mb = parseCardMatchScore(b); if (ma !== mb) return mb - ma; var oa2 = parseCardOpportunity(a), ob2 = parseCardOpportunity(b); if (oa2 !== ob2) return ob2 - oa2; return ai - bi; } if (mode === "deal") { var da = parseCardDealScore(a), db = parseCardDealScore(b); if (da !== db) return db - da; return ai - bi; } var ta = parseCardDate(a), tb = parseCardDate(b); if (ta !== tb) return tb - ta; return ai - bi; }
+    var observer = null; var isApplyingSort = false; var gridIds = ["recentGrid", "allGrid", "matchesGrid", "savedGrid", "salesGrid"]; function observeGrids() { if (!observer) return; gridIds.forEach(function (id) { var grid = document.getElementById(id); if (grid) observer.observe(grid, { childList: true, subtree: true }); }); } function applyCardSort() { if (isApplyingSort) return; isApplyingSort = true; try { if (observer) observer.disconnect(); var sortIds = primarySort ? ["recentGrid", "matchesGrid"] : ["recentGrid", "matchesGrid", "allGrid"]; var mode = sortEl.value || "newest"; sortIds.forEach(function (id) { var grid = document.getElementById(id); if (!grid) return; var cards = Array.prototype.slice.call(grid.querySelectorAll(":scope > .card, :scope > .ar-v2-card")); if (cards.length < 2) return; for (var i = 0; i < cards.length; i++) { if (cards[i].dataset.arOrigIdx == null) cards[i].dataset.arOrigIdx = String(i); } var sorted = cards.slice().sort(function (a, b) { return compareCards(a, b, mode); }); var changed = false; for (var j = 0; j < sorted.length; j++) { if (sorted[j] !== cards[j]) { changed = true; break; } } if (changed) { for (var k = 0; k < sorted.length; k++) grid.appendChild(sorted[k]); } }); } finally { observeGrids(); isApplyingSort = false; } }
     sortEl.addEventListener("change", function () {
       saveConfig({ sort: sortEl.value });
       if (primarySort && sortMap[sortEl.value]) {
         primarySort.value = sortMap[sortEl.value];
         primarySort.dispatchEvent(new Event("change", { bubbles: true }));
-      }
-    });
+      } applyCardSort(); filterCards();
+    }); if (primarySort) { root.addEventListener("change", function (evt) { if (evt && evt.target === primarySort && reverseSortMap[primarySort.value] && sortEl.value !== reverseSortMap[primarySort.value]) { sortEl.value = reverseSortMap[primarySort.value]; saveConfig({ sort: sortEl.value }); applyCardSort(); filterCards(); } }); }
 
     fitBtn.addEventListener("click", function () {
       var nextFill = !document.body.classList.contains("ar-fit-fill");
@@ -442,15 +446,15 @@
     root.addEventListener("storage", function (evt) {
       if (!evt || evt.key === STORAGE_KEYS.favorites) updateSavedBadge();
     });
-
+    applyCardSort();
     filterCards();
     document.addEventListener("click", function () { setTimeout(filterCards, 0); });
     if (typeof MutationObserver !== "undefined") {
       var grids = ["recentGrid", "allGrid", "matchesGrid", "savedGrid", "salesGrid"];
-      var observer = new MutationObserver(filterCards);
+      observer = new MutationObserver(function () { if (isApplyingSort) return; applyCardSort(); filterCards(); }); observeGrids();
       grids.forEach(function (id) {
         var grid = document.getElementById(id);
-        if (grid) observer.observe(grid, { childList: true, subtree: true });
+        /* handled by observeGrids() */
       });
     }
   }
