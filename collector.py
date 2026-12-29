@@ -6,7 +6,7 @@ from PIL import Image, ImageOps
 import connectors
 from matching import rank_pin_matches
 from pinterest.api import access_token, load_board_pins
-from location.sales import enrich_sale_events
+from location.sales import (enrich_sale_events, load_sale_event_rows, save_geocoded_sale_events)
 from historical_sales import collect_historical_sales
 from location.public_sources import collect_public_sources
 from shop_all import (TARGET_MATCHED, progress as shop_all_progress, balanced_match_batch,
@@ -457,7 +457,42 @@ try:
     archive_file.write_text(json.dumps({"updated": NOW, "events": historical_events}, ensure_ascii=False), encoding="utf-8")
 except Exception as exc:
     print("::warning::Historical archive cache could not be updated:", str(exc)[:180])
-sale_events = enrich_sale_events(sale_candidates + historical_events)
+
+# Include current local sale discoveries as well as archived and collector-discovered events.
+local_sale_events = load_sale_event_rows("data/local_sales.json")
+previous_geocoded = load_sale_event_rows("data/geocoded_sales.json")
+event_by_id = {}
+for row in [*historical_events, *local_sale_events, *sale_candidates]:
+    key = row.get("id") or row.get("url") or row.get("title")
+    if not key:
+        continue
+    event_by_id[key] = {**event_by_id.get(key, {}), **row}
+
+# Keep a prior successful geocode when the event's published location has not changed.
+location_fields = ("address", "street_address", "neighborhood", "neighbourhood",
+                   "city", "state", "zip", "postal_code")
+coordinate_fields = (
+    "latitude", "longitude", "distance_miles", "within_search_radius",
+    "geocode_status", "geocode_precision", "map_precision", "geocoder",
+    "geocode_confidence", "matched_neighborhood", "geoid", "state_fips",
+    "county_fips", "tract", "block_group",
+)
+for old in previous_geocoded:
+    key = old.get("id") or old.get("url") or old.get("title")
+    current = event_by_id.get(key)
+    if not current or old.get("latitude") is None or old.get("longitude") is None:
+        continue
+    if all(old.get(field) == current.get(field) for field in location_fields):
+        for field in coordinate_fields:
+            if old.get(field) is not None:
+                current[field] = old[field]
+
+sale_events = enrich_sale_events(list(event_by_id.values()))
+save_geocoded_sale_events(sale_events, path="data/geocoded_sales.json", updated=NOW)
+print(
+    f"Geocoded sale snapshot saved: {sum(1 for row in sale_events if row.get('latitude') is not None and row.get('longitude') is not None)}/{len(sale_events)} events have coordinates.",
+    flush=True,
+)
 # Free local/state parcel summaries, historic newspaper discoveries, and NWS forecast.
 # Each provider fails independently; prior data is retained when a request fails.
 try:
