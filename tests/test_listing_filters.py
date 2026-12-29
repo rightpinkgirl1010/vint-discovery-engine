@@ -4,7 +4,7 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from listing_filters import (filter_ambiguous_bundles, is_ambiguous_bundle,
-                              filter_excluded_listings, is_excluded_listing)
+                              filter_excluded_listings, is_excluded_listing, contains_excluded_name, is_excluded_reference)
 
 
 class DocumentedBundlePolicy(unittest.TestCase):
@@ -76,7 +76,8 @@ class DocumentedBundlePolicy(unittest.TestCase):
             "title": "Vintage track jacket", "brand": "Coach",
             "source": "Public marketplace feed",
         }))
-
-
+    def test_excludes_baby_me_variants(self):
+        for name in ("baby me", "Baby-Me", "BABY_ME", "baby   me"):
+          self.assertTrue(contains_excluded_name(name) and is_excluded_reference({"section": name}) and is_excluded_listing({"title": name}))
 if __name__ == "__main__":
     unittest.main()

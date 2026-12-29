@@ -47,7 +47,7 @@ _ITEM_GROUPS = {
 
 
 # Brand and name exclusions apply at collection, manual import, and matching boundaries.
-_EXCLUDED_NAME = re.compile(r"\b(?:sean(?:\s+john)?|akademiks)\b", re.I)
+_EXCLUDED_NAME = re.compile(r"\b(?:sean(?:\s+john)?|akademiks|baby[\s_-]*me)\b", re.I)
 
 
 def contains_excluded_name(value):
