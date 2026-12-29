@@ -595,6 +595,12 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
                 "address_withheld": True,
                 "location_release_at": "2098-12-31",
                 "url": "https://example.com/date-only-sale",
+            }, {
+                "id": "unsafe-url-sale",
+                "title": "Unsafe source URL sale",
+                "sale_type": "Estate sale",
+                "start_date": "2099-01-03",
+                "source_url": "javascript:alert(1)",
             }]
         }
         context = self.browser.new_context(
@@ -624,6 +630,8 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
                 card.locator('a[href="https://example.com/date-only-sale"]').count(),
                 1,
             )
+            unsafe_card = page.locator('#salesGrid [data-sale-id="unsafe-url-sale"]')
+            self.assertEqual(unsafe_card.locator(".sale-event-primary").count(), 0)
             self.assertEqual(
                 card.evaluate("(node) => getComputedStyle(node).gridTemplateColumns.split(' ').length"),
                 1,
