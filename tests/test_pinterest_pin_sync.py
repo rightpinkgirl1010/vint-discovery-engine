@@ -21,6 +21,39 @@ class PinterestPinSyncTests(unittest.TestCase):
         self.write(r"WrightCountryQue\pinterest\wrightcountryque\Closet__pinterest_623456789.jpg",b"f")
         self.write(r"Other Board\pinterest\rightpinkgirl10\NotAllowed__pinterest_e1_723456789.jpg",b"g")
         rows=sync.scan_local_images(self.root); self.assertEqual({x["category"] for x in rows},set(sync.CATEGORIES)); self.assertEqual(len(rows),6)
+    def test_direct_approved_board_folders_are_indexed(self):
+        boards = (
+            (r"Outfits\\outfit-one.jpg", b"outfit"),
+            (r"On-Top\\top-one.png", b"top"),
+            (r"Bottom Bitches\\bottom-one.jpeg", b"bottom"),
+            (r"bags-baby\\bag-one.jpg", b"bag"),
+            (r"Twinkle Toes\\shoe-one.webp", b"shoes"),
+            (r"WrightCountryQue\\closet-one.jpg", b"wright"),
+        )
+        for path, content in boards:
+            self.write(path, content)
+        self.write(r"Unapproved Board\\not-allowed.jpg", b"exclude")
+        rows = sync.scan_local_images(self.root)
+        self.assertEqual(len(rows), 6)
+        self.assertEqual(
+            {row["category"] for row in rows},
+            {"Outfits", "On Top", "Bottom Bitches", "Bags Baby", "Twinkle Toes", "WrightCountryQue"},
+        )
+
+    def test_approved_folders_reject_nested_wrong_accounts(self):
+        self.write(r"Outfits\\pinterest\\somebody_else\\outfit.jpg", b"wrong-account-1")
+        self.write(r"On-Top\\pinterest\\wrightcountryque\\top.jpg", b"wrong-account-2")
+        self.write(r"WrightCountryQue\\pinterest\\rightpinkgirl10\\closet.jpg", b"wrong-account-3")
+        self.write(r"Outfits\\plain-local-image.jpg", b"approved-direct")
+        rows = sync.scan_local_images(self.root)
+        self.assertEqual([row["filename"] for row in rows], ["plain-local-image.jpg"])
+
+    def test_gallery_dl_account_path_with_board_after_username(self):
+        self.write(r"pinterest\\rightpinkgirl10\\On_Top\\top-one.jpg", b"top")
+        self.write(r"pinterest\\wrightcountryque\\closet\\closet-one.jpg", b"closet")
+        rows = sync.scan_local_images(self.root)
+        self.assertEqual({row["category"] for row in rows}, {"On Top", "WrightCountryQue"})
+
     def test_skips_mp4_and_non_images(self):
         self.write(r"Outfits\pinterest\rightpinkgirl10\clip_pinterest_e1_123456789.mp4")
         self.write(r"Outfits\pinterest\rightpinkgirl10\notes.txt")
