@@ -25,6 +25,12 @@ For the intended product and the acceptance standard, see [PRODUCT_VISION.md](PR
 - Listing match records can retain the board name, reference image, source URL, similarity, and evidence/quality flags.
 - Matching is batched and resumable. The matching workflow runs on a schedule and can be started manually.
 
+### Marketplace search directory
+- 305 curated vintage/resale search terms are linked across eBay, Mercari, and Depop (915 live search links total).
+- Search terms can be filtered by text/topic and marketplace; the directory shows a bounded first page with a show-all control.
+- A custom query opens live searches on all three sites.
+- These are manual links, not imported listings; they do not increase inventory counts.
+
 ### Saved finds
 - One public shared favorites list in `data/favorites.json`.
 - A heart opens a prefilled GitHub issue. A visitor must confirm **Create issue** while signed in to GitHub; the action validates the request, commits the JSON file, and triggers republishing.
@@ -64,7 +70,7 @@ For the intended product and the acceptance standard, see [PRODUCT_VISION.md](PR
 
 - EstateSales.NET, EstateSales.org, AuctionZip/HiBid, Craigslist, newspaper classifieds, and other directory links are user-operated search destinations unless an authorized feed/API is explicitly configured.
 - Depop and Etsy must not be scraped or automated without documented authorization and a permitted provider interface. Etsy automation is disabled in `sources.json`.
-- There is no promise of exhaustive marketplace coverage or a guaranteed number of new listings per run.
+- There is no promise of exhaustive marketplace coverage or a guaranteed number of new listings per run. The marketplace directory is a curated link catalog, not an automatic listing collector.
 - The site does not perform reverse-image searches across every external marketplace.
 - Multi-photo estate-sale gallery ingestion and sale-level visual matching are not a complete feature.
 - The local search-settings UI does not yet control the scheduled collector's remote marketplace query list.
