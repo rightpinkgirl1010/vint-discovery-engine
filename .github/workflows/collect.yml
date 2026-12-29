@@ -51,8 +51,6 @@ jobs:
           key: clip-ViT-B-32
       - run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -r requirements.txt
-      - name: Install Chromium for visible marketplace collectors
-        run: python -m playwright install --with-deps chromium
       - name: Tests (a failure stops the deployment)
         run: python -m unittest discover -s tests -v
       - name: Restore the last collected listings
