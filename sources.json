@@ -1,5 +1,11 @@
 {
-  "feeds": [
+  "filters": {
+    "allowed_currencies": ["USD"],
+    "require_us_shipping": true,
+    "exclude_unverified_shipping": true,
+    "shipping_check_limit": 600
+  },
+"feeds": [
     {
       "name": "The Atomic Shop",
       "url": "https://theatomicshopcbus.com/collections/all.atom",
