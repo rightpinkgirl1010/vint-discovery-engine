@@ -756,7 +756,7 @@ window.addEventListener('storage',event=>{
  render();
 });
 function setView(name){const target=document.getElementById(name);if(!target||!target.classList.contains('view'))return;$$('.view').forEach(v=>v.classList.toggle('active',v===target));document.body.dataset.activeView=name;$$('[data-view]').forEach(b=>{const active=b.dataset.view===name;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});const meta=viewInfo[name]||["Attic Radar","Discover"];$('#pageEyebrow').textContent=meta[0];$('#pageTitle').textContent=meta[1];if(name==='refs')loadPinterestRefs();window.scrollTo({top:0,behavior:'smooth'});}
-manualListings=manualListings.filter(x=>!isExcludedListing(x));try{localStorage.setItem('attic-radar-manual',JSON.stringify(manualListings));}catch(e){}
+manualListings=manualListings.filter(x=>!isExcludedListing(x));try{localStorage.setItem('attic-radar-manual',JSON.stringify(manualListings));}catch(e){};
 function empty(head,body){return '<div class="empty"><strong>'+esc(head)+'</strong>'+esc(body)+'</div>}
 function eventDate(value,options){if(!value)return '';const d=new Date(value);if(Number.isNaN(d.getTime()))return '';return new Intl.DateTimeFormat(undefined,options).format(d);}
 function eventCard(x){
