@@ -47,6 +47,11 @@ def listing(index):
 
 
 class AtticRadarButtonSmokeTests(unittest.TestCase):
+    def test_discovery_hides_unavailable_states_and_manual_import_requires_a_listing_url(self):
+        source = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn("'unavailable','out_of_stock','outofstock','ended','removed','discontinued'", source)
+        self.assertIn("safeHttps(x.url)&&(!x.image||safeHttps(x.image))", source)
+
     @classmethod
     def setUpClass(cls):
         cls.server = ThreadingHTTPServer(
