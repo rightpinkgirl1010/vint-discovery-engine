@@ -28,9 +28,13 @@ vint-discovery-engine/
 
 ## Saved finds
 
-Attic Radar uses the optional Cloudflare D1 + Worker backend for a single public saved-finds list when `data/favorites_config.json` contains the deployed Worker URL. Every visitor can add or remove items, and all visitors see the same list. This is intentionally public and editable, not private.
+Attic Radar stores one public shared saved-finds list in `data/favorites.json` in this GitHub repository. No Cloudflare account, external database, paid service, or browser write token is required.
 
-If the Worker is not configured, the site clearly labels saves as **device-only** and stores them in browser `localStorage`. Those saves do not sync across visitors or devices. The site does not pretend a local save is shared. See `docs/shared-favorites-setup.md` for setup and live checks.
+When a visitor clicks a heart, the website opens a pre-filled GitHub issue. The visitor signs in to GitHub if needed and selects **Create issue**. The `update-git-backed-favorites` Action validates the listing ID, commits the save or removal to the JSON file, dispatches a Pages redeployment, and closes the request issue. All visitors see the same list after the site republishes.
+
+**GitHub account required for saving:** GitHub Pages is static and cannot securely write to its own repository for anonymous visitors. The heart button therefore opens the confirmation step on GitHub. Browser-only manual listings remain local and cannot be shared unless they are added to the public inventory.
+
+See `docs/shared-favorites-setup.md` for the request flow and limitations.
 
 ## Setup
 
