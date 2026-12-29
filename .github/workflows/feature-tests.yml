@@ -16,6 +16,9 @@ on:
       - "tests/**"
       - "map.html"
       - "index.html"
+      - "attic_radar_shared_favorites.js"
+      - "firebase-config.js"
+      - "firestore.rules"
       - ".github/workflows/feature-tests.yml"
   pull_request:
     branches: ["main"]
@@ -53,4 +56,6 @@ jobs:
               Path(target).write_text("\n".join(scripts), encoding="utf-8")
           PY
           node --check /tmp/attic-radar.js
+          node --check attic_radar_shared_favorites.js
+          node --check firebase-config.js
           node --check /tmp/attic-radar-map.js
