@@ -48,8 +48,10 @@ class PinterestPinSyncTests(unittest.TestCase):
     def test_malformed_xml_returns_empty_and_empty_pins_ok(self):
         self.assertEqual(sync.parse_rss(b"<rss><broken>"),[]); self.assertEqual(sync.scan_local_images(self.root/"missing"),[])
     def test_rss_metadata_exclusion(self):
-        xml=b'<rss><channel><item><title>Nice coat</title><link>https://www.pinterest.com/pin/123456789/</link></item><item><title>Baby%20Me outfit</title><link>https://www.pinterest.com/pin/987654321/</link></item></channel></rss>'
-        self.assertEqual([x["pin_id"] for x in sync.parse_rss(xml)],["123456789"])
+        xml=b'<rss><channel><item><title>Nice coat</title><link>https://www.pinterest.com/pin/123456789/</link><description><![CDATA[<img src="https://i.pinimg.com/originals/test.jpg">]]></description></item><item><title>Baby%20Me outfit</title><link>https://www.pinterest.com/pin/987654321/</link></item></channel></rss>'
+        rows=sync.parse_rss(xml)
+        self.assertEqual([x["pin_id"] for x in rows],["123456789"])
+        self.assertEqual(rows[0]["image_url"],"https://i.pinimg.com/originals/test.jpg")
     def test_http_421_is_misdirected_not_locked_423(self):
         class Fake:
             def __init__(self,code): self.code=code
