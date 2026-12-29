@@ -58,6 +58,11 @@ class MarketplaceSearchDirectoryTests(unittest.TestCase):
         self.assertTrue(by_term)
         self.assertTrue(all(platforms == set(EXPECTED_HOSTS) for platforms in by_term.values()))
         self.assertEqual(len(self.searches), len(by_term) * len(EXPECTED_HOSTS))
+        first_batch_platforms = {
+            item["name"].split(" · ", 1)[0]
+            for item in self.searches[:48]
+        }
+        self.assertEqual(first_batch_platforms, set(EXPECTED_HOSTS))
 
     def test_disallowed_brand_terms_are_absent(self):
         for item in self.searches:
