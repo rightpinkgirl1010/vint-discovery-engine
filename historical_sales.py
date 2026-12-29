@@ -18,13 +18,19 @@ import requests
 
 
 def _get_retry(url, **kwargs):
-    """Make one short, bounded public-archive request; the next scheduled run can retry."""
-    try:
-        response = requests.get(url, **kwargs)
-        response.raise_for_status()
-        return response
-    except requests.RequestException as exc:
-        raise RuntimeError(f"Archive request skipped after one {TIMEOUT}s attempt: {exc}") from exc
+    """Make bounded public-archive requests with retries on transient errors."""
+    last_exc = None
+    attempts = MAX_RETRIES + 1
+    for attempt in range(attempts):
+        try:
+            response = requests.get(url, **kwargs)
+            response.raise_for_status()
+            return response
+        except requests.RequestException as exc:
+            last_exc = exc
+            if attempt + 1 < attempts:
+                continue
+    raise RuntimeError(f"Archive request failed after {attempts} attempts ({TIMEOUT}s timeout each): {last_exc}") from last_exc
 
 START = (dt.date.today() - dt.timedelta(days=365 * 5)).strftime("%Y%m%d")
 END = dt.date.today().strftime("%Y%m%d")
