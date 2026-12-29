@@ -54,7 +54,7 @@ def parse_price(value):
     number=float(found.group(0).replace(',','')) if found else None
     currency=''
     upper=text.upper()
-    if 'CAD' in upper or re.search(r'(?<!\\w)C\\
+    if 'CAD' in upper or upper.startswith('C
     return number,currency
 
 def normalize(platform, records):
@@ -150,9 +150,9 @@ def get_port(default=5000):
 
 if __name__=='__main__':
     app.run(host='127.0.0.1',port=get_port(),debug=False)
-, text, re.I):
+):
         currency='CAD'
-    elif 'AUD' in upper or re.search(r'(?<!\\w)A\\
+    elif 'AUD' in upper or upper.startswith('A
     return number,currency
 
 def normalize(platform, records):
@@ -245,9 +245,9 @@ def get_port(default=5000):
 
 if __name__=='__main__':
     app.run(host='127.0.0.1',port=get_port(),debug=False)
-, text, re.I):
+):
         currency='AUD'
-    elif 'USD' in upper or 'US
+    elif 'USD' in upper or upper.startswith('US
     return number,currency
 
 def normalize(platform, records):
@@ -340,7 +340,7 @@ def get_port(default=5000):
 
 if __name__=='__main__':
     app.run(host='127.0.0.1',port=get_port(),debug=False)
- in upper:
+):
         currency='USD'
     elif '€' in text or 'EUR' in upper:
         currency='EUR'
