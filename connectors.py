@@ -1,6 +1,8 @@
 """Extra sources beside eBay: RSS/Atom feeds listed in sources.json, plus shared cleanup helpers."""
 import datetime, hashlib, html, json, pathlib, re, urllib.parse, urllib.robotparser
 import xml.etree.ElementTree as ET
+
+from listing_filters import is_ambiguous_bundle
 import requests
 
 AGENT = "AtticRadar/1.0 (personal feed reader)"
@@ -82,6 +84,8 @@ def parse(content, name, include=(), now="", kind=""):
         title = html.unescape(re.sub(r"<[^>]+>", "", text.get("title", ""))).strip()
         link = web(link.strip())
         if not (title and link):
+            continue
+        if is_ambiguous_bundle(title, body):
             continue
         if include and not any(w.lower() in (title + " " + body).lower() for w in include):
             continue
