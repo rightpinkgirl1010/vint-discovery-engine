@@ -43,7 +43,9 @@
       "url": "https://frontdoor.estatesales.net/MD/Finksburg/21048/5191590",
       "status": "scheduled",
       "checked": "2026-12-28T23:00:00Z",
-      "location_release_at": "2027-01-01T09:00:00-05:00"
+      "location_release_at": "2027-01-01T09:00:00-05:00",
+      "address_release_at": "2027-01-01T09:00:00-05:00",
+      "source_url": "https://frontdoor.estatesales.net/MD/Finksburg/21048/5191590"
     }
   ]
 }
