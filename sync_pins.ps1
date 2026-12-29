@@ -4,14 +4,27 @@ param(
     [string]$PinsRoot = "Pins"
 )
 $ErrorActionPreference = "Stop"
-$GalleryDl = "C:\Users\wrigh\anaconda3\Scripts\gallery-dl.exe"
+$GalleryDl = $null
+$GalleryCommand = Get-Command "gallery-dl" -ErrorAction SilentlyContinue
+if ($GalleryCommand) {
+    $GalleryDl = $GalleryCommand.Source
+} else {
+    $KnownGalleryDl = "C:\Users\wrigh\anaconda3\Scripts\gallery-dl.exe"
+    if (Test-Path -LiteralPath $KnownGalleryDl) { $GalleryDl = $KnownGalleryDl }
+}
 $Archive = Join-Path $PSScriptRoot "data\gallery-dl-download-archive.txt"
-if (-not (Test-Path -LiteralPath $GalleryDl)) { throw "gallery-dl.exe not found at $GalleryDl" }
+if (-not $GalleryDl -or -not (Test-Path -LiteralPath $GalleryDl)) {
+    throw "gallery-dl.exe was not found. Install gallery-dl or add it to PATH."
+}
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $Archive) | Out-Null
 $PinsPath = if ([System.IO.Path]::IsPathRooted($PinsRoot)) { $PinsRoot } else { Join-Path $PSScriptRoot $PinsRoot }
 New-Item -ItemType Directory -Force -Path $PinsPath | Out-Null
 $Targets = @(
     "https://www.pinterest.com/rightpinkgirl10/outfits/",
+    "https://www.pinterest.com/rightpinkgirl10/twinkle-toes/",
+    "https://www.pinterest.com/rightpinkgirl10/bags-baby/",
+    "https://www.pinterest.com/rightpinkgirl10/on-top/",
+    "https://www.pinterest.com/rightpinkgirl10/bottom-bitches/",
     "https://www.pinterest.com/wrightcountryque/"
 )
 foreach ($Url in $Targets) {
