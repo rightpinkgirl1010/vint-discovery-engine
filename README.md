@@ -2,6 +2,10 @@
 
 Live address: `https://rightpinkgirl1010.github.io/vint-discovery-engine/` (REPO is your repository name).
 
+## User exclusions
+
+Attic Radar excludes Sean (including the Sean John label) and Akademiks from collected listings, curated listing snapshots, marketplace search shortcuts, saved/manual browser inventory, and Pinterest text metadata. The collector applies the exclusion before matching and again before publishing so older snapshots cannot restore those records. This text filter does not claim to identify a person from an image without readable text.
+
 ## Folder structure
 
 ```
