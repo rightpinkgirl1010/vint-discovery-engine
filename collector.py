@@ -7,6 +7,7 @@ import connectors
 from matching import rank_pin_matches
 from listing_filters import filter_ambiguous_bundles, filter_excluded_listings, is_excluded_reference
 from pinterest.api import access_token, load_board_pins
+from pinterest_pin_sync import category_for_path, board_section
 from location.sales import (enrich_sale_events, load_sale_event_rows, save_geocoded_sale_events)
 from historical_sales import collect_historical_sales
 from location.public_sources import collect_public_sources
@@ -164,18 +165,17 @@ def load_pins():
         if p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}:
             relative = p.relative_to(root_dir).as_posix()
             entry = manifest_local.get(relative)
-            if manifest_loaded and not entry:
-                continue
-            parts = [part.casefold() for part in pathlib.PurePath(relative).parts]
-            if not manifest_loaded and not ("pinterest" in parts and ("rightpinkgirl10" in parts or "wrightcountryque" in parts)):
+            category = category_for_path(p, root_dir)
+            if not category:
                 continue
             decoded_path = urllib.parse.unquote(relative).casefold()
             if re.search(r"\bbaby[\s_-]+me\b", decoded_path):
                 continue
-            category = (entry or {}).get("category") or "Outfits"
+            board, section = board_section(category) or (None, None)
+            if not board:
+                continue
             reference = {"src": urllib.parse.quote(p.as_posix()), "url": (entry or {}).get("url") or "",
-                         "reference_source": "local", "board": category,
-                         "section": "",
+                         "reference_source": "local", "board": board, "section": section,
                          "pin_id": (entry or {}).get("pin_id"), "sha256": (entry or {}).get("sha256"),
                          "title": (entry or {}).get("title") or re.sub(r"[_-]+", " ", p.stem)}
             if is_excluded_reference(reference):
