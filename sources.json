@@ -18,7 +18,7 @@
     },
     {
       "name": "Shop Vintage Collection",
-      "url": "https://shopvintagecollection.com/collections/all.atom",
+      "url": "https://shopvintagecollection.com/collections/available-items.atom",
       "enabled": true
     },
     {
@@ -88,7 +88,7 @@
     },
     {
       "name": "Vangie Vintage",
-      "url": "https://vangie.co/collections/all.atom",
+      "url": "https://vangie.co/collections/all-products-1.atom",
       "enabled": true
     },
     {
@@ -124,8 +124,9 @@
     },
     {
       "name": "Bad Moon Vintage",
-      "url": "https://shopbadmoon.com/collections/all.atom",
-      "enabled": true,
+      "url": null,
+      "enabled": false,
+      "note": "Etsy-only storefront; no public Shopify Atom feed.",
       "include": [
         "vintage",
         "secondhand",
@@ -256,8 +257,14 @@
       ]
     }
   ],
+  "etsy": {
+    "enabled": false,
+    "anti_bot_bypass": false,
+    "authorization_note": "Disabled pending verifiable written authorization for automated search-page collection."
+  },
   "depop": {
     "enabled": false,
+    "anti_bot_bypass": false,
     "queries": [
       "vintage goth clothing",
       "gothic lace tops",
@@ -315,6 +322,7 @@
   },
   "poshmark": {
     "enabled": false,
+    "anti_bot_bypass": false,
     "queries": [
       "vintage goth clothing",
       "Y2K black lace top",
@@ -327,6 +335,7 @@
   },
   "mercari": {
     "enabled": false,
+    "anti_bot_bypass": false,
     "queries": [
       "vintage goth clothing",
       "Y2K faux fur jacket",
@@ -339,6 +348,7 @@
   },
   "vinted": {
     "enabled": false,
+    "anti_bot_bypass": false,
     "queries": [
       "vintage goth clothing",
       "Y2K mini skirt",
