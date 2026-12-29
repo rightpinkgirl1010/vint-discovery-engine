@@ -552,7 +552,7 @@ async function initializeFavorites(){
   const config=await response.json(),candidate=String(config?.api_url||'').trim();
   if(candidate){
    const endpoint=new URL(candidate,window.location.href);
-   if(endpoint.protocol!=='https:')throw new Error('The shared favorites endpoint must use HTTPS.');
+   if(endpoint.protocol!=='https:'&&!(endpoint.protocol==='http:'&&['localhost','127.0.0.1','::1'].includes(endpoint.hostname)))throw new Error('The shared favorites endpoint must use HTTPS (HTTP is allowed only on localhost for development).');
    favoritesApiUrl=endpoint.href.replace(/\/+$/,'');
    favoritesMode='shared-unavailable';updateFavoritesNote();
    await refreshSharedFavorites();
