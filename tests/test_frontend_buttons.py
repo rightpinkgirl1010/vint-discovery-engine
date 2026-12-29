@@ -364,6 +364,10 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.assertTrue(self.page.locator("#matches").evaluate("(node) => node.classList.contains('active')"))
         self.page.locator('[data-board-filter="shoes"]').click()
         self.assertTrue(self.page.locator('[data-board-filter="shoes"]').evaluate("(node) => node.classList.contains('active')"))
+        self.page.locator('button[data-board="outfits"]').click()
+        self.assertTrue(self.page.locator('[data-board-filter="outfits"]').evaluate("(node) => node.classList.contains('active')"))
+        self.page.locator('button[data-board="wrightcountryque"]').click()
+        self.assertTrue(self.page.locator('[data-board-filter="wrightcountryque"]').evaluate("(node) => node.classList.contains('active')"))
         page_errors = []
         self.page.on("pageerror", lambda error: page_errors.append(str(error)))
         self.click_view("overview")
@@ -388,6 +392,87 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
 
         self.page.locator("#marketSearchFilter").fill("")
         self.assertEqual(self.page.locator("#marketplaceLinks .market-link").count(), 1)
+
+        self.page.locator("#marketQuickQuery").fill("vintage Coach bag")
+        self.page.locator("#runMarketSearch").click()
+        quick_links = self.page.locator("#marketQuickResults .market-link")
+        self.assertEqual(quick_links.count(), 3)
+        quick_hrefs = [quick_links.nth(i).get_attribute("href") for i in range(3)]
+        self.assertTrue(any("ebay.com" in href for href in quick_hrefs))
+        self.assertTrue(any("mercari.com" in href for href in quick_hrefs))
+        self.assertTrue(any("depop.com" in href for href in quick_hrefs))
+        self.assertTrue(all("vintage%20Coach%20bag" in href for href in quick_hrefs))
+
+    def test_marketplace_radar_pagination_filter_and_three_site_search(self):
+        original = self.payloads["featured.json"]
+        platforms = {
+            "eBay": "https://www.ebay.com/sch/i.html?_nkw=",
+            "Mercari": "https://www.mercari.com/search/?keyword=",
+            "Depop": "https://www.depop.com/search/?q=",
+        }
+        searches = []
+        for platform, base in platforms.items():
+            for index in range(60):
+                query = f"Test query {index:03d}"
+                searches.append({
+                    "name": f"{platform} · {query}",
+                    "query": query,
+                    "url": base + query.replace(" ", "%20"),
+                })
+        self.payloads["featured.json"] = {
+            "updated": "2026-12-29T20:00:00Z",
+            "listings": [],
+            "searches": searches,
+            "searches_total": len(searches),
+        }
+        try:
+            self.page.reload(wait_until="domcontentloaded")
+            self.page.wait_for_function(
+                "() => document.querySelector('#statusText')?.textContent.includes('Inventory loaded')",
+                timeout=15000,
+            )
+            self.click_view("collection")
+            self.assertIn(
+                "Marketplace radar",
+                self.page.locator('button[data-view="collection"]').inner_text(),
+            )
+
+            links = self.page.locator("#marketplaceLinks .market-link")
+            self.assertEqual(links.count(), 48)
+            self.assertIn("Show all 180 searches", self.page.locator("#marketSearchMore").inner_text())
+
+            self.page.locator("#marketSearchMore").click()
+            self.assertEqual(links.count(), 180)
+            self.assertIn("Show fewer searches", self.page.locator("#marketSearchMore").inner_text())
+            self.page.locator("#marketSearchMore").click()
+            self.assertEqual(links.count(), 48)
+
+            self.page.locator("#marketSearchFilter").fill("Test query 00")
+            self.assertEqual(links.count(), 30)
+            self.page.locator("#marketPlatform").select_option("Depop")
+            self.assertEqual(links.count(), 10)
+            self.assertIn("Depop", self.page.locator("#marketCount").inner_text())
+
+            self.page.locator("#marketSearchFilter").fill("")
+            self.page.locator("#marketPlatform").select_option("all")
+            self.assertEqual(links.count(), 48)
+
+            query = "Vintage Coach bag & belt"
+            self.page.locator("#marketQuickQuery").fill(query)
+            self.page.locator("#runMarketSearch").click()
+            quick = self.page.locator("#marketQuickResults .market-link")
+            self.assertEqual(quick.count(), 3)
+            urls = [quick.nth(index).get_attribute("href") for index in range(3)]
+            self.assertIn("Vintage%20Coach%20bag%20%26%20belt", urls[0])
+            self.assertIn("Vintage%20Coach%20bag%20%26%20belt", urls[1])
+            self.assertIn("Vintage%20Coach%20bag%20%26%20belt", urls[2])
+            self.assertEqual(
+                [quick.nth(index).get_attribute("target") for index in range(3)],
+                ["_blank", "_blank", "_blank"],
+            )
+        finally:
+            self.payloads["featured.json"] = original
+
 
     def test_manual_add_import_export_and_remove(self):
         self.click_view("collection")
