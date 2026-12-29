@@ -104,6 +104,15 @@ console.log(JSON.stringify(rows.filter(listingVisible).map(x=>x.id)));
                     self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
                 finally:
                     pathlib.Path(script_path).unlink(missing_ok=True)
+    def test_route_planner_uses_event_location_not_date_or_source(self):
+        root = pathlib.Path(__file__).resolve().parent.parent
+        source = (root / "map_ui_v2.js").read_text(encoding="utf-8")
+        self.assertIn("const paragraphs = Array.from(c.querySelectorAll('p'));", source)
+        self.assertIn("paragraphs[1]?.textContent", source)
+        self.assertIn("c.dataset.routeAddress", source)
+        self.assertNotIn("c.querySelector('p')?.textContent", source)
+        self.assertIn("filter(Boolean)", source)
+
     def test_opportunity_score_compare_modal_and_embed_mode(self):
         html_path = pathlib.Path(__file__).resolve().parent.parent / "index.html"
         document = html_path.read_text(encoding="utf-8")

@@ -1,109 +1,84 @@
-import pathlib
-import shutil
-import subprocess
+import json
+import sys
+import tempfile
 import unittest
+from pathlib import Path
 
-
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from process_favorite_requests import (  # noqa: E402
+    MARKER,
+    apply_request,
+    parse_request,
+    public_listing_ids,
+)
 
 
 class PublicFavoritesTests(unittest.TestCase):
-    def test_saved_finds_use_browser_local_storage_only(self):
+    def test_frontend_uses_git_file_and_issue_confirmation(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
-        self.assertNotIn("data/favorites_config.json", html)
-        self.assertNotIn("/api/favorites", html)
-        self.assertNotIn("syncSharedFavorites", html)
-        self.assertIn("localStorage.getItem('attic-radar-favorites'", html)
-        self.assertIn("localStorage.setItem('attic-radar-favorites'", html)
+        self.assertIn("./data/favorites.json", html)
+        self.assertIn("attic-radar-favorite-request:v1", html)
+        self.assertIn("issues/new", html)
+        self.assertIn("async function refreshGitFavorites()", html)
+        self.assertIn("async function initializeFavorites()", html)
         self.assertIn("function toggleFavorite(key)", html)
-        self.assertIn("Saved in this browser. Your list stays available when you return on this device.", html)
+        self.assertNotIn("/api/favorites", html)
+        self.assertNotIn("favorites_config.json", html)
 
-    def test_database_schema_has_unique_shared_item_ids(self):
-        schema = (ROOT / "worker" / "migrations" / "0001_create_favorites.sql").read_text(encoding="utf-8")
-        self.assertIn("CREATE TABLE IF NOT EXISTS favorites", schema)
-        self.assertIn("item_id TEXT PRIMARY KEY", schema)
+    def test_workflow_has_issue_and_git_permissions_without_cloudflare(self):
+        workflow = (ROOT / ".github" / "workflows" / "update-favorites.yml").read_text(encoding="utf-8")
+        self.assertIn("issues:", workflow)
+        self.assertIn("opened, reopened, edited", workflow)
+        self.assertIn("contents: write", workflow)
+        self.assertIn("issues: write", workflow)
+        self.assertIn("actions: write", workflow)
+        self.assertIn("scripts/process_favorite_requests.py", workflow)
+        processor = (ROOT / "scripts" / "process_favorite_requests.py").read_text(encoding="utf-8")
+        self.assertIn("git", processor.lower())
+        self.assertIn('"git", "push", "origin", "HEAD:main"', processor)
+        self.assertIn("deploy-pages.yml/dispatches", processor)
+        self.assertNotIn("cloudflare", workflow.lower())
 
-    def test_worker_syntax_and_public_read_write_behavior(self):
-        node = shutil.which("node")
-        if not node:
-            self.skipTest("Node.js is not installed in this test environment")
+    def test_request_parser_and_known_listing_validation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "data").mkdir()
+            (root / "data" / "listings.json").write_text(json.dumps({
+                "listings": [
+                    {"id": "listing-1", "title": "Vintage Coach bag"},
+                    {"id": "blocked-1", "title": "Sean John vintage shirt"},
+                    {"id": "listing-2", "title": "Vintage platform shoes"},
+                ]
+            }), encoding="utf-8")
+            allowed = public_listing_ids(root)
+        self.assertEqual(allowed, {"listing-1", "listing-2"})
+        body = MARKER + '\n{"version":1,"action":"save","ids":["listing-1","listing-2"]}'
+        action, ids = parse_request(body)
+        self.assertEqual(action, "save")
+        self.assertEqual(ids, ["listing-1", "listing-2"])
 
-        worker = ROOT / "worker" / "favorites.mjs"
-        syntax = subprocess.run(
-            [node, "--check", str(worker)],
-            capture_output=True, text=True, check=False, timeout=20,
+        current = set()
+        updated, accepted, rejected, changed = apply_request(current, action, ids, allowed)
+        self.assertEqual(updated, {"listing-1", "listing-2"})
+        self.assertEqual(accepted, ["listing-1", "listing-2"])
+        self.assertEqual(rejected, [])
+        self.assertTrue(changed)
+
+        updated, accepted, rejected, changed = apply_request(
+            updated, "remove", ["listing-1", "unknown"], allowed
         )
-        self.assertEqual(syntax.returncode, 0, syntax.stderr or syntax.stdout)
+        self.assertEqual(updated, {"listing-2"})
+        self.assertEqual(accepted, ["listing-1"])
+        self.assertEqual(rejected, ["unknown"])
+        self.assertTrue(changed)
 
-        harness = r"""
-const assert = await import('node:assert/strict');
-const { pathToFileURL } = await import('node:url');
-const moduleUrl = pathToFileURL(process.argv[1]).href;
-const worker = (await import(moduleUrl)).default;
-const rows = new Map();
-const env = {
-  ALLOWED_ORIGINS: 'https://rightpinkgirl1010.github.io',
-  DB: {
-    prepare(sql) {
-      return {
-        values: [],
-        bind(...values) { this.values = values; return this; },
-        async all() {
-          return { results: [...rows.keys()].map(item_id => ({ item_id })) };
-        },
-        async first() {
-          return { count: rows.size };
-        },
-        async run() {
-          const id = this.values[0];
-          if (sql.includes('INSERT OR IGNORE')) rows.set(id, true);
-          if (sql.includes('DELETE FROM favorites')) rows.delete(id);
-          return { success: true };
-        },
-      };
-    },
-  },
-};
-const origin = 'https://rightpinkgirl1010.github.io';
-const get = () => worker.fetch(new Request('https://api.example/api/favorites', {
-  method: 'GET', headers: { Origin: origin },
-}), env);
-let response = await get();
-assert.equal(response.status, 200);
-assert.deepEqual((await response.json()).favorites, []);
-response = await worker.fetch(new Request('https://api.example/api/favorites', {
-  method: 'POST',
-  headers: { Origin: origin, 'Content-Type': 'application/json' },
-  body: JSON.stringify({ id: 'listing-123', saved: true }),
-}), env);
-assert.equal(response.status, 200);
-assert.equal((await response.json()).saved, true);
-response = await get();
-assert.deepEqual((await response.json()).favorites, ['listing-123']);
-await worker.fetch(new Request('https://api.example/api/favorites', {
-  method: 'POST',
-  headers: { Origin: origin, 'Content-Type': 'application/json' },
-  body: JSON.stringify({ id: 'listing-123', saved: false }),
-}), env);
-response = await get();
-assert.deepEqual((await response.json()).favorites, []);
-response = await worker.fetch(new Request('https://api.example/api/favorites', {
-  method: 'POST',
-  headers: { Origin: origin, 'Content-Type': 'application/json' },
-  body: JSON.stringify({ id: '', saved: true }),
-}), env);
-assert.equal(response.status, 400);
-response = await worker.fetch(new Request('https://api.example/api/favorites', {
-  method: 'GET', headers: { Origin: 'https://not-attic-radar.example' },
-}), env);
-assert.equal(response.status, 403);
-console.log('shared favorites Worker checks passed');
-"""
-        result = subprocess.run(
-            [node, "--input-type=module", "-e", harness, str(worker)],
-            capture_output=True, text=True, check=False, timeout=20,
-        )
-        self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
+    def test_request_rejects_bad_action_and_oversized_batch(self):
+        with self.assertRaises(ValueError):
+            parse_request(MARKER + '\n{"version":1,"action":"wipe","ids":["listing-1"]}')
+        many = ["item-" + str(index) for index in range(101)]
+        with self.assertRaises(ValueError):
+            parse_request(MARKER + "\n" + json.dumps({"version":1,"action":"save","ids":many}))
 
 
 if __name__ == "__main__":

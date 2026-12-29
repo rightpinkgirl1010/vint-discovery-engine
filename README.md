@@ -11,12 +11,15 @@ vint-discovery-engine/
   requirements.txt            Python packages (torch is installed by the workflow)
   README.md
   data/
-    listings.json             starts empty
+    listings.json             collected public listings
+    favorites.json            one public shared saved-finds list
   .github/workflows/
     collect.yml               schedule, collector and Pages deployment
+    update-favorites.yml      commits save/remove requests to favorites.json
+  scripts/
+    process_favorite_requests.py validates and commits shared save requests
   worker/
-    ebay-deletion.js          goes to Cloudflare, not to the website
-    favorites.mjs             optional Cloudflare D1 shared-favorites Worker
+    ebay-deletion.js          optional eBay account-deletion endpoint
   pins/                       optional: your own pin images (.jpg .png .webp)
 ```
 
@@ -28,9 +31,13 @@ vint-discovery-engine/
 
 ## Saved finds
 
-By default (PR #88), Attic Radar stores saved finds locally in your browser using `localStorage` with zero Cloudflare setup required. Open tabs in the same browser stay in sync automatically via the native `storage` event, and saved items persist across refreshes and browser restarts on the same browser and device. Because the default list is browser-local, it does not sync across separate browsers, devices, or unrelated visitors.
+Attic Radar stores one public shared saved-finds list in `data/favorites.json` in this GitHub repository. No Cloudflare account, external database, paid service, or browser write token is required.
 
-If you later want a public shared list across visitors and devices, the optional Cloudflare D1 + Worker setup (`worker/favorites.mjs`) remains in the repo and is documented in `docs/shared-favorites-setup.md`.
+When a visitor clicks a heart, the website opens a pre-filled GitHub issue. The visitor signs in to GitHub if needed and selects **Create issue**. The `update-git-backed-favorites` Action validates the listing ID, commits the save or removal to the JSON file, dispatches a Pages redeployment, and closes the request issue. All visitors see the same list after the site republishes.
+
+**GitHub account required for saving:** GitHub Pages is static and cannot securely write to its own repository for anonymous visitors. The heart button therefore opens the confirmation step on GitHub. Browser-only manual listings remain local and cannot be shared unless they are added to the public inventory.
+
+See `docs/shared-favorites-setup.md` for the request flow and limitations.
 
 ## Setup
 
@@ -62,8 +69,6 @@ If you later want a public shared list across visitors and devices, the optional
 - `EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET` (`ebay_api.py`, GitHub Actions): OAuth `client_credentials` credentials for the official eBay Browse API.
 - `PIN_MATCH_BATCH_LIMIT` (`collector.py`): Optional integer controlling how many listing photos are processed per Pinterest image-matching batch run (defaults to `240`, clamped `1`–`1000`).
 - `COLLECT_STAGE` (`collector.py`): Optional pipeline stage selector (defaults to `all`, case-insensitive). Supported values: `all`, `marketplace`, `match`, `research`.
-- `DB` (`worker/favorites.mjs`, optional Cloudflare Worker): D1 database binding storing the `favorites` table (required for `/api/health` and `/api/favorites`; returns HTTP `503` if missing).
-- `ALLOWED_ORIGINS` (`worker/favorites.mjs`, optional Cloudflare Worker): Comma-separated allowed CORS origins; defaults to the project's GitHub Pages origin (`rightpinkgirl1010.github.io` over HTTPS). Disallowed origins receive HTTP `403`.
 - `VERIFICATION_TOKEN` (`worker/ebay-deletion.js`, optional Cloudflare Worker): Secret concatenated with `challenge_code` and `ENDPOINT_URL` for SHA-256 GET challenge verification.
 - `ENDPOINT_URL` (`worker/ebay-deletion.js`, optional Cloudflare Worker): Public URL of the eBay Marketplace Account Deletion Worker endpoint used in SHA-256 GET challenge verification.
 - `EBAY_ID`, `EBAY_SECRET` (`worker/ebay-deletion.js`, optional Cloudflare Worker): eBay app credentials used by the Worker to request an OAuth token and fetch notification public keys for ECDSA signature verification (separate from `EBAY_CLIENT_ID` / `EBAY_CLIENT_SECRET`).
@@ -88,7 +93,7 @@ The collector keeps the top five Pinterest similarities even when a score is bel
 
 ## Notion
 
-Type `/embed` in Notion and paste your site address. Ratings, saves and manual finds are stored in the browser, and the embedded view may keep them separately from the direct site. Use **Sources > Download backup** to move them.
+Type `/embed` in Notion and paste your site address. Shared saved finds are stored in the repository's `data/favorites.json` file. Ratings and manual entries remain browser-local, and may be separate in an embedded view.
 
 ## Listing transparency and bulk lots
 

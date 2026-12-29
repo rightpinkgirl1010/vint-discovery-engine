@@ -6,6 +6,7 @@ import threading
 import unittest
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 from playwright.sync_api import sync_playwright
 
@@ -33,6 +34,7 @@ def listing(index):
         "image": "https://example.com/photo.jpg",
         "url": f"https://example.com/listing/{index}",
         "description": "A fixture listing for browser interaction tests.",
+      "signals": {"opportunity_score": 25 if index == 1 else 65, "score_breakdown": {"fixture": "test data"}},
     }
     if index == 0:
         item["pinMatches"] = [{
@@ -102,7 +104,8 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
                     },
                 },
             },
-            "featured.json": {
+            "favorites.json": {"version": 1, "updated_at": None, "ids": []},
+                        "featured.json": {
                 "updated": "2026-12-29T00:00:00Z",
                 "listings": [],
                 "searches": [
@@ -147,6 +150,8 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         cls.server.server_close()
 
     def setUp(self):
+        # Each browser test gets a clean view of the shared public JSON file.
+        self.payloads["favorites.json"] = {"version": 1, "updated_at": None, "ids": []}
         self.context = self.browser.new_context(accept_downloads=True)
         self.page = self.context.new_page()
         self._attach_routes(self.page)
@@ -158,6 +163,10 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         )
         self.page.wait_for_function(
             "() => { const button = document.querySelector('#recentGrid [data-save]'); return button && !button.disabled; }",
+            timeout=15000,
+        )
+        self.page.wait_for_function(
+            "() => document.querySelector('#favoritesModeNote')?.textContent.includes('Shared list stored in Git')",
             timeout=15000,
         )
 
@@ -184,6 +193,27 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
             self.page.locator(f"#{name}").evaluate("(node) => node.classList.contains('active')")
         )
 
+    def capture_github_issue_requests(self):
+        self.page.evaluate("""() => {
+            window.__favoriteIssueUrls = [];
+            window.open = (url) => {
+                window.__favoriteIssueUrls.push(String(url));
+                return { opener: null };
+            };
+        }""")
+
+    def last_github_issue_request(self):
+        url = self.page.evaluate("() => window.__favoriteIssueUrls.at(-1)")
+        self.assertTrue(url, "The heart button must open a GitHub confirmation.")
+        query = parse_qs(urlparse(url).query)
+        self.assertIn("title", query)
+        self.assertIn("body", query)
+        body = query["body"][0]
+        marker = "<!-- attic-radar-favorite-request:v1 -->"
+        self.assertIn(marker, body)
+        request_json = body.split(marker, 1)[1].strip().splitlines()[0]
+        return json.loads(request_json)
+
     def test_primary_navigation_and_dashboard_actions(self):
         for view in ("overview", "finds", "matches", "saved", "sales", "collection"):
             self.click_view(view)
@@ -201,6 +231,21 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.assertIn("Open matching workflow", self.page.locator("#runPinterestMatching").inner_text())
         self.assertEqual(self.page.locator('a[href="map.html"]').count(), 1)
 
+    def test_v2_toolbar_controls_drive_main_search_sort_and_threshold(self):
+        self.page.locator("#ar-v2-search").wait_for(timeout=5000)
+        toolbar_search = self.page.locator("#ar-v2-search")
+        toolbar_search.fill("Vintage test handbag 001")
+        self.assertEqual(self.page.locator("#searchInput").input_value(), "Vintage test handbag 001")
+        self.assertEqual(self.page.locator("#allGrid .card").count(), 1)
+
+        self.page.locator("#ar-v2-sort").select_option("price-asc")
+        self.assertEqual(self.page.locator("#sortSelect").input_value(), "price-low")
+
+        card = self.page.locator("#allGrid .card").first
+        self.assertEqual(card.get_attribute("data-below-threshold"), "true")
+        self.assertEqual(card.evaluate("(node) => getComputedStyle(node).display"), "none")
+        self.page.locator("#ar-v2-below-toggle").click()
+        self.assertNotEqual(card.evaluate("(node) => getComputedStyle(node).display"), "none")
 
     def test_search_config_save_filter_export_import_and_persistence(self):
         self.click_view("collection")
@@ -294,8 +339,17 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.assertEqual(self.page.locator("#photoFilter").input_value(), "all")
 
     def test_favorites_details_and_board_controls(self):
+        self.capture_github_issue_requests()
         self.click_view("overview")
         self.page.locator("#recentGrid [data-save]").first.click()
+        self.assertEqual(
+            self.last_github_issue_request(),
+            {"version": 1, "action": "save", "ids": ["fixture-0"]},
+        )
+        self.payloads["favorites.json"] = {
+            "version": 1, "updated_at": "2026-12-29T12:00:00Z", "ids": ["fixture-0"]
+        }
+        self.page.evaluate("() => window.dispatchEvent(new Event('focus'))")
         self.page.wait_for_function("() => document.querySelector('#statSaved')?.textContent.trim() === '1'")
         self.click_view("saved")
         self.assertGreater(self.page.locator("#savedGrid .card").count(), 0)
@@ -310,9 +364,12 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.assertTrue(self.page.locator("#matches").evaluate("(node) => node.classList.contains('active')"))
         self.page.locator('[data-board-filter="shoes"]').click()
         self.assertTrue(self.page.locator('[data-board-filter="shoes"]').evaluate("(node) => node.classList.contains('active')"))
+        page_errors = []
+        self.page.on("pageerror", lambda error: page_errors.append(str(error)))
         self.click_view("overview")
         self.page.locator('[data-category="handbag"]').click()
         self.assertEqual(self.page.locator("#findCategory").input_value(), "handbag")
+        self.assertEqual(page_errors, [], "Category controls must not throw browser JavaScript errors.")
 
     def test_marketplace_search_and_exclusions(self):
         self.click_view("collection")
@@ -381,58 +438,61 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.click_view("finds")
         self.page.locator("#searchInput").fill("My manual vintage handbag")
         self.assertGreater(self.page.locator("#allGrid [data-delete-manual]").count(), 0)
+        self.assertTrue(
+            self.page.locator("#allGrid [data-delete-manual]").first.locator("xpath=ancestor::article[1]").locator("[data-save]").is_disabled(),
+            "Browser-only manual entries cannot be saved to the shared repository list.",
+        )
+        self.assertEqual(
+            self.page.locator("#allGrid [data-delete-manual]").first.evaluate("(node) => node.closest('.card').getAttribute('data-below-threshold')"),
+            "false",
+            "Manual entries without a collector score must not be hidden as verified low-score listings.",
+        )
         self.page.locator("#allGrid [data-delete-manual]").first.click()
         self.assertIn("removed", self.page.locator("#manualImportStatus").inner_text().lower())
 
-    def test_local_favorites_persist_and_sync_between_tabs(self):
-        self.click_view("overview")
-        second_page = self.context.new_page()
-        self._attach_routes(second_page)
-        second_page.goto(f"{self.base_url}/index.html", wait_until="domcontentloaded")
-        second_page.wait_for_function(
-            "() => document.querySelector('#statusText')?.textContent.includes('Inventory loaded')"
-        )
-
-        save = self.page.locator("#recentGrid [data-save]").first
-        self.assertFalse(save.is_disabled(), "Saving must work without any API configuration.")
-        save.click()
-        self.page.wait_for_function(
-            "() => document.querySelector('#statSaved')?.textContent.trim() === '1'"
-        )
-        self.assertEqual(
-            self.page.evaluate("localStorage.getItem('attic-radar-favorites')"),
-            '["fixture-0"]',
-        )
-
-        second_page.locator('button[data-view="saved"]').click()
-        second_page.wait_for_function(
-            "() => document.querySelectorAll('#savedGrid .card').length === 1"
-        )
-        second_page.locator("#savedGrid [data-save]").first.click()
-        self.page.wait_for_function(
-            "() => document.querySelector('#statSaved')?.textContent.trim() === '0'"
-        )
-        self.assertEqual(
-            self.page.evaluate("localStorage.getItem('attic-radar-favorites')"),
-            "[]",
-        )
-        second_page.close()
-
-    def test_local_favorites_survive_page_reload(self):
+    def test_git_backed_favorites_request_save_remove_and_sync(self):
+        self.capture_github_issue_requests()
         self.page.locator("#recentGrid [data-save]").first.click()
+        request = self.last_github_issue_request()
+        self.assertEqual(request, {"version": 1, "action": "save", "ids": ["fixture-0"]})
+        self.assertEqual(self.page.locator("#statSaved").inner_text().strip(), "0")
+
+        # The shared file changes only after the GitHub issue is processed and committed.
+        self.payloads["favorites.json"] = {
+            "version": 1, "updated_at": "2026-12-29T12:00:00Z", "ids": ["fixture-0"]
+        }
+        self.page.evaluate("() => window.dispatchEvent(new Event('focus'))")
         self.page.wait_for_function(
             "() => document.querySelector('#statSaved')?.textContent.trim() === '1'"
-        )
-        self.page.reload(wait_until="domcontentloaded")
-        self.page.wait_for_function(
-            "() => document.querySelector('#statusText')?.textContent.includes('Inventory loaded')"
         )
         self.click_view("saved")
         self.assertEqual(self.page.locator("#savedGrid .card").count(), 1)
-        self.page.locator("#savedGrid [data-save]").first.click()
+
+        self.page.evaluate("() => { window.__favoriteIssueUrls = []; }")
+        self.page.locator('#savedGrid [data-save="fixture-0"]').click()
+        request = self.last_github_issue_request()
+        self.assertEqual(request, {"version": 1, "action": "remove", "ids": ["fixture-0"]})
+
+        self.payloads["favorites.json"] = {
+            "version": 1, "updated_at": "2026-12-29T12:01:00Z", "ids": []
+        }
+        self.page.evaluate("() => window.dispatchEvent(new Event('focus'))")
         self.page.wait_for_function(
             "() => document.querySelector('#statSaved')?.textContent.trim() === '0'"
         )
+
+    def test_git_favorites_import_opens_one_bulk_request(self):
+        self.capture_github_issue_requests()
+        self.page.locator("#ar-v2-import-input").set_input_files({
+            "name": "saved-finds.json",
+            "mimeType": "application/json",
+            "buffer": json.dumps(["fixture-0", "fixture-1"]).encode("utf-8"),
+        })
+        self.page.wait_for_function("() => window.__favoriteIssueUrls?.length === 1")
+        request = self.last_github_issue_request()
+        self.assertEqual(request, {
+            "version": 1, "action": "save", "ids": ["fixture-0", "fixture-1"]
+        })
 
     def test_sale_map_date_filters_and_map_layer_buttons(self):
         names = (
