@@ -21,27 +21,30 @@ class PinterestPinSyncTests(unittest.TestCase):
         self.write(r"WrightCountryQue\pinterest\wrightcountryque\Closet__pinterest_623456789.jpg",b"f")
         self.write(r"Other Board\pinterest\rightpinkgirl10\NotAllowed__pinterest_e1_723456789.jpg",b"g")
         rows=sync.scan_local_images(self.root); self.assertEqual({x["category"] for x in rows},set(sync.CATEGORIES)); self.assertEqual(len(rows),6)
-    def test_direct_local_approved_board_folders_are_indexed(self):
-        self.write(r"WrightCountryQue\closet-one.jpg", b"wright")
-        self.write(r"WrightCountryQue\closet-two.webp", b"wright-two")
-        self.write(r"Outfits\outfit-one.jpg", b"outfit")
-        self.write(r"On Top\top-one.png", b"top")
-        self.write(r"Bottom Bitches\bottom-one.jpeg", b"bottom")
-        self.write(r"Bags Baby\bag-one.jpg", b"bag")
-        self.write(r"Twinkle Toes\shoe-one.jpg", b"shoe")
-        self.write(r"Unapproved Board\not-allowed.jpg", b"no")
+    def test_direct_approved_board_folders_are_indexed(self):
+        boards = (
+            (r"Outfits\outfit-one.jpg", b"outfit"),
+            (r"On-Top\top-one.png", b"top"),
+            (r"Bottom Bitches\bottom-one.jpeg", b"bottom"),
+            (r"bags-baby\bag-one.jpg", b"bag"),
+            (r"Twinkle Toes\shoe-one.webp", b"shoes"),
+            (r"WrightCountryQue\closet-one.jpg", b"wright"),
+        )
+        for path, content in boards:
+            self.write(path, content)
+        self.write(r"Unapproved Board\not-allowed.jpg", b"exclude")
         rows = sync.scan_local_images(self.root)
-        self.assertEqual(len(rows), 7)
+        self.assertEqual(len(rows), 6)
         self.assertEqual(
             {row["category"] for row in rows},
-            {"WrightCountryQue", "Outfits", "On Top", "Bottom Bitches", "Bags Baby", "Twinkle Toes"},
+            {"Outfits", "On Top", "Bottom Bitches", "Bags Baby", "Twinkle Toes", "WrightCountryQue"},
         )
 
-    def test_approved_top_level_folders_reject_other_pinterest_accounts(self):
-        self.write(r"Outfits\pinterest\somebody_else\outfit.jpg", b"wrong-account")
-        self.write(r"On Top\pinterest\wrightcountryque\top.jpg", b"wrong-account")
-        self.write(r"WrightCountryQue\pinterest\rightpinkgirl10\closet.jpg", b"wrong-account")
-        self.write(r"Outfits\plain-local-image.jpg", b"approved-local")
+    def test_approved_folders_reject_nested_wrong_accounts(self):
+        self.write(r"Outfits\pinterest\somebody_else\outfit.jpg", b"wrong-account-1")
+        self.write(r"On-Top\pinterest\wrightcountryque\top.jpg", b"wrong-account-2")
+        self.write(r"WrightCountryQue\pinterest\rightpinkgirl10\closet.jpg", b"wrong-account-3")
+        self.write(r"Outfits\plain-local-image.jpg", b"approved-direct")
         rows = sync.scan_local_images(self.root)
         self.assertEqual([row["filename"] for row in rows], ["plain-local-image.jpg"])
 
@@ -50,6 +53,24 @@ class PinterestPinSyncTests(unittest.TestCase):
         self.write(r"pinterest\wrightcountryque\closet\closet-one.jpg", b"closet")
         rows = sync.scan_local_images(self.root)
         self.assertEqual({row["category"] for row in rows}, {"On Top", "WrightCountryQue"})
+
+    def test_board_and_section_mapping_preserves_the_six_approved_groups(self):
+        self.assertEqual(sync.board_section("Outfits"), ("Outfits", ""))
+        self.assertEqual(sync.board_section("On Top"), ("Outfits", "On Top"))
+        self.assertEqual(sync.board_section("Bottom Bitches"), ("Outfits", "Bottom Bitches"))
+        self.assertEqual(sync.board_section("Bags Baby"), ("Outfits", "Bags Baby"))
+        self.assertEqual(sync.board_section("Twinkle Toes"), ("Outfits", "Twinkle Toes"))
+        self.assertEqual(sync.board_section("WrightCountryQue"), ("WrightCountryQue", ""))
+        self.assertIsNone(sync.board_section("Unapproved Board"))
+
+    def test_committed_pins_folders_are_discovered_by_the_same_scanner(self):
+        repository_pins = Path(__file__).resolve().parents[1] / "Pins"
+        rows = sync.scan_local_images(repository_pins)
+        self.assertGreater(len(rows), 0)
+        self.assertEqual(
+            {row["category"] for row in rows},
+            {"Bottom Bitches", "On Top", "Bags Baby", "Twinkle Toes"},
+        )
 
     def test_skips_mp4_and_non_images(self):
         self.write(r"Outfits\pinterest\rightpinkgirl10\clip_pinterest_e1_123456789.mp4")
