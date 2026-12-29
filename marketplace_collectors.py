@@ -1,6 +1,7 @@
 """Bounded visible-search collectors for authorized marketplace searches.
 
-Uses rendered public search pages only. It does not log in, solve challenges,
+Uses rendered public search pages only for platforms where that method is permitted;
+eBay is routed through its official Browse API. It does not log in, solve challenges,
 or bypass access controls. A challenge or refusal stops collection and preserves
 the previous successful snapshot.
 """
