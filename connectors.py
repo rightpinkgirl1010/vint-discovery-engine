@@ -313,8 +313,8 @@ def check_listing_availability(url):
 def verify_listing_availability(listings, limit=400, checked_at=None):
     """Mark only explicit sold/unavailable evidence; preserve unknown as feed-confirmed active."""
     from concurrent.futures import ThreadPoolExecutor, as_completed
-    eligible = [row for row in listings if row.get("active") is not False
-                and row.get("availability_status") not in {"sold", "unavailable"}]
+    eligible = [row for row in listings
+                if row.get("availability_status") not in {"sold", "unavailable"}]
     checks = eligible[:max(0, int(limit))]
     sold = unavailable = checked = 0
     with ThreadPoolExecutor(max_workers=10) as pool:
