@@ -9,7 +9,7 @@ import time
 from location.geocoding import geocode_public_address, geocode_neighborhood
 
 CENTER = (39.4143, -77.4105)
-DEFAULT_RADIUS_MILES = 50
+DEFAULT_RADIUS_MILES = 100
 SALE_PATTERN = re.compile(r"\b(estate|yard|garage|tag|moving|rummage|community) sale\b|\bauction\b", re.I)
 
 

@@ -14,6 +14,7 @@ on:
       - "data/local_directory.json"
       - "data/newspaper_sales_seed.json"
       - "collector.py"
+      - "historical_sales.py"
       - "archetype_matcher.py"
       - "pinterest/archetypes.py"
       - "marketplace_collectors.py"

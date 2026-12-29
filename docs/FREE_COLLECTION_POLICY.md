@@ -26,9 +26,9 @@ No paid provider secret is read by the scheduled collector. GitHub Actions uses 
 
 ## Five-year historical map
 
-The archive collector checks known Frederick-area listing paths in Wayback and yearly Common Crawl indexes. It extracts a map event only when the archived page itself contains an explicit, parseable sale date. The archive capture timestamp is stored separately as provenance and is never substituted for the sale date.
+The archive collector checks estate-sale listing paths around Frederick, Baltimore, Washington, DC, western Maryland, central Maryland, and Northern Virginia in Wayback and Common Crawl indexes. It extracts a map event only when the archived page itself contains an explicit, parseable sale date. City, state, and ZIP are taken from the original listing URL, not guessed from the archive capture. The capture timestamp is stored separately as provenance and is never substituted for the sale date.
 
-Recovered records are marked historical, retain the original source URL and (for Wayback captures) an archive replay URL, and are cached in `data/historical_sales.json`. The collector merges this cache into `data/listings.json` sale records so old discoveries persist between runs.
+Recovered records are marked historical, retain the original source URL and (for Wayback captures) an archive replay URL, and are cached in `data/historical_sales.json`. The collector merges this cache into `data/listings.json` sale records so discoveries persist between runs. Archive lookups are capped at three pages per regional seed and fail independently.
 
 Coverage is necessarily incomplete: an archive can only recover pages it captured, and a search-results page may not expose all listing details. Historical records without a reliable date or a sufficiently precise location remain unpinned. Never infer a street address or sale date from an archive capture date.
 

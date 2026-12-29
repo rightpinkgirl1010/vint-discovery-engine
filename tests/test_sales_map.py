@@ -4,6 +4,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from location import sales
 
 class SaleMapTests(unittest.TestCase):
+    def test_default_search_radius_covers_the_broader_corridor(self):
+        self.assertEqual(sales.DEFAULT_RADIUS_MILES, 100)
+
     def test_classifies_sale_events(self):
         self.assertTrue(sales.is_sale_event({"title": "Estate Sale this weekend"}))
         self.assertTrue(sales.is_sale_event({"event_type": "yard_sale"}))
