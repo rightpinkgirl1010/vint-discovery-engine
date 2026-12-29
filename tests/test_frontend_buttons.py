@@ -201,6 +201,68 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.assertIn("Open matching workflow", self.page.locator("#runPinterestMatching").inner_text())
         self.assertEqual(self.page.locator('a[href="map.html"]').count(), 1)
 
+
+    def test_search_config_save_filter_export_import_and_persistence(self):
+        self.click_view("collection")
+        self.assertEqual(self.page.locator("#searchConfigCity").input_value(), "Frederick")
+        self.assertEqual(self.page.locator("#searchConfigZips").input_value(), "21701, 21702, 21703, 21704")
+        self.assertEqual(self.page.locator("#searchConfigRadius").input_value(), "25")
+
+        self.page.locator("#searchConfigInclude").fill("Coach")
+        self.page.locator("#searchConfigCategories").fill("handbag")
+        self.page.locator("#searchConfigMinPrice").fill("119")
+        self.page.locator("#searchConfigMaxPrice").fill("120")
+        self.page.locator("#searchConfigForm button[type='submit']").click()
+        saved_config = self.page.evaluate("JSON.parse(localStorage.getItem('attic-radar-search-config'))")
+        self.assertEqual(saved_config["location"]["postalCodes"], ["21701", "21702", "21703", "21704"])
+        self.assertEqual(saved_config["location"]["radiusMiles"], 25)
+        self.assertEqual(saved_config["keywords"]["include"], ["Coach"])
+
+        self.click_view("finds")
+        self.assertEqual(self.page.locator("#allGrid .card").count(), 2)
+
+        with self.page.expect_download() as download_info:
+            self.page.locator("#exportSearchConfig").click()
+        self.assertEqual(download_info.value.suggested_filename, "attic-radar-search-config.json")
+
+        imported = {
+            "version": 1,
+            "location": {
+                "city": "Hagerstown",
+                "state": "MD",
+                "postalCodes": ["21740"],
+                "radiusMiles": 18,
+            },
+            "keywords": {"include": ["vintage"], "exclude": ["Sean", "Akademiks"]},
+            "filters": {
+                "categories": ["shoe"],
+                "minPrice": 5,
+                "maxPrice": 90,
+                "photoStatus": "all",
+            },
+        }
+        self.click_view("collection")
+        self.page.locator("#importSearchConfigFile").set_input_files({
+            "name": "search-config.json",
+            "mimeType": "application/json",
+            "buffer": json.dumps(imported).encode("utf-8"),
+        })
+        self.page.wait_for_function(
+            "() => document.querySelector('#searchConfigStatus')?.textContent.includes('Imported settings')"
+        )
+        self.assertEqual(self.page.locator("#searchConfigCity").input_value(), "Hagerstown")
+        self.assertEqual(self.page.locator("#searchConfigRadius").input_value(), "18")
+        self.assertEqual(
+            self.page.evaluate("JSON.parse(localStorage.getItem('attic-radar-search-config')).location.city"),
+            "Hagerstown",
+        )
+
+        self.page.reload(wait_until="domcontentloaded")
+        self.assertEqual(self.page.locator("#searchConfigCity").input_value(), "Hagerstown")
+        self.page.locator("#resetSearchConfig").click()
+        self.assertEqual(self.page.locator("#searchConfigCity").input_value(), "Frederick")
+        self.assertEqual(self.page.locator("#searchConfigRadius").input_value(), "25")
+
     def test_search_filters_sort_clear_and_show_more(self):
         self.click_view("finds")
         self.assertEqual(self.page.locator("#allGrid .card").count(), 96)
