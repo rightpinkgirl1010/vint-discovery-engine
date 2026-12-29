@@ -164,7 +164,7 @@ $('parcelToggle').addEventListener('click',async()=>{
   $('parcelToggle').textContent='Parcel boundaries: Off';
   $('mapStatus').textContent='Parcel layer unavailable: '+error.message+'. Use Frederick County GIS source link below.';
  }
-});});
+});
 $('dateFrom').addEventListener('change',render);$('dateTo').addEventListener('change',render);$('todayView').addEventListener('click',setToday);$('fiveYearView').addEventListener('click',setFiveYears);setInterval(updateCountdowns,1000);
 const n=today();$('dateFrom').value=iso(addYears(n,-5));$('dateTo').value=iso(addDays(n,30));
 fetch('./data/public_sources.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(data=>{
