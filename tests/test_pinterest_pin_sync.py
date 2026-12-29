@@ -37,6 +37,14 @@ class PinterestPinSyncTests(unittest.TestCase):
             {"WrightCountryQue", "Outfits", "On Top", "Bottom Bitches", "Bags Baby", "Twinkle Toes"},
         )
 
+    def test_approved_top_level_folders_reject_other_pinterest_accounts(self):
+        self.write(r"Outfits\\pinterest\\somebody_else\\outfit.jpg", b"wrong-account")
+        self.write(r"On Top\\pinterest\\wrightcountryque\\top.jpg", b"wrong-account")
+        self.write(r"WrightCountryQue\\pinterest\\rightpinkgirl10\\closet.jpg", b"wrong-account")
+        self.write(r"Outfits\\plain-local-image.jpg", b"approved-local")
+        rows = sync.scan_local_images(self.root)
+        self.assertEqual([row["filename"] for row in rows], ["plain-local-image.jpg"])
+
     def test_gallery_dl_account_path_with_board_after_username(self):
         self.write(r"pinterest\rightpinkgirl10\On_Top\top-one.jpg", b"top")
         self.write(r"pinterest\wrightcountryque\closet\closet-one.jpg", b"closet")
