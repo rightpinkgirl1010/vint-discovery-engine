@@ -22,7 +22,7 @@ pins/                       optional: your own pin images (.jpg .png .webp)
 ## Before you start
 
 1. The website and published listing data are public because the project uses free GitHub Pages.
-2. eBay collection uses authorized rendered search pages, not the Browse API. It does not require eBay developer keys or GitHub secrets.
+2. eBay rendered search-page collection is disabled after an HTTP 403 response. The collector does not retry or bypass the block. eBay's official Browse API production access is restricted to approved partners; developer credentials alone do not guarantee production access.
 3. If a marketplace refuses a request or presents an access challenge, the collector stops that source and retains its previous successful listings.
 
 ## Setup
@@ -38,8 +38,8 @@ pins/                       optional: your own pin images (.jpg .png .webp)
 
 1. Open **Actions > collect > Run workflow**.
 2. Open the latest run and inspect **Collect marketplace listings and publish first checkpoint**.
-3. eBay reads its search terms from `sources.json`. It searches up to eight terms per run and rotates through the configured list on subsequent hourly runs.
-4. eBay page results are extracted from visible listing cards. The collector records the title, price when shown, listing URL and image URL. Missing prices are left blank.
+3. eBay search terms remain available for direct search links, but automated eBay collection is not active. Existing eBay snapshots are unverified until a permitted source refreshes them.
+4. Do not re-enable rendered eBay collection unless access is explicitly permitted and no challenge is returned. Prefer an approved official integration if one becomes available.
 5. A source status of `blocked` or `unavailable` means that source did not refresh. Its previous listings are retained as unverified rather than being replaced with an empty result.
 
 No `EBAY_ID` or `EBAY_SECRET` repository secrets are used by this workflow. The old account-deletion Worker under `worker/` is not part of marketplace collection.
@@ -72,8 +72,8 @@ Type `/embed` in Notion and paste your site address. Ratings, saves and manual f
 
 This section replaces the older notes above where they differ.
 
-- **eBay page collection is enabled.** It uses authorized rendered search pages, needs no eBay API keys, and stops when a challenge or refusal appears. The old account-deletion Worker is not called by the collector.
-- **Feeds:** add RSS or Atom feeds to `sources.json`. Only add a feed whose site lets you read it automatically. The collector also follows each site's robots.txt. Google Alerts can be used as a free manual discovery aid; email alerts are not automatically ingested unless Google exposes a public RSS feed URL.
+- **eBay page collection is disabled after HTTP 403.** The collector does not retry or bypass the block. eBay Browse API production access is restricted to approved partners; credentials alone are not enough. The old account-deletion Worker is not called by the collector.
+- **Feeds:** add RSS or Atom feeds to `sources.json`. Only add a feed whose site lets you read it automatically. The collector follows each site's robots.txt. Five additional alternative/vintage feeds are configured as best-effort sources; their live availability will be confirmed by the next collection run. Google Alerts can be used as a free manual discovery aid; email alerts are not automatically ingested unless Google exposes a public RSS feed URL.
 
 ```json
 {
