@@ -86,6 +86,11 @@ class MarketplaceSearchDirectoryTests(unittest.TestCase):
             with self.subTest(term=required):
                 self.assertIn(required, terms)
 
+    def test_quick_brand_filters_include_added_vintage_labels(self):
+        for brand in ("Ecko Unltd", "Brahmin", "Karl Kani", "Avirex", "Wu Wear"):
+            with self.subTest(brand=brand):
+                self.assertIn("'" + brand + "'", self.index)
+
     def test_website_reports_real_collection_limits_for_each_marketplace(self):
         self.assertIn("<b>eBay</b>", self.index)
         self.assertIn("official Browse API", self.index)
