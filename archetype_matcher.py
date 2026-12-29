@@ -1,8 +1,9 @@
 """Fast Pinterest archetype lane.
 
-This pass embeds listing photos against a small set of metadata-derived
-section descriptors. It is intentionally preliminary and never writes
-qualified pinMatches or contributes to the 50% Pinterest target.
+This pass clusters actual Pinterest reference photos into section-level
+visual archetypes, then embeds listing photos against those CLIP centroids.
+It is intentionally preliminary and never writes qualified pinMatches or
+contributes to the 50% Pinterest target.
 """
 import concurrent.futures
 import datetime
@@ -89,7 +90,7 @@ def _open_image(source):
     source = str(source or "")
     if source.startswith(("http://", "https://")):
         response = requests.get(
-            source, timeout=22,
+            source, timeout=(5, 12),
             headers={"User-Agent": USER_AGENT, "Accept": "image/avif,image/webp,image/*,*/*;q=0.8"},
         )
         response.raise_for_status()
