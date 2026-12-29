@@ -22,19 +22,26 @@ MAX_RESULTS = 180
 
 
 class EbayApiError(RuntimeError):
-    def __init__(self, message, status=None):
-        super().__init__(message)
+    def __init__(self, message, status=None, retry_after=None):
         self.status = status
+        self.retry_after = str(retry_after).strip() if retry_after not in (None, "") else None
+        if self.retry_after:
+            message = f"{message} (Retry-After: {self.retry_after})"
+        super().__init__(message)
 
 
 def _json_request(url, headers, data=None, timeout=25):
     request = urllib.request.Request(url, data=data, headers=headers, method="POST" if data is not None else "GET")
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            return json.loads(response.read().decode("utf-8"))
+            payload = json.loads(response.read().decode("utf-8"))
+            if not isinstance(payload, dict):
+                raise EbayApiError("eBay API response expected object payload")
+            return payload
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", errors="replace")[:240]
-        raise EbayApiError(f"eBay API HTTP {exc.code}: {detail}", exc.code) from exc
+        retry_after = exc.headers.get("Retry-After") if exc.headers else None
+        raise EbayApiError(f"eBay API HTTP {exc.code}: {detail}", exc.code, retry_after) from exc
     except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
         raise EbayApiError(f"eBay API request failed: {str(exc)[:180]}") from exc
 
@@ -81,7 +88,7 @@ def _listing(item, checked, query):
     shipping_cost = shipping.get("shippingCost") or {}
     location = item.get("itemLocation") or {}
     identity = hashlib.sha1(item_id.encode("utf-8")).hexdigest()[:18]
-    currency = price.get("currency") or "USD"
+    currency = str(price.get("currency") or "").upper() or None
     return {
         "id": "ebay|" + identity,
         "title": title[:240],
