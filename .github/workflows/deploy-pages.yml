@@ -1,15 +1,5 @@
 name: deploy-pages
 on:
-  push:
-    branches: [main]
-    paths:
-      - "index.html"
-      - "map.html"
-      - "privacy.html"
-      - "data/**"
-      - "pins/**"
-      - "Pins/**"
-      - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 permissions:
   contents: read

@@ -30,6 +30,16 @@ class CollectorSyntaxTests(unittest.TestCase):
         self.assertIn('pins = [] if STAGE == "marketplace" else load_pins()', source)
         self.assertIn('prior_pin_progress.get("reference_key") if STAGE == "marketplace" else None', source)
 
+    def test_only_collection_pipeline_auto_publishes_site_updates(self):
+        root = pathlib.Path(__file__).resolve().parent.parent
+        collect = (root / ".github" / "workflows" / "collect.yml").read_text(encoding="utf-8")
+        static_deploy = (root / ".github" / "workflows" / "deploy-pages.yml").read_text(encoding="utf-8")
+        self.assertIn('"index.html"', collect)
+        self.assertIn('"map.html"', collect)
+        self.assertIn('"privacy.html"', collect)
+        self.assertIn("  workflow_dispatch:", static_deploy)
+        self.assertNotIn("  push:", static_deploy)
+
 
 if __name__ == "__main__":
     unittest.main()
