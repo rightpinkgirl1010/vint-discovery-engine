@@ -403,6 +403,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
             self.page.wait_for_function("() => document.querySelector('#statSaved')?.textContent.trim() === '1'")
             self.assertEqual(shared_ids, {"fixture-0"})
             self.assertIsNone(self.page.evaluate("localStorage.getItem('attic-radar-favorites')"))
+            second_page.evaluate("() => window.dispatchEvent(new Event('focus'))")
 
             second_page.locator('button[data-view="saved"]').click()
             second_page.wait_for_function(
