@@ -26,13 +26,19 @@ RETRYABLE_STATUSES = {429, 500, 502, 503, 504}
 RETRY_ATTEMPTS = 5
 
 
+def access_tokens():
+    """Return every configured Actions token candidate, preserving secret priority."""
+    return [
+        (name, os.getenv(name, "").strip())
+        for name in TOKEN_ENV_VARS
+        if os.getenv(name, "").strip()
+    ]
+
+
 def access_token():
-    """Resolve supported Actions secret names without exposing the token."""
-    for name in TOKEN_ENV_VARS:
-        token = os.getenv(name, "").strip()
-        if token:
-            return token
-    return ""
+    """Resolve the first configured token without exposing its value."""
+    candidates = access_tokens()
+    return candidates[0][1] if candidates else ""
 
 
 def _request(path, token, params=None, timeout=25):
@@ -104,10 +110,31 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
     be excluded without discarding the user's other outfit-reference sections.
     Board-level pins are also read for unsectioned pins; duplicates are removed.
     """
-    token = (token or access_token()).strip()
-    if not token:
+    candidates = [("explicit", token.strip())] if token and token.strip() else access_tokens()
+    if not candidates:
         return []
-    boards = _paged_items("/boards", token, max_boards)
+    boards, token, accepted_name, auth_error = None, "", "", None
+    for secret_name, candidate in candidates:
+        try:
+            boards = _paged_items("/boards", candidate, max_boards)
+            token, accepted_name = candidate, secret_name
+            break
+        except requests.HTTPError as exc:
+            response = getattr(exc, "response", None)
+            if response is not None and response.status_code in {401, 403}:
+                auth_error = exc
+                print(
+                    f"Pinterest token in {secret_name} was rejected (HTTP {response.status_code}); "
+                    "trying the next configured token.",
+                    flush=True,
+                )
+                continue
+            raise
+    if not token:
+        if auth_error:
+            raise auth_error
+        return []
+    print(f"Pinterest accepted the {accepted_name} credential.", flush=True)
     selected = [
         board for board in boards
         if {_normalized_board_name(board.get("name")), _normalized_board_name(
