@@ -16,7 +16,12 @@ class CollectorSyntaxTests(unittest.TestCase):
         self.assertIn('print(f"Photo listings: {photo_count}")', workflow)
         self.assertIn("on:\n  schedule:", workflow)
         self.assertIn("  workflow_dispatch:", workflow)
-        self.assertNotIn("  push:", workflow)
+        self.assertIn("  push:\\n    branches: [main]", workflow)
+        self.assertIn('      - ".github/workflows/match-pinterest.yml"', workflow)
+        self.assertIn("        ref: main", workflow)
+        source = (pathlib.Path(__file__).resolve().parent.parent / "collector.py").read_text(encoding="utf-8")
+        self.assertIn('MATCH_LIMIT = min(max(1, int(os.environ.get("PIN_MATCH_BATCH_LIMIT", "240"))), 1000)', source)
+        self.assertIn('PIN_MATCH_BATCH_LIMIT: "1000"', workflow)
 
 
     def test_dedicated_match_stage_is_present_and_skips_marketplace_collection(self):
