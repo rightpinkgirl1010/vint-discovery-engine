@@ -348,7 +348,9 @@ else:
             eligibility_policy = source_config.get("filters", {})
         except Exception:
             eligibility_policy = {}
+        before_policy_listings = listings
         listings, eligibility_counts = connectors.apply_listing_policy(listings, eligibility_policy)
+        sources = connectors.reconcile_source_counts(sources, before_policy_listings, listings)
         print(
             "Inventory eligibility: "
             f"{eligibility_counts['excluded_non_us_currency']} non-USD listings and "
