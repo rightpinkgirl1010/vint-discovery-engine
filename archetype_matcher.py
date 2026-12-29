@@ -61,7 +61,7 @@ def _load_reference_metadata():
             root = ET.fromstring(response.content)
             for item in root.iter("item"):
                 description = item.findtext("description") or ""
-                image = re.search(r'src=["\\']([^"\\']+)["\\']', description)
+                image = re.search(r"""src=["']([^"']+)["']""", description)
                 if not image:
                     continue
                 pins.append({
