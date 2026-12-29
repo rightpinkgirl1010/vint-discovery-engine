@@ -3,7 +3,8 @@ import sys
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from listing_filters import filter_ambiguous_bundles, is_ambiguous_bundle
+from listing_filters import (filter_ambiguous_bundles, is_ambiguous_bundle,
+                              filter_excluded_listings, is_excluded_listing)
 
 
 class DocumentedBundlePolicy(unittest.TestCase):
@@ -53,6 +54,28 @@ class DocumentedBundlePolicy(unittest.TestCase):
         kept, excluded = filter_ambiguous_bundles(rows)
         self.assertEqual([row["id"] for row in kept], ["2", "3"])
         self.assertEqual(excluded, 1)
+
+
+    def test_excludes_sean_and_associated_sean_john_brand_records(self):
+        rows = [
+            {"id": "keep", "title": "Vintage Coach shoulder bag", "brand": "Coach"},
+            {"id": "sean", "title": "Vintage Sean graphic tee", "brand": "Vintage"},
+            {"id": "sean-john", "title": "Sean John logo shirt", "brand": "Sean John"},
+            {"id": "akademiks", "title": "Akademiks denim jeans", "brand": "Akademiks"},
+        ]
+        kept, excluded = filter_excluded_listings(rows)
+        self.assertEqual([row["id"] for row in kept], ["keep"])
+        self.assertEqual(excluded, 3)
+
+    def test_exclusion_checks_product_fields_not_unrelated_source_metadata(self):
+        self.assertTrue(is_excluded_listing({
+            "title": "Vintage track jacket", "brand": "Akademiks",
+            "source": "Public marketplace feed",
+        }))
+        self.assertFalse(is_excluded_listing({
+            "title": "Vintage track jacket", "brand": "Coach",
+            "source": "Public marketplace feed",
+        }))
 
 
 if __name__ == "__main__":
