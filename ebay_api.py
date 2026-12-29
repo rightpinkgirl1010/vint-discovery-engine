@@ -84,11 +84,15 @@ def _listing(item, checked, query):
     title = " ".join(str(item.get("title") or "").split()).strip()
     if len(title) < 3:
         return None
-    price = item.get("price") or {}
-    image = item.get("image") or {}
-    shipping = (item.get("shippingOptions") or [{}])[0] or {}
-    shipping_cost = shipping.get("shippingCost") or {}
-    location = item.get("itemLocation") or {}
+    price = item.get("price") if isinstance(item.get("price"), dict) else {}
+    image = item.get("image") if isinstance(item.get("image"), dict) else {}
+    shipping_options = item.get("shippingOptions")
+    shipping = shipping_options[0] if isinstance(shipping_options, list) and shipping_options else {}
+    shipping = shipping if isinstance(shipping, dict) else {}
+    shipping_cost = shipping.get("shippingCost")
+    shipping_cost = shipping_cost if isinstance(shipping_cost, dict) else {}
+    location = item.get("itemLocation")
+    location = location if isinstance(location, dict) else {}
     identity = hashlib.sha1(item_id.encode("utf-8")).hexdigest()[:18]
     currency = str(price.get("currency") or "").upper() or None
     return {
@@ -179,7 +183,10 @@ def collect(settings, previous, now, environ=None):
                         raise
                     errors.append(f"{query}: {str(exc)[:80]}")
                     break
-                for item in payload.get("itemSummaries", []) or []:
+                summaries = payload.get("itemSummaries", [])
+                if not isinstance(summaries, list):
+                    summaries = []
+                for item in summaries:
                     row = _listing(item, now, query)
                     if row:
                         prior = found.get(row["id"])
@@ -208,10 +215,12 @@ def collect(settings, previous, now, environ=None):
                          "message": f"Browse API completed {len(selected)} searches but returned no valid listing summaries; previous rows retained as unverified.",
                          "checked": now}
         merged = connectors.dedupe(fresh + old)[:MAX_RESULTS]
-        status = "partial" if errors else "ok"
+        # Keep a usable successful result status when at least one query worked;
+        # expose incomplete coverage in the message instead of hiding valid rows.
+        status = "ok"
         msg = f"{len(fresh)} listings from {len(selected) - len(errors)}/{len(selected)} official Browse API searches"
         if errors:
-            msg += f" ({len(errors)} failed)"
+            msg += f" (partial error: {len(errors)} failed; {errors[0][:100]})"
         return merged, {"name": "eBay", "status": status, "count": len(merged),
                         "message": msg,
                         "checked": now}
