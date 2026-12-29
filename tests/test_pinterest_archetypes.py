@@ -123,6 +123,48 @@ class PinterestArchetypeTests(unittest.TestCase):
     def test_invalid_or_empty_metadata_does_not_create_fake_section_matches(self):
         self.assertEqual(build_section_archetypes([{}, None, "not a pin"]), [])
 
+    def test_y2k_token_is_preserved_during_pin_normalization(self):
+        archetypes = build_section_archetypes([
+            {"section": "On Top", "title": "Y2K black satin top"},
+            {"section": "On Top", "title": "Y2KDress black satin"},
+        ])
+        self.assertEqual(len(archetypes), 1)
+        self.assertEqual(archetypes[0]["vibe"], "y2k")
+
+    def test_hyphenated_detail_terms_match_after_normalization(self):
+        archetypes = build_section_archetypes([
+            {"section": "Bags Baby", "title": "Black silver-tone leather bag"},
+            {"section": "Bottom Bitches", "title": "Gold-tone metallic mini skirt"},
+        ])
+        self.assertEqual(len(archetypes), 2)
+        for item in archetypes:
+            self.assertIn("metallic", item["descriptor"])
+
+    def test_extra_material_patterns_contribute_to_archetype_inference(self):
+        archetypes = build_section_archetypes([
+            {"section": "On Top", "title": "White chiffon ruffle blouse"},
+        ])
+        self.assertEqual(len(archetypes), 1)
+        self.assertEqual(archetypes[0]["vibe"], "romantic coquette")
+        self.assertIn("chiffon", archetypes[0]["descriptor"])
+
+    def test_section_names_collapse_separators_and_whitespace(self):
+        archetypes = build_section_archetypes([
+            {"pin_id": "1", "section": "On-Top", "title": "Black velvet lace top"},
+            {"pin_id": "2", "section": "On--Top", "title": "Black velvet lace blouse"},
+            {"pin_id": "3", "section": "On  Top", "title": "Burgundy satin lace shirt"},
+        ])
+        self.assertEqual(len(archetypes), 1)
+        self.assertEqual(archetypes[0]["section"], "On Top")
+        self.assertEqual(archetypes[0]["reference_count"], 3)
+
+    def test_section_archetype_labels_do_not_duplicate_vibe_words(self):
+        archetypes = build_section_archetypes([
+            {"section": "On Top", "title": "Y2K satin top"},
+        ])
+        self.assertEqual(len(archetypes), 1)
+        self.assertEqual(archetypes[0]["label"].lower().split().count("y2k"), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
