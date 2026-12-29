@@ -43,8 +43,8 @@ permissions:
   id-token: write
 concurrency:
   group: collect
-  # Serialize all listing writes; newer refreshes supersede stale running or queued work.
-  cancel-in-progress: true
+  # Serialize collection, matching, and Pages deployment; never interrupt an active snapshot writer or publisher.
+  cancel-in-progress: false
 jobs:
   run:
     runs-on: ubuntu-latest
