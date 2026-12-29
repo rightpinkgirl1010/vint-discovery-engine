@@ -55,6 +55,71 @@ def web(url):
     return url if re.match(r"https?://", url or "") else ""
 
 
+def _meta_content(page, *names):
+    """Read a meta tag content value without depending on attribute order."""
+    for name in names:
+        pattern = r'<meta\b(?=[^>]*(?:property|name|itemprop)=["\']' + re.escape(name) + r'["\'])[^>]*>'
+        match = re.search(pattern, page, re.I)
+        if match:
+            value = re.search(r'content=["\']([^"\']+)["\']', match.group(0), re.I)
+            if value:
+                return html.unescape(value.group(1)).strip()
+    return ""
+
+
+def product_page_price(url):
+    """Read the explicit price and currency from a public Thrifted product page."""
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme != "https" or parsed.netloc.lower().removeprefix("www.") != "thrifted.com":
+        return None, None
+    if not re.match(r"^/products/[^/]+/?$", parsed.path):
+        return None, None
+    try:
+        if not allowed(url):
+            return None, None
+        response = requests.get(url, headers={"User-Agent": AGENT}, timeout=15)
+        response.raise_for_status()
+        page = response.text
+    except requests.RequestException:
+        return None, None
+    amount = _meta_content(page, "product:price:amount", "og:price:amount", "price")
+    currency = _meta_content(page, "product:price:currency", "og:price:currency", "priceCurrency") or "GBP"
+    if not amount:
+        scripts = re.findall(r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', page, re.I | re.S)
+        for script in scripts:
+            try:
+                payload = json.loads(html.unescape(script))
+            except (TypeError, ValueError):
+                continue
+            stack = payload if isinstance(payload, list) else [payload]
+            while stack:
+                item = stack.pop()
+                if isinstance(item, dict):
+                    offers = item.get("offers")
+                    if isinstance(offers, list):
+                        stack.extend(offers)
+                    elif isinstance(offers, dict):
+                        amount = str(offers.get("price") or offers.get("lowPrice") or "")
+                        currency = str(offers.get("priceCurrency") or currency)
+                    stack.extend(v for v in item.values() if isinstance(v, (dict, list)))
+                elif isinstance(item, list):
+                    stack.extend(item)
+                if amount:
+                    break
+            if amount:
+                break
+    match = re.search(r"^\s*(\d[\d,]*(?:\.\d+)?)\s*$", amount)
+    if not match:
+        return None, None
+    value = match.group(1).replace(",", "")
+    try:
+        if float(value) <= 0:
+            return None, None
+    except ValueError:
+        return None, None
+    return value, currency.upper()
+
+
 def parse(content, name, include=(), now="", kind=""):
     """Turn RSS or Atom into listings. A price is used only if the feed states one."""
     root = ET.fromstring(content)
@@ -62,7 +127,7 @@ def parse(content, name, include=(), now="", kind=""):
         raise ValueError("not an RSS or Atom feed")
     out = []
     for item in (e for e in root.iter() if local(e.tag) in ("item", "entry")):
-        text, link, image, price, body = {}, "", "", None, ""
+        text, link, image, price, body, price_currency = {}, "", "", None, "", None
         for e in item.iter():
             tag, value = local(e.tag), (e.text or "").strip()
             if tag == "link":
@@ -74,9 +139,10 @@ def parse(content, name, include=(), now="", kind=""):
                     image = image or e.get("url")
             elif tag == "price" and value:
                 m = re.match(r"(?:USD|\$)?\s*(\d[\d,]*(?:\.\d+)?)\s*(?:USD)?$", value)
-                currency = e.get("currency", "USD")
-                if m and currency == "USD":
+                currency = (e.get("currency") or e.get("currencyCode") or "USD").upper()
+                if m and re.fullmatch(r"[A-Z]{3}", currency):
                     price = price or m[1].replace(",", "")
+                    price_currency = price_currency or currency
             if tag in ("description", "summary", "content", "encoded"):
                 body += value
             elif value:
@@ -85,6 +151,10 @@ def parse(content, name, include=(), now="", kind=""):
         link = web(link.strip())
         if not (title and link):
             continue
+        if name.strip().casefold() == "thrifted":
+            parsed_link = urllib.parse.urlsplit(link)
+            if parsed_link.netloc.lower().removeprefix("www.") != "thrifted.com" or not re.match(r"^/products/[^/]+/?$", parsed_link.path):
+                continue
         if is_ambiguous_bundle(title, body):
             continue
         if include and not any(w.lower() in (title + " " + body).lower() for w in include):
@@ -94,7 +164,7 @@ def parse(content, name, include=(), now="", kind=""):
             image = html.unescape(m[1]) if m else ""
         row = {
             "id": "f|" + hashlib.sha1(canonical(link).encode()).hexdigest()[:16],
-            "title": title, "price": price, "ship": None, "image": web(image), "url": link,
+            "title": title, "price": price, "price_currency": price_currency or ("GBP" if name.strip().casefold() == "thrifted" and price else "USD" if price else None), "ship": None, "image": web(image), "url": link,
             "platform": name, "source": name, "condition": "", "offers": False, "local": False,
             "listed": iso(text.get("published") or text.get("pubDate") or ""), "checked": now,
             "active": True, "availability_status": "active", "search_fit": True,
@@ -155,7 +225,15 @@ def collect_feeds(feeds, previous, now):
                 if len(r.content) > MAX_BYTES:
                     raise ValueError("feed is larger than 5 MB")
                 new = parse(r.content, name, feed.get("include", []), now, feed.get("kind", ""))
-                state, message = "ok", f"{len(new)} items in the feed"
+                if name.strip().casefold() == "thrifted":
+                    for row in new:
+                        if row.get("price") is None:
+                            row["price"], row["price_currency"] = product_page_price(row["url"])
+                    priced = sum(1 for row in new if row.get("price") is not None)
+                    message = f"{len(new)} product listings; {priced} with verified page prices"
+                else:
+                    message = f"{len(new)} items in the feed"
+                state = "ok"
             except PermissionError as e:
                 state, message = "blocked", str(e)[:200]
             except Exception as e:  # one bad feed must not stop the others
