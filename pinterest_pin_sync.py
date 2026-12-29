@@ -40,30 +40,59 @@ def pin_id(value):
     return None
 
 def category_for_path(path, root):
+    """Return a category only for approved local boards and Pinterest accounts.
+
+    Existing Pins/<board>/ folders are trusted board-scoped collections and may
+    contain images directly. gallery-dl paths are also supported, but nested
+    account folders must match the approved account for that board.
+    """
     try:
         parts = path.relative_to(root).parts
     except ValueError:
         return None
-    folded = [part.casefold() for part in parts]
-    if "pinterest" not in folded:
-        return None
-    pinterest_index = folded.index("pinterest")
-    prefix = tuple(re.sub(r"[_-]+", " ", part).casefold() for part in parts[:pinterest_index])
-    account_parts = folded[pinterest_index + 1:]
-    if not account_parts:
-        return None
-    if prefix == ("wrightcountryque",) and "wrightcountryque" in account_parts:
-        return "WrightCountryQue"
-    if "rightpinkgirl10" not in account_parts:
-        return None
-    allowed = {
-        ("outfits",): "Outfits",
-        ("on top",): "On Top",
-        ("bottom bitches",): "Bottom Bitches",
-        ("bags baby",): "Bags Baby",
-        ("twinkle toes",): "Twinkle Toes",
+
+    approved = {
+        "outfits": "Outfits",
+        "on top": "On Top",
+        "bottom bitches": "Bottom Bitches",
+        "bags baby": "Bags Baby",
+        "twinkle toes": "Twinkle Toes",
+        "wrightcountryque": "WrightCountryQue",
     }
-    return allowed.get(prefix)
+    normalized = [re.sub(r"[_-]+", " ", part).casefold().strip() for part in parts]
+    folded = [part.casefold() for part in parts]
+    pinterest_index = folded.index("pinterest") if "pinterest" in folded else None
+
+    # Direct images in one of the user's approved board folders are in scope.
+    # If the folder contains a nested Pinterest path, enforce its account too.
+    if normalized and normalized[0] in approved:
+        category = approved[normalized[0]]
+        if pinterest_index is not None:
+            accounts = folded[pinterest_index + 1:]
+            expected = "wrightcountryque" if category == "WrightCountryQue" else "rightpinkgirl10"
+            if not accounts or accounts[0] != expected:
+                return None
+        return category
+
+    # gallery-dl can place the username before or after the board directory.
+    if pinterest_index is None:
+        return None
+    accounts = folded[pinterest_index + 1:]
+    if not accounts:
+        return None
+    if accounts[0] == "wrightcountryque":
+        return "WrightCountryQue"
+    if accounts[0] != "rightpinkgirl10":
+        return None
+
+    candidates = normalized[:pinterest_index] + [
+        re.sub(r"[_-]+", " ", part).casefold().strip()
+        for part in accounts[1:]
+    ]
+    for candidate in candidates:
+        if candidate in approved and approved[candidate] != "WrightCountryQue":
+            return approved[candidate]
+    return None
 def sha256(path):
     h = hashlib.sha256()
     with path.open("rb") as f:
