@@ -1,42 +1,33 @@
-# Saved finds and optional public shared list
+# Shared saved finds with GitHub Actions
 
-## Frontend behavior
+## How saves work
 
-The frontend reads `data/favorites_config.json` at startup.
+The public list lives in data/favorites.json in this repository. No Cloudflare account, Worker, database, paid service, browser write token, or personal access token is used.
 
-- If `api_url` contains the deployed Worker base URL, the frontend loads `GET /api/favorites`, writes add/remove changes with `POST /api/favorites`, refreshes after writes, on tab focus, and periodically while the page is open.
-- The public list is shared by all visitors and is intentionally editable by anyone. It is not a private per-user list.
-- If the Worker URL is empty, the site uses browser-local `localStorage` and labels the scope as device-only.
-- If a Worker URL is configured but the Worker is unreachable, saves are paused. The frontend does not silently create a private local copy that looks like a shared save.
-- Imported saved IDs from the dashboard are sent to the same Worker when shared mode is active.
+1. A visitor clicks a heart on a public listing.
+2. Attic Radar opens a pre-filled GitHub issue for that save or removal.
+3. The visitor signs in to GitHub (if needed) and selects **Create issue**.
+4. The update-favorites workflow validates the listing ID against the public inventory, updates data/favorites.json in a Git commit, and dispatches the GitHub Pages deployment.
+5. The workflow closes the request issue. The page refreshes the shared list after deployment.
 
+The list is public and shared across visitors. Anyone with a GitHub account can request that an item be added or removed. Requests are visible in the repository briefly and automatically closed after processing.
 
-### One-time GitHub setup (optional)
+## Important limits
 
-The `deploy-public-favorites` workflow creates the D1 database, applies its migration, deploys the `attic-radar-favorites` Worker, writes the Worker URL into `data/favorites_config.json`, and asks GitHub Pages to redeploy.
+- GitHub Pages is static hosting. It cannot securely write to its own repository on behalf of anonymous visitors.
+- Visitors must have a GitHub account to submit a save/remove request. The website does not contain a write token.
+- The heart click opens the request form; the visitor must confirm **Create issue**. The change appears after the workflow commits the file and Pages republishes.
+- The public list is intentionally one shared list, not private per-user favorites.
+- Only listings in the repository's public listing or featured inventory can be saved. Browser-only manual entries are not part of the public inventory and cannot be shared through this mechanism.
+- The processor ignores blocked names (Sean/Sean John and Akademiks) and unknown item IDs.
 
-In the repository, open **Settings → Secrets and variables → Actions** and add these two repository secrets:
+## Files
 
-- `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account ID.
-- `CLOUDFLARE_API_TOKEN`: an account-scoped API token.
+- data/favorites.json: the current shared list of listing IDs.
+- scripts/process_favorite_requests.py: validates requests, commits the file, and triggers Pages.
+- .github/workflows/update-favorites.yml: processes new and queued requests.
+- .github/workflows/deploy-pages.yml: republishes the site after the shared file changes.
 
-The token needs permission to manage D1 databases, deploy Worker scripts, and read the account's Workers subdomain. Keep the token in GitHub Secrets. Never put it in `index.html`, any other public file, or a chat message.
+## Testing
 
-After both secrets are saved, open **Actions → deploy-public-favorites → Run workflow** once. Later changes to the Worker files deploy automatically from `main`.
-
-### Worker configuration (`worker/favorites.mjs`)
-
-- `DB`: Cloudflare D1 database binding storing the `favorites` table (required for `/api/health` and `/api/favorites`; the Worker returns HTTP `503` if missing).
-- `ALLOWED_ORIGINS`: Optional comma-separated list of allowed CORS origins. Defaults to the project's GitHub Pages origin (`rightpinkgirl1010.github.io` over HTTPS); requests from unlisted `Origin` headers receive HTTP `403`.
-
-### How to check the optional shared Worker
-
-1. Open the Actions run named **deploy-public-favorites**. It should finish successfully.
-2. Open **Actions → deploy-pages** and confirm the Pages deployment succeeds.
-3. Verify the Worker `/api/health` endpoint responds with HTTP `200` and `{ "ok": true, ... }`.
-
-### Optional shared-list limits
-
-There is no sign-in or per-person saved list in the optional D1 Worker. A visitor can remove any item from the shared list.
-
-The D1 database uses Cloudflare's free usage allowance when used within its limits. Cloudflare publishes the current allowances and any overage terms in its D1 pricing documentation.
+The repository tests cover request parsing, blocked/unknown listing IDs, save/remove behavior, and the frontend's GitHub issue request links.

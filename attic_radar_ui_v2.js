@@ -6,10 +6,11 @@
     favorites: "attic-radar-favorites",
     feedback: "attic-radar-feedback",
     searchConfig: "attic-radar-search-config",
+    toolbarPrefs: "attic-radar-toolbar-prefs",
     fitMode: "attic-radar-fit-mode"
   };
 
-  var TOTAL_ACTIVE_ITEMS = 283;
+  var TOTAL_ACTIVE_ITEMS = 286;
 
   var PRESERVED_BRANDS = {
     allsaints: "AllSaints",
@@ -270,10 +271,10 @@
     if (typeof document === "undefined") return;
     if (document.querySelector(".ar-v2-toolbar")) return;
 
-    var cfg = readJson(STORAGE_KEYS.searchConfig, {});
+    var cfg = readJson(STORAGE_KEYS.toolbarPrefs, {});
     var fitMode = readJson(STORAGE_KEYS.fitMode, "contain");
-    var showBelow = Boolean(cfg.showBelowThreshold);
-    var savedCount = countFavorites(readJson(STORAGE_KEYS.favorites, {}));
+    var showBelow = cfg.showBelowThreshold === true;
+    var savedCount = countFavorites(readJson(STORAGE_KEYS.favorites, []));
     var hasMapLink = Boolean(document.querySelector('a[href="map.html"]'));
     var mapControlHtml = hasMapLink
       ? '<button type="button" id="ar-v2-map-pill" class="ar-map-pill" data-href="map.html">' + ICONS.mapPin + '<span>Local Map &amp; Events</span></button>'
@@ -331,8 +332,8 @@
     if (cfg.sort) sortEl.value = cfg.sort;
 
     function saveConfig(patch) {
-      var next = Object.assign({}, readJson(STORAGE_KEYS.searchConfig, {}), patch);
-      writeJson(STORAGE_KEYS.searchConfig, next);
+      var next = Object.assign({}, readJson(STORAGE_KEYS.toolbarPrefs, {}), patch);
+      writeJson(STORAGE_KEYS.toolbarPrefs, next);
       root.dispatchEvent(new CustomEvent("attic-radar:config-change", { detail: next }));
     }
 
@@ -346,17 +347,18 @@
       var belowCount = 0;
       for (var i = 0; i < cards.length; i++) {
         var card = cards[i];
+        var inProtectedGrid = Boolean(card.closest && card.closest("#savedGrid, #salesGrid"));
         var text = (card.textContent || "").toLowerCase();
         var isBelow = card.classList.contains("is-below-threshold") || card.getAttribute("data-below-threshold") === "true";
         if (isBelow) belowCount++;
-        var show = (!q || text.indexOf(q) !== -1) && (includeBelow || !isBelow);
-        card.style.display = show ? "" : "none";
+        var show = (!q || text.indexOf(q) !== -1) && (includeBelow || !isBelow || inProtectedGrid);
+        if (show) { card.hidden = false; card.style.removeProperty("display"); } else { card.hidden = true; card.style.setProperty("display", "none", "important"); }
         if (show) visible++;
       }
       var countEl = document.getElementById("ar-v2-count");
       if (countEl) countEl.textContent = visible + " / " + (cards.length || TOTAL_ACTIVE_ITEMS) + " items";
       var belowLabel = belowBtn.querySelector("span");
-      if (belowLabel) belowLabel.textContent = "Show below-threshold (" + belowCount + ")";
+      if (belowLabel) belowLabel.textContent = (includeBelow ? "Showing" : "Show") + " below-threshold (" + belowCount + ")";
     }
 
     var primarySearch = document.getElementById("searchInput");
@@ -452,8 +454,8 @@
     var tier = getOpportunityTier(item.opportunityScore);
     var matchPct = item.matchScore != null ? Math.round(Number(item.matchScore) * (item.matchScore <= 1 ? 100 : 1)) : null;
     var below = Boolean(item.belowThreshold);
-    var favs = readJson(STORAGE_KEYS.favorites, {});
-    var isFav = Boolean(favs && favs[item.id]);
+    var favs = readJson(STORAGE_KEYS.favorites, []);
+    var isFav = Array.isArray(favs) ? favs.includes(item.id) : Boolean(favs && favs[item.id]);
     var cleanTitle = humanizeTitle(item.title || "Untitled listing");
 
     return (
@@ -492,6 +494,34 @@
     enhanceImages();
     injectToolbarIfMissing();
     updateSavedBadge();
+    if (document.getElementById("searchInput")) {
+      document.body.classList.add("ar-has-primary-search");
+    }
+    if (document.querySelector('a.map-quick-link[href="map.html"]')) {
+      document.body.classList.add("ar-has-primary-map");
+    }
+    syncActiveView();
+    if (!enhanceExistingDom._viewSyncBound) {
+      enhanceExistingDom._viewSyncBound = true;
+      document.addEventListener("click", function (ev) {
+        var target = ev.target && ev.target.closest ? ev.target.closest("[data-view]") : null;
+        if (target) setTimeout(syncActiveView, 0);
+      });
+      if (typeof MutationObserver !== "undefined") {
+        var viewEls = document.querySelectorAll(".view");
+        var observer = new MutationObserver(syncActiveView);
+        for (var i = 0; i < viewEls.length; i++) {
+          observer.observe(viewEls[i], { attributes: true, attributeFilter: ["class"] });
+        }
+      }
+    }
+  }
+
+  function syncActiveView() {
+    if (typeof document === "undefined" || !document.body) return;
+    var active = document.querySelector(".view.active");
+    var activeId = active && active.id ? active.id : "overview";
+    document.body.dataset.activeView = activeId;
   }
 
   var api = {
@@ -513,19 +543,17 @@
     getFavorites: function () { return readJson(STORAGE_KEYS.favorites, {}); },
     setFavorite: function (id, val) {
       var favs = readJson(STORAGE_KEYS.favorites, []);
-      if (Array.isArray(favs)) {
-        favs = favs.map(String).filter(function (value) { return value !== String(id); });
-        if (val) favs.push(String(id));
-      } else {
-        favs[id] = Boolean(val);
-      }
-      writeJson(STORAGE_KEYS.favorites, favs);
+      var list = Array.isArray(favs)
+        ? favs.map(String)
+        : Object.keys(favs || {}).filter(function (key) { return Boolean(favs[key]); });
+      list = list.filter(function (value) { return value !== String(id); });
+      if (val) list.push(String(id));
+      writeJson(STORAGE_KEYS.favorites, list);
       updateSavedBadge();
       if (root.dispatchEvent && typeof root.CustomEvent === "function") {
-        var ids = Array.isArray(favs) ? favs : Object.keys(favs).filter(function (key) { return Boolean(favs[key]); });
-        root.dispatchEvent(new CustomEvent("attic-radar:import-favorites", { detail: ids }));
+        root.dispatchEvent(new CustomEvent("attic-radar:import-favorites", { detail: list }));
       }
-      return favs;
+      return list;
     },
     getFeedback: function () { return readJson(STORAGE_KEYS.feedback, {}); },
     setFeedback: function (id, val) {
