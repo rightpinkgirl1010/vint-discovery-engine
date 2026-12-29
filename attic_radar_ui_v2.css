@@ -584,7 +584,7 @@ body.ar-has-primary-map .ar-map-pill {
   flex: 1 1 auto;
 }
 .card-bottom {
-  margin-top: auto !important;
+  margin-top: auto !important; flex-shrink: 0; } .pin-match { display: flex; align-items: flex-start; gap: 8px; padding: 6px 8px; margin-top: 6px; overflow: visible; border-bottom: 2px dashed var(--ar-border, #d9d0be); flex-shrink: 0; } .pin-match.is-qualified { border-bottom: 2px solid var(--ar-olive, #2f412f); } .pin-match.is-unconfirmed { border-bottom: 2px dashed var(--ar-border, #d9d0be); } .pin-match img { display: block; width: 48px; height: 60px; object-fit: cover; border-radius: 6px; flex-shrink: 0;
 }
 .footer a,
 .footer a:visited {
