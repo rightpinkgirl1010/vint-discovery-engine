@@ -59,10 +59,12 @@ class CollectorSyntaxTests(unittest.TestCase):
         self.assertIn('"pinterest/api.py"', (pathlib.Path(__file__).resolve().parent.parent /
                                               ".github" / "workflows" / "collect.yml").read_text(encoding="utf-8"))
 
-    def test_local_pinterest_reference_keeps_each_approved_board_name(self):
+    def test_local_reference_loader_uses_allowlisted_path_categories_without_requiring_manifest_entries(self):
         source = (pathlib.Path(__file__).resolve().parent.parent / "collector.py").read_text(encoding="utf-8")
-        self.assertIn('"reference_source": "local", "board": category', source)
-        self.assertIn('"section": ""', source)
+        self.assertIn("from pinterest_pin_sync import category_for_path, board_section", source)
+        self.assertIn("category = category_for_path(p, root_dir)", source)
+        self.assertIn("board, section = board_section(category) or (None, None)", source)
+        self.assertNotIn("if manifest_loaded and not entry:", source)
 
     def test_map_uses_persisted_geocoded_sale_events_after_raw_sources(self):
         root = pathlib.Path(__file__).resolve().parent.parent
