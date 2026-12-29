@@ -236,16 +236,13 @@ def apply_listing_policy(listings, policy=None):
     kept, excluded_shipping, unknown = [], 0, 0
     for row in candidates:
         status = row.get("us_shipping_status", "unknown")
-        if row.get("active") is False:
-            # Retained inactive records are not surfaced as purchasable inventory.
+        if status == "ships_to_us":
             kept.append(row)
-        elif status == "ships_to_us":
-            kept.append(row)
-        elif status == "does_not_ship_to_us" or exclude_unknown:
-            excluded_shipping += 1
-        else:
+        elif status == "unknown" and not exclude_unknown:
             unknown += 1
             kept.append(row)
+        else:
+            excluded_shipping += 1
     return kept, {"excluded_non_us_currency": excluded_currency,
                   "excluded_non_us_shipping": excluded_shipping,
                   "shipping_unknown": unknown}
