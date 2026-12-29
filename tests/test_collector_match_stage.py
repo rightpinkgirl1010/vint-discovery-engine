@@ -129,6 +129,14 @@ class CollectorSyntaxTests(unittest.TestCase):
         self.assertLess(deploy_at, research_at)
         self.assertEqual(workflow.count("Enrich marketplace checkpoint with historical and public research"), 1)
 
+    def test_collection_workflows_share_latest_run_cancels_stale_refreshes(self):
+        root = pathlib.Path(__file__).resolve().parent.parent / ".github" / "workflows"
+        for name in ("collect.yml", "match-pinterest.yml", "deploy-pages.yml"):
+            with self.subTest(workflow=name):
+                source = (root / name).read_text(encoding="utf-8")
+                self.assertIn("group: collect", source)
+                self.assertIn("cancel-in-progress: true", source)
+
     def test_marketplace_expansion_counts_any_successful_authorized_marketplace(self):
         root = pathlib.Path(__file__).resolve().parent.parent
         collector = (root / "collector.py").read_text(encoding="utf-8")
