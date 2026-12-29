@@ -122,7 +122,7 @@ def product_page_price(url):
 
 
 US_SHIPPING_YES = re.compile(
-    r"\b(?:ships?|deliver(?:s|y)?)\s+(?:to|within)\s+(?:the\s+)?(?:u\.?s\.?a?\.?|united states)\b"
+    r"\b(?:ships?|deliver(?:s|y)?|shipping)\s+(?:to|within)\s+(?:the\s+)?(?:u\.?s\.?a?\.?|united states)\b"
     r"|\b(?:worldwide|international)\s+shipping\b|\bships?\s+worldwide\b",
     re.I,
 )
