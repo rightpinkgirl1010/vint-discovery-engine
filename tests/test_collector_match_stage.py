@@ -45,7 +45,7 @@ class CollectorSyntaxTests(unittest.TestCase):
         research_at = workflow.index("Enrich marketplace checkpoint with historical and public research")
         persist_at = workflow.index("Persist geocoded sale locations to main")
         cache_at = workflow.index("Keep these listings for the next run")
-        final_deploy_at = workflow.rindex("Run actions/deploy-pages@v5")
+        final_deploy_at = workflow.rindex("uses: actions/deploy-pages@v5")
         self.assertLess(research_at, persist_at)
         self.assertLess(persist_at, cache_at)
         self.assertLess(cache_at, final_deploy_at)
