@@ -1,109 +1,84 @@
-﻿# Attic Radar
+# Attic Radar
 
-Live address: `https://rightpinkgirl1010.github.io/vint-discovery-engine/` (REPO is your repository name).
+Live site: https://rightpinkgirl1010.github.io/vint-discovery-engine/
 
-## Folder structure
+Attic Radar is a personal vintage-discovery dashboard. It collects public shop feeds and configured marketplace results, compares listing photos with Pinterest references, and displays publicly advertised local sales and research.
 
-```
-vint-discovery-engine/
-index.html                  the website (its CSS and JavaScript are inside it)
-collector.py                searches eBay and writes data/listings.json
-requirements.txt            Python packages (torch is installed by the workflow)
- README.md
- data/
-istings.json           starts empty
-.github/workflows/
- collect.yml             schedule, collector and Pages deployment
- worker/
- ebay-deletion.js        goes to Cloudflare, not to the website
-pins/                       optional: your own pin images (.jpg .png .webp)
-```
+## Privacy and published data
 
-## Before you start
+- The GitHub repository is public. The website and its published JSON data are public too.
+- **Current behavior: `data/listings.json` is committed to Git history.** The collection and Pinterest workflows write updated snapshots to `main`. Old versions can remain retrievable from Git history even after a listing disappears from the current snapshot.
+- The same listing snapshot is included in the GitHub Pages deployment. Hiding an unverified listing in the interface does not make the underlying public JSON private.
+- Do not put passwords, private messages, account identifiers, or private personal information in listing data, source configuration, or this repository.
+- No Git-history rewrite or bulk deletion of historical snapshots is configured. Decide separately before rewriting public history because that changes existing commit references and clones.
 
-1. The website and published listing data are public because the project uses free GitHub Pages.
-2. eBay collection uses authorized rendered search pages, not the Browse API. It does not require eBay developer keys or GitHub secrets.
-3. If a marketplace refuses a request or presents an access challenge, the collector stops that source and retains its previous successful listings.
+## Collection workflow
 
-## Setup
+The scheduled **collect** workflow runs hourly. It:
+1. Reads the previous saved listing snapshot.
+2. Collects enabled shop feeds and marketplace sources.
+3. Saves a non-empty marketplace checkpoint before slower research.
+4. Publishes that checkpoint, then attempts historical/public research.
+5. Saves the completed snapshot and republishes the site.
 
-### 1. GitHub
-1. Use the existing public vint-discovery-engine repository.
-2. In **Settings > Pages**, set **Source** to **GitHub Actions**. Do this before adding files.
-3. The project files are added through the existing local Git clone, keeping the folders.
-4. Your computer may hide `.github`. If it does not upload, use **Add file > Create new file**, type `.github/workflows/collect.yml` as the name, and paste the contents.
-5. Use `main` as the branch name.
+A green workflow check means the workflow completed. It does **not** mean every source returned new listings. Source health on the Settings page is the source-by-source status report. A source may be `ok`, `partial`, `empty`, `off`, `blocked`, `unavailable`, or `not_configured`.
 
-### 2. Run the marketplace collector
+Listings retained after a source is disabled or cannot be checked are marked unverified. They are historical snapshots, not proof that the seller still has the item. Confirm price and availability on the original seller page.
 
-1. Open **Actions > collect > Run workflow**.
-2. Open the latest run and inspect **Collect marketplace listings and publish first checkpoint**.
-3. eBay reads its search terms from `sources.json`. It searches up to eight terms per run and rotates through the configured list on subsequent hourly runs.
-4. eBay page results are extracted from visible listing cards. The collector records the title, price when shown, listing URL and image URL. Missing prices are left blank.
-5. A source status of `blocked` or `unavailable` means that source did not refresh. Its previous listings are retained as unverified rather than being replaced with an empty result.
+## eBay: official Browse API only
 
-No `EBAY_ID` or `EBAY_SECRET` repository secrets are used by this workflow. The old account-deletion Worker under `worker/` is not part of marketplace collection.
+eBay collection uses the official eBay Buy Browse API. The old rendered search-page collector is not used for eBay, and the project does not attempt to work around HTTP blocks or access challenges.
 
-## Committing listings to the repository (optional, off)
-To turn it on: **Settings > Secrets and variables > Actions > Variables**, add `COMMIT_LISTINGS` with the value `true`.
-It is off because Git history keeps every old listing, including ended ones, which conflicts with the deletion rule. The website does not need it. If the commit step is refused, set **Settings > Actions > General > Workflow permissions** to **Read and write**.
+Add these repository secrets under **Settings → Secrets and variables → Actions → Secrets**:
 
-## Schedule
-GitHub turns off scheduled workflows in a public repository after 60 days without repository activity. If GitHub emails you about it, open **Actions > collect** and choose **Enable workflow**.
+- `EBAY_CLIENT_ID`: eBay Developer Program application client ID.
+- `EBAY_CLIENT_SECRET`: matching application client secret.
 
-## Pinterest outfit references
-Add `PINTEREST_ACCESS_TOKEN` as a GitHub Actions repository secret. The read-only Pinterest API importer reads the **Outfits** board and its sections (including Bags Baby, Twinkle Toes, On-Top, Bottom Bitches and other sections), while excluding the explicitly excluded Baby Me section. It loads up to 500 reference photos per run. Unrelated boards on the account are not used.
+The collector uses the application OAuth client-credentials flow and the Browse API search endpoint. If either secret is missing, eBay reports `not_configured` and previously saved eBay rows remain unverified. Credentials are passed only to the collection workflow and are never embedded in the website.
 
-Every listing photo with a usable source image is queued for CLIP comparison against the same stable, sorted Pinterest reference set. The matcher handles up to 240 new listing photos per batch, records a per-photo fingerprint, and resumes from the next unfinished listing on the next run. A dedicated matching workflow runs hourly between marketplace collection runs and can also be started manually. The overview page shows completed and remaining photos and links to **Run Pinterest matching** in GitHub Actions. The link opens the workflow page; choose **Run workflow** to start a batch immediately. The scheduled queue also resumes hourly without a manual click. Search-page collection does not perform reverse-image searches against eBay. GitHub-uploaded reference images in `pins/` or `Pins/` and the RSS feed remain supplemental sources; exact duplicate image fingerprints are deduplicated.
+## Other marketplace sources
 
-The collector keeps the top five Pinterest similarities even when a score is below 10%; those low scores remain visible as weak similarities and contribute very little to deal ranking. Similarity is not proof of authenticity or an exact product match. Reused seller/reference photos are flagged for verification.
+- Shop RSS and Atom feeds are configured in `sources.json`. Only enable feeds whose publisher permits automated access.
+- Depop, Poshmark, Mercari, and Vinted remain disabled unless the required authorization is configured. Do not bypass robots rules, blocks, or challenges.
+- The collector retains last-good rows when a source is disabled or unavailable, marking them unverified rather than inventing a successful refresh.
+- Local sale events and public marketplace snapshots may be based on a dated source capture. Check the source page for current details.
 
-## Notion
-Type `/embed` in Notion and paste your site address. Ratings, saves and manual finds are stored in the browser, and the embedded view may keep them separately from the direct site. Use **Sources > Download backup** to move them.
+## Pinterest photo matching
 
-## Changing things
-- Marketplace query terms and per-run limits: the platform sections in `sources.json`; search shortcuts: `SEARCHES` in `index.html`.
-- Brands: the **Sources** tab (this browser), or `BRANDS` in `index.html`.
-- Board feeds: `FEEDS` in `collector.py`.
-- New search sites: `SITES` in `index.html`.
+Add `PINTEREST_ACCESS_TOKEN` as a GitHub Actions repository secret to enable the read-only Pinterest board importer. The importer reads the configured Outfits board and its selected sections, excluding the explicitly excluded section.
 
+Listing photos are compared with a stable Pinterest reference set using CLIP. Matching runs in batches of up to 240 listing photos and stores a fingerprint so the queue can resume. Similarity is evidence of visual resemblance, not proof of an exact product identity, authenticity, or seller availability. Reused photos are flagged for manual verification.
 
-## Multi-marketplace update
+The matching workflow runs hourly between collection runs. If a run fails, inspect the **Check whether Pinterest photos remain to be matched** step and the job log. The workflow must write only `key=value` records to GitHub Actions output files; human-readable diagnostics belong in the normal log stream.
 
-This section replaces the older notes above where they differ.
+## Local browser data
 
-- **eBay page collection is enabled.** It uses authorized rendered search pages, needs no eBay API keys, and stops when a challenge or refusal appears. The old account-deletion Worker is not called by the collector.
-- **Feeds:** add RSS or Atom feeds to `sources.json`. Only add a feed whose site lets you read it automatically. The collector also follows each site's robots.txt. Google Alerts can be used as a free manual discovery aid; email alerts are not automatically ingested unless Google exposes a public RSS feed URL.
+Saved finds, ratings, and manual imports are stored in the current browser. They do not automatically sync across devices or Notion embeds. Use the export/import controls in Settings to back up manual imports.
 
-```json
-{
-  "feeds": [
-    { "name": "Shop name", "url": "https://the-shop.example/feed", "include": ["purse", "bag", "boots"] }
-  ]
-}
+## Project checks
+
+Run the test suite with:
+
+```bash
+python -m unittest discover -s tests -v
 ```
 
-(That address is a placeholder.) `include` is optional and keeps only items mentioning one of those words. `"enabled": false` pauses a feed and keeps its listings. Removing a feed removes its listings at the next run.
+The collection and deployment workflows run tests before publishing where configured.
 
-- **Zero-cost policy:** no Scavio, Apify, SearchAPI.io, paid scraping credits, paid proxies, or subscription search services. The standalone Resale Live Finder uses manual marketplace search links; automated paid providers are hard-disabled.
-- **Historical sales:** the collector checks the Internet Archive Wayback Machine and Common Crawl for public Frederick-area listing pages. Only records with an explicit sale date are added as dated historical events. Archive capture dates are kept separately and are never mistaken for sale dates. See [docs/FREE_COLLECTION_POLICY.md](docs/FREE_COLLECTION_POLICY.md).
-- **Map dates:** the map defaults to a five-year range. **Today** narrows it to today through the next 30 days; **Last 5 years** restores the broad range. Upcoming pins are blue, ongoing pins green, and completed pins gray. Completed pins disappear when the selected range no longer includes their sale dates.
-- **History:** feed listings are carried between runs in the GitHub Actions cache (up to 500 per feed). GitHub can clear that cache, so it is not a permanent archive.
-- **If a feed fails:** its earlier listings stay, the site still deploys, and the run shows red. Details are under **Sources** on the site.
-- **Pin photos:** the `Pins` folder is read with any capitalisation.
-- **Tests:** `python -m unittest discover -s tests`
+## Repository map
 
-## Free public-data integrations
+- `index.html`: website interface and browser-side behavior.
+- `map.html`: local sale map.
+- `collector.py`: collection orchestration, checkpointing, and Pinterest matching.
+- `marketplace_collectors.py`: bounded marketplace source routing.
+- `ebay_api.py`: official eBay Browse API integration.
+- `connectors.py`: shop feed and source helpers.
+- `sources.json`: enabled feeds, queries, and source settings.
+- `data/listings.json`: saved listing snapshot, currently committed to the public repository.
+- `.github/workflows/collect.yml`: scheduled collection and publication.
+- `.github/workflows/match-pinterest.yml`: scheduled Pinterest matching.
+- `.github/workflows/deploy-pages.yml`: Pages deployment after matching or relevant changes.
 
-The scheduled collector also refreshes `data/public_sources.json` without API keys or paid services:
+## Public-data integrations
 
-- **Frederick County GIS:** the map has an optional parcel-boundary overlay. The collector requests only numeric assessment fields and publishes aggregate value summaries; it does not publish parcel addresses, owner names, IDs or individual records.
-- **Maryland Open Data:** the collector discovers the public parcel/property layer and computes an aggregate local assessment summary when a supported value field is available. This is a separate cross-check, not an individual appraisal.
-- **Library of Congress:** searches Chronicling America for Frederick-area sale/classified newspaper references. These appear as archive discoveries with source links. A newspaper's publication date is never treated as the date of a sale.
-- **Common Crawl:** remains part of the existing historical archive collector alongside the Internet Archive. Only explicit dates on the archived page can create historical sale events; crawl timestamps are provenance only.
-- **National Weather Service:** publishes the current Frederick-area forecast as optional event-planning context. It is not historical weather and is not used to change property values or sale rankings.
-
-The map's **Public-data context** section displays parcel summaries, NWS forecast periods and Library of Congress results. The **Parcel boundaries** control requests up to 1,000 outlines for the current Frederick-area map extent directly from the county GIS service. If that service is unavailable, the existing sale map and Census property-context layer continue to work.
-
-All integrations are best-effort and isolated. A provider outage must not stop the site from publishing. The collector requires no eBay API credentials. Pinterest and optional public-data integrations may still use their separately configured tokens or keys. Free public services still have usage limits and terms; automated access is limited to the configured and authorized collection methods.
-
+The collector may refresh public Frederick-area context from county GIS, Maryland Open Data, Library of Congress, Common Crawl, the Internet Archive, and the National Weather Service. These are best-effort public sources. Parcel and property information is presented as aggregate context, not as an individual appraisal or an occupant dossier. Historical archive capture dates are not treated as sale dates.
