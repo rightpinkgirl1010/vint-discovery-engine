@@ -246,25 +246,29 @@ def collect_historical_sales(now=None):
                 print(f"  Checking {source_name}...", flush=True)
                 records = getter(seed)
                 for record in records:
-                    if source_name == "Internet Archive Wayback Machine":
-                        captured, url = record
-                        replay = f"https://web.archive.org/web/{captured}id_/{url}"
-                        page = _get_retry(replay, headers=HEADERS, timeout=TIMEOUT)
-                        if not page.ok:
+                    try:
+                        if source_name == "Internet Archive Wayback Machine":
+                            captured, url = record
+                            replay = f"https://web.archive.org/web/{captured}id_/{url}"
+                            page = _get_retry(replay, headers=HEADERS, timeout=TIMEOUT)
+                            if not page.ok:
+                                continue
+                            row = _extract(url, page.text, source_name, captured, seed_url=seed)
+                        else:
+                            captured, url, filename, offset, length = record
+                            if not (url and filename and length):
+                                continue
+                            page = _commoncrawl_page(filename, offset, length)
+                            row = _extract(url, page, source_name, captured, seed_url=seed)
+                        if source_name == "Common Crawl" and not (START <= captured[:8] <= END):
                             continue
-                        row = _extract(url, page.text, source_name, captured, seed_url=seed)
-                    else:
-                        captured, url, filename, offset, length = record
-                        if not (url and filename and length):
-                            continue
-                        page = _commoncrawl_page(filename, offset, length)
-                        row = _extract(url, page, source_name, captured, seed_url=seed)
-                    if source_name == "Common Crawl" and not (START <= captured[:8] <= END):
+                        if row and row["id"] not in seen:
+                            seen.add(row["id"])
+                            events.append(row)
+                            count += 1
+                    except Exception as exc:
+                        errors.append(str(exc)[:160])
                         continue
-                    if row and row["id"] not in seen:
-                        seen.add(row["id"])
-                        events.append(row)
-                        count += 1
             except Exception as exc:
                 errors.append(str(exc)[:160])
             print(f"  {source_name}: {count} dated events", flush=True)
