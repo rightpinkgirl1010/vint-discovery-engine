@@ -552,6 +552,10 @@ function renderPinterestProgress(rows){
   message.textContent=processed.toLocaleString()+' of '+total.toLocaleString()+' listing photos are matched against the current Pinterest reference set.';
   detail.textContent=pending.toLocaleString()+' photos remain. Matching runs resume automatically in scheduled batches of up to '+Number(state.batch_limit||240)+'. Last batch: '+Number(state.processed_this_run||0)+' completed.';
  }
+ const archetype=shopAll.archetype_matching&&typeof shopAll.archetype_matching==='object'?shopAll.archetype_matching:null;
+ if(archetype&&Number(archetype.photo_listings||0)>0){
+  detail.textContent+=' Fast style hints: '+Number(archetype.processed||0).toLocaleString()+'/'+Number(archetype.photo_listings||0).toLocaleString()+' photos (preliminary only; not counted as verified matches).';
+ }
  button.hidden=pending<=0||state?.status==='no_photo_listings';
 }
 function populateFindFilters(){const items=[...listings.filter(x=>!x.manual),...manualListings];const fill=(selector,values,label)=>{const el=$(selector);if(!el)return;const current=el.value;el.innerHTML='<option value="all">'+label+'</option>'+values.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');if(values.includes(current))el.value=current};fill('#brandFilter',[...new Set(items.map(x=>txt(first(x,['brand','maker']),'Vintage find')))].sort((a,b)=>a.localeCompare(b)),'All brands');fill('#platformFilter',[...new Set(items.map(platform))].sort((a,b)=>a.localeCompare(b)),'All marketplaces');fill('#conditionFilter',[...new Set(items.map(x=>txt(first(x,['condition','item_condition']),'Not specified')))].sort((a,b)=>a.localeCompare(b)),'Any condition');}
