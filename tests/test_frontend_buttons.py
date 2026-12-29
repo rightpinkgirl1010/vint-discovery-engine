@@ -463,7 +463,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
             self.assertIn("0 mapped event", self.page.locator("#mapStatus").inner_text())
 
             self.page.locator("#fiveYearView").click()
-            self.assertEqual(self.page.locator("#dateFrom").input_value(), "1900-01-01")
+            self.assertEqual(self.page.locator("#dateFrom").input_value(), date.today().replace(year=date.today().year - 5).isoformat())
             self.page.locator("#todayView").click()
             start = self.page.locator("#dateFrom").input_value()
             through = self.page.locator("#dateTo").input_value()
@@ -488,6 +488,35 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
             self.assertEqual(parcel.get_attribute("aria-pressed"), "false")
             self.assertIn("Off", parcel.inner_text())
             self.assertEqual(self.page.locator("a.back").get_attribute("href"), "index.html")
+
+            # A late County GIS response must not re-enable a layer after the user turns it off.
+            self.page.evaluate(
+                """geo => {
+                    window.__originalFetch = window.fetch.bind(window);
+                    window.__completeParcelRequest = null;
+                    window.fetch = (url, ...args) => {
+                        if (String(url).includes('/Parcels/MapServer/0/query')) {
+                            return new Promise(resolve => {
+                                window.__completeParcelRequest = () => resolve(new Response(
+                                    JSON.stringify(geo),
+                                    {status: 200, headers: {'Content-Type': 'application/json'}}
+                                ));
+                            });
+                        }
+                        return window.__originalFetch(url, ...args);
+                    };
+                }""",
+                parcel_geojson,
+            )
+            parcel.click()
+            self.page.wait_for_function("() => typeof window.__completeParcelRequest === 'function'")
+            parcel.click()
+            self.assertEqual(parcel.get_attribute("aria-pressed"), "false")
+            self.assertIn("boundaries are off", self.page.locator("#mapStatus").inner_text())
+            self.page.evaluate("() => window.__completeParcelRequest()")
+            self.page.wait_for_timeout(100)
+            self.assertEqual(parcel.get_attribute("aria-pressed"), "false")
+            self.assertNotIn("Showing 1 public parcel outlines", self.page.locator("#mapStatus").inner_text())
         finally:
             for name, value in original.items():
                 if value is missing:
