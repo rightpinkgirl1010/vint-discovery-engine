@@ -1,4 +1,4 @@
-/* Attic Radar UI v2 — Zero-dependency Editorial Enhancement Layer */
+/* Attic Radar UI v2 — Zero-dependency Editorial Enhancement Layer (Polish Pass) */
 (function (root) {
   "use strict";
 
@@ -11,12 +11,30 @@
 
   var TOTAL_ACTIVE_ITEMS = 283;
 
+  var PRESERVED_BRANDS = {
+    allsaints: "AllSaints",
+    mcqueen: "McQueen",
+    iphone: "iPhone",
+    ipad: "iPad",
+    ipod: "iPod",
+    ebay: "eBay",
+    macbook: "MacBook",
+    youtube: "YouTube",
+    tiktok: "TikTok",
+    airpods: "AirPods",
+    playstation: "PlayStation"
+  };
+
   var ICONS = {
     search: '<svg class="ar-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
     heart: '<svg class="ar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>',
     info: '<svg class="ar-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10v6M12 7h.01"/></svg>',
     sliders: '<svg class="ar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>',
-    frame: '<svg class="ar-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/></svg>'
+    frame: '<svg class="ar-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/></svg>',
+    mapPin: '<svg class="ar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>',
+    download: '<svg class="ar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>',
+    upload: '<svg class="ar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V9m0 0l-4 4m4-4l4 4M5 5h14"/></svg>',
+    spark: '<svg class="ar-icon ar-glyph-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></svg>'
   };
 
   function escapeHtml(value) {
@@ -36,6 +54,18 @@
     } catch (_) {
       return "#";
     }
+  }
+
+  function humanizeTitle(raw) {
+    if (!raw) return "";
+    return String(raw).replace(/\b([A-Za-z][A-Za-z0-9'\u2019]*)\b/g, function (token) {
+      var key = token.toLowerCase();
+      if (PRESERVED_BRANDS[key]) return PRESERVED_BRANDS[key];
+      if (token.indexOf("'") !== -1 || token.indexOf("\u2019") !== -1) return token;
+      return token
+        .replace(/([a-z])([A-Z])/g, "$1 $2")
+        .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2");
+    });
   }
 
   function isEmbedMode(search) {
@@ -61,6 +91,58 @@
     } catch (_) { /* storage unavailable */ }
   }
 
+  function countFavorites(favs) {
+    if (!favs) return 0;
+    if (Array.isArray(favs)) return favs.length;
+    if (typeof favs === "object") {
+      var count = 0;
+      var keys = Object.keys(favs);
+      for (var i = 0; i < keys.length; i++) {
+        if (favs[keys[i]]) count++;
+      }
+      return count;
+    }
+    return 0;
+  }
+
+  function exportFavoritesJson() {
+    var data = readJson(STORAGE_KEYS.favorites, {});
+    return JSON.stringify(data, null, 2);
+  }
+
+  function importFavoritesJson(rawJson) {
+    var parsed = JSON.parse(rawJson);
+    if (!parsed || typeof parsed !== "object") {
+      throw new Error("Invalid favorites JSON payload");
+    }
+    var existing = readJson(STORAGE_KEYS.favorites, {});
+    var merged;
+    if (Array.isArray(parsed)) {
+      merged = Array.isArray(existing) ? existing.slice() : [];
+      for (var i = 0; i < parsed.length; i++) {
+        if (merged.indexOf(parsed[i]) === -1) merged.push(parsed[i]);
+      }
+    } else {
+      merged = (!Array.isArray(existing) && existing && typeof existing === "object")
+        ? Object.assign({}, existing)
+        : {};
+      var keys = Object.keys(parsed);
+      for (var k = 0; k < keys.length; k++) {
+        var id = keys[k];
+        if (parsed[id]) merged[id] = parsed[id];
+      }
+    }
+    writeJson(STORAGE_KEYS.favorites, merged);
+    updateSavedBadge();
+    return merged;
+  }
+
+  function updateSavedBadge() {
+    if (typeof document === "undefined") return;
+    var el = document.getElementById("ar-v2-saved-count");
+    if (el) el.textContent = "Saved (" + countFavorites(readJson(STORAGE_KEYS.favorites, {})) + ")";
+  }
+
   function getOpportunityTier(score) {
     var n = Number(score) || 0;
     if (n >= 75) return { label: "High " + n, cls: "ar-pill--high" };
@@ -84,6 +166,70 @@
     }
   }
 
+  function enhanceCardTitles() {
+    if (typeof document === "undefined") return;
+    var nodes = document.querySelectorAll(
+      ".listing-card h2, .listing-card h3, .item-card h2, .item-card h3, " +
+      ".card h2, .card h3, .listing-title, .item-title, .ar-v2-title"
+    );
+    for (var i = 0; i < nodes.length; i++) {
+      var text = nodes[i].textContent;
+      var fixed = humanizeTitle(text);
+      if (fixed && fixed !== text) nodes[i].textContent = fixed;
+    }
+  }
+
+  function reconcileCardBadges() {
+    if (typeof document === "undefined") return;
+    var cards = document.querySelectorAll("[data-listing-card], .listing-card, .item-card, .card, .ar-v2-card");
+    for (var i = 0; i < cards.length; i++) {
+      var badges = cards[i].querySelectorAll(".badge, .pill, .tag, .match-badge, .score-badge, .ar-pill, span");
+      var hasVisualScore = false;
+      var belowNodes = [];
+      for (var j = 0; j < badges.length; j++) {
+        var b = badges[j];
+        if (b.children.length > 1) continue;
+        var t = (b.textContent || "").trim().toLowerCase();
+        if (/visual\s+match\s+score\s*[:\u00b7]?\s*\d+%/.test(t)) {
+          hasVisualScore = true;
+        } else if (/search\s+match\s*[\u00b7\-:]?\s*below\s+50%/.test(t)) {
+          belowNodes.push(b);
+        }
+      }
+      if (hasVisualScore && belowNodes.length > 0) {
+        for (var k = 0; k < belowNodes.length; k++) {
+          belowNodes[k].classList.add("ar-badge-reconciled");
+        }
+      }
+    }
+  }
+
+  function replaceMissingGlyphs() {
+    if (typeof document === "undefined" || !document.body) return;
+    var walker = document.createTreeWalker(document.body, 4 /* NodeFilter.SHOW_TEXT */);
+    var matches = [];
+    var node;
+    while ((node = walker.nextNode())) {
+      if (/[\u25AF\uFFFD]/.test(node.nodeValue)) matches.push(node);
+    }
+    for (var i = 0; i < matches.length; i++) {
+      var txtNode = matches[i];
+      var parent = txtNode.parentNode;
+      if (!parent || parent.tagName === "SCRIPT" || parent.tagName === "STYLE") continue;
+      var parts = txtNode.nodeValue.split(/[\u25AF\uFFFD]+/);
+      var frag = document.createDocumentFragment();
+      for (var p = 0; p < parts.length; p++) {
+        if (parts[p]) frag.appendChild(document.createTextNode(parts[p]));
+        if (p < parts.length - 1) {
+          var holder = document.createElement("span");
+          holder.innerHTML = ICONS.spark;
+          frag.appendChild(holder.firstChild);
+        }
+      }
+      parent.replaceChild(frag, txtNode);
+    }
+  }
+
   function enhanceImages() {
     if (typeof document === "undefined") return;
     var imgs = document.querySelectorAll("img");
@@ -100,6 +246,20 @@
     writeJson(STORAGE_KEYS.fitMode, isFill ? "fill" : "contain");
   }
 
+  function triggerDownload(filename, content) {
+    try {
+      var blob = new Blob([content], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (_) { /* ignore */ }
+  }
+
   function injectToolbarIfMissing() {
     if (typeof document === "undefined") return;
     if (document.querySelector(".ar-v2-toolbar")) return;
@@ -107,6 +267,7 @@
     var cfg = readJson(STORAGE_KEYS.searchConfig, {});
     var fitMode = readJson(STORAGE_KEYS.fitMode, "contain");
     var showBelow = Boolean(cfg.showBelowThreshold);
+    var savedCount = countFavorites(readJson(STORAGE_KEYS.favorites, {}));
 
     var bar = document.createElement("div");
     bar.className = "ar-v2-toolbar";
@@ -121,12 +282,19 @@
         '<option value="price-asc">Sort: Price low–high</option>' +
         '<option value="price-desc">Sort: Price high–low</option>' +
       '</select>' +
+      '<a class="ar-map-pill" href="map.html">' + ICONS.mapPin + '<span>Local Map &amp; Events</span></a>' +
       '<button type="button" id="ar-v2-fit-toggle" class="ar-toggle-pill' + (fitMode === "fill" ? " is-active" : "") + '">' +
         ICONS.frame + '<span>' + (fitMode === "fill" ? "Fill" : "Contain") + '</span>' +
       '</button>' +
       '<button type="button" id="ar-v2-below-toggle" class="ar-toggle-pill' + (showBelow ? " is-active" : "") + '" aria-pressed="' + showBelow + '">' +
         ICONS.sliders + '<span>Show below-threshold (' + TOTAL_ACTIVE_ITEMS + ')</span>' +
       '</button>' +
+      '<span class="ar-saved-group" role="group" aria-label="Saved finds backup">' +
+        '<span class="ar-saved-badge">' + ICONS.heart + '<span id="ar-v2-saved-count">Saved (' + savedCount + ')</span></span>' +
+        '<button type="button" id="ar-v2-export-favs" class="ar-saved-action" title="Export Saved Finds JSON">' + ICONS.download + '<span>Export</span></button>' +
+        '<button type="button" id="ar-v2-import-favs" class="ar-saved-action" title="Import Saved Finds JSON">' + ICONS.upload + '<span>Import</span></button>' +
+        '<input type="file" id="ar-v2-import-input" accept="application/json,.json" hidden>' +
+      '</span>' +
       '<span class="ar-count-badge" id="ar-v2-count">' + TOTAL_ACTIVE_ITEMS + ' active items</span>';
 
     var host = document.querySelector("header") || document.body.firstElementChild;
@@ -140,6 +308,9 @@
     var sortEl = document.getElementById("ar-v2-sort");
     var fitBtn = document.getElementById("ar-v2-fit-toggle");
     var belowBtn = document.getElementById("ar-v2-below-toggle");
+    var exportBtn = document.getElementById("ar-v2-export-favs");
+    var importBtn = document.getElementById("ar-v2-import-favs");
+    var importInput = document.getElementById("ar-v2-import-input");
 
     if (cfg.sort) sortEl.value = cfg.sort;
 
@@ -192,6 +363,31 @@
       filterCards();
     });
 
+    exportBtn.addEventListener("click", function () {
+      triggerDownload("attic-radar-favorites.json", exportFavoritesJson());
+    });
+
+    importBtn.addEventListener("click", function () {
+      importInput.value = "";
+      importInput.click();
+    });
+
+    importInput.addEventListener("change", function (evt) {
+      var file = evt.target && evt.target.files ? evt.target.files[0] : null;
+      if (!file || !root.FileReader) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          importFavoritesJson(String(reader.result || "{}"));
+        } catch (_) { /* ignore malformed JSON */ }
+      };
+      reader.readAsText(file);
+    });
+
+    root.addEventListener("storage", function (evt) {
+      if (!evt || evt.key === STORAGE_KEYS.favorites) updateSavedBadge();
+    });
+
     filterCards();
   }
 
@@ -201,6 +397,7 @@
     var below = Boolean(item.belowThreshold);
     var favs = readJson(STORAGE_KEYS.favorites, {});
     var isFav = Boolean(favs && favs[item.id]);
+    var cleanTitle = humanizeTitle(item.title || "Untitled listing");
 
     return (
       '<article class="ar-v2-card' + (below ? " is-below-threshold" : "") + '" data-id="' + escapeHtml(item.id) + '" data-below-threshold="' + below + '">' +
@@ -209,11 +406,11 @@
             '<span class="ar-pill ' + tier.cls + '">' + escapeHtml(tier.label) + '</span>' +
             (matchPct != null ? '<span class="ar-pill ar-pill--match">' + escapeHtml(matchPct) + '% match</span>' : "") +
           '</div>' +
-          '<img src="' + escapeHtml(safeUrl(item.imageUrl)) + '" alt="' + escapeHtml(item.title || "Listing image") + '" loading="lazy" decoding="async">' +
+          '<img src="' + escapeHtml(safeUrl(item.imageUrl)) + '" alt="' + escapeHtml(cleanTitle) + '" loading="lazy" decoding="async">' +
           '<button type="button" class="ar-fit-btn" data-action="toggle-card-fit">Contain / Fill</button>' +
         '</div>' +
         '<div class="ar-v2-body">' +
-          '<h3 class="ar-v2-title">' + escapeHtml(item.title || "Untitled listing") + '</h3>' +
+          '<h3 class="ar-v2-title">' + escapeHtml(cleanTitle) + '</h3>' +
           '<div class="ar-v2-meta">' +
             '<span class="ar-v2-price">' + escapeHtml(item.price || "") + '</span>' +
             '<span>' + escapeHtml(item.source || "") + '</span>' +
@@ -232,17 +429,28 @@
     if (isEmbedMode()) document.body.classList.add("ar-embed-mode");
     applyFitMode(readJson(STORAGE_KEYS.fitMode, "contain"));
     collapseDuplicateChrome();
+    enhanceCardTitles();
+    reconcileCardBadges();
+    replaceMissingGlyphs();
     enhanceImages();
     injectToolbarIfMissing();
+    updateSavedBadge();
   }
 
   var api = {
     STORAGE_KEYS: STORAGE_KEYS,
     TOTAL_ACTIVE_ITEMS: TOTAL_ACTIVE_ITEMS,
+    PRESERVED_BRANDS: PRESERVED_BRANDS,
     escapeHtml: escapeHtml,
     safeUrl: safeUrl,
+    humanizeTitle: humanizeTitle,
     isEmbedMode: isEmbedMode,
     getOpportunityTier: getOpportunityTier,
+    countFavorites: countFavorites,
+    exportFavoritesJson: exportFavoritesJson,
+    importFavoritesJson: importFavoritesJson,
+    reconcileCardBadges: reconcileCardBadges,
+    replaceMissingGlyphs: replaceMissingGlyphs,
     renderCard: renderCard,
     enhanceExistingDom: enhanceExistingDom,
     getFavorites: function () { return readJson(STORAGE_KEYS.favorites, {}); },
@@ -250,6 +458,7 @@
       var favs = readJson(STORAGE_KEYS.favorites, {});
       favs[id] = Boolean(val);
       writeJson(STORAGE_KEYS.favorites, favs);
+      updateSavedBadge();
       return favs;
     },
     getFeedback: function () { return readJson(STORAGE_KEYS.feedback, {}); },
