@@ -202,9 +202,6 @@ if STAGE == "research":
 else:
     previous_updated, previous, previous_shop_all = read_previous()
     pins = load_pins()
-    print(len(pins), "pins loaded")
-
-    pins = load_pins()
     pins = sorted(pins, key=lambda pin: (
         str(pin.get("fingerprint") or ""),
         str(pin.get("src") or ""),
