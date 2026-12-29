@@ -177,6 +177,9 @@ def run():
             "pending": len(photo_rows),
             "checked": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         }
+        temporary = SNAPSHOT.with_suffix(".archetypes.tmp")
+        temporary.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        temporary.replace(SNAPSHOT)
         return 0
 
     reference_key = _archetype_key(archetypes)
@@ -185,7 +188,8 @@ def run():
     for row in photo_rows:
         old = old_by_id.get(str(row.get("id")))
         current_image_key = pin_image_key(row.get("image"))
-        if (old and old.get("pinArchetypeKey") == reference_key
+        if (old and old.get("pinArchetypeVersion") == 4
+                and old.get("pinArchetypeKey") == reference_key
                 and old.get("pinArchetypeImageKey") == current_image_key
                 and isinstance(old.get("pinArchetypeMatches"), list)):
             row["pinArchetypeKey"] = reference_key

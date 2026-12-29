@@ -77,7 +77,7 @@ def _listing(item, checked, query):
         return None
     price = item.get("price") or {}
     image = item.get("image") or {}
-    shipping = (item.get("shippingOptions") or [{}])[0]
+    shipping = (item.get("shippingOptions") or [{}])[0] or {}
     shipping_cost = shipping.get("shippingCost") or {}
     location = item.get("itemLocation") or {}
     identity = hashlib.sha1(item_id.encode("utf-8")).hexdigest()[:18]
