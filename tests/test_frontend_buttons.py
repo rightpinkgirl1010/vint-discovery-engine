@@ -150,6 +150,8 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         cls.server.server_close()
 
     def setUp(self):
+        # Each browser test gets a clean view of the shared public JSON file.
+        self.payloads["favorites.json"] = {"version": 1, "updated_at": None, "ids": []}
         self.context = self.browser.new_context(accept_downloads=True)
         self.page = self.context.new_page()
         self._attach_routes(self.page)
@@ -466,7 +468,8 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.click_view("saved")
         self.assertEqual(self.page.locator("#savedGrid .card").count(), 1)
 
-        self.page.locator('#savedGrid [data-save="fixture-0"]').click()
+        self.page.evaluate("() => { window.__favoriteIssueUrls = []; }")
+        self.page.locator('#recentGrid [data-save="fixture-0"]').click()
         request = self.last_github_issue_request()
         self.assertEqual(request, {"version": 1, "action": "remove", "ids": ["fixture-0"]})
 
