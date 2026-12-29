@@ -358,6 +358,7 @@ else:
         print(
             "Inventory eligibility: "
             f"{eligibility_counts['excluded_non_us_currency']} non-USD listings and "
+            f"{eligibility_counts.get('excluded_unknown_currency', 0)} listings with unknown currency excluded; "
             f"{eligibility_counts['excluded_non_us_shipping']} listings without verified US shipping excluded; "
             f"{eligibility_counts.get('sold_confirmed', 0)} explicitly sold and "
             f"{eligibility_counts.get('unavailable_confirmed', 0)} unavailable listings removed; "
