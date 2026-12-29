@@ -17,10 +17,10 @@ _STRONG_AMBIGUITY = re.compile(
     re.I,
 )
 _QUANTITY = re.compile(
-    r"\\b(?:\\d+\\s*[- ]?\\s*(?:pieces?|items?|pcs?)|"
-    r"\\d+\\s+(?:(?:[\\w'-]+)\\s+){0,3}(?:shirts?|tees?|tops?|blouses?|"
+    r"\b(?:\d+\s*[- ]?\s*(?:pieces?|items?|pcs?)|"
+    r"\d+\s+(?:(?:[\w'-]+)\s+){0,3}(?:shirts?|tees?|tops?|blouses?|"
     r"jackets?|coats?|skirts?|pants|jeans|dresses?|shoes?|boots?|bags?|"
-    r"handbags?|accessories|sweaters?|hoodies?|pairs?))\\b",
+    r"handbags?|accessories|sweaters?|hoodies?|pairs?))\b",
     re.I,
 )
 _CONTENTS_MARKER = re.compile(
