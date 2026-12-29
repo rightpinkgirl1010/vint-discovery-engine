@@ -113,15 +113,24 @@ def image_fingerprint(image):
     return hashlib.sha256(canvas.tobytes()).hexdigest()
 
 
+PINTEREST_DIAGNOSTICS = {}
+
+
 def load_pins():
+    global PINTEREST_DIAGNOSTICS
     pins = []
+    diagnostics = {
+        "checked": NOW, "token_configured": False, "api_status": "not_checked",
+        "api_pins_found": 0, "api_images_loaded": 0,
+        "local_references": 0, "rss_references": 0, "api_error": None,
+    }
     folders = [d for d in pathlib.Path(".").iterdir() if d.is_dir() and d.name.lower() == "pins"]
     for p in sorted(f for d in folders for f in d.rglob("*")):
         if p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}:
             try:
                 image = rgb(p)
                 pins.append({"src": urllib.parse.quote(p.as_posix()), "url": "",
-                             "board": "Outfits",
+                             "reference_source": "local", "board": "Outfits",
                              "section": p.parts[1] if len(p.parts) > 2 else "",
                              "title": re.sub(r"[_-]+", " ", p.stem),
                              "img": image, "fingerprint": image_fingerprint(image)})
@@ -141,13 +150,17 @@ def load_pins():
                 try:
                     image = photo(m[1])
                     pins.append({"src": m[1], "url": item.findtext("link") or "",
-                                 "board": "Pinterest feed", "img": image,
+                                 "reference_source": "rss", "board": "Pinterest feed", "img": image,
                                  "fingerprint": image_fingerprint(image)})
                 except Exception as e:
                     print("Pin photo skipped:", e)
     api_photo_count = 0
     token = access_token()
+    diagnostics["token_configured"] = bool(token)
+    diagnostics["local_references"] = sum(1 for pin in pins if pin.get("reference_source") == "local")
+    diagnostics["rss_references"] = sum(1 for pin in pins if pin.get("reference_source") == "rss")
     if not token:
+        diagnostics["api_status"] = "not_configured"
         print("Pinterest API token is not configured; using local/RSS references only.", flush=True)
     try:
         if not token:
@@ -157,6 +170,8 @@ def load_pins():
             max_boards=100, max_pins_per_board=MAX_PIN_REFERENCES,
             max_total_pins=MAX_PIN_REFERENCES,
         )
+        diagnostics["api_status"] = "authenticated"
+        diagnostics["api_pins_found"] = len(board_pins)
         # Fetch reference photos concurrently with a strict cap. The previous
         # serial 3,000-photo loop could consume the entire Actions job before
         # the first website checkpoint was written.
@@ -166,10 +181,12 @@ def load_pins():
                 pin = pending[future]
                 try:
                     image = future.result()
-                    pins.append({**pin, "img": image, "fingerprint": image_fingerprint(image)})
+                    pins.append({**pin, "reference_source": "api", "img": image, "fingerprint": image_fingerprint(image)})
                     api_photo_count += 1
                 except Exception as e:
                     print("Pinterest API image skipped:", pin.get("pin_id", ""), str(e)[:140])
+        diagnostics["api_images_loaded"] = api_photo_count
+        diagnostics["api_status"] = "connected" if api_photo_count else "authenticated_no_images"
         print(
             f"Loaded {api_photo_count}/{len(board_pins)} Pinterest API reference photos "
             f"(cap {MAX_PIN_REFERENCES}).",
@@ -177,6 +194,8 @@ def load_pins():
         )
     except Exception as e:
         if token:
+            diagnostics["api_status"] = "error"
+            diagnostics["api_error"] = str(e)[:180]
             print("Pinterest API unavailable; local/RSS references remain usable:", str(e)[:200])
     # Deduplicate identical images without discarding richer Pinterest metadata.
     unique, seen = [], {}
@@ -187,11 +206,23 @@ def load_pins():
             for field in ("title", "description", "url", "section"):
                 if not prior.get(field) and pin.get(field):
                     prior[field] = pin[field]
+            sources = set(prior.get("reference_sources") or [prior.get("reference_source", "unknown")])
+            sources.add(pin.get("reference_source", "unknown"))
+            prior["reference_sources"] = sorted(sources)
             continue
         if fingerprint:
             seen[fingerprint] = len(unique)
+        pin["reference_sources"] = [pin.get("reference_source", "unknown")]
         unique.append(pin)
-    print(f"Loaded {len(unique)} unique visual references from GitHub and Pinterest.")
+    source_counts = {"local": 0, "rss": 0, "api": 0}
+    for pin in unique:
+        for source in pin.get("reference_sources", []):
+            if source in source_counts:
+                source_counts[source] += 1
+    diagnostics["unique_reference_sources"] = source_counts
+    diagnostics["unique_reference_count"] = len(unique)
+    PINTEREST_DIAGNOSTICS = diagnostics
+    print(f"Loaded {len(unique)} unique visual references from GitHub and Pinterest: {source_counts}.")
     return unique
 
 
@@ -396,6 +427,8 @@ else:
         processed_this_run=processed_this_run, checked=NOW,
     )
     shop_state["pinterest_matching"] = pin_progress
+    if PINTEREST_DIAGNOSTICS:
+        shop_state["pinterest_connection"] = PINTEREST_DIAGNOSTICS
     sources = [source for source in sources if source.get("name") != "Pinterest image matching"]
     sources.append({
         "name": "Pinterest image matching",
