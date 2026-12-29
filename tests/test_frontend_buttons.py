@@ -180,6 +180,23 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
             self.page.locator(f"#{name}").evaluate("(node) => node.classList.contains('active')")
         )
 
+    def test_phone_layout_keeps_navigation_and_find_cards_usable(self):
+        self.page.set_viewport_size({"width": 375, "height": 812})
+        self.page.wait_for_timeout(100)
+        columns = self.page.locator("#recentGrid").evaluate(
+            "(node) => getComputedStyle(node).gridTemplateColumns.trim().split(/\\s+/).length"
+        )
+        self.assertEqual(columns, 1, "Small phones should use a single-column find grid.")
+        self.assertLessEqual(
+            self.page.locator("#recentGrid").evaluate("(node) => node.getBoundingClientRect().right"),
+            375,
+            "The recent-finds grid must fit inside the phone viewport.",
+        )
+        for view in ("overview", "finds", "matches", "saved", "sales", "collection"):
+            self.click_view(view)
+        self.click_view("overview")
+        self.assertGreater(self.page.locator("#recentGrid .card").count(), 0)
+
     def test_primary_navigation_and_dashboard_actions(self):
         for view in ("overview", "finds", "matches", "saved", "sales", "collection"):
             self.click_view(view)
