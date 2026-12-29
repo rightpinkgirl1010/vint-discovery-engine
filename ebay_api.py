@@ -108,7 +108,7 @@ def _listing(item, checked, query):
         "id": "ebay|" + identity,
         "title": title[:240],
         "price": str(price.get("value")) if price.get("value") is not None else None,
-        "currency": price.get("currency") or "USD",
+        "currency": str(price.get("currency") or "").upper() or None,
         "ship": str(shipping_cost.get("value")) if shipping_cost.get("value") is not None else None,
         "image": str(image.get("imageUrl") or ""),
         "url": url,
