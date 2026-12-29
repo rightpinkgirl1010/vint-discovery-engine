@@ -324,9 +324,21 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
 
         def attach_worker_route(page):
             def handle_favorites(route):
+                origin = route.request.headers.get("origin", "")
+                cors_headers = {
+                    "Access-Control-Allow-Origin": origin,
+                    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+                    "Access-Control-Allow-Headers": "Content-Type",
+                }
+                if route.request.method == "OPTIONS":
+                    route.fulfill(status=204, headers=cors_headers, body="")
+                    return
                 if route.request.method == "GET":
                     payload = {"ok": True, "favorites": sorted(shared_ids), "count": len(shared_ids)}
-                    route.fulfill(status=200, content_type="application/json", body=json.dumps(payload))
+                    route.fulfill(
+                        status=200, content_type="application/json",
+                        headers=cors_headers, body=json.dumps(payload),
+                    )
                     return
                 body = json.loads(route.request.post_data or "{}")
                 item_id = body.get("id")
@@ -337,6 +349,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
                 route.fulfill(
                     status=200,
                     content_type="application/json",
+                    headers=cors_headers,
                     body=json.dumps({"ok": True, "id": item_id, "saved": body.get("saved")}),
                 )
 
