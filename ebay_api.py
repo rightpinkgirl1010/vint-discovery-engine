@@ -108,7 +108,12 @@ def _listing(item, checked, query):
         "source": "eBay",
         "condition": str(item.get("condition") or ""),
         "listed": str(item.get("itemCreationDate") or ""),
-        "location": ", ".join(str(location.get(k) or "").strip() for k in ("city", "stateOrProvince") if location.get(k)),
+        "location": ", ".join(
+            value for value in (
+                str(location.get(k) or "").strip()
+                for k in ("city", "stateOrProvince")
+            ) if value
+        ),
         "offers": False,
         "local": False,
         "checked": checked,
