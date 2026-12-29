@@ -246,6 +246,101 @@ def check_us_shipping(url):
         return "unknown"
 
 
+
+def listing_availability_from_page(page):
+    """Return sold, active, or unknown only from explicit product availability evidence."""
+    scripts = re.findall(
+        r"""<script[^>]+type=["']application/ld\+json["'][^>]*>(.*?)</script>""",
+        page, re.I | re.S,
+    )
+    availability = []
+    for script in scripts:
+        try:
+            payload = json.loads(html.unescape(script))
+        except (TypeError, ValueError):
+            continue
+        stack = payload if isinstance(payload, list) else [payload]
+        while stack:
+            item = stack.pop()
+            if isinstance(item, dict):
+                value = item.get("availability")
+                if value:
+                    availability.append(str(value).rsplit("/", 1)[-1].casefold())
+                stack.extend(v for v in item.values() if isinstance(v, (dict, list)))
+            elif isinstance(item, list):
+                stack.extend(item)
+    if any(value in {"soldout", "sold_out"} for value in availability):
+        return "sold"
+    if any(value in {"instock", "limitedavailability", "onlineonly"} for value in availability):
+        return "active"
+    if any(value in {"outofstock", "discontinued", "discontinuedoutofstock"} for value in availability):
+        return "unavailable"
+    visible = html.unescape(re.sub(r"<[^>]+>", " ", page))
+    visible = re.sub(r"\s+", " ", visible).casefold()
+    if re.search(r"\b(sold out|this item has sold|item is sold|no longer available)\b", visible):
+        return "sold"
+    if re.search(r"\b(out of stock|currently unavailable|temporarily unavailable)\b", visible):
+        return "unavailable"
+    return "unknown"
+
+
+def check_listing_availability(url):
+    """Check explicit product status; a feed omission is never treated as a sale."""
+    parsed = urllib.parse.urlsplit(str(url or ""))
+    if parsed.scheme != "https" or not parsed.netloc:
+        return "unknown", "invalid_url"
+    try:
+        if not allowed(url):
+            return "unknown", "robots_blocked"
+        if re.match(r"^/products/[^/]+/?$", parsed.path):
+            product_path = parsed.path.rstrip("/") + ".js"
+            product_url = urllib.parse.urlunsplit((parsed.scheme, parsed.netloc, product_path, "", ""))
+            response = requests.get(product_url, headers={"User-Agent": AGENT}, timeout=10)
+            if response.ok:
+                payload = response.json()
+                if isinstance(payload, dict) and isinstance(payload.get("available"), bool):
+                    return ("active" if payload["available"] else "unavailable"), "shopify_product_json"
+        response = requests.get(url, headers={"User-Agent": AGENT}, timeout=12)
+        if response.status_code in (404, 410):
+            return "unavailable", f"http_{response.status_code}"
+        response.raise_for_status()
+        status = listing_availability_from_page(response.text)
+        return status, "product_page" if status != "unknown" else "no_explicit_status"
+    except (requests.RequestException, PermissionError, ValueError):
+        return "unknown", "check_failed"
+
+
+def verify_listing_availability(listings, limit=400, checked_at=None):
+    """Mark only explicit sold/unavailable evidence; preserve unknown as feed-confirmed active."""
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    eligible = [row for row in listings if row.get("active") is not False
+                and row.get("availability_status") not in {"sold", "unavailable"}]
+    checks = eligible[:max(0, int(limit))]
+    sold = unavailable = checked = 0
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        futures = {pool.submit(check_listing_availability, row.get("url", "")): row for row in checks}
+        for future in as_completed(futures):
+            row = futures[future]
+            status, evidence = future.result()
+            row["availability_checked"] = checked_at
+            row["availability_evidence"] = evidence
+            if status == "sold":
+                row["active"] = False
+                row["availability_status"] = "sold"
+                sold += 1
+            elif status == "unavailable":
+                row["active"] = False
+                row["availability_status"] = "unavailable"
+                unavailable += 1
+            elif status == "active":
+                row["active"] = True
+                row["availability_status"] = "active"
+            checked += 1
+    return {"availability_checked": checked, "sold_confirmed": sold,
+            "unavailable_confirmed": unavailable,
+            "availability_not_checked": max(0, len(eligible) - len(checks))}
+
+
 def apply_listing_policy(listings, policy=None):
     """Enforce USD-only pricing and optional strict US-shipping verification."""
     policy = policy or {}
@@ -282,9 +377,16 @@ def apply_listing_policy(listings, policy=None):
         row["price_currency"] = currency or None
         candidates.append(row)
 
+    availability_counts = verify_listing_availability(
+        candidates, policy.get("listing_check_limit", 400),
+        policy.get("checked_at") or datetime.datetime.now(datetime.timezone.utc).isoformat(),
+    )
+    candidates = [row for row in candidates
+                  if row.get("availability_status") not in {"sold", "unavailable"}]
     if not require_us:
         return candidates, {"excluded_non_us_currency": excluded_currency,
-                            "excluded_non_us_shipping": 0, "shipping_unknown": 0}
+                            "excluded_non_us_shipping": 0, "shipping_unknown": 0,
+                            **availability_counts}
     from concurrent.futures import ThreadPoolExecutor, as_completed
     to_check = [row for row in candidates if row.get("active") is not False
                 and row.get("us_shipping_status") not in {"ships_to_us", "does_not_ship_to_us"}]
@@ -306,7 +408,7 @@ def apply_listing_policy(listings, policy=None):
             excluded_shipping += 1
     return kept, {"excluded_non_us_currency": excluded_currency,
                   "excluded_non_us_shipping": excluded_shipping,
-                  "shipping_unknown": unknown}
+                  "shipping_unknown": unknown, **availability_counts}
 
 def parse(content, name, include=(), now="", kind=""):
     """Turn RSS or Atom into listings. A price is used only if the feed states one."""
