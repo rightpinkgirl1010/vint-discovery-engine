@@ -1065,7 +1065,7 @@
 
     function openPanel() {
       panel.hidden = false;
-      backdrop.hidden = false;
+      backdrop.hidden = false; panel.classList.add('is-open'); backdrop.classList.add('is-open');
       bellBtn.setAttribute('aria-expanded', 'true');
       renderList();
       closeEl.focus();
@@ -1073,7 +1073,7 @@
 
     function closePanel() {
       panel.hidden = true;
-      backdrop.hidden = true;
+      backdrop.hidden = true; panel.classList.remove('is-open'); backdrop.classList.remove('is-open');
       bellBtn.setAttribute('aria-expanded', 'false');
     }
 
