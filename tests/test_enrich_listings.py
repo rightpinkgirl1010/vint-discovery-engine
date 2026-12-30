@@ -78,6 +78,8 @@ class TestEnrichListings(unittest.TestCase):
 
         unavailable = enrich_listings.enrich_listing(original, analyzer=None)
         self.assertTrue(unavailable["signals"]["unavailable"])
+        self.assertEqual(unavailable["signals"]["deal_confidence"], "insufficient_signal_data")
+        self.assertEqual(unavailable["signals"]["fit_score"], 0)
         self.assertEqual(unavailable["id"], "a1")
         self.assertEqual(unavailable["url"], SAMPLE_URL)
 
