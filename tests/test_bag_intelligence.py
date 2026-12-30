@@ -1,0 +1,129 @@
+"""Tests for Pinterest-led handbag discovery and observed price history."""
+import datetime as dt
+import unittest
+
+from build_bag_intelligence import build_payload
+
+
+class BagIntelligenceTests(unittest.TestCase):
+    def setUp(self):
+        self.now = dt.datetime(2026, 12, 30, 12, 0, tzinfo=dt.timezone.utc)
+        self.research = {
+            "research_updated": "2026-12-30",
+            "pinterest_profile": {"board": "Bags Baby", "search_terms": ["vintage chocolate brown leather shoulder bag"]},
+            "price_guides": [
+                {"brand": "Furla", "tier": "accessible Italian designer",
+                 "target_buy_usd": [40, 100], "typical_reference_usd": [40, 160],
+                 "confidence": "medium", "sources": []}
+            ],
+            "accessible_labels": [],
+        }
+        self.manifest = {
+            "items": [
+                {"category": "Bags Baby", "file": "bags-baby/Coach-Ali-Legacy-Brown.jpg", "id": "pin-1"},
+                {"category": "Twinkle Toes", "file": "Twinkle Toes/Boot.jpg", "id": "pin-2"},
+            ]
+        }
+        self.listings = {
+            "updated": "2026-12-30T11:00:00Z",
+            "sources": [
+                {"name": "Quirky Finds — Vintage Leather Purses", "status": "ok", "count": 10, "active_count": 10}
+            ],
+            "listings": [
+                {
+                    "id": "bag-1", "title": "Vintage Furla Chocolate Brown Leather Hobo Shoulder Bag",
+                    "price": "75.00", "price_currency": "USD", "image": "https://img.test/furla.jpg",
+                    "url": "https://shop.test/furla", "source": "Quirky Finds", "active": True,
+                    "checked": "2026-12-30T11:00:00Z",
+                    "pinMatches": [
+                        {"section": "Bags Baby", "title": "Chocolate brown leather hobo", "sim": 0.82,
+                         "qualified_visual_match": True, "image_reuse_warning": False},
+                        {"section": "Bags Baby", "title": "reused match", "sim": 0.99,
+                         "qualified_visual_match": True, "image_reuse_warning": True},
+                        {"section": "Bags Baby", "title": "unqualified match", "sim": 0.99,
+                         "qualified_visual_match": False, "image_reuse_warning": False},
+                    ],
+                },
+                {
+                    "id": "bag-2", "title": "Vintage Coach Leather Shoulder Purse",
+                    "price": "50", "price_currency": "USD", "image": "https://img.test/coach.jpg",
+                    "url": "https://shop.test/coach", "source": "Shop", "active": False,
+                },
+                {
+                    "id": "jeans-1", "title": "Vintage baggy jeans", "price": "30",
+                    "image": "https://img.test/jeans.jpg", "url": "https://shop.test/jeans", "active": True,
+                },
+                {
+                    "id": "bag-3", "title": "Vintage Etro Paisley Leather Purse",
+                    "price": "80", "price_currency": "EUR", "image": "https://img.test/etro.jpg",
+                    "url": "https://shop.test/etro", "active": True,
+                },
+            ],
+        }
+
+    def test_only_active_image_backed_usd_or_unspecified_bag_listings_are_included(self):
+        payload, history = build_payload(
+            self.listings, self.manifest, self.research, {"items": {}}, self.now
+        )
+        ids = {row["id"] for row in payload["tracked_listings"]}
+        self.assertEqual(ids, {"bag-1"})
+        self.assertEqual(payload["summary"]["active_bag_listings"], 1)
+
+    def test_pinterest_fit_uses_only_qualified_non_reused_bags_baby_matches(self):
+        payload, _ = build_payload(
+            self.listings, self.manifest, self.research, {"items": {}}, self.now
+        )
+        item = payload["tracked_listings"][0]
+        self.assertEqual(item["pinterest_match_count"], 1)
+        self.assertEqual(item["pinterest_top_similarity"], 0.82)
+        self.assertEqual(item["pinterest_reference_title"], "Chocolate brown leather hobo")
+
+    def test_price_history_records_first_observation_then_only_change_or_daily_refresh(self):
+        payload, history = build_payload(
+            self.listings, self.manifest, self.research, {"items": {}}, self.now
+        )
+        trail = history["items"]["bag-1"]
+        self.assertEqual(len(trail), 1)
+        self.assertEqual(trail[0]["price"], 75.0)
+
+        payload2, history2 = build_payload(
+            self.listings, self.manifest, self.research, history,
+            self.now + dt.timedelta(hours=2)
+        )
+        self.assertEqual(len(history2["items"]["bag-1"]), 1)
+
+        changed = {**self.listings, "listings": [dict(self.listings["listings"][0], price="60.00")]}
+        payload3, history3 = build_payload(
+            changed, self.manifest, self.research, history2,
+            self.now + dt.timedelta(hours=3)
+        )
+        self.assertEqual(len(history3["items"]["bag-1"]), 2)
+        self.assertEqual(payload3["tracked_listings"][0]["price_drop_percent"], 20.0)
+
+    def test_researched_buy_band_is_not_mislabeled_as_a_verified_bargain(self):
+        payload, _ = build_payload(
+            self.listings, self.manifest, self.research, {"items": {}}, self.now
+        )
+        item = payload["tracked_listings"][0]
+        self.assertEqual(item["price_position"], "within_researched_buy_band")
+        self.assertNotIn("deal_score", item)
+        self.assertNotIn("verified_bargain", item)
+
+    def test_only_bags_baby_reference_images_are_exposed(self):
+        payload, _ = build_payload(
+            self.listings, self.manifest, self.research, {"items": {}}, self.now
+        )
+        self.assertEqual(payload["summary"]["pinterest_bag_references"], 1)
+        self.assertEqual(payload["pinterest_references"][0]["board"], "Bags Baby")
+
+    def test_price_history_does_not_mark_missing_listings_as_sold(self):
+        prior = {"items": {"bag-1": [{"observed_at": "2026-12-29T12:00:00Z", "price": 75, "currency": "USD"}]}}
+        empty = {**self.listings, "listings": []}
+        payload, history = build_payload(empty, self.manifest, self.research, prior, self.now)
+        self.assertEqual(payload["summary"]["active_bag_listings"], 0)
+        self.assertEqual(history["items"]["bag-1"][0]["price"], 75)
+        self.assertEqual(len(history["items"]["bag-1"]), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
