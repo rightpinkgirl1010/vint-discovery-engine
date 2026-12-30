@@ -103,3 +103,8 @@
 .ar-bag-source .is-unavailable{background:#b6ad9b}
 
 .ar-bag-priority-tag{display:inline-flex;align-items:center;width:max-content;max-width:100%;margin:0 0 7px;padding:4px 7px;border:1px solid #d9d0c2;border-radius:99px;background:#f5f1e8;color:#625c4f;font-size:8px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+
+.ar-bag-guide-query-terms{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.ar-bag-guide-query{padding:6px 8px;border:1px solid #d8d0c1;border-radius:99px;background:#fffefa;color:#5d6249;font-size:8px;line-height:1.35;cursor:pointer;text-align:left}
+.ar-bag-guide-query:hover{background:#e9eadf;border-color:#c7cbb7}
+.ar-bag-guide-query:focus-visible{outline:2px solid #8b936f;outline-offset:2px}
