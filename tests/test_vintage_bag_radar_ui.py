@@ -64,6 +64,8 @@ class VintageBagRadarUiTests(unittest.TestCase):
 
     def test_hourly_collector_builds_and_persists_price_history(self):
         self.assertIn("build_bag_intelligence.py", self.workflow)
+        for asset in ("quick_ux.js", "vintage_bag_radar.js", "vintage_bag_radar.css"):
+            self.assertIn(asset, self.workflow)
         self.assertIn("data/bag_price_history.json", self.workflow)
         self.assertIn("data/bag_intelligence.json", self.workflow)
 
