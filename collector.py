@@ -577,6 +577,45 @@ else:
             print("::warning::Photo comparison failed; publishing listings without new match scores:", e)
             matching_error = str(e)[:180]
     
+    # Re-score cached matches too: unchanged listing photos must still respond to new visitor feedback.
+    if shared_feedback and pins:
+        pins_by_src = {str(pin.get("src") or "").strip(): pin for pin in pins if pin.get("src")}
+        feedback_rows = 0
+        for row in listings:
+            cached = row.get("pinMatches")
+            if not isinstance(cached, list) or not cached:
+                continue
+            cached_pins, cached_scores = [], []
+            for match in cached:
+                if not isinstance(match, dict):
+                    continue
+                pin = pins_by_src.get(str(match.get("src") or "").strip())
+                if pin is None:
+                    continue
+                cached_pins.append(pin)
+                cached_scores.append(match.get("raw_sim", match.get("sim", 0)))
+            if not cached_pins:
+                continue
+            reranked = rank_pin_matches(
+                cached_scores, cached_pins, limit=5, threshold=0.0,
+                listing=row, feedback=shared_feedback, listing_key=row.get("id"),
+            )
+            qualified = [item for item in reranked
+                         if item.get("qualified_visual_match") is True
+                         and not item.get("image_reuse_warning")]
+            row["pinMatches"] = qualified
+            row["sim"] = max((item.get("sim", 0) for item in qualified), default=0.0)
+            row["visual_similarity"] = row["sim"]
+            row.pop("pin", None)
+            row.pop("pinUrl", None)
+            if qualified:
+                if qualified[0].get("src"):
+                    row["pin"] = qualified[0]["src"]
+                if qualified[0].get("url"):
+                    row["pinUrl"] = qualified[0]["url"]
+            feedback_rows += 1
+        print(f"Shared feedback applied to {feedback_rows} cached listing matches.", flush=True)
+
     shop_state = shop_all_progress(listings)
     if previous_shop_all.get("archetype_matching"):
         shop_state["archetype_matching"] = previous_shop_all["archetype_matching"]
