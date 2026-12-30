@@ -402,6 +402,7 @@ def build_section_archetypes(pins, max_archetypes=3):
         for index, (vibe, records) in enumerate(clusters, start=1):
             members = [features for _, features in records]
             aggregate = _aggregate(members)
+            styles = set(value for item in members for value in item["styles"])
             descriptor = _describe(vibe, aggregate)
             vibe_words = set(vibe.split())
             label_parts = [vibe]
