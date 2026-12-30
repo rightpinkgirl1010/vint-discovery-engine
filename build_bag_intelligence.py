@@ -379,6 +379,33 @@ def build_shoe_payload(
     stamp = now.isoformat().replace("+00:00", "Z")
     day = now.date()
     guides = shoe_guide.get("brands") or []
+    shop_all = listings_payload.get("shop_all") if isinstance(listings_payload.get("shop_all"), dict) else {}
+    archetypes = [
+        item for item in (shop_all.get("pinterest_archetypes") or [])
+        if isinstance(item, dict) and re.search(r"twinkle|shoe", str(item.get("section") or ""), re.I)
+    ]
+    dynamic_terms = []
+    for archetype in archetypes:
+        colors = [str(value).casefold() for value in archetype.get("colors") or []]
+        materials = [str(value).casefold() for value in archetype.get("materials") or []]
+        silhouettes = [str(value).casefold() for value in archetype.get("silhouettes") or []]
+        details = [str(value).casefold() for value in archetype.get("details") or []]
+        styles = [str(value).casefold() for value in archetype.get("styles") or []]
+        color = next((value for value in colors if value in {"black", "brown", "chocolate brown", "burgundy", "oxblood", "cream", "tan", "red", "olive"}), "")
+        material = next((value for value in materials if value in {"leather", "suede", "denim", "velvet", "satin", "nylon"}), "leather")
+        silhouette = next((value for value in silhouettes if value in {"platform", "chunky", "slouchy", "pointed", "knee-high", "tall", "mary jane"}), "")
+        detail = next((value for value in details if value in {"buckle", "studs", "grommet", "lace-up", "chain hardware", "contrast stitching"}), "")
+        if color:
+            dynamic_terms.append(f"vintage {color} {material} boots women's size 11")
+        if silhouette:
+            dynamic_terms.append(f"Y2K {silhouette} {material} shoes size 11")
+        if detail:
+            dynamic_terms.append(f"vintage {detail} {material} shoes size 11")
+        if "y2k" in styles:
+            dynamic_terms.append(f"Y2K {material} platform boots women's size 11")
+        if len(dynamic_terms) >= 24:
+            break
+    dynamic_terms = list(dict.fromkeys(dynamic_terms))[:24]
     old_items = history.get("items") if isinstance(history.get("items"), dict) else {}
     updated_history = dict(old_items)
     current = []
@@ -532,7 +559,8 @@ def build_shoe_payload(
         "pinterest_references": references, "featured_today": daily[0] if daily else None,
         "daily_picks": daily, "price_drops": price_drops,
         "tracked_listings": sorted(current, key=rank, reverse=True),
-        "price_guides": guide_rows, "search_terms": shoe_guide.get("search_terms") or [],
+        "price_guides": guide_rows, "search_terms": list(dict.fromkeys(dynamic_terms + (shoe_guide.get("search_terms") or [])))[:48],
+        "pinterest_style_profile": {"archetypes": archetypes[:24], "dynamic_search_terms": dynamic_terms},
         "price_method_note": shoe_guide.get("method_note") or (
             "Good-buy targets are directional estimates, not appraisals. Verify exact size, width, condition and sold comparables."
         ),
