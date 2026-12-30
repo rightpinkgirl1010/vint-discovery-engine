@@ -5,10 +5,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class PublicFavoritesTests(unittest.TestCase):
-    def test_frontend_uses_one_click_firebase_and_no_github_issue_flow(self):
+    def test_frontend_uses_one_click_cloudflare_and_no_github_issue_flow(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn('src="firebase-config.js"', html)
         self.assertIn('src="attic_radar_shared_favorites.js"', html)
+        self.assertIn('src="attic_radar_cloudflare_client.js"', html)
+        self.assertIn("ATTIC_RADAR_API_URL", html)
         self.assertIn("AtticRadarSharedFavorites.connect", html)
         self.assertIn("favoriteBackend.setSaved", html)
         self.assertIn("async function toggleFavorite(key)", html)
@@ -17,15 +19,20 @@ class PublicFavoritesTests(unittest.TestCase):
         self.assertNotIn("openGitFavoriteRequest", html)
         self.assertNotIn("favoritesSyncTimer", html)
 
-    def test_client_silently_authenticates_and_subscribes_to_live_changes(self):
+    def test_client_uses_cloudflare_kv_and_migrates_legacy_firebase_once(self):
         client = (ROOT / "attic_radar_shared_favorites.js").read_text(encoding="utf-8")
-        self.assertIn("signInAnonymously", client)
-        self.assertIn("onSnapshot", client)
-        self.assertIn("runTransaction", client)
-        self.assertIn("arrayUnion", client)
-        self.assertIn("arrayRemove", client)
+        self.assertIn("/api/favorites", client)
+        self.assertIn("/api/favorites/initialize", client)
+        self.assertIn("/api/favorites/toggle", client)
+        self.assertIn("setInterval", client)
         self.assertIn("getIds()", client)
+        self.assertIn("signInAnonymously", client)
+        self.assertIn("getDoc", client)
         self.assertIn("13.5.1", client)
+        self.assertNotIn("onSnapshot", client)
+        self.assertNotIn("runTransaction", client)
+        self.assertNotIn("arrayUnion", client)
+        self.assertNotIn("arrayRemove", client)
         self.assertNotIn("window.open", client)
         self.assertNotIn("github.com", client.lower())
 
@@ -59,10 +66,11 @@ class PublicFavoritesTests(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         setup = (ROOT / "docs/shared-favorites-setup.md").read_text(encoding="utf-8")
         features = (ROOT / "docs/FEATURES.md").read_text(encoding="utf-8")
-        self.assertIn("Firebase Anonymous Authentication", readme)
-        self.assertIn("Visitors do **not** need a GitHub account", setup)
-        self.assertIn("real-time updates", setup)
-        self.assertIn("Firestore", features)
+        self.assertIn("Cloudflare Worker", readme)
+        self.assertIn("Visitors do not need GitHub accounts", readme)
+        self.assertIn("Cloudflare Worker", setup)
+        self.assertIn("eventually consistent", setup)
+        self.assertIn("Cloudflare KV", features)
         self.assertNotIn("visitor must confirm **Create issue**", features)
 
 
