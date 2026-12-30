@@ -51,7 +51,7 @@ DEFAULT_BACKOFF_BASE = 0.5
 DEFAULT_MAX_BACKOFF = 8.0
 
 RETRYABLE_HTTP_CODES = frozenset({429, 500, 502, 503, 504})
-AUTH_ERROR_CODES = frozenset({401, 403})
+AUTH_ERROR_CODES = frozenset({401, 403, 423})
 
 TRACKING_PARAM_PREFIXES = ("utm_", "_trk")
 TRACKING_PARAMS = frozenset({"fbclid", "gclid", "mc_cid", "mc_eid"})
@@ -464,7 +464,7 @@ class EtsyConnector:
                 last_error = f"http_{exc.code}"
                 if exc.code in AUTH_ERROR_CODES:
                     return None, ConnectorResult(
-                        status="blocked" if exc.code == 403 else "unauthorized",
+                        status="blocked" if exc.code in (403, 423) else "unauthorized",
                         source=source,
                         configured=True,
                         error=last_error,

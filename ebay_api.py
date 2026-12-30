@@ -187,7 +187,7 @@ def collect(settings, previous, now, environ=None):
                         "Accept": "application/json",
                     })
                 except EbayApiError as exc:
-                    if exc.status in (401, 403, 429):
+                    if exc.status in (401, 403, 423, 429):
                         raise
                     errors.append(f"{query}: {str(exc)[:80]}")
                     break
@@ -233,7 +233,7 @@ def collect(settings, previous, now, environ=None):
                         "message": msg,
                         "checked": now}
     except EbayApiError as exc:
-        status = "blocked" if exc.status in (401, 403, 429) else "unavailable"
+        status = "blocked" if exc.status in (401, 403, 423, 429) else "unavailable"
         return old, {"name": "eBay", "status": status, "count": len(old),
                      "message": str(exc)[:220], "checked": now}
     except (TypeError, ValueError, OverflowError) as exc:

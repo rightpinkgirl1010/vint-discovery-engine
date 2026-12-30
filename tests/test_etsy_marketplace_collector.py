@@ -1,12 +1,15 @@
+import io
+import os
 import pathlib
 import sys
 import unittest
+import urllib.error
 from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 import etsy_api
-from etsy_connector import ConnectorResult
+from etsy_connector import ConnectorResult, EtsyConnector
 
 
 class FakeEtsyConnector:
@@ -65,7 +68,51 @@ class EtsyMarketplaceCollectorTests(unittest.TestCase):
         self.assertEqual(status["status"], "blocked")
         self.assertEqual(rows[0]["id"], "etsy|old")
         self.assertFalse(rows[0]["active"])
-
+    def test_collect_without_env_key_or_connector_returns_not_configured_without_network(self):
+        env = {k: v for k, v in os.environ.items() if k != "ETSY_API_KEY"}
+        with mock.patch.dict(os.environ, env, clear=True), \
+                mock.patch("etsy_connector.urllib_request.urlopen") as urlopen:
+            rows, status = etsy_api.collect(
+                {"enabled": True, "queries": ["coach"]},
+                [],
+                "2026-01-01T00:00:00Z",
+            )
+        self.assertEqual((rows, status["status"]), ([], "not_configured"))
+        urlopen.assert_not_called()
+     
+    def test_request_json_http_auth_and_locked_stop_cleanly_without_retries(self):
+        cases = (
+            (401, "Unauthorized", "unauthorized"),
+            (403, "Forbidden", "blocked"),
+            (423, "Locked", "blocked"),
+        )
+        for code, reason, expected_status in cases:
+            with self.subTest(http_code=code):
+                http_err = urllib.error.HTTPError(
+                    "https://openapi.etsy.com/v3/application/listings/active",
+                    code,
+                    reason,
+                    {},
+                    io.BytesIO(b"stopped"),
+                )
+                urlopen = mock.Mock(side_effect=http_err)
+                sleep = mock.Mock()
+                connector = EtsyConnector(
+                    api_key="test-key",
+                    max_retries=2,
+                    urlopen_fn=urlopen,
+                    sleep_fn=sleep,
+                )
+                payload, result = connector._request_json("application/listings/active")
+                self.assertIsNone(payload)
+                self.assertIsNotNone(result)
+                self.assertEqual(result.status, expected_status)
+                self.assertEqual(result.error, f"http_{code}")
+                self.assertEqual(result.http_status, code)
+                self.assertEqual(result.attempts, 1)
+                self.assertEqual(urlopen.call_count, 1)
+                sleep.assert_not_called()
+                
 
 if __name__ == "__main__":
     unittest.main()
