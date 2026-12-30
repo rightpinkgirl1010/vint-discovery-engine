@@ -27,6 +27,12 @@ class VintageBagRadarUiTests(unittest.TestCase):
         self.assertIn("attic-radar-bag-likes-v1", self.ui)
         self.assertIn("not mixed with shared Saved Finds", self.ui)
 
+    def test_carousels_have_controls_and_price_history_visualization(self):
+        self.assertIn("data-bag-scroll", self.ui)
+        self.assertIn("ar-bag-sparkline", self.ui)
+        self.assertIn(".ar-bag-nav", self.css)
+        self.assertIn(".ar-bag-sparkline", self.css)
+
     def test_likes_keep_a_snapshot_when_a_listing_disappears_from_the_feed(self):
         self.assertIn("liked_at:new Date().toISOString()", self.ui)
         self.assertIn("Not in latest feed", self.ui)
