@@ -27,6 +27,11 @@ class VintageBagRadarUiTests(unittest.TestCase):
         self.assertIn("attic-radar-bag-likes-v1", self.ui)
         self.assertIn("not mixed with shared Saved Finds", self.ui)
 
+    def test_likes_keep_a_snapshot_when_a_listing_disappears_from_the_feed(self):
+        self.assertIn("liked_at:new Date().toISOString()", self.ui)
+        self.assertIn("Not in latest feed", self.ui)
+        self.assertIn("item.stale", self.ui)
+
     def test_listing_photos_and_prices_are_loaded_from_generated_data(self):
         self.assertIn('fetch("data/bag_intelligence.json"', self.ui)
         self.assertIn("item.image", self.ui)
