@@ -56,7 +56,7 @@ jobs:
         run: |
           mkdir -p _site
           cp -r index.html map.html privacy.html data _site/
-          for f in attic_radar_ui_v2.css attic_radar_ui_v2.js map_ui_v2.css map_ui_v2.js; do [ -f "$f" ] && cp "$f" _site/; done
+          for f in attic_radar_ui_v2.css attic_radar_ui_v2.js map_ui_v2.css map_ui_v2.js quick_ux.js vintage_bag_radar.css vintage_bag_radar.js; do [ -f "$f" ] && cp "$f" _site/; done
           rm -f _site/data/geocode_cache.json
           for d in pins Pins; do
             if [ -d "$d" ]; then cp -r "$d" _site/; fi
