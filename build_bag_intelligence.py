@@ -40,6 +40,7 @@ BRANDS = [
     (r"\bstone\s+mountain\b", "Stone Mountain"),
     (r"\brelic\b", "Relic"),
     (r"\bguess\b", "Guess"),
+    (r"\balexander\s+wang\b", "Alexander Wang"),
     (r"\bmarc\s+jacobs\b", "Marc Jacobs"),
     (r"\bbrahmin\b", "Brahmin"),
     (r"\bbally\b", "Bally"),
