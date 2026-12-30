@@ -59,9 +59,12 @@ class EbayBrowseApiTests(unittest.TestCase):
         self.assertEqual(rows[0]["source"], "eBay")
         self.assertEqual(rows[0]["price"], "45.00")
         self.assertEqual(rows[0]["location"], "Frederick, MD")
+        self.assertEqual(rows[0]["us_shipping_status"], "ships_to_us")
+        self.assertTrue(rows[0]["api_verified"])
         self.assertEqual(request.call_count, 2)
         search_call = request.call_args_list[1]
         self.assertIn("browse/v1/item_summary/search", search_call.args[0])
+        self.assertIn("filter=deliveryCountry%3AUS", search_call.args[0])
         self.assertTrue(search_call.args[1]["Authorization"].startswith("Bearer "))
 
     @patch.dict("os.environ", {"EBAY_CLIENT_ID": "test-id", "EBAY_CLIENT_SECRET": "test-secret"})
