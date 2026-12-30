@@ -74,6 +74,8 @@ class VintageBagRadarUiTests(unittest.TestCase):
                 self.assertIn(asset, workflow)
         self.assertIn("data/bag_price_history.json", self.workflow)
         self.assertIn("data/bag_intelligence.json", self.workflow)
+        self.assertIn("Refresh handbag radar after Pinterest matching", self.workflow)
+        self.assertIn("Refresh handbag radar from latest Pinterest matches", self.match_workflow)
 
     def test_mobile_carousels_and_guides_are_responsive(self):
         self.assertIn("@media(max-width:620px)", self.css)
