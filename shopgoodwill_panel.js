@@ -32,7 +32,7 @@
   const DEFAULT_FILES = [
     { file: "data/shopgoodwill_terms_denim.json", category: "Denim" },
     { file: "data/shopgoodwill_terms_skirts_boho.json", category: "Skirts & Boho" },
-    { file: "data/shopgoodwill_terms_tops_outerwear.json", category: "Tops & Outerwear" },
+    { file: "data/shopgoodwill_terms_tops.json", category: "Tops & Outerwear" },
     { file: "data/shopgoodwill_terms_bags_shoes.json", category: "Bags & Shoes" },
     { file: "data/shopgoodwill_terms_accessories.json", category: "Accessories" },
   ];
