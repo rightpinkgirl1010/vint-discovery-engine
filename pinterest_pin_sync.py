@@ -33,6 +33,7 @@ def validate_rss_url(url):
 def pin_id(value):
     value = decoded(value)
     for pattern in (r"_pinterest_(?:e1_)?(\d+)(?=\.[a-z0-9]+(?:$|[?#]))",
+                    r"/pin/((?:e1_)?[A-Za-z0-9_-]{12,})(?:/|$|[?#])",
                     r"/pin/(\d+)(?:/|$|[?#])", r"(?:^|[?&])pin_id=(\d+)(?:&|$)",
                     r"(?:^|[^0-9])(\d{8,})(?:[^0-9]|$)"):
         m = re.search(pattern, value, re.I)
@@ -53,6 +54,7 @@ def category_for_path(path, root):
 
     approved = {
         "outfits": "Outfits",
+        "outfits web": "Outfits",
         "on top": "On Top",
         "bottom bitches": "Bottom Bitches",
         "bags baby": "Bags Baby",
@@ -166,19 +168,29 @@ def parse_rss(xml_bytes):
     return entries
 
 def merge_rss_cache(existing, incoming):
-    old = existing if isinstance(existing, list) else (existing.get("pins", []) if isinstance(existing, dict) else [])
+    if isinstance(existing, list):
+        old = existing
+    elif isinstance(existing, dict):
+        old = existing.get("pins") or existing.get("items") or []
+    else:
+        old = []
     merged, seen = [], {}
     for item in list(old) + list(incoming):
         if not isinstance(item, dict):
             continue
-        pid = str(item.get("pin_id") or item.get("id") or "").strip()
-        metadata = " ".join(str(value) for value in item.values())
+        raw = dict(item)
+        raw.setdefault("url", raw.get("pinUrl"))
+        raw.setdefault("image_url", raw.get("src"))
+        raw.setdefault("published", raw.get("pubDate"))
+        raw.setdefault("feed_url", raw.get("feedUrl"))
+        pid = str(raw.get("pin_id") or raw.get("id") or pin_id(raw.get("url") or "") or "").strip()
+        metadata = " ".join(str(value) for value in raw.values())
         if not pid or excluded(metadata):
             continue
-        normalized = dict(item, id=pid, pin_id=pid, category="Outfits", source="pinterest-rss")
+        normalized = dict(raw, id=pid, pin_id=pid, category="Outfits", source="pinterest-rss")
         desc = html.unescape(str(normalized.get("description") or ""))
         if not normalized.get("image_url"):
-            match = re.search(r'<img\b[^>]*\bsrc=["\']([^"\']+)', desc, re.I)
+            match = re.search(r'<img\\b[^>]*\\bsrc=["\\']([^"\\']+)', desc, re.I)
             if match:
                 normalized["image_url"] = html.unescape(match.group(1))
         if pid in seen:
@@ -231,13 +243,38 @@ def atomic_write(path, value):
         raise
 
 def build_manifest(local, rss):
-    items, seen = [], set()
-    for item in local + rss:
-        key = str(item.get("pin_id") or item.get("id") or item.get("sha256") or "")
-        if key and key not in seen: seen.add(key); items.append(item)
-    cats = sorted({x["category"] for x in items if x.get("category")})
+    items, seen = [], {}
+    for item in local:
+        normalized = dict(item)
+        key = str(normalized.get("pin_id") or normalized.get("id") or normalized.get("sha256") or "")
+        if not key or key in seen:
+            continue
+        normalized["categories"] = [normalized["category"]] if normalized.get("category") else []
+        seen[key] = len(items)
+        items.append(normalized)
+    for item in rss:
+        normalized = dict(item)
+        key = str(normalized.get("pin_id") or normalized.get("id") or "")
+        if not key:
+            continue
+        if key in seen:
+            prior = items[seen[key]]
+            categories = prior.setdefault("categories", [])
+            category = normalized.get("category")
+            if category and category not in categories:
+                categories.append(category)
+            for field in ("title", "description", "published", "image_url", "url", "feed_url"):
+                if prior.get(field) in (None, "") and normalized.get(field) not in (None, ""):
+                    prior[field] = normalized[field]
+            prior["rss_metadata_available"] = True
+            continue
+        normalized["categories"] = [normalized["category"]] if normalized.get("category") else []
+        seen[key] = len(items)
+        items.append(normalized)
+    cats = sorted({category for item in items for category in item.get("categories", []) if category})
+    local_enriched = [item for item in items if item.get("source") == "pinterest-local"]
     return {"schema_version":1,"generated_at":time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()),
-            "allowed_rss_url":ALLOWED_RSS_URL,"local_reference_photos":local,"rss_pins":rss,"items":items,
+            "allowed_rss_url":ALLOWED_RSS_URL,"local_reference_photos":local_enriched,"rss_pins":rss,"items":items,
             "summary":{"local_reference_photos":len(local),"rss_pins":len(rss),"categories":len(cats),"category_names":cats}}
 
 def main(argv=None):
