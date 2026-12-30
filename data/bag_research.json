@@ -173,7 +173,8 @@
         "Furla vintage hobo bag",
         "Furla Made in Italy purse",
         "Furla black pebbled leather bag"
-      ]
+      ],
+      "priority_class": "designer"
     },
     {
       "brand": "Etro",
@@ -219,7 +220,8 @@
         "Etro brown leather shoulder bag vintage",
         "1990s Etro Boston bag",
         "Etro vintage bag under 150"
-      ]
+      ],
+      "priority_class": "designer"
     },
     {
       "brand": "Celine",
@@ -277,7 +279,8 @@
         "Celine Macadam vintage shoulder bag",
         "Celine early 2000s leather handbag",
         "Celine Boogie under 300"
-      ]
+      ],
+      "priority_class": "designer"
     },
     {
       "brand": "Yves Saint Laurent",
@@ -316,7 +319,8 @@
         "YSL Muse bag vintage",
         "Yves Saint Laurent Muse leather satchel",
         "Saint Laurent early 2000s Muse bag"
-      ]
+      ],
+      "priority_class": "designer"
     },
     {
       "brand": "Dooney & Bourke",
@@ -350,7 +354,8 @@
         "Dooney Bourke All Weather Leather vintage",
         "Dooney Bourke suede purse vintage",
         "Dooney Bourke pebble grain crossbody"
-      ]
+      ],
+      "priority_class": "designer"
     },
     {
       "brand": "Longchamp",
@@ -383,7 +388,8 @@
         "vintage Longchamp leather shoulder bag",
         "Longchamp vintage leather crossbody",
         "Longchamp leather hobo vintage"
-      ]
+      ],
+      "priority_class": "designer"
     },
     {
       "brand": "Fendi",
@@ -417,7 +423,8 @@
         "Fendi Zucca vintage shoulder bag",
         "Fendi early 2000s bowling bag",
         "Fendi vintage bag under 250"
-      ]
+      ],
+      "priority_class": "designer"
     },
     {
       "brand": "Prada",
@@ -468,7 +475,8 @@
         "Prada 2000s bowling bag",
         "Prada vintage leather shoulder bag",
         "Prada nylon shoulder bag 2000s"
-      ]
+      ],
+      "priority_class": "designer"
     },
     {
       "brand": "Marc Jacobs",
@@ -520,7 +528,8 @@
         "Marc Jacobs multi pocket shoulder bag 2000s",
         "Marc by Marc Jacobs multi pocket hobo",
         "Marc Jacobs front pocket leather hobo"
-      ]
+      ],
+      "priority_class": "designer"
     },
     {
       "brand": "Chloe",
@@ -578,7 +587,8 @@
         "Chloe Bay bag brown front pockets",
         "Chloe Bay Y2K shoulder bag",
         "Chloe Bay bag under 275"
-      ]
+      ],
+      "priority_class": "designer"
     },
     {
       "brand": "Alexander Wang",
@@ -623,7 +633,8 @@
         "Alexander Wang Rocco studded bag",
         "Alexander Wang Rocco pebbled leather shoulder bag",
         "Alexander Wang studded Boston bag vintage"
-      ]
+      ],
+      "priority_class": "designer"
     },
     {
       "brand": "Coach",
@@ -684,7 +695,8 @@
         "Coach Medium Mandy black leather bag",
         "Coach Linsey Hampton mahogany bag",
         "Coach Belted Ergo chocolate bag"
-      ]
+      ],
+      "priority_class": "designer"
     },
     {
       "brand": "Dior",
@@ -736,7 +748,8 @@
         "Dior John Galliano 2004 shoulder bag",
         "Dior vintage contrast stitching handbag",
         "Dior 2000s leather shoulder bag"
-      ]
+      ],
+      "priority_class": "designer"
     },
     {
       "brand": "Brighton",
@@ -788,7 +801,8 @@
         "Brighton Taylor Masterpiece handbag",
         "Brighton front pocket leather shoulder bag",
         "Brighton black brown leather crossbody vintage"
-      ]
+      ],
+      "priority_class": "accessible"
     },
     {
       "brand": "HOBO International",
@@ -845,7 +859,8 @@
         "HOBO International vintage leather shoulder bag",
         "HOBO International Y2K slouchy hobo",
         "HOBO International multi pocket crossbody vintage"
-      ]
+      ],
+      "priority_class": "accessible"
     },
     {
       "brand": "Rosetti",
@@ -884,7 +899,8 @@
         "Rosetti vintage multi pocket shoulder bag",
         "Rosetti dark brown leather hobo Y2K",
         "Rosetti buckle accent vintage handbag"
-      ]
+      ],
+      "priority_class": "accessible"
     },
     {
       "brand": "B. Makowsky",
@@ -917,7 +933,8 @@
         "B Makowsky vintage leather hobo bag",
         "B Makowsky brown leather shoulder bag Y2K",
         "B Makowsky multi pocket leather purse"
-      ]
+      ],
+      "priority_class": "accessible"
     }
   ],
   "accessible_labels": [
@@ -1130,7 +1147,8 @@
       "queries": [
         "Boss Orange slouchy hobo bag vintage",
         "Boss Orange leather shoulder bag"
-      ]
+      ],
+      "priority_class": "designer"
     },
     {
       "brand": "Courreges",
@@ -1157,7 +1175,8 @@
       "queries": [
         "Courreges vintage leather crossbody bag",
         "Courreges Paris leather shoulder bag vintage"
-      ]
+      ],
+      "priority_class": "designer"
     },
     {
       "brand": "Tod's",
@@ -1185,7 +1204,8 @@
         "Tod's vintage leather shoulder bag",
         "Tod's early 2000s studded leather tote",
         "Tod's suede hobo bag vintage"
-      ]
+      ],
+      "priority_class": "designer"
     },
     {
       "brand": "Issey Miyake",
@@ -1212,7 +1232,8 @@
       "queries": [
         "Issey Miyake Pleats Please vintage bag",
         "Issey Miyake vintage drawstring shoulder bag"
-      ]
+      ],
+      "priority_class": "designer"
     },
     {
       "brand": "Mark Cross",
@@ -1240,7 +1261,8 @@
         "vintage Mark Cross brown leather crossbody",
         "Mark Cross vintage shoulder bag",
         "Mark Cross stripe canvas crossbody vintage"
-      ]
+      ],
+      "priority_class": "designer"
     },
     {
       "brand": "Kooba",
@@ -1268,7 +1290,8 @@
         "Kooba Annie brown leather studded bag",
         "Kooba vintage leather shoulder bag Y2K",
         "Kooba slouchy hobo bag vintage"
-      ]
+      ],
+      "priority_class": "designer"
     },
     {
       "brand": "Thomas Wylde",
@@ -1295,7 +1318,8 @@
       "queries": [
         "Thomas Wylde black leather skull shoulder bag",
         "Thomas Wylde vintage slouchy leather bag"
-      ]
+      ],
+      "priority_class": "designer"
     },
     {
       "brand": "BE&D",
@@ -1323,7 +1347,8 @@
         "BE&D vintage leather shoulder bag",
         "BE&D metallic leather foldover clutch",
         "Be and D leather bag 2000s"
-      ]
+      ],
+      "priority_class": "designer"
     },
     {
       "brand": "Gianni Chiarini",
@@ -1350,7 +1375,8 @@
       "queries": [
         "Gianni Chiarini pony hair leather hobo",
         "Gianni Chiarini vintage leather shoulder bag"
-      ]
+      ],
+      "priority_class": "designer"
     },
     {
       "brand": "Chi by Falchi",
@@ -1377,7 +1403,8 @@
       "queries": [
         "Chi by Falchi leather snakeskin shoulder bag",
         "Chi by Falchi vintage handbag"
-      ]
+      ],
+      "priority_class": "designer"
     },
     {
       "brand": "Adrienne Vittadini",
@@ -1404,7 +1431,8 @@
       "queries": [
         "Adrienne Vittadini vintage leather crossbody",
         "Adrienne Vittadini leather shoulder bag vintage"
-      ]
+      ],
+      "priority_class": "designer"
     },
     {
       "brand": "Guess",
@@ -1432,7 +1460,8 @@
         "Y2K Guess black studded butterfly shoulder bag",
         "vintage Guess leather shoulder bag 2000s",
         "Guess vintage studded leather bag"
-      ]
+      ],
+      "priority_class": "designer"
     },
     {
       "brand": "Gucci",
@@ -1460,7 +1489,8 @@
         "Gucci Horsebit red suede vintage vanity case",
         "Gucci vintage suede shoulder bag",
         "Gucci 2000s shoulder bag under 300"
-      ]
+      ],
+      "priority_class": "designer"
     },
     {
       "brand": "R&Y Augousti",
@@ -1487,7 +1517,8 @@
       "queries": [
         "R&Y Augousti vintage python clutch",
         "R&Y Augousti vintage hard shell handbag"
-      ]
+      ],
+      "priority_class": "designer"
     },
     {
       "brand": "Bueno",
@@ -1514,7 +1545,8 @@
       "queries": [
         "Bueno cognac brown multi zip crossbody bag vintage",
         "Bueno vintage leather shoulder bag"
-      ]
+      ],
+      "priority_class": "accessible"
     },
     {
       "brand": "Classiques Entier",
@@ -1541,7 +1573,8 @@
       "queries": [
         "Classiques Entier crocodile print shoulder bag",
         "Classiques Entier vintage leather handbag"
-      ]
+      ],
+      "priority_class": "accessible"
     },
     {
       "brand": "Triangle New York",
@@ -1568,7 +1601,8 @@
       "queries": [
         "Triangle New York black lizard handbag",
         "Triangle New York vintage shoulder bag"
-      ]
+      ],
+      "priority_class": "accessible"
     },
     {
       "brand": "Miss Selfridge",
@@ -1595,7 +1629,8 @@
       "queries": [
         "Miss Selfridge black metallic sequin mini bag",
         "Miss Selfridge Y2K shoulder bag"
-      ]
+      ],
+      "priority_class": "accessible"
     }
   ],
   "style_price_guides": [
