@@ -22,6 +22,8 @@ class TestListingSignals(unittest.TestCase):
         self.assertEqual(result["price_per_item"], 15.0)
         self.assertEqual(result["score_breakdown"]["bulk_lot"], 25)
         self.assertEqual(result["score_breakdown"]["price_per_item"], 15)
+        self.assertEqual(result["deal_confidence"], "signals_only_not_market_value")
+        self.assertEqual(result["fit_score"], 15)
 
     def test_bulk_lot_keyword_without_explicit_count(self):
         result = analyze_listing_signals(
@@ -32,9 +34,10 @@ class TestListingSignals(unittest.TestCase):
             }
         )
         self.assertTrue(result["is_bulk_lot"])
-        self.assertEqual(result["estimated_item_count"], 3)
-        self.assertEqual(result["price_per_item"], 20.0)
-        self.assertEqual(result["score_breakdown"]["bulk_lot"], 20)
+        self.assertEqual(result["estimated_item_count"], 0)
+        self.assertIsNone(result["price_per_item"])
+        self.assertEqual(result["score_breakdown"]["bulk_lot"], 5)
+        self.assertEqual(result["score_breakdown"]["price_per_item"], 0)
 
     def test_single_item_not_bulk_lot(self):
         result = analyze_listing_signals(
@@ -101,7 +104,11 @@ class TestListingSignals(unittest.TestCase):
             result["shoe_sizes"],
             ["US 10.5", "US 12", "US 11.5", "EU 41", "EU 44", "EU 46"],
         )
-        self.assertEqual(result["score_breakdown"]["shoe_sizes"], 15)
+        self.assertEqual(result["fit_score"], 15)
+        self.assertEqual(result["deal_signal_score"], result["opportunity_score"])
+        self.assertEqual(result["score_breakdown"], {
+            "bulk_lot": 0, "price_per_item": 0, "negotiation_signals": 0
+        })
 
     def test_shoe_sizes_require_explicit_label(self):
         result = analyze_listing_signals(
@@ -112,7 +119,7 @@ class TestListingSignals(unittest.TestCase):
             }
         )
         self.assertEqual(result["shoe_sizes"], [])
-        self.assertEqual(result["score_breakdown"]["shoe_sizes"], 0)
+        self.assertEqual(result["fit_score"], 0)
 
     def test_invalid_and_none_fields(self):
         self.assertIsInstance(analyze_listing_signals(None), dict)
@@ -147,10 +154,12 @@ class TestListingSignals(unittest.TestCase):
         breakdown = result["score_breakdown"]
         self.assertEqual(
             set(breakdown.keys()),
-            {"bulk_lot", "price_per_item", "negotiation_signals", "shoe_sizes"},
+            {"bulk_lot", "price_per_item", "negotiation_signals"},
         )
         self.assertEqual(result["opportunity_score"], sum(breakdown.values()))
-        self.assertEqual(result["opportunity_score"], 100)
+        self.assertEqual(result["opportunity_score"], 85)
+        self.assertEqual(result["deal_signal_score"], 85)
+        self.assertEqual(result["fit_score"], 15)
         self.assertGreaterEqual(result["opportunity_score"], 0)
         self.assertLessEqual(result["opportunity_score"], 100)
 
