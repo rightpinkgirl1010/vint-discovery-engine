@@ -137,19 +137,19 @@ VIBE_PATTERNS = {
 }
 
 BAG_SHAPE_PATTERNS = {
-    "east-west": r"\b(east.?west|baguette)\\b",
-    "hobo": r"\b(hobo|slouchy hobo)\\b",
-    "crescent": r"\b(crescent|moon bag|half moon)\\b",
-    "bowling": r"\b(bowling bag)\\b",
-    "bucket": r"\b(bucket bag)\\b",
-    "saddle": r"\b(saddle bag)\\b",
-    "messenger": r"\b(messenger bag)\\b",
-    "tote": r"\b(tote bag)\\b",
-    "top-handle": r"\b(top handle|top-handle)\\b",
-    "doctor": r"\b(doctor bag|frame bag)\\b",
-    "mini shoulder": r"\b(mini shoulder bag|mini baguette)\\b",
-    "satchel": r"\b(satchel)\\b",
-    "flap": r"\b(flap bag|flap shoulder bag)\\b",
+    "east-west": r"\b(east.?west|baguette)\b",
+    "hobo": r"\b(hobo|slouchy hobo)\b",
+    "crescent": r"\b(crescent|moon bag|half moon)\b",
+    "bowling": r"\b(bowling bag)\b",
+    "bucket": r"\b(bucket bag)\b",
+    "saddle": r"\b(saddle bag)\b",
+    "messenger": r"\b(messenger bag)\b",
+    "tote": r"\b(tote bag)\b",
+    "top-handle": r"\b(top handle|top-handle)\b",
+    "doctor": r"\b(doctor bag|frame bag)\b",
+    "mini shoulder": r"\b(mini shoulder bag|mini baguette)\b",
+    "satchel": r"\b(satchel)\b",
+    "flap": r"\b(flap bag|flap shoulder bag)\b",
 }
 
 DETAIL_PATTERNS = {
