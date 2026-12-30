@@ -41,7 +41,9 @@ class BagIntelligenceTests(unittest.TestCase):
         self.listings = {
             "updated": "2026-12-30T11:00:00Z",
             "sources": [
-                {"name": "Quirky Finds — Vintage Leather Purses", "status": "ok", "count": 10, "active_count": 10}
+                {"name": "Quirky Finds — Vintage Leather Purses", "status": "ok", "count": 10, "active_count": 10},
+                {"name": "eBay", "status": "not_configured", "count": 0,
+                 "message": "Missing official API credentials"}
             ],
             "listings": [
                 {
@@ -245,6 +247,12 @@ class BagIntelligenceTests(unittest.TestCase):
                       "Coach", "Dior", "Brighton", "HOBO International", "Rosetti",
                       "B. Makowsky"):
             self.assertIn(brand, guide_names)
+
+    def test_source_coverage_exposes_ebay_api_readiness(self):
+        payload, _ = build_payload(self.listings, self.manifest, self.research, {"items": {}}, self.now)
+        ebay = next(row for row in payload["source_coverage"] if row["name"] == "eBay")
+        self.assertEqual(ebay["status"], "not_configured")
+        self.assertEqual(ebay["active_count"], 0)
 
     def test_price_history_does_not_mark_missing_listings_as_sold(self):
         prior = {"items": {"bag-1": [{"observed_at": "2026-12-29T12:00:00Z", "price": 75, "currency": "USD"}]}}
