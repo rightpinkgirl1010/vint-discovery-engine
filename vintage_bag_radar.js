@@ -111,7 +111,13 @@
     var liveHtml = live.length
       ? '<div class="ar-bag-guide-live"><b>' + Number(guide.active_listing_count || live.length) + ' current listing' + (Number(guide.active_listing_count || live.length) === 1 ? '' : 's') + ' in the feed</b>' +
         live.slice(0, 2).map(function (x) {
-          return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' + esc(x.title) + ' · ' + money(x.price) + '</a>';
+          var liked = isLiked(x.id);
+          var image = safeImage(x.image);
+          return '<div class="ar-bag-guide-live-item">' +
+            (image ? '<img src="' + esc(image) + '" alt="' + esc(x.title) + '" loading="lazy">' : '') +
+            '<a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' + esc(x.title) + ' · ' + money(x.price) + '</a>' +
+            '<button type="button" class="ar-bag-like' + (liked ? ' is-liked' : '') + '" data-bag-like="' + esc(x.id) + '" aria-pressed="' + (liked ? 'true' : 'false') + '">' + (liked ? '♥ Liked' : '♡ Like') + '</button>' +
+          '</div>';
         }).join("") + '</div>'
       : '<div class="ar-bag-guide-live ar-bag-muted">No matching active listing in the current feed snapshot.</div>';
     var query = guide.queries && guide.queries[0] ? guide.queries[0] : "vintage " + guide.brand + " handbag";
