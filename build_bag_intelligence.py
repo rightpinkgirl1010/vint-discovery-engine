@@ -340,6 +340,201 @@ def pinterest_style_context(manifest: dict, archetypes: list[dict]) -> tuple[lis
     return style_references, profile, dynamic_terms[:24]
 
 
+
+SHOE_WORDS = re.compile(
+    r"\b(?:shoes?|boots?|booties?|heels?|sneakers?|loafers?|sandals?|mules?|pumps?|"
+    r"mary\s*janes?|slingbacks?|oxfords?|clogs?|wedges?|creepers?|platforms?)\b", re.I
+)
+SHOE_SMALL_SIZE = re.compile(r"\b(?:size|sz|us|women'?s?)\s*(?:[5-9]|10)(?:\.5)?\b", re.I)
+SHOE_SIZE_11_12 = re.compile(
+    r"\b(?:size|sz|us|women'?s?)\s*(?:11|12)(?:\.5)?\b|"
+    r"\b(?:11|12)(?:\.5)?\s*(?:w|ww|wide)\b|\bwide\s+(?:width|fit)\b", re.I
+)
+
+
+def shoe_size_status(row: dict) -> str:
+    text = " ".join(str(row.get(key) or "") for key in ("title", "description", "size", "size_label"))
+    if SHOE_SMALL_SIZE.search(text):
+        return "excluded_smaller_size"
+    return "size_11_12_or_wide" if SHOE_SIZE_11_12.search(text) else "size_not_stated"
+
+
+def identify_shoe_brand(text: str, guides: list[dict]) -> dict | None:
+    normalized = str(text or "").casefold()
+    for guide in sorted(guides, key=lambda item: len(str(item.get("name") or "")), reverse=True):
+        name = str(guide.get("name") or "").strip()
+        if name and re.search(r"(?<!\w)" + re.escape(name.casefold()) + r"(?!\w)", normalized):
+            return guide
+    return None
+
+
+def build_shoe_payload(
+    listings_payload: dict,
+    manifest: dict,
+    shoe_guide: dict,
+    history: dict,
+    now: dt.datetime | None = None,
+) -> tuple[dict, dict]:
+    now = (now or dt.datetime.now(dt.timezone.utc)).astimezone(dt.timezone.utc).replace(microsecond=0)
+    stamp = now.isoformat().replace("+00:00", "Z")
+    day = now.date()
+    guides = shoe_guide.get("brands") or []
+    old_items = history.get("items") if isinstance(history.get("items"), dict) else {}
+    updated_history = dict(old_items)
+    current = []
+
+    for row in listings_payload.get("listings") or []:
+        if not isinstance(row, dict) or row.get("active") is False:
+            continue
+        if row.get("availability_status") in {"unverified", "removed", "sold", "ended"}:
+            continue
+        text = " ".join(str(row.get(key) or "") for key in ("title", "description", "category", "item_type"))
+        if not SHOE_WORDS.search(text) or shoe_size_status(row) == "excluded_smaller_size":
+            continue
+        image, url = row.get("image") or row.get("image_url"), row.get("url")
+        if not image or not url or not str(image).startswith(("http://", "https://")):
+            continue
+        amount, currency = as_price(row)
+        if amount is None or currency != "USD":
+            continue
+
+        item_id = str(row.get("id") or url)
+        guide = identify_shoe_brand(text, guides)
+        trail = list(updated_history.get(item_id) or [])
+        previous = trail[-1] if trail else None
+        try:
+            previous_price = float(previous.get("price")) if previous else None
+        except (TypeError, ValueError):
+            previous_price = None
+        last_at = None
+        if previous:
+            try:
+                last_at = dt.datetime.fromisoformat(str(previous.get("observed_at")).replace("Z", "+00:00"))
+            except (TypeError, ValueError):
+                last_at = None
+        due = previous is None or last_at is None or (now - last_at.astimezone(dt.timezone.utc)) >= dt.timedelta(hours=24)
+        changed = previous is None or previous_price is None or round(previous_price, 2) != amount
+        if changed or due:
+            trail.append({"observed_at": stamp, "price": amount, "currency": currency})
+        trail = trail[-180:]
+        updated_history[item_id] = trail
+
+        drop = None
+        if len(trail) >= 2:
+            try:
+                old_price = float(trail[-2]["price"])
+                if old_price > 0 and amount < old_price:
+                    drop = round((old_price - amount) / old_price * 100, 1)
+            except (KeyError, TypeError, ValueError):
+                pass
+        target = [float(guide["low"]), float(guide["high"])] if guide else None
+        position = "not_scored"
+        if target:
+            position = "below_researched_buy_band" if amount < target[0] else (
+                "within_researched_buy_band" if amount <= target[1] else "above_researched_buy_band"
+            )
+        size_status = shoe_size_status(row)
+        pin_matches = row.get("pinMatches") if isinstance(row.get("pinMatches"), list) else []
+        qualified = [match for match in pin_matches if isinstance(match, dict)
+                     and match.get("qualified_visual_match") is True
+                     and not match.get("image_reuse_warning")
+                     and re.search(r"twinkle|shoe", str(match.get("section") or ""), re.I)]
+        archetypes = row.get("pinArchetypeMatches") if isinstance(row.get("pinArchetypeMatches"), list) else []
+        archetype_score = max([float(match.get("affinity") or 0) for match in archetypes
+                               if isinstance(match, dict) and re.search(r"twinkle|shoe", str(match.get("section") or ""), re.I)] or [0])
+        pinterest_score = round(max([float(match.get("sim") or match.get("similarity") or 0) for match in qualified] or [archetype_score]), 3)
+        tags = []
+        for label, pattern in (
+            ("Y2K", r"y2k|2000s|00s"), ("Platform", r"platform|chunky|stacked"),
+            ("Goth / alt", r"goth|gothic|punk|grunge|emo|stud|rivet"),
+            ("Moto", r"moto|biker|harness|motorcycle"), ("Western", r"cowboy|western|cowgirl"),
+            ("Leather", r"leather"), ("Suede", r"suede"), ("Mary Jane", r"mary\s*janes?"),
+        ):
+            if re.search(pattern, text, re.I):
+                tags.append(label)
+        current.append({
+            "id": item_id, "title": str(row.get("title") or "Untitled shoe listing"),
+            "description": str(row.get("description") or ""), "brand": guide.get("name") if guide else None,
+            "brand_tier": guide.get("tier") if guide else None,
+            "brand_priority": 2 if guide and "designer" in str(guide.get("tier") or "").casefold()
+                else 1 if guide else 0,
+            "price": amount, "currency": currency, "image": image, "url": url,
+            "source": row.get("source") or row.get("platform") or "Unknown source",
+            "condition": row.get("condition") or None, "listed": row.get("listed") or None,
+            "checked": row.get("checked") or listings_payload.get("updated") or stamp,
+            "size_status": size_status, "style_tags": tags, "pinterest_fit_score": pinterest_score or None,
+            "pinterest_match_count": len(qualified), "price_target_usd": target,
+            "price_position": position, "price_drop_percent": drop, "price_history": trail,
+        })
+
+    deduped = {}
+    for item in current:
+        key = str(item["url"]).split("#", 1)[0].rstrip("/").casefold()
+        if key not in deduped or (item.get("pinterest_fit_score") or 0) > (deduped[key].get("pinterest_fit_score") or 0):
+            deduped[key] = item
+    current = list(deduped.values())
+
+    def rank(item: dict) -> tuple:
+        return (
+            1 if item.get("size_status") == "size_11_12_or_wide" else 0,
+            int(item.get("brand_priority") or 0),
+            1 if item.get("price_position") in {"below_researched_buy_band", "within_researched_buy_band"} else 0,
+            item.get("pinterest_fit_score") or 0,
+            len(item.get("style_tags") or []),
+        )
+
+    ranked = sorted(current, key=rank, reverse=True)
+    pool = ranked[:min(36, len(ranked))]
+    offset = (day.timetuple().tm_yday * 5) % len(pool) if pool else 0
+    rotated = pool[offset:] + pool[:offset] if pool else []
+    daily = rotated[:12]
+    price_drops = sorted(
+        [item for item in current if item.get("price_drop_percent") is not None],
+        key=lambda item: (item.get("price_drop_percent") or 0, rank(item)), reverse=True
+    )[:16]
+
+    references = []
+    for ref in manifest.get("items") or []:
+        if str(ref.get("category") or "").casefold() != "twinkle toes":
+            continue
+        file = str(ref.get("file") or "")
+        references.append({
+            "id": ref.get("id"), "board": "Twinkle Toes", "file": file,
+            "title": re.sub(r"[-_]+", " ", pathlib.PurePosixPath(file).stem).strip(),
+            "source": ref.get("source") or "pinterest-local",
+        })
+
+    guide_rows = []
+    for guide in guides:
+        row = dict(guide)
+        matches = [item for item in ranked if str(item.get("brand") or "").casefold() == str(guide.get("name") or "").casefold()]
+        row["active_listing_count"] = len(matches)
+        row["current_listings"] = [
+            {key: item.get(key) for key in ("id", "title", "price", "image", "url", "source", "checked", "size_status")}
+            for item in matches[:4]
+        ]
+        guide_rows.append(row)
+
+    payload = {
+        "schema_version": 1, "updated": stamp, "currency": "USD",
+        "summary": {
+            "active_shoe_listings": len(current),
+            "size_11_12_or_wide_count": sum(1 for item in current if item["size_status"] == "size_11_12_or_wide"),
+            "daily_edit_count": len(daily), "price_drop_count": len(price_drops),
+            "pinterest_shoe_references": len(references),
+            "price_history_items": sum(1 for trail in updated_history.values() if trail),
+        },
+        "pinterest_references": references, "featured_today": daily[0] if daily else None,
+        "daily_picks": daily, "price_drops": price_drops,
+        "tracked_listings": sorted(current, key=rank, reverse=True),
+        "price_guides": guide_rows, "search_terms": shoe_guide.get("search_terms") or [],
+        "price_method_note": shoe_guide.get("method_note") or (
+            "Good-buy targets are directional estimates, not appraisals. Verify exact size, width, condition and sold comparables."
+        ),
+    }
+    return payload, {"schema_version": 1, "updated": stamp, "items": updated_history}
+
+
 def build_payload(
     listings_payload: dict,
     manifest: dict,
@@ -587,6 +782,9 @@ def main() -> None:
     parser.add_argument("--research", default="data/bag_research.json")
     parser.add_argument("--history", default="data/bag_price_history.json")
     parser.add_argument("--output", default="data/bag_intelligence.json")
+    parser.add_argument("--shoe-guide", default="data/shoe_guide.json")
+    parser.add_argument("--shoe-history", default="data/shoe_price_history.json")
+    parser.add_argument("--shoe-output", default="data/shoe_intelligence.json")
     args = parser.parse_args()
     listings = read_json(pathlib.Path(args.listings), {})
     manifest = read_json(pathlib.Path(args.manifest), {})
@@ -596,6 +794,19 @@ def main() -> None:
     payload, updated_history = build_payload(listings, manifest, research, history)
     write_json(pathlib.Path(args.output), payload)
     write_json(history_path, updated_history)
+    shoe_guide = read_json(pathlib.Path(args.shoe_guide), {})
+    shoe_history_path = pathlib.Path(args.shoe_history)
+    shoe_history = read_json(shoe_history_path, {"schema_version": 1, "items": {}})
+    shoe_payload, updated_shoe_history = build_shoe_payload(listings, manifest, shoe_guide, shoe_history)
+    write_json(pathlib.Path(args.shoe_output), shoe_payload)
+    write_json(shoe_history_path, updated_shoe_history)
+    print(
+        "Shoe radar built: "
+        f"{shoe_payload['summary']['active_shoe_listings']} active listings, "
+        f"{shoe_payload['summary']['size_11_12_or_wide_count']} size 11/12 or wide mentions, "
+        f"{shoe_payload['summary']['pinterest_shoe_references']} Pinterest references.",
+        flush=True,
+    )
     summary = payload["summary"]
     print(
         "Bag radar built: "
