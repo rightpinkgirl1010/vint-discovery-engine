@@ -192,7 +192,7 @@ jobs:
       - name: Assemble marketplace checkpoint
         run: |
           mkdir -p _site
-          cp -r index.html map.html privacy.html firebase-config.js attic_radar_shared_favorites.js data _site/
+          cp -r index.html map.html privacy.html firebase-config.js attic_radar_shared_favorites.js attic_radar_cloudflare_client.js data _site/
           for f in attic_radar_ui_v2.css attic_radar_ui_v2.js map_ui_v2.css map_ui_v2.js quick_ux.js vintage_bag_radar.css vintage_bag_radar.js notifications_hub.css notifications_panel.js shopgoodwill_panel.js; do [ -f "$f" ] && cp "$f" _site/; done
           rm -f _site/data/geocode_cache.json
           for d in pins Pins; do if [ -d "$d" ]; then cp -r "$d" _site/; fi; done
