@@ -69,7 +69,7 @@ class PinterestPinSyncTests(unittest.TestCase):
         self.assertGreater(len(rows), 0)
         self.assertEqual(
             {row["category"] for row in rows},
-            {"Bottom Bitches", "On Top", "Bags Baby", "Twinkle Toes"},
+            {"Outfits", "Bottom Bitches", "On Top", "Bags Baby", "Twinkle Toes"},
         )
 
     def test_skips_mp4_and_non_images(self):
