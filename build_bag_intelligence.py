@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+from collections import Counter
 import json
 import pathlib
 import re
@@ -212,6 +213,104 @@ def source_rows_for_bags(source_statuses: list[dict]) -> list[dict]:
             or str(row.get("name") or "").strip().casefold() == "ebay"
         )
     ]
+
+
+def pinterest_style_context(manifest: dict) -> tuple[list[dict], dict, list[str]]:
+    items = [ref for ref in manifest.get("items") or [] if isinstance(ref, dict)]
+    style_refs = [
+        ref for ref in items
+        if str(ref.get("category") or "").casefold() not in {"bags baby", "bags-baby"}
+        and (ref.get("file") or ref.get("image_url"))
+    ]
+    category_order = {
+        "outfits": 0, "on top": 1, "bottom bitches": 2,
+        "twinkle toes": 3, "wrightcountryque": 4,
+    }
+    quotas = {"outfits": 8, "on top": 2, "bottom bitches": 2, "twinkle toes": 2, "wrightcountryque": 2}
+    selected = []
+    for category, quota in quotas.items():
+        candidates = [
+            ref for ref in style_refs
+            if str(ref.get("category") or "").casefold() == category
+        ]
+        candidates.sort(key=lambda ref: (
+            0 if ref.get("title") or ref.get("description") else 1,
+            0 if ref.get("source") == "pinterest-rss" else 1,
+            str(ref.get("file") or ref.get("id") or ""),
+        ))
+        selected.extend(candidates[:quota])
+    if len(selected) < 16:
+        selected_ids = {str(ref.get("id") or ref.get("pin_id") or ref.get("file")) for ref in selected}
+        remainder = [
+            ref for ref in style_refs
+            if str(ref.get("id") or ref.get("pin_id") or ref.get("file")) not in selected_ids
+        ]
+        remainder.sort(key=lambda ref: (
+            category_order.get(str(ref.get("category") or "").casefold(), 9),
+            0 if ref.get("title") or ref.get("description") else 1,
+            str(ref.get("file") or ref.get("id") or ""),
+        ))
+        selected.extend(remainder[:16 - len(selected)])
+    style_references = []
+    for ref in selected[:16]:
+        file = str(ref.get("file") or "")
+        title = str(ref.get("title") or "")
+        if not title and file:
+            title = re.sub(r"[-_]+", " ", pathlib.PurePosixPath(file).stem).strip()
+        style_references.append({
+            "id": ref.get("id") or ref.get("pin_id"),
+            "category": ref.get("category") or "Pinterest style",
+            "file": file or None,
+            "image_url": ref.get("image_url"),
+            "title": title or "Pinterest style reference",
+            "url": ref.get("url"),
+            "source": ref.get("source") or "pinterest-local",
+        })
+
+    patterns = {
+        "industrial hardware": re.compile(r"industrial|hardware|d.?ring|buckle", re.I),
+        "contrast stitching": re.compile(r"contrast.?stitch|contraststich", re.I),
+        "dark brown / chocolate": re.compile(r"chocolate|dark.?brown|espresso|cognac", re.I),
+        "black": re.compile(r"black", re.I),
+        "oversized / slouchy": re.compile(r"oversiz|slouch|baggy", re.I),
+        "patchwork / embroidery": re.compile(r"patchwork|embroider|tapestry|needlepoint", re.I),
+        "plaid / camo": re.compile(r"plaid|camo|camouflage", re.I),
+        "fur trim": re.compile(r"fur|faux.?fur", re.I),
+        "lace / ruffle": re.compile(r"lace|ruffle|tiered", re.I),
+        "leather / suede": re.compile(r"leather|suede", re.I),
+    }
+    counts = Counter()
+    for ref in style_refs:
+        text = " ".join(str(ref.get(key) or "") for key in ("title", "description", "filename", "file"))
+        for label, pattern in patterns.items():
+            if pattern.search(text):
+                counts[label] += 1
+    keywords = [label for label, _ in counts.most_common()]
+    search_terms = []
+    if "industrial hardware" in keywords:
+        search_terms.append("Y2K industrial hardware multi-pocket shoulder bag")
+    if "contrast stitching" in keywords:
+        search_terms.append("black leather handbag contrast stitching")
+    if "dark brown / chocolate" in keywords:
+        search_terms.append("vintage chocolate brown leather hobo bag")
+    if "oversized / slouchy" in keywords:
+        search_terms.append("oversized slouchy Y2K leather hobo bag")
+    if "patchwork / embroidery" in keywords:
+        search_terms.append("vintage patchwork embroidered tapestry shoulder bag")
+    if "plaid / camo" in keywords:
+        search_terms.append("vintage camo plaid messenger shoulder bag")
+    if "fur trim" in keywords:
+        search_terms.append("vintage faux fur trim shoulder bag")
+    if "lace / ruffle" in keywords:
+        search_terms.append("vintage lace ruffle detail handbag")
+    categories = Counter(str(ref.get("category") or "Unknown") for ref in style_refs)
+    profile = {
+        "style_reference_count": len(style_refs),
+        "style_reference_categories": dict(categories),
+        "style_keywords": keywords,
+        "style_search_terms": search_terms,
+    }
+    return style_references, profile, search_terms
 
 
 def build_payload(
