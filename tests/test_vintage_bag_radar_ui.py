@@ -60,7 +60,8 @@ class VintageBagRadarUiTests(unittest.TestCase):
 
     def test_designer_guides_link_to_multiple_resale_marketplaces(self):
         for site in ("eBay", "Poshmark", "Depop", "Mercari", "Etsy",
-                     "The RealReal", "Vestiaire", "Grailed"):
+                     "The RealReal", "Vestiaire", "Grailed", "ShopGoodwill",
+                     "GoodwillFinds", "OfferUp", "Facebook Marketplace", "Craigslist DC/MD"):
             self.assertIn('["' + site + '"', self.ui)
         self.assertIn("ar-bag-guide-searches", self.ui)
         self.assertIn("data-bag-like", self.ui)
