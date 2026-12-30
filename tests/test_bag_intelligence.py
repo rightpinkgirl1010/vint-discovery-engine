@@ -4,10 +4,30 @@ import json
 import pathlib
 import unittest
 
-from build_bag_intelligence import build_payload, identify_brand
+from build_bag_intelligence import build_payload, identify_brand, pinterest_style_context
 
 
 class BagIntelligenceTests(unittest.TestCase):
+
+    def test_full_pinterest_archive_shapes_bag_style_references_and_queries(self):
+        manifest = {"items": [
+            {"id": "outfit-1", "category": "Outfits", "file": "Outfits/Chocolate-Leather-Look.jpg"},
+            {"id": "shoe-1", "category": "Twinkle Toes", "file": "Twinkle Toes/Black-Platform-Boots.jpg"},
+            {"id": "top-1", "category": "On Top", "file": "On Top/Lace-Top.jpg"},
+            {"id": "bag-1", "category": "Bags Baby", "file": "Bags Baby/Brown-Hobo.jpg"},
+        ]}
+        archetypes = [{
+            "vibe": "dark academia", "colors": ["oxblood"], "materials": ["suede"],
+            "silhouettes": ["slouchy"], "details": ["grommet"], "bag_shapes": ["hobo"],
+            "styles": ["Y2K"],
+        }]
+        refs, profile, terms = pinterest_style_context(manifest, archetypes)
+        self.assertEqual(profile["style_reference_count"], 3)
+        self.assertEqual({ref["category"] for ref in refs}, {"Outfits", "Twinkle Toes", "On Top"})
+        self.assertTrue(any("oxblood" in term for term in terms))
+        self.assertTrue(any("grommet" in term for term in terms))
+        self.assertTrue(any("hobo" in term for term in terms))
+
     def setUp(self):
         self.now = dt.datetime(2026, 12, 30, 12, 0, tzinfo=dt.timezone.utc)
         self.research = {
