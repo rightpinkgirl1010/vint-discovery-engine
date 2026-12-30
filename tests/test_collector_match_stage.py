@@ -119,6 +119,12 @@ class CollectorSyntaxTests(unittest.TestCase):
         self.assertIn("pick_snapshot.py", collect)
         self.assertFalse((root / ".github" / "workflows" / "deploy-pages.yml").exists())
 
+    def test_visual_similarity_dispatches_the_single_pages_publisher(self):
+        root = pathlib.Path(__file__).resolve().parent.parent
+        workflow = (root / ".github" / "workflows" / "visual-similar.yml").read_text(encoding="utf-8")
+        self.assertIn("gh workflow run collect.yml --ref main", workflow)
+        self.assertNotIn("deploy-pages.yml", workflow)
+
     def test_qualified_matches_publish_before_slow_research_enrichment(self):
         root = pathlib.Path(__file__).resolve().parent.parent
         workflow = (root / ".github" / "workflows" / "collect.yml").read_text(encoding="utf-8")
