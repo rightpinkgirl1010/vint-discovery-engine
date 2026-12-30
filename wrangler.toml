@@ -1,0 +1,15 @@
+name = "attic-radar-api"
+main = "worker.js"
+compatibility_date = "2026-12-30"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGIN = "https://rightpinkgirl1010.github.io"
+PINTEREST_USER = "rightpinkgirl10"
+
+[[kv_namespaces]]
+binding = "ATTIC_KV"
+id = "6e3ed890d9384579952b14309d704fc8"
+
+[triggers]
+crons = ["0 */6 * * *"]
