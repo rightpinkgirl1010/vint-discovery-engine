@@ -21,6 +21,27 @@ class EbayBrowseApiTests(unittest.TestCase):
         self.assertIsNone(row["currency"])
         self.assertIsNone(row["price_currency"])
 
+    @patch.dict("os.environ", {"EBAY_CLIENT_ID": "test-id", "EBAY_CLIENT_SECRET": "test-secret"})
+    @patch("ebay_api._token", return_value="test-token")
+    def test_auth_and_locked_http_errors_stop_cleanly_without_retrying(self, token):
+        for code in (401, 403, 423):
+            with self.subTest(http_code=code):
+                old = [{"id": "eBay|old", "source": "eBay", "title": "Old listing", "active": True}]
+                with patch(
+                    "ebay_api._json_request",
+                    side_effect=ebay_api.EbayApiError(f"eBay API HTTP {code}: stopped", code),
+                ) as request:
+                    rows, status = ebay_api.collect(
+                        {"enabled": True, "queries": ["vintage jacket", "vintage coat"]},
+                        old,
+                        "2026-12-29T00:00:00Z",
+                    )
+                self.assertEqual(status["status"], "blocked")
+                self.assertEqual(request.call_count, 1)
+                self.assertFalse(rows[0]["active"])
+                self.assertEqual(rows[0]["availability_status"], "unverified")
+
+    
     def test_missing_credentials_reports_not_configured_and_keeps_old_rows(self):
         old = [{"id": "eBay|old", "source": "eBay", "title": "Old listing", "active": True}]
         rows, status = ebay_api.collect(
