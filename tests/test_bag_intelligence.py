@@ -133,7 +133,10 @@ class BagIntelligenceTests(unittest.TestCase):
                      "vintage pierced leather shoulder bag",
                      "marc jacobs blake multi pocket bag vintage",
                      "chloe bay bag vintage leather",
-                     "alexander wang rocco studded bag"):
+                     "alexander wang rocco studded bag",
+                     "coach soho vintage leather shoulder bag",
+                     "black dior shoulder bag contrast stitching",
+                     "brighton taylor masterpiece handbag"):
             self.assertIn(term, terms)
         feed_names = {feed["name"] for feed in sources["feeds"]}
         self.assertIn("Lucille Golden Vintage — Designer Handbags", feed_names)
@@ -145,7 +148,8 @@ class BagIntelligenceTests(unittest.TestCase):
                                 "Foundry Vintage — Designer Bags Under $400",
                                 "FashioNica — Designer Bag Price Drops"}))
         guide_names = {guide["brand"] for guide in research["price_guides"]}
-        for brand in ("Celine", "Marc Jacobs", "Chloe", "Alexander Wang"):
+        for brand in ("Celine", "Marc Jacobs", "Chloe", "Alexander Wang",
+                      "Coach", "Dior", "Brighton"):
             self.assertIn(brand, guide_names)
 
     def test_price_history_does_not_mark_missing_listings_as_sold(self):
