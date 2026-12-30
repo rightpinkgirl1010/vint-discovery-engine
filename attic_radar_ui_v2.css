@@ -741,3 +741,17 @@ body.ar-has-primary-map .ar-map-pill {
   .sale-event-media > img, .sale-event-art { min-height: 150px; max-height: 180px; }
   .sale-event-body { padding: 13px; }
 }
+
+/* Active category pill contrast on hover/focus */
+.filter.active,
+.filter.active:hover,
+.filter.active:focus,
+.filter.active:focus-visible,
+.topic-chip.active,
+.topic-chip.active:hover,
+.topic-chip.active:focus,
+.topic-chip.active:focus-visible {
+  background: var(--olive-dark, #4e573d);
+  border-color: var(--olive-dark, #4e573d);
+  color: #ffffff;
+}

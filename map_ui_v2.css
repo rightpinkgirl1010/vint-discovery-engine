@@ -410,3 +410,105 @@ body.embed-mode .top h1 {
 body.embed-mode .layout > section.panel .map {
   height: 440px;
 }
+
+/* Countdown spacing, source link separation, and photo-unavailable state */
+.event .countdown {
+  display: block;
+  margin: 6px 0 8px;
+  font-weight: 700;
+  color: #8a4b35;
+  font-variant-numeric: tabular-nums;
+}
+.event > a,
+.event .event-source-link {
+  display: inline-block;
+  margin-top: 4px;
+}
+.event-photo-wrap {
+  margin: 8px 0 10px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--v2-line);
+  background: #efeae0;
+}
+.event-photo-wrap img {
+  display: block;
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+}
+.event-photo-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  min-height: 96px;
+  padding: 14px 16px;
+  color: var(--v2-ink);
+  background: linear-gradient(135deg, #faf6ee 0%, #f1e9da 100%);
+  border-left: 3px solid var(--v2-olive);
+}
+.event-photo-fallback[hidden] {
+  display: none !important;
+}
+.event-fallback-type {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--v2-olive-deep);
+  background: var(--v2-olive-tint);
+  border: 1px solid #c5ccb6;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.event-fallback-date {
+  font-family: var(--v2-serif);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--v2-ink);
+}
+.event-fallback-loc {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--v2-ink-soft);
+}
+.event-release-badge-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 8px 0 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #e6c6bc;
+  background: #fbf1ed;
+}
+.event-release-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #7b3626;
+  background: #f6e3dd;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.event-release-badge.is-tba {
+  color: var(--v2-ink-soft);
+  background: #ebe4d7;
+}
+.event-release-badge-wrap .countdown {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: #8a4b35;
+}
+.event.is-withheld .event-photo-fallback {
+  background: linear-gradient(135deg, #fcf5f2 0%, #f4e6df 100%);
+  border-left-color: var(--v2-withheld);
+}

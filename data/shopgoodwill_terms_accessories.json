@@ -1,0 +1,249 @@
+{
+  "source": "shopgoodwill",
+  "mode": "zero-key",
+  "domain": "accessories_and_jewelry",
+  "aesthetic": "Outfits",
+  "term_count": 40,
+  "terms": [
+    {
+      "term": "studded leather belt",
+      "category": "Belts",
+      "aesthetic": "y2k-grunge",
+      "url": "https://shopgoodwill.com/categories/listing?st=studded+leather+belt&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "rhinestone belt",
+      "category": "Belts",
+      "aesthetic": "y2k-glam",
+      "url": "https://shopgoodwill.com/categories/listing?st=rhinestone+belt&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "chain belt",
+      "category": "Belts",
+      "aesthetic": "y2k-vintage",
+      "url": "https://shopgoodwill.com/categories/listing?st=chain+belt&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "concho belt",
+      "category": "Belts",
+      "aesthetic": "western-vintage",
+      "url": "https://shopgoodwill.com/categories/listing?st=concho+belt&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "western leather belt",
+      "category": "Belts",
+      "aesthetic": "western-vintage",
+      "url": "https://shopgoodwill.com/categories/listing?st=western+leather+belt&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "vintage wide waist belt",
+      "category": "Belts",
+      "aesthetic": "retro-outfits",
+      "url": "https://shopgoodwill.com/categories/listing?st=vintage+wide+waist+belt&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "y2k rimless sunglasses",
+      "category": "Eyewear",
+      "aesthetic": "y2k-minimal",
+      "url": "https://shopgoodwill.com/categories/listing?st=y2k+rimless+sunglasses&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "oval tortoiseshell sunglasses",
+      "category": "Eyewear",
+      "aesthetic": "90s-classic",
+      "url": "https://shopgoodwill.com/categories/listing?st=oval+tortoiseshell+sunglasses&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "vintage cat eye sunglasses",
+      "category": "Eyewear",
+      "aesthetic": "retro-glam",
+      "url": "https://shopgoodwill.com/categories/listing?st=vintage+cat+eye+sunglasses&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "tinted y2k sunglasses",
+      "category": "Eyewear",
+      "aesthetic": "y2k-street",
+      "url": "https://shopgoodwill.com/categories/listing?st=tinted+y2k+sunglasses&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "silk scarf",
+      "category": "Scarves & Hair",
+      "aesthetic": "classic-vintage",
+      "url": "https://shopgoodwill.com/categories/listing?st=silk+scarf&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "floral silk headscarf",
+      "category": "Scarves & Hair",
+      "aesthetic": "coquette-vintage",
+      "url": "https://shopgoodwill.com/categories/listing?st=floral+silk+headscarf&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "crochet headband",
+      "category": "Scarves & Hair",
+      "aesthetic": "boho-vintage",
+      "url": "https://shopgoodwill.com/categories/listing?st=crochet+headband&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "butterfly hair claw",
+      "category": "Scarves & Hair",
+      "aesthetic": "y2k-coquette",
+      "url": "https://shopgoodwill.com/categories/listing?st=butterfly+hair+claw&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "vintage hair barrette",
+      "category": "Scarves & Hair",
+      "aesthetic": "90s-vintage",
+      "url": "https://shopgoodwill.com/categories/listing?st=vintage+hair+barrette&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "lace headband",
+      "category": "Scarves & Hair",
+      "aesthetic": "coquette-romantic",
+      "url": "https://shopgoodwill.com/categories/listing?st=lace+headband&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "sterling silver cuff",
+      "category": "Bracelets & Cuffs",
+      "aesthetic": "artisan-vintage",
+      "url": "https://shopgoodwill.com/categories/listing?st=sterling+silver+cuff&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "charm bracelet",
+      "category": "Bracelets & Cuffs",
+      "aesthetic": "y2k-nostalgia",
+      "url": "https://shopgoodwill.com/categories/listing?st=charm+bracelet&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "vintage watch cuff",
+      "category": "Bracelets & Cuffs",
+      "aesthetic": "retro-statement",
+      "url": "https://shopgoodwill.com/categories/listing?st=vintage+watch+cuff&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "chunky bangle bracelet",
+      "category": "Bracelets & Cuffs",
+      "aesthetic": "90s-statement",
+      "url": "https://shopgoodwill.com/categories/listing?st=chunky+bangle+bracelet&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "beaded bracelet vintage",
+      "category": "Bracelets & Cuffs",
+      "aesthetic": "boho-vintage",
+      "url": "https://shopgoodwill.com/categories/listing?st=beaded+bracelet+vintage&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "chunky silver rings",
+      "category": "Rings",
+      "aesthetic": "grunge-y2k",
+      "url": "https://shopgoodwill.com/categories/listing?st=chunky+silver+rings&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "vintage cocktail ring",
+      "category": "Rings",
+      "aesthetic": "retro-glam",
+      "url": "https://shopgoodwill.com/categories/listing?st=vintage+cocktail+ring&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "sterling silver signet ring",
+      "category": "Rings",
+      "aesthetic": "classic-vintage",
+      "url": "https://shopgoodwill.com/categories/listing?st=sterling+silver+signet+ring&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "gemstone statement ring",
+      "category": "Rings",
+      "aesthetic": "boho-luxe",
+      "url": "https://shopgoodwill.com/categories/listing?st=gemstone+statement+ring&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "beaded choker",
+      "category": "Necklaces & Pendants",
+      "aesthetic": "90s-y2k",
+      "url": "https://shopgoodwill.com/categories/listing?st=beaded+choker&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "cameo pendant",
+      "category": "Necklaces & Pendants",
+      "aesthetic": "romantic-vintage",
+      "url": "https://shopgoodwill.com/categories/listing?st=cameo+pendant&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "gothic cross necklace",
+      "category": "Necklaces & Pendants",
+      "aesthetic": "goth-y2k",
+      "url": "https://shopgoodwill.com/categories/listing?st=gothic+cross+necklace&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "heart locket",
+      "category": "Necklaces & Pendants",
+      "aesthetic": "coquette-vintage",
+      "url": "https://shopgoodwill.com/categories/listing?st=heart+locket&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "pearl choker necklace",
+      "category": "Necklaces & Pendants",
+      "aesthetic": "classic-coquette",
+      "url": "https://shopgoodwill.com/categories/listing?st=pearl+choker+necklace&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "silver chain pendant necklace",
+      "category": "Necklaces & Pendants",
+      "aesthetic": "grunge-vintage",
+      "url": "https://shopgoodwill.com/categories/listing?st=silver+chain+pendant+necklace&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "vintage brooch",
+      "category": "Brooches & Earrings",
+      "aesthetic": "heirloom-vintage",
+      "url": "https://shopgoodwill.com/categories/listing?st=vintage+brooch&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "rhinestone brooch pin",
+      "category": "Brooches & Earrings",
+      "aesthetic": "retro-glam",
+      "url": "https://shopgoodwill.com/categories/listing?st=rhinestone+brooch+pin&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "vintage silver hoop earrings",
+      "category": "Brooches & Earrings",
+      "aesthetic": "90s-minimal",
+      "url": "https://shopgoodwill.com/categories/listing?st=vintage+silver+hoop+earrings&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "beret",
+      "category": "Hats & Headwear",
+      "aesthetic": "parisian-vintage",
+      "url": "https://shopgoodwill.com/categories/listing?st=beret&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "newsboy cap",
+      "category": "Hats & Headwear",
+      "aesthetic": "y2k-retro",
+      "url": "https://shopgoodwill.com/categories/listing?st=newsboy+cap&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "fur trim beanie",
+      "category": "Hats & Headwear",
+      "aesthetic": "y2k-winter",
+      "url": "https://shopgoodwill.com/categories/listing?st=fur+trim+beanie&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "vintage velvet bucket hat",
+      "category": "Hats & Headwear",
+      "aesthetic": "90s-street",
+      "url": "https://shopgoodwill.com/categories/listing?st=vintage+velvet+bucket+hat&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "vintage leather gloves",
+      "category": "Gloves",
+      "aesthetic": "classic-vintage",
+      "url": "https://shopgoodwill.com/categories/listing?st=vintage+leather+gloves&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    },
+    {
+      "term": "vintage opera evening gloves",
+      "category": "Gloves",
+      "aesthetic": "retro-glam",
+      "url": "https://shopgoodwill.com/categories/listing?st=vintage+opera+evening+gloves&sg=Keyword&c=&s=&lp=0&hp=999999&sbn=false&spo=false&snpo=false&socs=false&sd=false&sca=false&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=&pn=&wc=false&mci=false&hmt=false&layout=grid&ihp="
+    }
+  ]
+}

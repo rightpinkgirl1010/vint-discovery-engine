@@ -303,7 +303,13 @@ export async function runTransaction(_db, callback) {
 
         self.page.locator("#ar-v2-sort").select_option("price-asc")
         self.assertEqual(self.page.locator("#sortSelect").input_value(), "price-low")
-
+        asc_prices = self.page.locator("#recentGrid .card .price").evaluate_all("(nodes) => nodes.map((n) => parseFloat((n.textContent || '').replace(/[^0-9.-]+/g, '')))")
+        self.assertEqual(asc_prices, sorted(asc_prices))
+        self.page.locator("#ar-v2-sort").select_option("price-desc")
+        self.assertEqual(self.page.locator("#sortSelect").input_value(), "price-high")
+        desc_prices = self.page.locator("#recentGrid .card .price").evaluate_all("(nodes) => nodes.map((n) => parseFloat((n.textContent || '').replace(/[^0-9.-]+/g, '')))")
+        self.assertEqual(desc_prices, sorted(desc_prices, reverse=True))
+        
         card = self.page.locator("#allGrid .card").first
         self.assertEqual(card.get_attribute("data-below-threshold"), "true")
         self.assertEqual(card.evaluate("(node) => getComputedStyle(node).display"), "none")
@@ -445,14 +451,14 @@ export async function runTransaction(_db, callback) {
         self.page.locator("#marketQuickQuery").fill("vintage Coach bag")
         self.page.locator("#runMarketSearch").click()
         quick_links = self.page.locator("#marketQuickResults .market-link")
-        self.assertEqual(quick_links.count(), 3)
-        quick_hrefs = [quick_links.nth(i).get_attribute("href") for i in range(3)]
+        self.assertEqual(quick_links.count(), 12)
+        quick_hrefs = [quick_links.nth(i).get_attribute("href") for i in range(12)]
         self.assertTrue(any("ebay.com" in href for href in quick_hrefs))
         self.assertTrue(any("mercari.com" in href for href in quick_hrefs))
         self.assertTrue(any("depop.com" in href for href in quick_hrefs))
         self.assertTrue(all("vintage%20Coach%20bag" in href for href in quick_hrefs))
 
-    def test_marketplace_radar_pagination_filter_and_three_site_search(self):
+    def test_marketplace_radar_pagination_filter_and_twelve_site_search(self):
         original = self.payloads["featured.json"]
         platforms = {
             "eBay": "https://www.ebay.com/sch/i.html?_nkw=",
@@ -510,14 +516,14 @@ export async function runTransaction(_db, callback) {
             self.page.locator("#marketQuickQuery").fill(query)
             self.page.locator("#runMarketSearch").click()
             quick = self.page.locator("#marketQuickResults .market-link")
-            self.assertEqual(quick.count(), 3)
-            urls = [quick.nth(index).get_attribute("href") for index in range(3)]
+            self.assertEqual(quick.count(), 12)
+            urls = [quick.nth(index).get_attribute("href") for index in range(12)]
             self.assertIn("Vintage%20Coach%20bag%20%26%20belt", urls[0])
             self.assertIn("Vintage%20Coach%20bag%20%26%20belt", urls[1])
             self.assertIn("Vintage%20Coach%20bag%20%26%20belt", urls[2])
             self.assertEqual(
-                [quick.nth(index).get_attribute("target") for index in range(3)],
-                ["_blank", "_blank", "_blank"],
+                [quick.nth(index).get_attribute("target") for index in range(12)],
+                ["_blank"] * 12,
             )
         finally:
             self.payloads["featured.json"] = original

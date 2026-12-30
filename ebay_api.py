@@ -119,6 +119,8 @@ def _listing(item, checked, query):
         "checked": checked,
         "active": True,
         "availability_status": "active",
+        "us_shipping_status": "ships_to_us",  # guaranteed by deliveryCountry:US
+        "api_verified": True,
         "search_fit": True,
         "search_queries": [query],
     }
@@ -170,7 +172,8 @@ def collect(settings, previous, now, environ=None):
         found = {}
         errors = []
         for query in selected:
-            params = urllib.parse.urlencode({"q": query, "limit": "50"})
+            params = urllib.parse.urlencode({"q": query, "limit": "50",
+                                             "filter": "deliveryCountry:US"})
             page_url = SEARCH_URL + "?" + params
             seen_pages = set()
             for _page in range(4):
@@ -184,7 +187,7 @@ def collect(settings, previous, now, environ=None):
                         "Accept": "application/json",
                     })
                 except EbayApiError as exc:
-                    if exc.status in (401, 403, 429):
+                    if exc.status in (401, 403, 423, 429):
                         raise
                     errors.append(f"{query}: {str(exc)[:80]}")
                     break
@@ -230,7 +233,7 @@ def collect(settings, previous, now, environ=None):
                         "message": msg,
                         "checked": now}
     except EbayApiError as exc:
-        status = "blocked" if exc.status in (401, 403, 429) else "unavailable"
+        status = "blocked" if exc.status in (401, 403, 423, 429) else "unavailable"
         return old, {"name": "eBay", "status": status, "count": len(old),
                      "message": str(exc)[:220], "checked": now}
     except (TypeError, ValueError, OverflowError) as exc:

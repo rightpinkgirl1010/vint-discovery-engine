@@ -93,8 +93,16 @@ class MarketplaceCollectorTests(unittest.TestCase):
         self.assertEqual(capabilities["status"], "credentials_required")
         self.assertIn("ebay.com/sch/", catalog.search_url("eBay", "vintage goth jacket"))
 
+def test_etsy_uses_zero_key_search_link_fallback(self):
+    capabilities = catalog.get_capabilities("Etsy")
+    self.assertFalse(capabilities["automaticCollectionAvailable"])
+    self.assertFalse(capabilities["authenticationRequired"])
+    self.assertEqual(capabilities["status"], "search_link_only")
+    self.assertTrue(capabilities["manualImportAvailable"])
+    self.assertIn("etsy.com/search", catalog.search_url("Etsy", "vintage coach bag"))
+
     def test_other_restricted_marketplaces_keep_manual_search_fallback(self):
-        for name in ("Depop", "Mercari", "Vinted", "Etsy"):
+        for name in ("Depop", "Mercari", "Vinted"):
             with self.subTest(marketplace=name):
                 capabilities = catalog.get_capabilities(name)
                 self.assertFalse(capabilities["automaticCollectionAvailable"])
