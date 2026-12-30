@@ -9,7 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 class VintageBagRadarUiTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.loader = (ROOT / "attic_radar_ui_v2.js").read_text(encoding="utf-8")
+        cls.loader = (ROOT / "quick_ux.js").read_text(encoding="utf-8")
         cls.ui = (ROOT / "vintage_bag_radar.js").read_text(encoding="utf-8")
         cls.css = (ROOT / "vintage_bag_radar.css").read_text(encoding="utf-8")
         cls.workflow = (ROOT / ".github" / "workflows" / "collect.yml").read_text(encoding="utf-8")
