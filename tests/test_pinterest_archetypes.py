@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from pinterest.archetypes import build_section_archetypes, build_visual_archetypes
+from pinterest.archetypes import VISUAL_TAG_PROMPTS, apply_visual_tag_scores, build_section_archetypes, build_visual_archetypes
 from matching import item_type
 
 
@@ -160,6 +160,24 @@ class PinterestArchetypeTests(unittest.TestCase):
         self.assertEqual(len(archetypes), 1)
         self.assertEqual(archetypes[0]["section"], "On Top")
         self.assertEqual(archetypes[0]["reference_count"], 3)
+
+    def test_visual_tag_scores_add_conservative_style_attributes(self):
+        pin = {"title": "", "description": "", "_visual_only": True}
+        scores = np.zeros((1, len(VISUAL_TAG_PROMPTS)), dtype=np.float32)
+        desired = {("colors", "black"), ("materials", "leather"),
+                   ("styles", "goth"), ("details", "buckle")}
+        for index, (group, label, _prompt, _threshold) in enumerate(VISUAL_TAG_PROMPTS):
+            if (group, label) in desired:
+                scores[0, index] = 0.30
+        result = apply_visual_tag_scores([pin], scores)[0]
+        self.assertTrue(desired.issubset({
+            (group, label)
+            for group, label, _prompt, _threshold in VISUAL_TAG_PROMPTS
+            if label in result["visual_tags"]
+        }))
+        self.assertFalse(result["_visual_only"])
+        self.assertIn("black", result["description"])
+        self.assertIn("leather", result["description"])
 
     def test_visual_only_images_are_kept_for_visual_clustering(self):
         pins = [
