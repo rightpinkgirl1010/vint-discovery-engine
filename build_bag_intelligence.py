@@ -111,7 +111,7 @@ def as_price(row: dict) -> tuple[float | None, str | None]:
 def is_bag_listing(row: dict) -> bool:
     category = str(row.get("category") or "").casefold()
     title = str(row.get("title") or "")
-    if category in {"shoe", "shoes", "clothing", "jewelry", "other"}:
+    if category in {"shoe", "shoes", "clothing", "jewelry"}:
         return False
     if NON_BAG_CONTEXT.search(title):
         return False
