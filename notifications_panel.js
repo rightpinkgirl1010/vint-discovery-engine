@@ -299,8 +299,8 @@
   function writeDismissedSet(set) {
     const ids = Array.from(set);
     try { window.localStorage.setItem(READ_STORAGE_KEY, JSON.stringify(ids)); } catch {}
-    if (window.AtticRadarSharedFavorites && typeof window.AtticRadarSharedFavorites.syncReadIds === 'function') {
-      window.AtticRadarSharedFavorites.syncReadIds(ids).catch((error) => console.warn('Shared notification state sync failed:', error));
+    if (window.AtticRadarCloudflare && typeof window.AtticRadarCloudflare.syncReadIds === 'function') {
+      window.AtticRadarCloudflare.syncReadIds(ids).catch((error) => console.warn('Shared notification state sync failed:', error));
     }
   }
 
@@ -876,8 +876,8 @@
       readIds: readDismissedSet(),
       loaded: false,
     };
-    if (window.AtticRadarSharedFavorites && typeof window.AtticRadarSharedFavorites.loadReadState === 'function') {
-      window.AtticRadarSharedFavorites.loadReadState().then((ids) => {
+    if (window.AtticRadarCloudflare && typeof window.AtticRadarCloudflare.loadReadState === 'function') {
+      window.AtticRadarCloudflare.loadReadState().then((ids) => {
         state.readIds = new Set(Array.isArray(ids) ? ids.map(String) : []);
         renderList();
       }).catch((error) => console.warn('Could not load shared notification state:', error));
