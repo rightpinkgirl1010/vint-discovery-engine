@@ -294,9 +294,13 @@ def build_payload(
     def rank(item: dict) -> tuple:
         price = item.get("price")
         within = item.get("price_position") in {"below_researched_buy_band", "within_researched_buy_band"}
+        affordable_unpriced_brand = (
+            item.get("price_target_usd") is None and price is not None and price <= 125
+        )
+        value_fit = within or affordable_unpriced_brand
         return (
+            1 if value_fit else 0,
             1 if item.get("pinterest_fit_score") is not None else 0,
-            1 if within else 0,
             item.get("pinterest_fit_score") or 0,
             1 if price is not None else 0,
             -(price or 999999),
