@@ -25,6 +25,7 @@ const CATEGORY_META = {
   "bags-baby": { id: "bags-baby", label: "Bags Baby", order: 1 },
   "Twinkle Toes": { id: "Twinkle Toes", label: "Twinkle Toes", order: 2 },
   "On-Top": { id: "On-Top", label: "On Top", order: 3 },
+  "Bottom Bitches": { id: "Bottom Bitches", label: "Bottom Bitches", order: 4 },
   "rss-outfits": { id: "rss-outfits", label: "Pinterest Outfits RSS", order: 4 },
   "rss-account": { id: "rss-account", label: "Pinterest Account RSS", order: 5 },
   "Pinterest feed": { id: "Pinterest feed", label: "Pinterest Outfits RSS", order: 4 },
