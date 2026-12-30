@@ -30,7 +30,10 @@ class BagIntelligenceTests(unittest.TestCase):
 
 
     def test_shoe_builder_tracks_size_evidence_price_history_and_twinkle_toes_refs(self):
-        listings = {"updated": "2026-12-30T12:00:00Z", "listings": [
+        listings = {"updated": "2026-12-30T12:00:00Z", "shop_all": {"pinterest_archetypes": [
+            {"section": "Twinkle Toes", "colors": ["burgundy"], "materials": ["suede"],
+             "silhouettes": ["platform"], "details": ["grommet"], "styles": ["Y2K"]},
+        ]}, "listings": [
             {"id": "shoe-11", "title": "Vintage Fornarina platform boots size 11", "price": "48",
              "price_currency": "USD", "image": "https://img.example/11.jpg",
              "url": "https://shop.example/11", "source": "Vintage Shop", "active": True},
@@ -53,6 +56,8 @@ class BagIntelligenceTests(unittest.TestCase):
         self.assertEqual(first["summary"]["active_shoe_listings"], 2)
         self.assertEqual(first["summary"]["size_11_12_or_wide_count"], 2)
         self.assertEqual(first["summary"]["pinterest_shoe_references"], 1)
+        self.assertTrue(any("burgundy suede" in term for term in first["search_terms"]))
+        self.assertTrue(any("grommet" in term for term in first["search_terms"]))
         self.assertEqual(first["featured_today"]["brand"], "Fornarina")
         self.assertEqual(shoe_size_status(listings["listings"][2]), "excluded_smaller_size")
         lower = dict(listings)
