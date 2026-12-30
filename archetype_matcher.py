@@ -168,7 +168,7 @@ def _load_reference_metadata():
                 if path.suffix.lower() not in {".jpg", ".jpeg", ".png", ".webp"}:
                     continue
                 stem = path.stem
-                title = "" if re.fullmatch(r"pinterest_(?:e1_)?\\d+", stem, re.I) else re.sub(r"[_-]+", " ", stem)
+                title = "" if re.fullmatch(r"pinterest_(?:e1_)?\d+", stem, re.I) else re.sub(r"[_-]+", " ", stem)
                 pins.append({
                     "src": path.relative_to(ROOT).as_posix(),
                     "board": path.parent.name,
