@@ -1,0 +1,373 @@
+"""Build the Pinterest-led handbag discovery feed and append observed price history.
+
+This is an asking-price tracker, not a sold-comps valuation engine. It only records
+prices from active, image-backed listings already present in the permitted inventory.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import pathlib
+import re
+from typing import Any
+
+BAG_WORDS = re.compile(
+    r"\b(?:handbags?|purses?|pocketbooks?|bags?|satchels?|hobos?|totes?|"
+    r"clutches?|crossbodies?|shoulder bags?|bowling bags?|boston bags?|"
+    r"baguettes?)\b", re.I
+)
+NON_BAG_CONTEXT = re.compile(r"\b(?:baggy jeans|baggy pants|baggy shorts|baggy trousers)\b", re.I)
+BRANDS = [
+    (r"\byves saint laurent\b|\bsaint laurent\b|\bysl\b", "Yves Saint Laurent"),
+    (r"\bc[eé]line\b", "Celine"),
+    (r"\bdooney\s*(?:&|and)?\s*bourke\b", "Dooney & Bourke"),
+    (r"\bb\.?\s*makowsky\b", "B. Makowsky"),
+    (r"\betienne\s+aigner\b", "Etienne Aigner"),
+    (r"\bbrighton\b", "Brighton"),
+    (r"\blongchamp\b", "Longchamp"),
+    (r"\bfurla\b", "Furla"),
+    (r"\betro\b", "Etro"),
+    (r"\bchlo[eé]\b", "Chloe"),
+    (r"\bfendi\b", "Fendi"),
+    (r"\bprada\b", "Prada"),
+    (r"\bcoach\b", "Coach"),
+    (r"\bfossil\b", "Fossil"),
+    (r"\btignanello\b", "Tignanello"),
+    (r"\bsondra\s+roberts\b", "Sondra Roberts"),
+    (r"\bkenneth\s+cole\b", "Kenneth Cole"),
+    (r"\bliz\s+claiborne\b", "Liz Claiborne"),
+    (r"\bstone\s+mountain\b", "Stone Mountain"),
+    (r"\brelic\b", "Relic"),
+    (r"\bguess\b", "Guess"),
+    (r"\bmarc\s+jacobs\b", "Marc Jacobs"),
+    (r"\bbrahmin\b", "Brahmin"),
+    (r"\bbally\b", "Bally"),
+    (r"\blancel\b", "Lancel"),
+    (r"\blo[eö]we\b", "Loewe"),
+]
+STYLE_PATTERNS = [
+    ("chocolate / espresso", r"\b(?:chocolate|espresso|dark brown|brown|cognac|mahogany)\b"),
+    ("black", r"\bblack\b"),
+    ("red / burgundy", r"\b(?:red|burgundy|oxblood|wine)\b"),
+    ("leather", r"\bleather\b"),
+    ("suede", r"\bsuede\b"),
+    ("pebbled texture", r"\b(?:pebbled|pebble grain)\b"),
+    ("croc / embossed texture", r"\b(?:croc|crocodile|alligator|embossed|lizard grain)\b"),
+    ("paisley / patterned", r"\b(?:paisley|patterned|print)\b"),
+    ("hobo / slouchy", r"\b(?:hobo|slouchy|slouch)\b"),
+    ("shoulder / baguette", r"\b(?:shoulder|baguette|east.?west)\b"),
+    ("satchel / bowling", r"\b(?:satchel|bowling|boston)\b"),
+    ("crossbody", r"\bcrossbody\b"),
+    ("front pockets / utility", r"\b(?:front pocket|multi.?pocket|utility|multi.?zip|zip pocket)\b"),
+    ("hardware / buckle detail", r"\b(?:hardware|buckle|turnlock|ring clasp|logo plaque)\b"),
+    ("pierced / perforated", r"\b(?:pierced|perforated|cut.?out)\b"),
+    ("Y2K / early 2000s", r"\b(?:y2k|2000s|early 2000s|aughts)\b"),
+    ("90s", r"\b(?:1990s|90s)\b"),
+]
+
+
+def read_json(path: pathlib.Path, fallback: Any) -> Any:
+    try:
+        return json.loads(path.read_text(encoding="utf-8-sig"))
+    except FileNotFoundError:
+        return fallback
+
+
+def write_json(path: pathlib.Path, payload: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_suffix(path.suffix + ".tmp")
+    temp.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    temp.replace(path)
+
+
+def as_price(row: dict) -> tuple[float | None, str | None]:
+    raw = row.get("price")
+    currency = str(row.get("price_currency") or row.get("currency") or "").upper() or None
+    try:
+        price = float(str(raw).replace(",", "").replace("$", "").strip())
+    except (TypeError, ValueError):
+        return None, currency
+    if price < 0 or currency not in (None, "USD"):
+        return None, currency
+    return round(price, 2), currency or "USD"
+
+
+def is_bag_listing(row: dict) -> bool:
+    category = str(row.get("category") or "").casefold()
+    title = str(row.get("title") or "")
+    if category in {"shoe", "shoes", "clothing", "jewelry", "other"}:
+        return False
+    if NON_BAG_CONTEXT.search(title):
+        return False
+    return category in {"bag", "bags", "handbag", "handbags", "purse", "purses"} or bool(BAG_WORDS.search(title))
+
+
+def identify_brand(title: str) -> str | None:
+    for pattern, brand in BRANDS:
+        if re.search(pattern, title, re.I):
+            return brand
+    return None
+
+
+def style_tags(row: dict, matches: list[dict]) -> list[str]:
+    text = " ".join([
+        str(row.get("title") or ""),
+        str(row.get("description") or ""),
+        " ".join(str(m.get("title") or "") for m in matches),
+    ])
+    return [label for label, pattern in STYLE_PATTERNS if re.search(pattern, text, re.I)]
+
+
+def qualified_bag_matches(row: dict) -> list[dict]:
+    matches = []
+    for match in row.get("pinMatches") or []:
+        if not isinstance(match, dict):
+            continue
+        if match.get("qualified_visual_match") is not True:
+            continue
+        if match.get("image_reuse_warning") is True:
+            continue
+        board = str(match.get("section") or match.get("board") or "").casefold()
+        if "bags baby" not in board and "bags-baby" not in board:
+            continue
+        matches.append(match)
+    return sorted(matches, key=lambda m: float(m.get("sim") or m.get("similarity") or 0), reverse=True)
+
+
+def guide_for(brand: str | None, guides: list[dict]) -> dict | None:
+    if not brand:
+        return None
+    return next((g for g in guides if str(g.get("brand", "")).casefold() == brand.casefold()), None)
+
+
+def source_rows_for_bags(source_statuses: list[dict]) -> list[dict]:
+    keywords = ("bag", "handbag", "purse")
+    return [
+        {
+            "name": row.get("name"),
+            "status": row.get("status"),
+            "count": row.get("count", 0),
+            "active_count": row.get("active_count", row.get("count", 0)),
+            "message": row.get("message"),
+            "checked": row.get("checked"),
+            "last_success": row.get("last_success"),
+        }
+        for row in source_statuses
+        if any(k in str(row.get("name") or "").casefold() for k in keywords)
+    ]
+
+
+def build_payload(
+    listings_payload: dict,
+    manifest: dict,
+    research: dict,
+    history: dict,
+    now: dt.datetime | None = None,
+) -> tuple[dict, dict]:
+    now = now or dt.datetime.now(dt.timezone.utc)
+    now = now.astimezone(dt.timezone.utc).replace(microsecond=0)
+    stamp = now.isoformat().replace("+00:00", "Z")
+    day = now.date()
+    guides = research.get("price_guides") or []
+    old_items = history.get("items") if isinstance(history.get("items"), dict) else {}
+    updated_history = dict(old_items)
+    current = []
+
+    for row in listings_payload.get("listings") or []:
+        if not isinstance(row, dict) or row.get("active") is False:
+            continue
+        if row.get("availability_status") in {"unverified", "removed", "sold", "ended"}:
+            continue
+        if not is_bag_listing(row):
+            continue
+        image = row.get("image") or row.get("image_url")
+        url = row.get("url")
+        if not image or not url or not str(image).startswith(("http://", "https://")):
+            continue
+        price, currency = as_price(row)
+        brand = identify_brand(str(row.get("title") or ""))
+        matches = qualified_bag_matches(row)
+        top_match = matches[0] if matches else None
+        guide = guide_for(brand, guides)
+        target = guide.get("target_buy_usd") if guide else None
+        price_position = "not_scored"
+        if price is not None and isinstance(target, list) and len(target) == 2:
+            if price < float(target[0]):
+                price_position = "below_researched_buy_band"
+            elif price <= float(target[1]):
+                price_position = "within_researched_buy_band"
+            else:
+                price_position = "above_researched_buy_band"
+
+        item_id = str(row.get("id") or url)
+        trail = list(updated_history.get(item_id) or [])
+        if price is not None:
+            previous = trail[-1] if trail else None
+            previous_price = previous.get("price") if previous else None
+            try:
+                changed = previous is None or round(float(previous_price), 2) != price
+            except (TypeError, ValueError):
+                changed = True
+            last_at = None
+            if previous:
+                try:
+                    last_at = dt.datetime.fromisoformat(str(previous.get("observed_at")).replace("Z", "+00:00"))
+                except (TypeError, ValueError):
+                    last_at = None
+            due = previous is None or last_at is None or (now - last_at.astimezone(dt.timezone.utc)) >= dt.timedelta(hours=24)
+            if changed or due:
+                trail.append({"observed_at": stamp, "price": price, "currency": currency or "USD"})
+            trail = trail[-180:]
+            updated_history[item_id] = trail
+
+        price_drop = None
+        if len(trail) >= 2:
+            try:
+                old_price = float(trail[-2]["price"])
+                if old_price > 0 and price is not None and price < old_price:
+                    price_drop = round((old_price - price) / old_price * 100, 1)
+            except (KeyError, TypeError, ValueError):
+                pass
+
+        tags = style_tags(row, matches)
+        board_match = bool(top_match)
+        style_score = round(
+            min(100, (min(5, len(tags)) * 8) + (min(3, len(matches)) * 8) + (25 if board_match else 0)),
+            1,
+        )
+        current.append({
+            "id": item_id,
+            "title": str(row.get("title") or "Untitled handbag"),
+            "brand": brand,
+            "brand_tier": guide.get("tier") if guide else None,
+            "price": price,
+            "currency": currency or "USD" if price is not None else None,
+            "image": image,
+            "url": url,
+            "source": row.get("source") or row.get("platform") or "Unknown source",
+            "condition": row.get("condition") or None,
+            "listed": row.get("listed") or None,
+            "checked": row.get("checked") or listings_payload.get("updated") or stamp,
+            "active": True,
+            "style_tags": tags,
+            "pinterest_fit_score": style_score if board_match else None,
+            "pinterest_match_count": len(matches),
+            "pinterest_top_similarity": round(float(top_match.get("sim") or top_match.get("similarity") or 0), 3) if top_match else None,
+            "pinterest_reference_title": top_match.get("title") if top_match else None,
+            "pinterest_reference_file": top_match.get("src") if top_match else None,
+            "price_target_usd": target,
+            "price_position": price_position,
+            "price_drop_percent": price_drop,
+            "price_history": trail,
+            "search_terms": [
+                f"{brand} vintage handbag" if brand else "vintage leather handbag",
+                " ".join(tags[:3]) + " vintage bag" if tags else "vintage designer shoulder bag",
+            ],
+        })
+
+    # De-duplicate by canonical listing URL while retaining the best image-backed row.
+    deduped = {}
+    for item in current:
+        key = str(item["url"]).split("#", 1)[0].rstrip("/").casefold()
+        if key not in deduped or (item["pinterest_fit_score"] or 0) > (deduped[key]["pinterest_fit_score"] or 0):
+            deduped[key] = item
+    current = list(deduped.values())
+
+    def rank(item: dict) -> tuple:
+        price = item.get("price")
+        within = item.get("price_position") in {"below_researched_buy_band", "within_researched_buy_band"}
+        return (
+            1 if item.get("pinterest_fit_score") is not None else 0,
+            1 if within else 0,
+            item.get("pinterest_fit_score") or 0,
+            1 if price is not None else 0,
+            -(price or 999999),
+        )
+
+    ranked = sorted(current, key=rank, reverse=True)
+    if ranked:
+        offset = (day.timetuple().tm_yday * 8) % len(ranked)
+        rotated = ranked[offset:] + ranked[:offset]
+        daily = rotated[:8]
+    else:
+        daily = []
+    price_drops = sorted(
+        [item for item in current if item.get("price_drop_percent") is not None],
+        key=lambda item: (item.get("price_drop_percent") or 0, item.get("pinterest_fit_score") or 0),
+        reverse=True,
+    )[:12]
+
+    references = []
+    for ref in manifest.get("items") or []:
+        if str(ref.get("category") or "").casefold() != "bags baby":
+            continue
+        file = str(ref.get("file") or "")
+        references.append({
+            "id": ref.get("id"),
+            "board": "Bags Baby",
+            "file": file,
+            "title": re.sub(r"[-_]+", " ", pathlib.PurePosixPath(file).stem).strip(),
+            "source": ref.get("source") or "pinterest-local",
+        })
+
+    payload = {
+        "schema_version": 1,
+        "updated": stamp,
+        "research_updated": research.get("research_updated"),
+        "currency": "USD",
+        "summary": {
+            "active_bag_listings": len(current),
+            "daily_edit_count": len(daily),
+            "price_drop_count": len(price_drops),
+            "pinterest_bag_references": len(references),
+            "price_history_items": sum(1 for trail in updated_history.values() if trail),
+        },
+        "pinterest_profile": research.get("pinterest_profile") or {},
+        "pinterest_references": references,
+        "daily_picks": daily,
+        "price_drops": price_drops,
+        "tracked_listings": sorted(current, key=rank, reverse=True),
+        "price_guides": guides,
+        "accessible_labels": research.get("accessible_labels") or [],
+        "search_terms": research.get("pinterest_profile", {}).get("search_terms") or [],
+        "source_coverage": source_rows_for_bags(listings_payload.get("sources") or []),
+        "price_method_note": (
+            "Price history begins when Attic Radar first observes a listing. A missing listing is not assumed sold. "
+            "Estimated buy bands are directional research guides, not appraisals or proof of a bargain. "
+            "Only active listings with a USD or unspecified feed price are shown."
+        ),
+    }
+    history_payload = {"schema_version": 1, "updated": stamp, "items": updated_history}
+    return payload, history_payload
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Build Pinterest-led vintage handbag discovery data.")
+    parser.add_argument("--listings", default="data/listings.json")
+    parser.add_argument("--manifest", default="data/pinterest_manifest.json")
+    parser.add_argument("--research", default="data/bag_research.json")
+    parser.add_argument("--history", default="data/bag_price_history.json")
+    parser.add_argument("--output", default="data/bag_intelligence.json")
+    args = parser.parse_args()
+    listings = read_json(pathlib.Path(args.listings), {})
+    manifest = read_json(pathlib.Path(args.manifest), {})
+    research = read_json(pathlib.Path(args.research), {})
+    history_path = pathlib.Path(args.history)
+    history = read_json(history_path, {"schema_version": 1, "items": {}})
+    payload, updated_history = build_payload(listings, manifest, research, history)
+    write_json(pathlib.Path(args.output), payload)
+    write_json(history_path, updated_history)
+    summary = payload["summary"]
+    print(
+        "Bag radar built: "
+        f"{summary['active_bag_listings']} active listings, "
+        f"{summary['daily_edit_count']} daily picks, "
+        f"{summary['pinterest_bag_references']} Pinterest bag references, "
+        f"{summary['price_drop_count']} observed price drops.",
+        flush=True,
+    )
+
+
+if __name__ == "__main__":
+    main()
