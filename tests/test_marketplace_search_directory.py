@@ -30,7 +30,7 @@ QUERY_KEYS = {
     "ShopGoodwill": "st", "GoodwillFinds": "q", "OfferUp": "q",
     "Facebook Marketplace": "query", "Craigslist DC/MD": "query",
 }
-EXCLUDED = re.compile(r"\\b(?:sean|akademiks)\\b", re.IGNORECASE)
+EXCLUDED = re.compile(r"\b(?:sean|akademiks)\b", re.IGNORECASE)
 
 
 class MarketplaceSearchDirectoryTests(unittest.TestCase):
