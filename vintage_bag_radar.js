@@ -12,7 +12,9 @@
   function readLikes() {
     try {
       var value = JSON.parse(localStorage.getItem(LIKES_KEY) || "[]");
-      return Array.isArray(value) ? value.map(String) : [];
+      return Array.isArray(value) ? value.map(function (item) {
+        return typeof item === "string" ? {id:item} : item;
+      }).filter(function (item) { return item && item.id != null; }) : [];
     } catch (_) { return []; }
   }
   function writeLikes() {
@@ -43,7 +45,9 @@
   function pinPath(file) {
     return "Pins/" + String(file || "").split("/").map(encodeURIComponent).join("/");
   }
-  function isLiked(id) { return likes.indexOf(String(id)) !== -1; }
+  function isLiked(id) {
+    return likes.some(function (item) { return String(item.id) === String(id); });
+  }
   function tagLine(tags) {
     return (tags || []).slice(0, 4).map(esc).join(" · ");
   }
@@ -63,10 +67,11 @@
     var priceStatus = priceNote(item);
     var drop = item.price_drop_percent != null
       ? '<span class="ar-bag-chip ar-bag-chip--drop">Down ' + esc(item.price_drop_percent) + '%</span>' : "";
+    var stale = item.stale ? '<span class="ar-bag-chip">Not in latest feed</span>' : "";
     return '<article class="ar-bag-card' + (compact ? ' ar-bag-card--compact' : '') + '" data-bag-id="' + esc(item.id) + '">' +
       '<a class="ar-bag-photo" href="' + esc(item.url) + '" target="_blank" rel="noopener noreferrer" aria-label="Open ' + esc(item.title) + '">' +
         (img ? '<img src="' + esc(img) + '" alt="' + esc(item.title) + '" loading="lazy" decoding="async">' : '<span class="ar-bag-no-photo">No listing photo</span>') +
-        '<span class="ar-bag-photo-tags">' + match + drop + '</span>' +
+        '<span class="ar-bag-photo-tags">' + match + drop + stale + '</span>' +
       '</a>' +
       '<div class="ar-bag-card-body">' +
         '<div class="ar-bag-card-kicker">' + esc(item.brand || "Unidentified label") + (item.brand_tier ? ' · ' + esc(item.brand_tier) : '') + '</div>' +
@@ -133,7 +138,10 @@
     var count = document.getElementById("arBagLikesCount");
     if (!host) return;
     var all = payload.tracked_listings || [];
-    var liked = likes.map(function (id) { return all.find(function (item) { return String(item.id) === id; }); }).filter(Boolean);
+    var liked = likes.map(function (saved) {
+      var latest = all.find(function (item) { return String(item.id) === String(saved.id); });
+      return latest ? Object.assign({}, saved, latest, {stale:false}) : Object.assign({}, saved, {stale:true});
+    });
     if (count) count.textContent = liked.length + " saved on this browser";
     host.innerHTML = liked.length
       ? liked.map(function (item) { return listingCard(item, true); }).join("")
@@ -194,7 +202,12 @@
       var like = event.target.closest("[data-bag-like]");
       if (like) {
         var id = String(like.getAttribute("data-bag-like"));
-        likes = isLiked(id) ? likes.filter(function (value) { return value !== id; }) : likes.concat([id]);
+        if (isLiked(id)) {
+          likes = likes.filter(function (value) { return String(value.id) !== id; });
+        } else {
+          var current = (payload.tracked_listings || []).find(function (item) { return String(item.id) === id; });
+          if (current) likes.unshift(Object.assign({}, current, {liked_at:new Date().toISOString()}));
+        }
         if (!writeLikes()) return;
         render();
         announce(isLiked(id) ? "Added to your bag likes on this browser." : "Removed from your bag likes.");
