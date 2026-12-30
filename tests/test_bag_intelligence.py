@@ -75,6 +75,7 @@ class BagIntelligenceTests(unittest.TestCase):
         ids = {row["id"] for row in payload["tracked_listings"]}
         self.assertEqual(ids, {"bag-1"})
         self.assertEqual(payload["summary"]["active_bag_listings"], 1)
+        self.assertEqual(payload["featured_today"]["id"], payload["daily_picks"][0]["id"])
 
     def test_pinterest_fit_uses_only_qualified_non_reused_bags_baby_matches(self):
         payload, _ = build_payload(
