@@ -70,6 +70,8 @@ class VintageBagRadarUiTests(unittest.TestCase):
                      "GoodwillFinds", "OfferUp", "Facebook Marketplace", "Craigslist DC/MD"):
             self.assertIn('["' + site + '"', self.ui)
         self.assertIn("ar-bag-guide-searches", self.ui)
+        self.assertIn("ar-bag-guide-query-terms", self.ui)
+        self.assertIn("data-bag-term", self.ui)
         self.assertIn("data-bag-like", self.ui)
         self.assertIn("ar-bag-guide-live-item", self.css)
         self.assertIn(".ar-bag-guide-searches", self.css)
