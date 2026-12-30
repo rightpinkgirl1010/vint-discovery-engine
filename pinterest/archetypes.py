@@ -136,6 +136,22 @@ VIBE_PATTERNS = {
     "y2k": r"\b(y2k|2000s|early 2000s)\b",
 }
 
+BAG_SHAPE_PATTERNS = {
+    "east-west": r"\\b(east.?west|baguette)\\b",
+    "hobo": r"\\b(hobo|slouchy hobo)\\b",
+    "crescent": r"\\b(crescent|moon bag|half moon)\\b",
+    "bowling": r"\\b(bowling bag)\\b",
+    "bucket": r"\\b(bucket bag)\\b",
+    "saddle": r"\\b(saddle bag)\\b",
+    "messenger": r"\\b(messenger bag)\\b",
+    "tote": r"\\b(tote bag)\\b",
+    "top-handle": r"\\b(top handle|top-handle)\\b",
+    "doctor": r"\\b(doctor bag|frame bag)\\b",
+    "mini shoulder": r"\\b(mini shoulder bag|mini baguette)\\b",
+    "satchel": r"\\b(satchel)\\b",
+    "flap": r"\\b(flap bag|flap shoulder bag)\\b",
+}
+
 DETAIL_PATTERNS = {
     "bow": r"\b(bow|bows)\b",
     "ruffle": r"\b(ruffle|ruffled|frill|frilled)\b",
@@ -205,7 +221,8 @@ def _features(pin):
         | _extract(normalized, VIBE_PATTERNS)
     ) - {"vintage", "retro"}
     details = _extract(normalized, DETAIL_PATTERNS)
-    if category == "unknown" and not (colors or materials or silhouettes or explicit_styles or details):
+    bag_shapes = _extract(normalized, BAG_SHAPE_PATTERNS)
+    if category == "unknown" and not (colors or materials or silhouettes or explicit_styles or details or bag_shapes):
         if not normalized.get("_visual_only"):
             return None
     vibe = _infer_vibe(colors, materials, silhouettes, explicit_styles, details)
@@ -216,6 +233,7 @@ def _features(pin):
         "silhouettes": set(silhouettes),
         "styles": set(explicit_styles),
         "details": set(details),
+        "bag_shapes": set(bag_shapes),
         "vibe": vibe,
     }
 
@@ -253,6 +271,7 @@ def _aggregate(members):
     materials = Counter(value for x in members for value in x["materials"])
     silhouettes = Counter(value for x in members for value in x["silhouettes"])
     details = Counter(value for x in members for value in x["details"])
+    bag_shapes = Counter(value for x in members for value in x["bag_shapes"])
     top_category, top_count = categories.most_common(1)[0] if categories else ("fashion item", 0)
     category = top_category if top_count / max(1, len(members)) >= 0.5 else "fashion items"
     return {
@@ -261,6 +280,7 @@ def _aggregate(members):
         "materials": [x for x, _ in materials.most_common(3)],
         "silhouettes": [x for x, _ in silhouettes.most_common(2)],
         "details": [x for x, _ in details.most_common(5)],
+        "bag_shapes": [x for x, _ in bag_shapes.most_common(3)],
     }
 
 
@@ -350,6 +370,7 @@ def build_visual_archetypes(pins, embeddings, max_archetypes=3):
             silhouettes = set(value for item in features for value in item["silhouettes"])
             styles = set(value for item in features for value in item["styles"])
             details = set(value for item in features for value in item["details"])
+            bag_shapes = set(value for item in features for value in item["bag_shapes"])
             vibe = _infer_vibe(colors, materials, silhouettes, styles, details)
             descriptor = _describe(vibe, aggregate)
             vibe_words = set(vibe.split())
@@ -384,6 +405,7 @@ def build_visual_archetypes(pins, embeddings, max_archetypes=3):
                 "materials": aggregate["materials"],
                 "silhouettes": aggregate["silhouettes"],
                 "details": aggregate["details"],
+                "bag_shapes": aggregate["bag_shapes"],
                 "styles": sorted(styles, key=str.casefold)[:8],
                 "pin_ids": pin_ids,
                 "centroid_fingerprint": centroid_fingerprint,
