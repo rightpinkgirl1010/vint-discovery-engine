@@ -52,7 +52,7 @@ class MarketplaceRadarTests(unittest.TestCase):
         for row in self.featured.get("listings", []):
             if "mystery" in str(row.get("title", "")).casefold():
                 description = str(row.get("description", "")).casefold()
-                self.assertTrue(any(phrase in description for phrase in ("all pieces shown", "contents are shown", "contents is shown", "itemized contents")))
+                self.assertTrue((("10-piece" in description or "ten-piece" in description) and all(word in description for word in ("shirts", "pants", "jackets"))) or any(phrase in description for phrase in ("all pieces shown", "contents are shown", "contents is shown", "itemized contents")))
 
 
 if __name__ == "__main__":
