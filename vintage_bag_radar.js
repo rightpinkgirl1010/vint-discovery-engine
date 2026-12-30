@@ -339,7 +339,7 @@
     return '<div class="ar-bag-history"><span>Observed asking-price history · '+pts.length+' snapshots</span><div class="ar-bag-sparkline" role="img" aria-label="Observed asking prices from '+money(vals[0])+' to '+money(vals[vals.length-1])+'">'+vals.map(function(v){return '<i style="height:'+Math.max(12,Math.round(18+(v-low)/spread*82))+'%"></i>';}).join("")+'</div><small>'+money(vals[0])+' → '+money(vals[vals.length-1])+'</small></div>';
   }
   function card(item, compact) {
-    var img=safeImage(item.image), brand=brandFor(item), liked=isLiked(item.id), rec=history[String(item.id)]||{}, drop=rec.last>price(item.price)?rec.last-price(item.price):0;
+    var img=safeImage(item.image), brand=brandFor(item), liked=isLiked(item.id), rec=history[String(item.id)]||{}, pts=rec.points||[], previous=pts.length>1?price(pts[pts.length-2].price):0, drop=previous>price(item.price)?previous-price(item.price):0;
     var size=SIZE_11_12.test(item.title+" "+(item.description||""))?"Size 11/12 or wide mentioned":"Size not stated — verify before buying";
     var tags=styleTags(item);
     return '<article class="ar-bag-card'+(compact?' ar-bag-card--compact':'')+'" data-shoe-id="'+esc(item.id)+'">'+
@@ -365,7 +365,7 @@
       '<div class="ar-bag-guide-searches">'+searchLinks(brand)+'</div></article>';
   }
   function shelf(title, note, id, html, controls) {
-    return '<section class="ar-bag-subsection"><div class="ar-bag-subhead"><div><h4>'+title+'</h4><p>'+note+'</p></div>'+(controls?'<div class="ar-bag-subhead-tools"><span>Browse</span><div class="ar-bag-nav"><button type="button" data-shoe-scroll="'+id+'" data-shoe-dir="-1" aria-label="Scroll left">‹</button><button type="button" data-shoe-scroll="'+id+'" data-shoe-dir="1" aria-label="Scroll right">›</button></div></div>':'')+'</div><div id="'+id+'" class="'+(controls?'ar-bag-carousel':'ar-bag-ref-strip')+'">'+(html||'<div class="ar-bag-empty">Nothing here yet.</div>')+'</div></section>';
+    return '<section class="ar-bag-subsection"><div class="ar-bag-subhead"><div><h4>'+title+'</h4><p>'+note+'</p></div>'+(controls?'<div class="ar-bag-subhead-tools"><span>Browse</span><div class="ar-bag-nav"><button type="button" data-shoe-scroll="'+id+'" data-shoe-dir="-1" aria-label="Scroll left">‹</button><button type="button" data-shoe-scroll="'+id+'" data-shoe-dir="1" aria-label="Scroll right">›</button></div></div>':'')+'</div><div id="'+id+'" class="'+(id==='arShoeRefs'?'ar-bag-ref-strip':'ar-bag-carousel')+'">'+(html||'<div class="ar-bag-empty">Nothing here yet.</div>')+'</div></section>';
   }
   function render(box) {
     if(!guide||!manifest)return;
