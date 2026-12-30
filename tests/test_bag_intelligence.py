@@ -110,9 +110,22 @@ class BagIntelligenceTests(unittest.TestCase):
             "pinMatches": [{"section": "Bags Baby", "title": "Brown slouchy shoulder bag", "sim": 0.99,
                             "qualified_visual_match": True, "image_reuse_warning": False}],
         }
+        # Both examples must be compared inside a researched buy band.
+        # The production research file classifies Celine as a designer brand;
+        # include that guide in this focused ranking fixture as well.
+        research = {
+            **self.research,
+            "price_guides": self.research["price_guides"] + [{
+                "brand": "Celine",
+                "tier": "designer watch",
+                "target_buy_usd": [100, 200],
+                "confidence": "medium",
+                "priority_class": "designer",
+            }],
+        }
         payload, _ = build_payload(
             {**self.listings, "listings": [celine, rosetti]},
-            self.manifest, self.research, {"items": {}}, self.now
+            self.manifest, research, {"items": {}}, self.now
         )
         self.assertEqual(payload["featured_today"]["id"], "celine-1")
         self.assertEqual(payload["featured_today"]["brand_priority"], 2)
