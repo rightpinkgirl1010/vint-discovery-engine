@@ -345,7 +345,7 @@ SHOE_WORDS = re.compile(
     r"\b(?:shoes?|boots?|booties?|heels?|sneakers?|loafers?|sandals?|mules?|pumps?|"
     r"mary\s*janes?|slingbacks?|oxfords?|clogs?|wedges?|creepers?|platforms?)\b", re.I
 )
-SHOE_SMALL_SIZE = re.compile(r"\b(?:size|sz|us|women'?s?)\s*(?:[5-9]|10)(?:\.5)?\b", re.I)
+SHOE_SMALL_SIZE = re.compile(r"\b(?:size|sz|us|women'?s?)\s*(?:[5-9]|10)(?:\.5)?\b|\(\s*(?:[5-9]|10)(?:\.5)?(?:\s*[–-]\s*(?:[5-9]|10)(?:\.5)?)?\s*\)", re.I)
 SHOE_SIZE_11_12 = re.compile(
     r"\b(?:size|sz|us|women'?s?)\s*(?:11|12)(?:\.5)?\b|"
     r"\b(?:11|12)(?:\.5)?\s*(?:w|ww|wide)\b|\bwide[\s-]+(?:width|fit)\b", re.I
