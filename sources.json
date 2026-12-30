@@ -1020,8 +1020,31 @@
     "authorization_note": "Uses only the official eBay Browse API. Requires EBAY_CLIENT_ID and EBAY_CLIENT_SECRET GitHub Actions secrets and production API access. No search-page scraping or access-block bypass."
   },
   "etsy": {
-    "enabled": false,
+    "enabled": true,
+    "collection_method": "official_open_api_v3",
+    "max_searches_per_run": 8,
+    "results_per_search": 50,
+    "max_price": 100,
+    "shop_location": "United States",
+    "requires_commercial_access": true,
     "anti_bot_bypass": false,
-    "authorization_note": "Automated Etsy collection remains disabled until a permitted public API/feed or written authorization is available."
+    "queries": [
+      "plus size y2k jeans",
+      "plus size vintage leather jacket",
+      "mens baggy y2k jeans",
+      "JNCO jeans",
+      "wide width y2k boots",
+      "wide calf vintage boots",
+      "vintage Coach leather bag",
+      "Dooney Bourke vintage",
+      "vintage purse lot",
+      "Baby Phat plus size",
+      "Southpole baggy jeans",
+      "vintage platform shoes wide",
+      "unbranded vintage leather handbag",
+      "vintage 90s plus size clothing",
+      "vintage mens baggy jeans"
+    ],
+    "authorization_note": "Official Etsy Open API v3 only. Cross-shop public listing discovery requires the appropriate Etsy Commercial Access. Set ETSY_API_KEY to the keystring:shared_secret pair. If access is refused, the collector reports the API status and does not scrape or bypass Etsy."
   }
 }
