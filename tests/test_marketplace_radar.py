@@ -34,6 +34,12 @@ class MarketplaceRadarTests(unittest.TestCase):
             "Proud Mary Fashion — Vintage & Plus",
             "Flying Apple Vintage — XXL",
             "Bawdy Plus — Plus Size Vintage",
+            "Lost Girls Vintage — Vintage Bags",
+            "Another Time Vintage — Handbags",
+            "Quirky Finds — Vintage Leather Purses",
+            "The Bricolage — Preloved Purses",
+            "Metro Retro Vintage — Bags & Purses",
+            "Ethel Lee Vintage — Handbags",
         ]
         for name in expected:
             self.assertIn(name, by_name)
