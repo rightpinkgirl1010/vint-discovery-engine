@@ -21,11 +21,15 @@ class BagIntelligenceTests(unittest.TestCase):
             "accessible_labels": [],
             "discovery_labels": [
                 {"brand": "Furla", "tier": "under-the-radar", "target_buy_usd": [40, 100],
-                 "confidence": "low", "sources": [], "queries": ["Furla vintage bag"]}
+                 "confidence": "low", "sources": [], "queries": ["Furla vintage bag"]},
+                {"brand": "Bueno", "tier": "accessible label", "target_buy_usd": [25, 60],
+                 "confidence": "low", "sources": [], "queries": ["Bueno vintage bag"]}
             ],
             "style_price_guides": [
                 {"id": "unbranded_leather", "label": "Unbranded vintage leather shoulder / hobo",
-                 "target_buy_usd": [25, 60], "confidence": "medium", "evidence_type": "sold examples"}
+                 "target_buy_usd": [25, 60], "confidence": "medium", "evidence_type": "sold examples"},
+                {"id": "unbranded_hobo", "label": "Unbranded fabric / unknown-material hobo or shoulder bag",
+                 "target_buy_usd": [20, 50], "confidence": "low", "evidence_type": "current RSS asking prices"}
             ],
         }
         self.manifest = {
@@ -152,6 +156,33 @@ class BagIntelligenceTests(unittest.TestCase):
         self.assertEqual(item["price_target_usd"], [25, 60])
         self.assertEqual(item["price_guide_label"], "Unbranded vintage leather shoulder / hobo")
         self.assertEqual(item["price_guide_confidence"], "medium")
+
+    def test_discovery_label_price_guide_applies_to_live_brand_listing(self):
+        row = {
+            "id": "bueno-1", "title": "Vintage Y2K Style Bueno Cognac Brown Multi-Zip Crossbody Messenger Bag",
+            "price": "48", "price_currency": "USD", "image": "https://img.test/bueno.jpg",
+            "url": "https://shop.test/bueno", "active": True,
+        }
+        payload, _ = build_payload(
+            {**self.listings, "listings": [row]}, self.manifest, self.research, {"items": {}}, self.now
+        )
+        item = payload["tracked_listings"][0]
+        self.assertEqual(item["brand"], "Bueno")
+        self.assertEqual(item["price_target_usd"], [25, 60])
+        self.assertEqual(item["price_guide_label"], "Bueno")
+
+    def test_unknown_material_hobo_gets_a_cautious_style_range(self):
+        row = {
+            "id": "hobo-1", "title": "Vintage Y2K Charcoal Grey Ruched Hobo Bag",
+            "price": "42", "price_currency": "USD", "image": "https://img.test/hobo.jpg",
+            "url": "https://shop.test/hobo", "active": True,
+        }
+        payload, _ = build_payload(
+            {**self.listings, "listings": [row]}, self.manifest, self.research, {"items": {}}, self.now
+        )
+        item = payload["tracked_listings"][0]
+        self.assertEqual(item["price_target_usd"], [20, 50])
+        self.assertEqual(item["price_guide_label"], "Unbranded fabric / unknown-material hobo or shoulder bag")
 
     def test_known_brand_price_guide_overrides_generic_material_guide(self):
         payload, _ = build_payload(
