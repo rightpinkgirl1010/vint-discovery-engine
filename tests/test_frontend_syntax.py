@@ -116,7 +116,7 @@ console.log(JSON.stringify(rows.filter(listingVisible).map(x=>x.id)));
     def test_opportunity_score_compare_modal_and_embed_mode(self):
         html_path = pathlib.Path(__file__).resolve().parent.parent / "index.html"
         document = html_path.read_text(encoding="utf-8")
-        for token in ("opportunityInfo", "'attic-radar-feedback'", "Exact match", "Original identified", "Strong match", "Not interested", "exportFeedbackJson", "compareModal", "URLSearchParams(location.search).get('embed')==='1'", "'attic-radar-favorites'"):
+        for token in ("opportunityInfo", "Not scored", "'attic-radar-feedback'", "Exact match", "Original identified", "Strong match", "Not interested", "exportFeedbackJson", "compareModal", "URLSearchParams(location.search).get('embed')==='1'", "'attic-radar-favorites'"):
             self.assertIn(token, document)
             
 
