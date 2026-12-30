@@ -113,19 +113,6 @@
       "size": "3XL"
     },
     {
-      "id": "web-etsy-978855138",
-      "title": "Vintage graphic tee mystery bundle",
-      "description": "Pre-loved graphic T-shirt bundle. Unisex sizing from XS/S through L/XL; check seller measurements and exact bundle contents.",
-      "price": 19,
-      "platform": "Etsy",
-      "source": "Etsy · public listing snapshot",
-      "category": "clothing",
-      "url": "https://www.etsy.com/listing/978855138/mystery-graphic-t-shirt-thrift-style-y2k",
-      "checked": "2026-12-28T23:00:00Z",
-      "condition": "Pre-loved bundle",
-      "image": "https://i.etsystatic.com/28792585/r/il/57fc4c/5055680422/il_794xN.5055680422_tped.jpg"
-    },
-    {
       "id": "web-etsy-4546489046",
       "title": "Vintage 1980s Esprit black leather handbag",
       "description": "Original 1980s leather handbag with multiple compartments and checked lining; listing describes good vintage condition.",
@@ -136,19 +123,6 @@
       "url": "https://www.etsy.com/listing/4546489046/vintage-esprit-leather-handbag-black",
       "checked": "2026-12-28T23:00:00Z",
       "condition": "Vintage"
-    },
-    {
-      "id": "web-etsy-957760649",
-      "title": "Mystery thrifted retro graphic tee bundle",
-      "description": "Pre-loved vintage/modern graphic T-shirts; seller lists sizes XS–3X and bundle quantities from 1–10 shirts.",
-      "price": 21,
-      "platform": "Etsy",
-      "source": "Etsy · public listing snapshot",
-      "category": "clothing",
-      "url": "https://www.etsy.com/listing/957760649/graphic-t-shirt-surprise-mystery-thrift",
-      "checked": "2026-12-28T23:00:00Z",
-      "condition": "Pre-loved bundle",
-      "image": "https://i.etsystatic.com/6981263/r/il/e75b37/2900480673/il_794xN.2900480673_htlh.jpg"
     },
     {
       "id": "web-etsy-4334793563",
@@ -174,18 +148,6 @@
       "checked": "2026-12-28T23:00:00Z",
       "condition": "Vintage",
       "image": "https://i.etsystatic.com/7897453/r/il/da4bc2/4115108782/il_794xN.4115108782_8vpg.jpg"
-    },
-    {
-      "id": "web-etsy-4593684813",
-      "title": "Dark-core grunge vintage/Y2K mystery bundle",
-      "description": "Curated dark grunge bundle described as including tops, tees, skirts and accessories in black, brown, olive, grey and white.",
-      "price": 39.06,
-      "platform": "Etsy",
-      "source": "Etsy · public listing snapshot",
-      "category": "clothing",
-      "url": "https://www.etsy.com/listing/4593684813/dark-core-grunge-core-core-mystery",
-      "checked": "2026-12-28T23:00:00Z",
-      "condition": "Curated bundle"
     },
     {
       "id": "web-etsy-1146482993",
@@ -379,20 +341,6 @@
       "image": "https://i.etsystatic.com/28953994/r/il/5ab116/7579599041/il_794xN.7579599041_5rbt.jpg",
       "checked": "2026-12-28T23:00:00Z",
       "condition": "Vintage"
-    },
-    {
-      "id": "web-depop-vintage-10-piece-clothing-box-2026",
-      "title": "Vintage 10-Piece Mystery Clothing Bundle",
-      "description": "Ten-piece vintage/Y2K clothing bundle advertised with mixed shirts, pants, and jackets. Size is listed as Other, so message seller to confirm size mix and item types.",
-      "price": 63,
-      "currency": "USD",
-      "platform": "Depop",
-      "source": "Depop · public listing snapshot",
-      "category": "bundle",
-      "url": "https://www.depop.com/products/asalyn11-vintage-10-mystery-clothing/",
-      "image": "https://media-photos.depop.com/b1/222548352/2879965207_7a39c559dcd9459c8dbdcf179ae60091/P0.jpg",
-      "checked": "2026-12-28T23:00:00Z",
-      "condition": "Bundle, mixed pre-owned"
     },
     {
       "id": "web-depop-school-hard-knocks-18ac",
