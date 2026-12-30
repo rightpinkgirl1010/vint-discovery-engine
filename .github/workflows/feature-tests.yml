@@ -12,6 +12,7 @@ on:
       - "marketplace_collectors.py"
       - "build_bag_intelligence.py"
       - "attic_radar_ui_v2.js"
+      - "quick_ux.js"
       - "vintage_bag_radar.js"
       - "vintage_bag_radar.css"
       - "data/bag_research.json"
@@ -62,4 +63,5 @@ jobs:
           node --check /tmp/attic-radar.js
           node --check /tmp/attic-radar-map.js
           node --check attic_radar_ui_v2.js
+          node --check quick_ux.js
           node --check vintage_bag_radar.js
