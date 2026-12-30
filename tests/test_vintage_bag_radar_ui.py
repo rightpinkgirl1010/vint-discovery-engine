@@ -45,6 +45,7 @@ class VintageBagRadarUiTests(unittest.TestCase):
         self.assertIn("price_drop_percent", self.ui)
         self.assertIn("price_guide_label", self.ui)
         self.assertIn("Good buy target:", self.ui)
+        self.assertIn("price_guide_evidence_type", self.ui)
 
     def test_under_the_radar_labels_have_their_own_expandable_shelf(self):
         self.assertIn("discovery_labels", self.ui)
