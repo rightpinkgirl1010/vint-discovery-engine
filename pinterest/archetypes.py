@@ -467,6 +467,7 @@ def build_section_archetypes(pins, max_archetypes=3):
                 "materials": aggregate["materials"],
                 "silhouettes": aggregate["silhouettes"],
                 "details": aggregate["details"],
+                "bag_shapes": aggregate["bag_shapes"],
                 "styles": sorted(styles, key=str.casefold)[:8],
                 "pin_ids": pin_ids,
             })
