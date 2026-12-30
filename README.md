@@ -83,9 +83,9 @@ A source being listed in the dashboard does not mean it returned listings in the
 
 1. In the repository, open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**.
 2. The Cloudflare Worker is deployed at `https://attic-radar-api.attic-radar-feedback.workers.dev`; its `ATTIC_KV` namespace is already created and bound. Do not create a duplicate namespace.
-2. Keep the repository public if using the public GitHub Pages site and the Git-backed shared favorites workflow.
-3. Open **Actions** to inspect the latest `tests`, `feature-tests`, `collect`, and `match-pinterest` runs.
-4. Add optional credentials only as repository Actions secrets. Never commit a key or paste it into a public file or log.
+3. Keep the repository public if using the public GitHub Pages site.
+4. Open **Actions** to inspect the latest `tests`, `feature-tests`, `collect`, and `match-pinterest` runs.
+5. Add optional credentials only as repository Actions secrets. Never commit a key or paste it into a public file or log.
 
 Optional secrets:
 
