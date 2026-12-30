@@ -122,9 +122,9 @@
     if (!Number.isFinite(num) || num <= 0) return '';
     const code = (currency && /^[A-Z]{3}$/i.test(String(currency))) ? String(currency).toUpperCase() : 'USD';
     try {
-      return new Intl.NumberFormat('en-US', { style: 'currency', currency: code, maximumFractionDigits: num % 1 === 0 ? 0 : 2 }).format(num);
+      return new Intl.NumberFormat('en-US', { style: 'currency', currency: code, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num);
     } catch {
-      return `$${num.toFixed(num % 1 === 0 ? 0 : 2)}`;
+      return `$${num.toFixed(2)}`;
     }
   }
 
@@ -355,7 +355,7 @@
       }
 
       if (bestPin && bestScore >= MIN_MATCH_SCORE) {
-        const pct = Math.round(bestScore * 100);
+        const pct = Math.floor(bestScore * 100);
         const pinLabel = cleanPinName(bestPin);
         const board = bestPin.board ? String(bestPin.board).trim() : '';
         matches.push({
@@ -365,7 +365,8 @@
           score: bestScore,
           title,
           price: priceLabel,
-          isHighMatch: bestScore >= HIGH_MATCH_SCORE, qualified_visual_match: true, image_reuse_warning: false, badge: bestScore >= HIGH_MATCH_SCORE ? `${pct}% · 80%+ match` : `${pct}% match`,
+          image: safeUrl(item.image || item.image_url || item.photo || item.thumbnail),
+          isHighMatch: bestScore >= HIGH_MATCH_SCORE, qualified_visual_match: true, image_reuse_warning: false, badge: bestScore >= HIGH_MATCH_SCORE ? '80%+ MATCH' : `${pct}% MATCH`,
           detail: board ? `Pin: ${pinLabel} (${board})` : `Pin: ${pinLabel}`,
           url,
           searchHint: title,
@@ -379,7 +380,7 @@
       const oppScore = getOpportunityScore(item);
       const isHighOpp = oppScore >= 70;
 
-      if (isHighOpp || brandHits.length > 0 || shoeSizes.length > 0) {
+      if (!(bestPin && bestScore >= MIN_MATCH_SCORE) && (isHighOpp || brandHits.length > 0 || shoeSizes.length > 0)) {
         const reasons = [];
         if (brandHits.length > 0) reasons.push(brandHits.slice(0, 2).join(', '));
         if (shoeSizes.length > 0) reasons.push(`US ${shoeSizes.join('/')}`);
@@ -392,6 +393,7 @@
           rank: (isHighOpp ? oppScore : 0) + (brandHits.length * 15) + (shoeSizes.length * 12),
           title,
           price: priceLabel,
+          image: safeUrl(item.image || item.image_url || item.photo || item.thumbnail),
           badge: isHighOpp ? `Opp ${oppScore}` : (brandHits[0] || `US ${shoeSizes[0]}`),
           detail: reasons.join(' · '),
           url,
@@ -1097,9 +1099,11 @@
           actions.push(`<a class="ar-notif-link" href="${escapeHtml(item.pinUrl)}" target="_blank" rel="noopener noreferrer">Pin</a>`);
         }
 
+        const thumb = item.image ? `<img class="ar-notif-thumb" src="${escapeHtml(item.image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : '';
         return `
           <article class="ar-notif-item${isRead ? ' is-read' : ''}" data-notif-id="${escapeHtml(item.id)}">
             <div class="ar-notif-item-top">
+              ${thumb}
               <div class="ar-notif-item-title">${titleLine}</div>
               <span class="ar-notif-chip ${chipClass}">${escapeHtml(item.badge)}</span>
             </div>
