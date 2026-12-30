@@ -16,15 +16,15 @@ The original product requirements and completion criteria are in [docs/PRODUCT_V
 | **Pinterest refs** | Shows the reference-image library available to the published build. |
 | **Saved finds** | Uses one public shared list stored in `data/favorites.json`. |
 | **Local sales** | Shows public sale events and local source directories, with a separate full map at `map.html`. |
-| **Collection control** | Shows source states, manual marketplace shortcuts, import/export tools, and collection diagnostics. The marketplace radar contains 305 curated terms and 915 direct live-search links across eBay, Mercari, and Depop. |
+| **Collection control** | Shows source states, manual marketplace shortcuts, import/export tools, and collection diagnostics. The marketplace radar contains 472 curated search phrases and 3,810 direct live-search links across twelve resale destinations. |
 
-The dashboard's counts come from the loaded data files; they are not fixed promises about how many new listings a provider will return. The marketplace radar's 915 links are live search shortcuts (305 terms × 3 marketplaces), not scraped inventory.
+The dashboard's counts come from the loaded data files; they are not fixed promises about how many new listings a provider will return. The marketplace radar's 3,810 links are live search shortcuts across twelve resale destinations, not scraped inventory.
 
 ## Main workflows
 
 ### Marketplace search directory
 
-The collection workspace provides 311 curated vintage/resale search terms and 933 live links across **eBay, Mercari, and Depop**. The directory can be filtered by term/platform, expanded from its first 48 results, and used with a custom search box that opens the same query on all three sites. These links are manual destinations, not collected product cards. Automated Depop collection remains disabled pending verifiable permission; eBay collection remains official Browse API only and requires approved credentials.
+The collection workspace provides 472 curated vintage/resale search phrases and 3,810 live links across **eBay, Mercari, Depop, Poshmark, Grailed, Etsy, The RealReal, ShopGoodwill, GoodwillFinds, OfferUp, Facebook Marketplace, and Craigslist DC/MD**. The directory can be filtered by term/platform, expanded from its first 48 results, and used with a custom search box that opens the same query across all twelve destinations. These links are manual destinations, not collected product cards. Automated Depop collection remains disabled pending verifiable permission; eBay collection remains official Browse API only and requires approved credentials.
 
 ### Collection and publishing
 
