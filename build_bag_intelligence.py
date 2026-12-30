@@ -346,6 +346,22 @@ def build_payload(
         ]
         guides_with_inventory.append(guide_copy)
 
+    discovery_labels = []
+    for label in research.get("discovery_labels") or []:
+        label_copy = dict(label)
+        brand_name = str(label.get("brand") or "").casefold()
+        live_rows = [item for item in ranked if str(item.get("brand") or "").casefold() == brand_name]
+        label_copy["active_listing_count"] = len(live_rows)
+        label_copy["current_listings"] = [
+            {
+                "id": item["id"], "title": item["title"], "price": item["price"],
+                "image": item["image"], "url": item["url"], "source": item["source"],
+                "checked": item["checked"],
+            }
+            for item in live_rows[:4]
+        ]
+        discovery_labels.append(label_copy)
+
     payload = {
         "schema_version": 1,
         "updated": stamp,
@@ -365,6 +381,7 @@ def build_payload(
         "price_drops": price_drops,
         "tracked_listings": sorted(current, key=rank, reverse=True),
         "price_guides": guides_with_inventory,
+        "discovery_labels": discovery_labels,
         "accessible_labels": research.get("accessible_labels") or [],
         "search_terms": research.get("pinterest_profile", {}).get("search_terms") or [],
         "source_coverage": source_rows_for_bags(listings_payload.get("sources") or []),
