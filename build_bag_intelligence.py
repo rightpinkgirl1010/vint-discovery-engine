@@ -64,6 +64,8 @@ BRANDS = [
     (r"\bradley\s+london\b", "Radley London"),
     (r"\ble\s+tanneur\b", "Le Tanneur"),
     (r"\btignanello\b", "Tignanello"),
+    (r"\bpatricia\s+nash\b", "Patricia Nash"),
+    (r"\bgryson\b", "Gryson"),
     (r"\bgucci\b", "Gucci"),
     (r"\br\s*&\s*y\s+augousti\b", "R&Y Augousti"),
     (r"\bcoach\b", "Coach"),
