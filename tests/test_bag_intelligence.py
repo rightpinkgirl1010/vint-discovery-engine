@@ -4,7 +4,7 @@ import json
 import pathlib
 import unittest
 
-from build_bag_intelligence import build_payload
+from build_bag_intelligence import build_payload, identify_brand
 
 
 class BagIntelligenceTests(unittest.TestCase):
