@@ -151,6 +151,7 @@ jobs:
           PINTREST_API_KEY_TOKEN: ${{ secrets.PINTREST_API_KEY_TOKEN }}
           GEOAPIFY_API_KEY: ${{ secrets.GEOAPIFY_API_KEY }}
           CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+          ETSY_API_KEY: ${{ secrets.ETSY_API_KEY }}
           EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID || secrets.EBAY_ID || secrets.EBAY_APP_ID }}
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET || secrets.EBAY_SECRET || secrets.EBAY_CERT_ID }}
       - id: persist_marketplace
