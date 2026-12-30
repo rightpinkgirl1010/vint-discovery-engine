@@ -1,0 +1,93 @@
+# Attic Radar Cloudflare backend
+
+The free Cloudflare Worker is already deployed:
+
+- Worker: `attic-radar-api`
+- URL: https://attic-radar-api.attic-radar-feedback.workers.dev
+- KV binding: `ATTIC_KV`
+- KV namespace ID: `6e3ed890d9384579952b14309d704fc8`
+- Cron: `0 */6 * * *`
+- R2: not enabled; image serving returns a clean 404 until an optional bucket is configured.
+
+No paid APIs, Durable Objects, or billing are required. The existing `attic-radar-feedback-api` Worker and its D1 database are separate and are not modified by this backend.
+
+## Deploy from Windows PowerShell
+
+Open the existing repository folder:
+
+```powershell
+cd "$HOME\vint-discovery-engine"
+node --version
+npx --yes wrangler@4.45.0 login
+npx --yes wrangler@4.45.0 whoami
+npx --yes wrangler@4.45.0 kv namespace list
+npx --yes wrangler@4.45.0 deploy
+```
+
+The namespace is already provisioned and its exact ID is in `wrangler.toml`. Do not run `kv namespace create ATTIC_KV` again; that would create a second namespace rather than use the existing shared data.
+
+The website is configured to call the deployed Worker. The Cloudflare account token is never placed in the website or repository.
+
+## Optional R2 image storage
+
+R2 is intentionally disabled to avoid creating an additional storage service that the site does not currently need. If image proxying is later needed, first check the current Cloudflare Free allowance and account billing settings. Do not enable paid R2 features.
+
+## Smoke tests
+
+```powershell
+$api = "https://attic-radar-api.attic-radar-feedback.workers.dev"
+```
+
+1. Health:
+
+```powershell
+Invoke-RestMethod "$api/health"
+```
+
+2. Shared favorites read and toggle (run the POST twice to add then remove the test ID):
+
+```powershell
+Invoke-RestMethod "$api/api/favorites"
+Invoke-RestMethod -Method Post -Uri "$api/api/favorites/toggle" -ContentType "application/json" -Body '{"id":"smoke-test-attic-radar"}'
+Invoke-RestMethod "$api/api/favorites"
+```
+
+3. Shared notification read state:
+
+```powershell
+Invoke-RestMethod "$api/api/notifications/read"
+Invoke-RestMethod -Method Post -Uri "$api/api/notifications/read" -ContentType "application/json" -Body '{"ids":["smoke-test-notification"]}'
+Invoke-RestMethod "$api/api/notifications/read"
+Invoke-RestMethod -Method Post -Uri "$api/api/notifications/read" -ContentType "application/json" -Body '{"clear":true}'
+```
+
+4. Pull the five allowlisted public board RSS feeds and read the cached snapshot:
+
+```powershell
+Invoke-RestMethod -Method Post -Uri "$api/api/pinterest-rss/pull" -ContentType "application/json" -Body '{}'
+Invoke-RestMethod "$api/api/pinterest-rss"
+```
+
+5. Optional image route (a clean 404 is expected because R2 is not enabled):
+
+```powershell
+Invoke-WebRequest "$api/pins/Outfits/not-configured.jpg"
+```
+
+## Pinterest collection rules
+
+The Worker requests only these five board RSS URLs under `rightpinkgirl10`:
+
+- `https://www.pinterest.com/rightpinkgirl10/outfits.rss`
+- `https://www.pinterest.com/rightpinkgirl10/twinkle-toes.rss`
+- `https://www.pinterest.com/rightpinkgirl10/bags-baby.rss`
+- `https://www.pinterest.com/rightpinkgirl10/on-top.rss`
+- `https://www.pinterest.com/rightpinkgirl10/bottom-bitches.rss`
+
+It checks Pinterest's `robots.txt` before fetching. HTTP 401, 403, and 423 responses are skipped without retries. It does not access account-wide RSS, login-protected content, CAPTCHA pages, or anti-bot challenges. A failed board retains its previous good snapshot. The existing local `WrightCountryQue` reference folder remains handled by the static Pinterest manifest and is not fetched as an account-wide RSS feed.
+
+## Shared favorites and notifications
+
+The Worker stores the public favorites list and dismissed notification IDs in KV. The existing Firebase favorites document is read only as a one-time migration source when the KV favorites key is first initialized; subsequent saves and notification updates go to Cloudflare. The original Firebase document is not deleted or modified.
+
+KV is eventually consistent and has no atomic read-modify-write transaction. The API validates IDs and caps the shared list at 1,000 favorites, but near-simultaneous writes can race. CORS is restricted to the published GitHub Pages origin and localhost development; CORS is not authentication.
