@@ -32,9 +32,9 @@ For the intended product and the acceptance standard, see [PRODUCT_VISION.md](PR
 - These are manual links, not imported listings; they do not increase inventory counts.
 
 ### Saved finds
-- One public shared favorites list in `data/favorites.json`.
-- A heart opens a prefilled GitHub issue. A visitor must confirm **Create issue** while signed in to GitHub; the action validates the request, commits the JSON file, and triggers republishing.
-- Save/remove requests are shared after the file update and site publication. This is not anonymous one-click database storage.
+- One public shared favorites list stored in Cloud Firestore.
+- A heart click silently signs the browser in anonymously and saves or removes the listing in the shared document.
+- Realtime Firestore updates synchronize the list across visitors without GitHub accounts or issue creation. `data/favorites.json` is used only to seed a new Firestore document.
 - Manual browser-only entries cannot be added to the public list unless they become part of the public inventory.
 
 ### Sales map and public context
