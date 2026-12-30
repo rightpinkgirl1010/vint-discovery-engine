@@ -14,7 +14,7 @@ The original product requirements and completion criteria are in [docs/PRODUCT_V
 | **Shop all** | Searches and filters the collected inventory by text, category, brand, marketplace, condition, price range, and photo availability. Listings can be sorted by match, deal, date, price, or score. |
 | **Board matches** | Groups inventory by the five named style boards and the WrightCountryQue reference group. Preliminary style affinity is labeled separately from confirmed image-to-image matches. |
 | **Pinterest refs** | Shows the reference-image library available to the published build. |
-| **Saved finds** | Uses one public shared list stored in `data/favorites.json`. |
+| **Saved finds** | One live public list backed by Cloud Firestore; heart clicks sync for everyone without visitor GitHub accounts. |
 | **Local sales** | Shows public sale events and local source directories, with a separate full map at `map.html`. |
 | **Collection control** | Shows source states, manual marketplace shortcuts, import/export tools, and collection diagnostics. The marketplace radar contains 529 curated search phrases and 4,494 direct live-search links across twelve resale destinations. |
 
@@ -51,9 +51,11 @@ Only the full image-to-image lane creates qualified `pinMatches`. Preliminary ar
 
 ### Shared saved finds
 
-The public list is `data/favorites.json`. When a visitor clicks a heart, the site opens a pre-filled GitHub issue. The visitor must sign in to GitHub (if necessary) and confirm **Create issue**. The `update-favorites.yml` workflow validates the listing ID, commits the shared file, and republishes the site.
+Saved Finds uses Firebase Anonymous Authentication and Cloud Firestore. A visitor clicks a heart once; the site silently authenticates the browser, writes the shared list, and receives live updates for every other visitor. Visitors do not need GitHub accounts, do not see an issue form, and are not asked to sign in.
 
-This is one list shared by everyone, not separate browser lists. Visitors need a GitHub account to submit a save/remove request because GitHub Pages is static and cannot securely write to the repository for anonymous visitors. Browser-only manual listings remain local to that browser and cannot be saved to the public shared list. See [docs/shared-favorites-setup.md](docs/shared-favorites-setup.md).
+The public Firebase web-app configuration is in `firebase-config.js`. The one-time project setup is documented in [docs/shared-favorites-setup.md](docs/shared-favorites-setup.md). The Firestore security rules are in `firestore.rules`; they restrict this app to one shared list document and one-item save/remove operations.
+
+`data/favorites.json` is only the initial seed for a new Firestore project. Once the Firestore document exists, it is the live source of truth. The Firebase Spark plan has no-cost quotas and does not require billing information to get started; usage limits still apply.
 
 ### Local sale map
 
@@ -81,7 +83,7 @@ A source being listed in the dashboard does not mean it returned listings in the
 ## Setup
 
 1. In the repository, open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**.
-2. Keep the repository public if using the public GitHub Pages site and the Git-backed shared favorites workflow.
+2. Keep the repository public if using the public GitHub Pages site. Visitors do not need a GitHub account to save finds.
 3. Open **Actions** to inspect the latest `tests`, `feature-tests`, `collect`, and `match-pinterest` runs.
 4. Add optional credentials only as repository Actions secrets. Never commit a key or paste it into a public file or log.
 
@@ -115,11 +117,11 @@ python -m compileall -q archetype_matcher.py collector.py depop.py connectors.py
 
 For the static site, run `npm install` and `npm run dev` if you want the optional local Node preview. GitHub Pages does not require Node to serve the published static HTML.
 
-The browser tests use deterministic local fixtures. They exercise navigation, filters, sorting, show-more, listing details, board controls, marketplace search, manual import/export/removal, and the Git-backed favorites request flow. They do not submit real GitHub issues or prove third-party credentials are valid.
+The browser tests use deterministic local fixtures. They exercise navigation, filters, sorting, show-more, listing details, board controls, marketplace search, manual import/export/removal, and one-click shared-save operations against a mocked realtime backend. They do not prove that the live Firebase project has been configured or that Firebase rules are deployed. They do not submit real GitHub issues or prove third-party credentials are valid.
 
 ## Important implementation limits
 
-- The site is static. It cannot provide anonymous, direct writes to the shared Git-backed favorites file.
+- The website uses Firebase for shared saves. Live saves remain unavailable until the Firebase project, anonymous sign-in, Firestore rules, and public web config are configured.
 - Search-area settings saved in the browser are local preferences/export data; they do not silently rewrite `sources.json` or change scheduled collector queries.
 - A local image folder that has not been committed to the repository is not available to GitHub Actions or the public Pages deployment.
 - Automatic collection is limited to currently configured and permitted sources. The map's direct directory links are manual destinations, not crawled event feeds.
