@@ -53,6 +53,8 @@ class VintageBagRadarUiTests(unittest.TestCase):
                      "The RealReal", "Vestiaire", "Grailed"):
             self.assertIn('["' + site + '"', self.ui)
         self.assertIn("ar-bag-guide-searches", self.ui)
+        self.assertIn("data-bag-like", self.ui)
+        self.assertIn("ar-bag-guide-live-item", self.css)
         self.assertIn(".ar-bag-guide-searches", self.css)
 
     def test_hourly_collector_builds_and_persists_price_history(self):
