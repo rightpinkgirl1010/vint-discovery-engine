@@ -190,7 +190,7 @@ def merge_rss_cache(existing, incoming):
         normalized = dict(raw, id=pid, pin_id=pid, category="Outfits", source="pinterest-rss")
         desc = html.unescape(str(normalized.get("description") or ""))
         if not normalized.get("image_url"):
-            match = re.search(r'<img\\b[^>]*\\bsrc=["\\']([^"\\']+)', desc, re.I)
+            match = re.search(r'<img\b[^>]*\bsrc=["\\']([^"\\']+)', desc, re.I)
             if match:
                 normalized["image_url"] = html.unescape(match.group(1))
         if pid in seen:
