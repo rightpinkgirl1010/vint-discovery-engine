@@ -194,7 +194,9 @@ class BagIntelligenceTests(unittest.TestCase):
                      "alexander wang rocco studded bag",
                      "coach soho vintage leather shoulder bag",
                      "black dior shoulder bag contrast stitching",
-                     "brighton taylor masterpiece handbag"):
+                     "brighton taylor masterpiece handbag",
+                     "hobo international vintage leather shoulder bag",
+                     "unbranded vintage brown leather shoulder bag"):
             self.assertIn(term, terms)
         feed_names = {feed["name"] for feed in sources["feeds"]}
         self.assertIn("Lucille Golden Vintage — Designer Handbags", feed_names)
