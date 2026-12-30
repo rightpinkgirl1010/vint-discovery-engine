@@ -163,6 +163,37 @@ class TestListingSignals(unittest.TestCase):
         self.assertGreaterEqual(result["opportunity_score"], 0)
         self.assertLessEqual(result["opportunity_score"], 100)
 
+    def test_long_listed_uses_source_timestamps_when_age_days_is_missing(self):
+        result = analyze_listing_signals({
+            "title": "Vintage leather jacket",
+            "listed": "2026-11-29T12:00:00Z",
+            "checked": "2026-12-30T12:00:00Z",
+        })
+        self.assertIn("long_listed", result["negotiation_signals"])
+
+    def test_explicit_age_days_takes_precedence_over_source_timestamps(self):
+        result = analyze_listing_signals({
+            "title": "Vintage leather jacket",
+            "age_days": 2,
+            "listed": "2026-01-01T00:00:00Z",
+            "checked": "2026-12-30T00:00:00Z",
+        })
+        self.assertNotIn("long_listed", result["negotiation_signals"])
+
+    def test_invalid_or_future_listing_timestamps_do_not_create_negotiation_signal(self):
+        invalid = analyze_listing_signals({
+            "title": "Vintage leather jacket",
+            "listed": "not-a-date",
+            "checked": "2026-12-30T00:00:00Z",
+        })
+        future = analyze_listing_signals({
+            "title": "Vintage leather jacket",
+            "listed": "2027-01-01T00:00:00Z",
+            "checked": "2026-12-30T00:00:00Z",
+        })
+        self.assertNotIn("long_listed", invalid["negotiation_signals"])
+        self.assertNotIn("long_listed", future["negotiation_signals"])
+
 
 if __name__ == "__main__":
     unittest.main()
