@@ -173,7 +173,8 @@ async function fetchFeed(feed, now) {
           const chosen = availVariants[0] || variants[0] || {};
           const rawPrice = Number(String(chosen.price || '').replace(/[^0-9.]/g, ''));
           if (!Number.isFinite(rawPrice) || rawPrice <= 0) continue;
-          const img = p.images?.[0]?.src || '';
+          let img = p.images?.[0]?.src || '';
+          if (img.startsWith('//')) img = 'https:' + img;
           if (!/^https?:\/\//i.test(img)) continue;
           const url = `${origin}/products/${p.handle}`;
           const desc = stripHtml(p.body_html || '').slice(0, 420);
@@ -187,7 +188,7 @@ async function fetchFeed(feed, now) {
             price: rawPrice.toFixed(2),
             price_currency: 'USD',
             ship: null,
-            image: img.startsWith('//') ? 'https:' + img : img,
+            image: img,
             url,
             platform: feed.name.split('—')[0].trim(),
             source: feed.name,
