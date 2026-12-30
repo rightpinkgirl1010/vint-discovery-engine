@@ -806,6 +806,66 @@
         "clutch",
         "designer"
       ]
+    },
+    {
+      "name": "Boardwalk Vintage — Bags",
+      "url": "https://shopboardwalkvintage.com/product-category/accessories/bags/feed/",
+      "trial": true,
+      "include": [
+        "bag",
+        "purse",
+        "handbag",
+        "shoulder",
+        "hobo",
+        "satchel",
+        "clutch",
+        "crossbody",
+        "tote"
+      ]
+    },
+    {
+      "name": "Madge's Hatbox — Vintage Handbag Arrivals",
+      "url": "https://madgeshatbox.com/product-category/vintage-handbags/vintage-handbag-arrivals/feed/",
+      "trial": true,
+      "include": [
+        "handbag",
+        "bag",
+        "purse",
+        "clutch",
+        "crossbody",
+        "shoulder",
+        "satchel"
+      ]
+    },
+    {
+      "name": "The Lovely Boutique Market — Handbags",
+      "url": "https://thelovelyboutiquemarket.com/collections/handbags.atom",
+      "trial": true,
+      "include": [
+        "bag",
+        "purse",
+        "handbag",
+        "shoulder",
+        "hobo",
+        "satchel",
+        "clutch",
+        "crossbody",
+        "tote"
+      ]
+    },
+    {
+      "name": "Harlequin Market — Vintage Designer Bags",
+      "url": "https://harlequinmarket.com/collections/vintage-designer-bags.atom",
+      "trial": true,
+      "include": [
+        "bag",
+        "purse",
+        "handbag",
+        "shoulder",
+        "clutch",
+        "crossbody",
+        "tote"
+      ]
     }
   ],
   "depop": {
