@@ -469,6 +469,7 @@ def build_payload(
         reverse=True,
     )[:12]
 
+    style_references, style_profile, style_search_terms = pinterest_style_context(manifest)
     references = []
     for ref in manifest.get("items") or []:
         if str(ref.get("category") or "").casefold() != "bags baby":
@@ -478,7 +479,9 @@ def build_payload(
             "id": ref.get("id"),
             "board": "Bags Baby",
             "file": file,
-            "title": re.sub(r"[-_]+", " ", pathlib.PurePosixPath(file).stem).strip(),
+            "title": ref.get("title") or re.sub(r"[-_]+", " ", pathlib.PurePosixPath(file).stem).strip(),
+            "image_url": ref.get("image_url"),
+            "url": ref.get("url"),
             "source": ref.get("source") or "pinterest-local",
         })
 
@@ -514,6 +517,12 @@ def build_payload(
         ]
         discovery_labels.append(label_copy)
 
+    pinterest_profile = dict(research.get("pinterest_profile") or {})
+    pinterest_profile.update(style_profile)
+    search_terms = list(dict.fromkeys(
+        (research.get("pinterest_profile", {}).get("search_terms") or []) + style_search_terms
+    ))
+
     payload = {
         "schema_version": 1,
         "updated": stamp,
@@ -524,10 +533,12 @@ def build_payload(
             "daily_edit_count": len(daily),
             "price_drop_count": len(price_drops),
             "pinterest_bag_references": len(references),
+            "pinterest_style_references": len(style_references),
             "price_history_items": sum(1 for trail in updated_history.values() if trail),
         },
-        "pinterest_profile": research.get("pinterest_profile") or {},
+        "pinterest_profile": pinterest_profile,
         "pinterest_references": references,
+        "pinterest_style_references": style_references,
         "featured_today": daily[0] if daily else None,
         "daily_picks": daily,
         "price_drops": price_drops,
@@ -536,7 +547,7 @@ def build_payload(
         "style_price_guides": research.get("style_price_guides") or [],
         "discovery_labels": discovery_labels,
         "accessible_labels": research.get("accessible_labels") or [],
-        "search_terms": research.get("pinterest_profile", {}).get("search_terms") or [],
+        "search_terms": search_terms,
         "source_coverage": source_rows_for_bags(listings_payload.get("sources") or []),
         "price_method_note": (
             "Price history begins when Attic Radar first observes a listing. A missing listing is not assumed sold. "
