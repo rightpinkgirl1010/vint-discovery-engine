@@ -32,6 +32,8 @@ BRANDS = [
     (r"\bfendi\b", "Fendi"),
     (r"\bprada\b", "Prada"),
     (r"\bdior\b", "Dior"),
+    (r"\bhobo\s+international\b", "HOBO International"),
+    (r"\bros[eé]tti\b", "Rosetti"),
     (r"\bboss\s+orange\b", "Boss Orange"),
     (r"\bcourr[eè]ges\b|\bcourreges\b", "Courreges"),
     (r"\btod[’']?s\b", "Tod's"),
@@ -156,6 +158,26 @@ def guide_for(brand: str | None, guides: list[dict]) -> dict | None:
     return next((g for g in guides if str(g.get("brand", "")).casefold() == brand.casefold()), None)
 
 
+def style_guide_for(row: dict, guides: list[dict]) -> dict | None:
+    title = str(row.get("title") or "")
+    material = str(row.get("material") or "")
+    text = title + " " + material
+    guide_id = None
+    if re.search(r"\b(?:tapestry|needlepoint|carpet bag|floral textile)\b", text, re.I):
+        guide_id = "tapestry"
+    elif re.search(r"\b(?:croc|crocodile|lizard|alligator)\b", text, re.I):
+        guide_id = "unbranded_croc"
+    elif re.search(r"\b(?:metallic|sequin)\b", text, re.I):
+        guide_id = "y2k_metallic"
+    elif re.search(r"\bleather\b", text, re.I) and re.search(
+        r"\b(?:shoulder|hobo|satchel|tote|crossbody|bag|purse)\b", text, re.I
+    ):
+        guide_id = "unbranded_leather"
+    if not guide_id:
+        return None
+    return next((g for g in guides if g.get("id") == guide_id), None)
+
+
 def source_rows_for_bags(source_statuses: list[dict]) -> list[dict]:
     keywords = ("bag", "handbag", "purse")
     return [
@@ -206,8 +228,11 @@ def build_payload(
         brand = identify_brand(str(row.get("title") or ""))
         matches = qualified_bag_matches(row)
         top_match = matches[0] if matches else None
+        tags = style_tags(row, matches)
         guide = guide_for(brand, guides)
-        target = guide.get("target_buy_usd") if guide else None
+        style_guide = style_guide_for(row, research.get("style_price_guides") or []) if not guide else None
+        price_guide = guide or style_guide
+        target = price_guide.get("target_buy_usd") if price_guide else None
         price_position = "not_scored"
         if price is not None and isinstance(target, list) and len(target) == 2:
             if price < float(target[0]):
@@ -247,7 +272,6 @@ def build_payload(
             except (KeyError, TypeError, ValueError):
                 pass
 
-        tags = style_tags(row, matches)
         board_match = bool(top_match)
         style_score = round(
             min(100, (min(5, len(tags)) * 8) + (min(3, len(matches)) * 8) + (25 if board_match else 0)),
@@ -258,6 +282,9 @@ def build_payload(
             "title": str(row.get("title") or "Untitled handbag"),
             "brand": brand,
             "brand_tier": guide.get("tier") if guide else None,
+            "price_guide_label": guide.get("brand") if guide else style_guide.get("label") if style_guide else None,
+            "price_guide_confidence": price_guide.get("confidence") if price_guide else None,
+            "price_guide_evidence_type": price_guide.get("evidence_type") if price_guide else None,
             "price": price,
             "currency": currency or "USD" if price is not None else None,
             "image": image,
@@ -385,6 +412,7 @@ def build_payload(
         "price_drops": price_drops,
         "tracked_listings": sorted(current, key=rank, reverse=True),
         "price_guides": guides_with_inventory,
+        "style_price_guides": research.get("style_price_guides") or [],
         "discovery_labels": discovery_labels,
         "accessible_labels": research.get("accessible_labels") or [],
         "search_terms": research.get("pinterest_profile", {}).get("search_terms") or [],
