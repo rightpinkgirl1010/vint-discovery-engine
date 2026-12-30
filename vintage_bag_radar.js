@@ -107,7 +107,7 @@
     }).join("");
     var live = guide.current_listings || [];
     var liveHtml = live.length
-      ? '<div class="ar-bag-guide-live"><b>' + live.length + ' current listing' + (live.length === 1 ? '' : 's') + ' in the feed</b>' +
+      ? '<div class="ar-bag-guide-live"><b>' + Number(guide.active_listing_count || live.length) + ' current listing' + (Number(guide.active_listing_count || live.length) === 1 ? '' : 's') + ' in the feed</b>' +
         live.slice(0, 2).map(function (x) {
           return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' + esc(x.title) + ' · ' + money(x.price) + '</a>';
         }).join("") + '</div>'
