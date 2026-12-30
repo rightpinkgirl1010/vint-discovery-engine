@@ -214,6 +214,116 @@ def source_rows_for_bags(source_statuses: list[dict]) -> list[dict]:
     ]
 
 
+def pinterest_style_context(manifest: dict, archetypes: list[dict]) -> tuple[list[dict], dict, list[str]]:
+    """Use all Pinterest boards as style context, not just the handbag board."""
+    items = [item for item in manifest.get("items") or [] if isinstance(item, dict)]
+    style_items = [
+        item for item in items
+        if str(item.get("category") or "").casefold() not in {"bags baby", "bags-baby"}
+        and (item.get("file") or item.get("image_url"))
+    ]
+    category_counts = {}
+    for item in style_items:
+        category = str(item.get("category") or "Pinterest")
+        category_counts[category] = category_counts.get(category, 0) + 1
+
+    quotas = {"Outfits": 10, "On Top": 3, "Bottom Bitches": 2, "Twinkle Toes": 2, "WrightCountryQue": 1}
+    selected = []
+    for category, quota in quotas.items():
+        candidates = [item for item in style_items if str(item.get("category") or "").casefold() == category.casefold()]
+        candidates.sort(key=lambda item: (
+            0 if item.get("source") == "pinterest-rss" else 1,
+            str(item.get("file") or item.get("id") or ""),
+        ))
+        if not candidates:
+            continue
+        # Sample across the board rather than showing only the first files in a sorted folder.
+        step = max(1, len(candidates) // quota)
+        selected.extend(candidates[index] for index in range(0, len(candidates), step)[:quota])
+    if len(selected) < 12:
+        used = {str(item.get("id") or item.get("pin_id") or item.get("file")) for item in selected}
+        remainder = [item for item in style_items
+                     if str(item.get("id") or item.get("pin_id") or item.get("file")) not in used]
+        remainder.sort(key=lambda item: str(item.get("file") or item.get("id") or ""))
+        selected.extend(remainder[:12 - len(selected)])
+
+    style_references = []
+    for item in selected[:18]:
+        file = str(item.get("file") or "")
+        title = str(item.get("title") or item.get("filename") or "")
+        if title and re.fullmatch(r"pinterest_(?:e1_)?[A-Za-z0-9_-]{8,}", pathlib.PurePosixPath(title).stem, re.I):
+            title = ""
+        if not title and file:
+            stem = pathlib.PurePosixPath(file).stem
+            title = "" if re.fullmatch(r"pinterest_(?:e1_)?[A-Za-z0-9_-]{8,}", stem, re.I) else re.sub(r"[-_]+", " ", stem)
+        style_references.append({
+            "id": item.get("id") or item.get("pin_id") or file or item.get("image_url"),
+            "category": item.get("category") or "Pinterest style",
+            "file": file or None,
+            "image_url": item.get("image_url"),
+            "url": item.get("url"),
+            "title": title or str(item.get("category") or "Pinterest style reference"),
+            "source": item.get("source") or "pinterest-local",
+        })
+
+    dynamic_terms = []
+    for archetype in archetypes:
+        vibe = str(archetype.get("vibe") or "").casefold()
+        if vibe and vibe not in {"classic", "visual style", "fashion"}:
+            term = f"vintage {vibe} leather shoulder bag"
+            if term not in dynamic_terms:
+                dynamic_terms.append(term)
+        colors = [str(value).casefold() for value in archetype.get("colors") or []]
+        materials = [str(value).casefold() for value in archetype.get("materials") or []]
+        silhouettes = [str(value).casefold() for value in archetype.get("silhouettes") or []]
+        details = [str(value).casefold() for value in archetype.get("details") or []]
+        styles = [str(value).casefold() for value in archetype.get("styles") or []]
+        color = next((value for value in colors if value in {
+            "black", "chocolate brown", "brown", "burgundy", "wine", "oxblood",
+            "tan", "camel", "cream", "ivory", "olive", "red", "charcoal",
+        }), "")
+        material = next((value for value in materials if value in {
+            "leather", "suede", "velvet", "denim", "nylon", "canvas", "tapestry",
+        }), "leather")
+        silhouette = next((value for value in silhouettes if value in {"slouchy", "oversized", "relaxed", "baggy"}), "")
+        detail = next((value for value in details if value in {
+            "buckle", "chain hardware", "contrast stitching", "multi-pocket",
+            "d-ring", "grommet", "zipper", "patchwork", "embroidery", "fringe", "studs",
+        }), "")
+        if color:
+            term = f"vintage {color} {material} shoulder bag"
+            if term not in dynamic_terms:
+                dynamic_terms.append(term)
+        if silhouette:
+            term = f"vintage {silhouette} {material} hobo bag"
+            if term not in dynamic_terms:
+                dynamic_terms.append(term)
+        if detail:
+            term = f"vintage {detail} {material} handbag"
+            if term not in dynamic_terms:
+                dynamic_terms.append(term)
+        if "y2k" in styles or "y2k" in vibe:
+            term = f"Y2K {detail or material} shoulder bag"
+            if term not in dynamic_terms:
+                dynamic_terms.append(term)
+        if len(dynamic_terms) >= 24:
+            break
+
+    profile = {
+        "style_reference_count": len(style_items),
+        "style_reference_categories": category_counts,
+        "style_archetypes": [
+            {key: item.get(key) for key in (
+                "id", "section", "label", "vibe", "descriptor", "reference_count",
+                "colors", "materials", "silhouettes", "details", "styles",
+            )}
+            for item in archetypes[:24]
+        ],
+        "dynamic_search_terms": dynamic_terms[:24],
+    }
+    return style_references, profile, dynamic_terms[:24]
+
+
 def build_payload(
     listings_payload: dict,
     manifest: dict,
@@ -226,6 +336,9 @@ def build_payload(
     stamp = now.isoformat().replace("+00:00", "Z")
     day = now.date()
     guides = research.get("price_guides") or []
+    shop_all = listings_payload.get("shop_all") if isinstance(listings_payload.get("shop_all"), dict) else {}
+    pinterest_archetypes = shop_all.get("pinterest_archetypes") or []
+    style_references, style_profile, dynamic_style_terms = pinterest_style_context(manifest, pinterest_archetypes)
     lookup_guides = guides + (research.get("discovery_labels") or [])
     old_items = history.get("items") if isinstance(history.get("items"), dict) else {}
     updated_history = dict(old_items)
@@ -429,6 +542,8 @@ def build_payload(
         },
         "pinterest_profile": research.get("pinterest_profile") or {},
         "pinterest_references": references,
+        "pinterest_style_references": style_references,
+        "pinterest_style_profile": style_profile,
         "featured_today": daily[0] if daily else None,
         "daily_picks": daily,
         "price_drops": price_drops,
@@ -437,7 +552,9 @@ def build_payload(
         "style_price_guides": research.get("style_price_guides") or [],
         "discovery_labels": discovery_labels,
         "accessible_labels": research.get("accessible_labels") or [],
-        "search_terms": research.get("pinterest_profile", {}).get("search_terms") or [],
+        "search_terms": list(dict.fromkeys(
+            dynamic_style_terms + (research.get("pinterest_profile", {}).get("search_terms") or [])
+        ))[:48],
         "source_coverage": source_rows_for_bags(listings_payload.get("sources") or []),
         "price_method_note": (
             "Price history begins when Attic Radar first observes a listing. A missing listing is not assumed sold. "
