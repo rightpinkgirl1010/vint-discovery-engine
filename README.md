@@ -16,15 +16,15 @@ The original product requirements and completion criteria are in [docs/PRODUCT_V
 | **Pinterest refs** | Shows the reference-image library available to the published build. |
 | **Saved finds** | Uses one public shared list stored in `data/favorites.json`. |
 | **Local sales** | Shows public sale events and local source directories, with a separate full map at `map.html`. |
-| **Collection control** | Shows source states, manual marketplace shortcuts, import/export tools, and collection diagnostics. The marketplace radar contains 472 curated search phrases and 3,810 direct live-search links across twelve resale destinations. |
+| **Collection control** | Shows source states, manual marketplace shortcuts, import/export tools, and collection diagnostics. The marketplace radar contains 529 curated search phrases and 4,494 direct live-search links across twelve resale destinations. |
 
-The dashboard's counts come from the loaded data files; they are not fixed promises about how many new listings a provider will return. The marketplace radar's 3,810 links are live search shortcuts across twelve resale destinations, not scraped inventory.
+The dashboard's counts come from the loaded data files; they are not fixed promises about how many new listings a provider will return. The marketplace radar's 4,494 links are live search shortcuts across twelve resale destinations, not scraped inventory.
 
 ## Main workflows
 
 ### Marketplace search directory
 
-The collection workspace provides 472 curated vintage/resale search phrases and 3,810 live links across **eBay, Mercari, Depop, Poshmark, Grailed, Etsy, The RealReal, ShopGoodwill, GoodwillFinds, OfferUp, Facebook Marketplace, and Craigslist DC/MD**. The directory can be filtered by term/platform, expanded from its first 48 results, and used with a custom search box that opens the same query across all twelve destinations. These links are manual destinations, not collected product cards. Automated Depop collection remains disabled pending verifiable permission; eBay collection remains official Browse API only and requires approved credentials.
+The collection workspace provides 529 curated vintage/resale search phrases and 4,494 live links across **eBay, Mercari, Depop, Poshmark, Grailed, Etsy, The RealReal, ShopGoodwill, GoodwillFinds, OfferUp, Facebook Marketplace, and Craigslist DC/MD**. The directory can be filtered by term/platform, expanded from its first 48 results, and used with a custom search box that opens the same query across all twelve destinations. These links are manual destinations, not collected product cards. Automated Depop collection remains disabled pending verifiable permission. eBay uses the official Browse API only and requires approved credentials. Etsy uses the official Open API v3 only; cross-shop public listing discovery requires Etsy Commercial Access and the `ETSY_API_KEY` repository secret.
 
 ### Collection and publishing
 
@@ -73,7 +73,7 @@ Current capability boundaries:
 - **eBay:** official Browse API only. Production access is approval-based. Without approved credentials, eBay is reported as not configured or blocked; rendered search pages are not scraped.
 - **Pinterest:** optional read-only API token and scoped public/local reference sources.
 - **Depop:** do not treat direct search links or manual URLs as permission for automated crawling. Automated access remains subject to documented authorization and provider limits.
-- **Etsy:** automated collection is disabled unless verifiable written authorization and a permitted API/feed are available.
+- **Etsy:** the official Open API v3 is the only automated collection path. Cross-shop public listing discovery requires Etsy Commercial Access and the `ETSY_API_KEY` repository secret (`keystring:shared_secret`). Without both, automated collection cannot run. No Etsy page scraping or access-control bypass is used.
 - **Estate-sale directories and classifieds:** direct search links are available where an automated feed/API is not authorized or reliable. A link is not counted as a collected sale event.
 
 A source being listed in the dashboard does not mean it returned listings in the latest run. Check the source status, last checked time, and message.
@@ -92,6 +92,7 @@ Optional secrets:
 | `PINTEREST_ACCESS_TOKEN` | Read-only OAuth access for the five allowlisted boards on the account that owns them. |
 | `PINTEREST_API_KEY_TOKEN` / `PINTREST_API_KEY_TOKEN` | Accepted legacy names for the Pinterest access token. |
 | `EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET` | Official Browse API application credentials; production approval may be required. |
+| `ETSY_API_KEY` | Etsy Open API v3 keystring and shared secret, formatted `keystring:shared_secret`; cross-shop discovery requires Commercial Access. |
 | `GEOAPIFY_API_KEY` | Optional fallback when the U.S. Census geocoder cannot resolve a full public street address. |
 | `CENSUS_API_KEY` | Optional Census API credential; public data is also available without it. |
 
