@@ -8,6 +8,7 @@ contributes to the 50% Pinterest target.
 import concurrent.futures
 import datetime
 import hashlib
+import html
 import io
 import json
 import pathlib
@@ -138,11 +139,13 @@ def _load_reference_metadata():
                     continue
                 category = str(item.get("category") or "Pinterest").strip()
                 title = str(item.get("title") or item.get("filename") or "").strip()
+                if title and re.fullmatch(r"pinterest_(?:e1_)?\d+", pathlib.PurePosixPath(title).stem, re.I):
+                    title = ""
                 if not title and file:
                     stem = pathlib.PurePosixPath(file).stem
-                    if not re.fullmatch(r"pinterest_(?:e1_)?\\d+", stem, re.I):
+                    if not re.fullmatch(r"pinterest_(?:e1_)?\d+", stem, re.I):
                         title = re.sub(r"[_-]+", " ", stem).strip()
-                description = str(item.get("description") or "").strip()
+                description = html.unescape(re.sub(r"<[^>]+>", " ", str(item.get("description") or ""))).strip()
                 pin_id = str(item.get("pin_id") or item.get("id") or "").strip()
                 pins.append({
                     "id": pin_id or source,
@@ -417,7 +420,7 @@ def run():
 
     processed = sum(
         1 for row in photo_rows
-        if row.get("pinArchetypeVersion") == 4
+        if row.get("pinArchetypeVersion") == 5
         and row.get("pinArchetypeKey") == reference_key
         and row.get("pinArchetypeImageKey") == pin_image_key(row.get("image"))
         and isinstance(row.get("pinArchetypeMatches"), list)
@@ -434,7 +437,7 @@ def run():
     ]
     shop_all["archetype_matching"] = {
         "status": "complete" if pending == 0 else "pending",
-        "version": 4,
+        "version": 5,
         "reference_key": reference_key,
         "reference_count": reference_count,
         "local_reference_count": sum(1 for pin in valid_pins if pin.get("source") == "pinterest-local"),
