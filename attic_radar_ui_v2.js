@@ -515,27 +515,6 @@
     );
   }
 
-  function ensureVintageBagRadar() {
-    if (typeof document === "undefined" || document.documentElement.dataset.arVintageBagRadarLoaded) return;
-    document.documentElement.dataset.arVintageBagRadarLoaded = "loading";
-    if (!document.querySelector('link[data-ar-vintage-bag-css]')) {
-      var style = document.createElement("link");
-      style.rel = "stylesheet";
-      style.href = "vintage_bag_radar.css";
-      style.setAttribute("data-ar-vintage-bag-css", "1");
-      document.head.appendChild(style);
-    }
-    var script = document.createElement("script");
-    script.src = "vintage_bag_radar.js";
-    script.async = true;
-    script.onload = function () { document.documentElement.dataset.arVintageBagRadarLoaded = "ready"; };
-    script.onerror = function () {
-      delete document.documentElement.dataset.arVintageBagRadarLoaded;
-      if (root.console && root.console.warn) root.console.warn("Vintage bag radar could not be loaded.");
-    };
-    document.body.appendChild(script);
-  }
-
   function enhanceExistingDom() {
     if (typeof document === "undefined" || !document.body) return;
     if (isEmbedMode()) document.body.classList.add("ar-embed-mode");
@@ -554,7 +533,6 @@
       document.body.classList.add("ar-has-primary-map");
     }
     syncActiveView();
-    ensureVintageBagRadar();
     if (!enhanceExistingDom._viewSyncBound) {
       enhanceExistingDom._viewSyncBound = true;
       document.addEventListener("click", function (ev) {
