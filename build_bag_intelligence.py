@@ -45,6 +45,10 @@ BRANDS = [
     (r"\bgianni\s+chiarini\b", "Gianni Chiarini"),
     (r"\bchi\s+by\s+falchi\b", "Chi by Falchi"),
     (r"\badrienne\s+vittadini\b", "Adrienne Vittadini"),
+    (r"\bbuen[oó]\b", "Bueno"),
+    (r"\bclassiques\s+entier\b", "Classiques Entier"),
+    (r"\btriangle\s+new\s+york\b", "Triangle New York"),
+    (r"\bmiss\s+selfridge\b", "Miss Selfridge"),
     (r"\bgucci\b", "Gucci"),
     (r"\br\s*&\s*y\s+augousti\b", "R&Y Augousti"),
     (r"\bcoach\b", "Coach"),
@@ -173,6 +177,8 @@ def style_guide_for(row: dict, guides: list[dict]) -> dict | None:
         r"\b(?:shoulder|hobo|satchel|tote|crossbody|bag|purse)\b", text, re.I
     ):
         guide_id = "unbranded_leather"
+    elif re.search(r"\b(?:hobo|shoulder bag)\b", text, re.I):
+        guide_id = "unbranded_hobo"
     if not guide_id:
         return None
     return next((g for g in guides if g.get("id") == guide_id), None)
@@ -229,7 +235,7 @@ def build_payload(
         matches = qualified_bag_matches(row)
         top_match = matches[0] if matches else None
         tags = style_tags(row, matches)
-        guide = guide_for(brand, guides)
+        guide = guide_for(brand, lookup_guides)
         style_guide = style_guide_for(row, research.get("style_price_guides") or []) if not guide else None
         price_guide = guide or style_guide
         target = price_guide.get("target_buy_usd") if price_guide else None
