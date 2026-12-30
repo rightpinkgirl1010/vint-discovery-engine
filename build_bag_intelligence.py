@@ -216,6 +216,7 @@ def build_payload(
     stamp = now.isoformat().replace("+00:00", "Z")
     day = now.date()
     guides = research.get("price_guides") or []
+    lookup_guides = guides + (research.get("discovery_labels") or [])
     old_items = history.get("items") if isinstance(history.get("items"), dict) else {}
     updated_history = dict(old_items)
     current = []
