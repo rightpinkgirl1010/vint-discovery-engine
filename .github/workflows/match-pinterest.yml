@@ -1,5 +1,11 @@
 name: Pinterest matching
 on:
+  push:
+    branches: [main]
+    paths:
+      - "collector.py"
+      - "matching.py"
+      - ".github/workflows/match-pinterest.yml"
   schedule:
     - cron: "47 * * * *" # Resume the matching queue between hourly collection runs.
   workflow_dispatch:
@@ -54,7 +60,20 @@ jobs:
               or pinterest_rss
           )
           manual = os.environ.get("EVENT_NAME") == "workflow_dispatch"
-          should_run = manual or (int(pending or 0) > 0 and has_references)
+          has_shared_feedback = False
+          try:
+              from urllib.request import urlopen
+              with urlopen("https://attic-radar-feedback-api.attic-radar-feedback.workers.dev/feedback", timeout=12) as response:
+                  feedback_payload = json.loads(response.read().decode("utf-8"))
+              has_shared_feedback = bool(feedback_payload.get("feedback"))
+          except Exception as exc:
+              print(f"Shared feedback endpoint unavailable during backlog check: {str(exc)[:160]}")
+
+          # Re-run even with no unprocessed photos when shared feedback exists:
+          # collector.py re-scores cached matches without downloading images again.
+          should_run = manual or (
+              has_references and (int(pending or 0) > 0 or has_shared_feedback)
+          )
 
           should_run_value = "true" if should_run else "false"
           with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
@@ -64,6 +83,7 @@ jobs:
           print(f"Remaining matching queue: {pending}")
           print(f"Pinterest references available: {has_references}")
           print(f"Manual run: {manual}")
+          print(f"Shared feedback available: {has_shared_feedback}")
           print(f"Decision: should_run={should_run_value}")
           PY
       - uses: actions/setup-python@v7
