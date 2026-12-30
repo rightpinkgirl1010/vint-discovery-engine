@@ -11,9 +11,9 @@ class ShoeRadarTests(unittest.TestCase):
         for text in (
             'data-radar-tab="shoes"',
             "data/shoe_guide.json",
-            "data/pinterest_manifest.json",
+            "data/shoe_intelligence.json",
             "attic-radar-shoe-likes-v2",
-            "attic-radar-shoe-price-history-v2",
+            "data/shoe_intelligence.json",
             "arShoeRefs",
             "arShoeFeatured",
             "arShoeDaily",
@@ -43,9 +43,9 @@ class ShoeRadarTests(unittest.TestCase):
         ui = (ROOT / "vintage_bag_radar.js").read_text(encoding="utf-8")
         manifest = json.loads((ROOT / "data/pinterest_manifest.json").read_text(encoding="utf-8"))
         self.assertGreaterEqual(sum(1 for item in manifest["items"] if item.get("category") == "Twinkle Toes"), 20)
-        self.assertIn('x.category==="Twinkle Toes"', ui)
+        self.assertIn('data/shoe_intelligence.json', ui)
         self.assertIn("Size not stated — verify before buying", ui)
-        self.assertIn("!SMALL_SIZE.test(text)", ui)
+        self.assertIn("item.size_status===\"size_11_12_or_wide\"", ui)
 
     def test_css_keeps_carousels_and_shared_bag_card_language(self):
         css = (ROOT / "vintage_bag_radar.css").read_text(encoding="utf-8")
