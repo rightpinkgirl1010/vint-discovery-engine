@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAnonymousVisitor() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+
+    function validSharedState() {
+      return request.resource.data.keys().hasAll(['ids', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['ids', 'updatedAt'])
+        && request.resource.data.ids is list
+        && request.resource.data.ids.size() <= 1000
+        && request.resource.data.ids.toSet().size() == request.resource.data.ids.size()
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    match /publicData/sharedFavorites {
+      // The list is public to visitors, but reads require the app's silent
+      // anonymous identity. No profile, email, phone number, or GitHub account
+      // is collected by this feature.
+      allow get: if isAnonymousVisitor();
+      allow list: if false;
+
+      // First visit may create the document using the current public JSON seed.
+      allow create: if isAnonymousVisitor() && validSharedState();
+
+      // Every write must add exactly one unique ID or remove exactly one ID.
+      // Visitors cannot change arbitrary fields, overwrite the full list, or
+      // delete the shared document.
+      allow update: if isAnonymousVisitor()
+        && validSharedState()
+        && (
+          (
+            request.resource.data.ids.hasAll(resource.data.ids)
+            && request.resource.data.ids.size() == resource.data.ids.size() + 1
+          )
+          ||
+          (
+            resource.data.ids.hasAll(request.resource.data.ids)
+            && request.resource.data.ids.size() == resource.data.ids.size() - 1
+          )
+        );
+
+      allow delete: if false;
+    }
+  }
+}
