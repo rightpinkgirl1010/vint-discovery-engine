@@ -171,6 +171,7 @@ jobs:
           for file in ./*.html ./*.css ./*.js; do
             [ -f "$file" ] || continue
             [ "${file#./}" = "server.js" ] && continue
+            [ "${file#./}" = "worker.js" ] && continue
             cp "$file" _site/
           done
           rm -f _site/data/geocode_cache.json
