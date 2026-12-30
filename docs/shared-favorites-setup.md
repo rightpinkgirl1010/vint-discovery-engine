@@ -2,7 +2,7 @@
 
 ## Visitor experience
 
-A visitor clicks a heart once. Attic Radar silently creates a Firebase anonymous session for that browser, writes the change to one shared Firestore document, and updates the Saved Finds view for everyone through a real-time listener. Visitors do **not** need a GitHub account, Google sign-in, email, password, or visible account flow.
+A visitor clicks a heart once. Attic Radar silently creates a Firebase anonymous session for that browser, writes the change to one shared Firestore document, and updates the Saved Finds view for everyone through a real-time listener. These real-time updates reach every visitor. Visitors do **not** need a GitHub account, Google sign-in, email, password, or visible account flow.
 
 ## One-time Firebase setup
 
