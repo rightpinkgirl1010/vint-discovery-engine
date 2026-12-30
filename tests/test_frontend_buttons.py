@@ -452,7 +452,7 @@ export async function runTransaction(_db, callback) {
         self.assertTrue(any("depop.com" in href for href in quick_hrefs))
         self.assertTrue(all("vintage%20Coach%20bag" in href for href in quick_hrefs))
 
-    def test_marketplace_radar_pagination_filter_and_three_site_search(self):
+    def test_marketplace_radar_pagination_filter_and_twelve_site_search(self):
         original = self.payloads["featured.json"]
         platforms = {
             "eBay": "https://www.ebay.com/sch/i.html?_nkw=",
@@ -517,7 +517,7 @@ export async function runTransaction(_db, callback) {
             self.assertTrue(all("Vintage%20Coach%20bag%20%26%20belt" in url for url in urls))\n            self.assertTrue(any("ebay.com" in url for url in urls))\n            self.assertTrue(any("mercari.com" in url for url in urls))\n            self.assertTrue(any("depop.com" in url for url in urls))\n            self.assertTrue(any("craigslist.org" in url for url in urls))
             self.assertEqual(
                 [quick.nth(index).get_attribute("target") for index in range(12)],
-                ["_blank", "_blank", "_blank"],
+                ["_blank"] * 12,
             )
         finally:
             self.payloads["featured.json"] = original
