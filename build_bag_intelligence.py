@@ -187,6 +187,8 @@ def build_payload(
         if not image or not url or not str(image).startswith(("http://", "https://")):
             continue
         price, currency = as_price(row)
+        if price is None or currency != "USD":
+            continue
         brand = identify_brand(str(row.get("title") or ""))
         matches = qualified_bag_matches(row)
         top_match = matches[0] if matches else None
