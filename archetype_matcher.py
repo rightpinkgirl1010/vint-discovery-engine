@@ -321,7 +321,7 @@ def run():
     ]
     shop_all["archetype_matching"] = {
         "status": "complete" if pending == 0 else "pending",
-        "version": 4,
+        "version": 5,
         "reference_key": reference_key,
         "reference_count": reference_count,
         "local_reference_count": sum(1 for pin in valid_pins if pin.get("source") == "pinterest-local"),
