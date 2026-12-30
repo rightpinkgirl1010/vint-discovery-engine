@@ -307,6 +307,8 @@ class BagIntelligenceTests(unittest.TestCase):
         self.assertEqual(identify_brand("Vintage Baby Phat studded Y2K purse"), "Baby Phat")
         self.assertEqual(identify_brand("Foley + Corinna Jet Set leather bag"), "Foley + Corinna")
         self.assertEqual(identify_brand("L.A.M.B. Alchemy handbag"), "L.A.M.B.")
+        self.assertEqual(identify_brand("Patricia Nash vintage tooled leather shoulder bag"), "Patricia Nash")
+        self.assertEqual(identify_brand("Gryson Olivia vintage leather handbag"), "Gryson")
 
     def test_full_pinterest_style_context_drives_bag_searches(self):
         manifest = {"items": [
