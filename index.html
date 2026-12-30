@@ -801,7 +801,7 @@ async function toggleFavorite(key){
   $('#statusText').textContent='That saved-find ID is not valid.';
   return false;
  }
- const publicItem=listings.find(item=>id(item)===itemKey);
+ const publicItem=[...listings,...sales].find(item=>id(item)===itemKey);
  if(!publicItem||publicItem.manual||isExcludedListing(publicItem)){
   $('#statusText').textContent='Only eligible public marketplace listings can be added to shared Saved Finds.';
   return false;
@@ -828,7 +828,7 @@ async function toggleFavorite(key){
 }
 async function importFavoritesIntoSharedList(values){
  const requested=[...new Set((Array.isArray(values)?values:[]).map(value=>String(value)).filter(Boolean))].slice(0,100);
- const eligibleIds=new Set(listings.filter(item=>item&&!item.manual&&!isExcludedListing(item)).map(id).filter(Boolean));
+ const eligibleIds=new Set([...listings,...sales].filter(item=>item&&!item.manual&&!isExcludedListing(item)).map(id).filter(Boolean));
  const ids=requested.filter(itemId=>eligibleIds.has(itemId));
  const rejected=requested.length-ids.length;
  if(!favoritesReady||!favoriteBackend){
