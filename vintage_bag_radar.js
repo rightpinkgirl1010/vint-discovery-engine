@@ -75,6 +75,9 @@
     var img = safeImage(item.image);
     var match = item.pinterest_fit_score != null
       ? '<span class="ar-bag-chip ar-bag-chip--match">Bags Baby visual match</span>' : "";
+    var priorityLabel = Number(item.brand_priority) === 2 ? "Designer / heritage" :
+      Number(item.brand_priority) === 1 ? "Accessible label" :
+      item.price_guide_label ? "Style-based value guide" : "Unbranded style match";
     var priceRange = item.price_target_usd && item.price_target_usd.length === 2
       ? '<div class="ar-bag-target">Good buy target: ' + money(item.price_target_usd[0]) + '–' + money(item.price_target_usd[1]) +
         (item.price_guide_label ? ' · ' + esc(item.price_guide_label) : '') +
@@ -107,6 +110,7 @@
     var range = guide.target_buy_usd || [];
     var reference = guide.typical_reference_usd || [];
     var evidenceType = guide.evidence_type || "research references";
+    var priorityLabel = guide.priority_class === "designer" ? "Designer / heritage" : "Accessible label";
     var sources = (guide.sources || []).slice(0, 2).map(function (s) {
       return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.label) + '</a>';
     }).join("");
