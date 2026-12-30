@@ -942,6 +942,24 @@
         "Bottega"
       ],
       "trial": true
+    },
+    {
+      "name": "Foundry Vintage — Vintage Handbags",
+      "url": "https://foundryvintage.com/collections/buy-luxury-vintage-handbags.atom",
+      "include": [
+        "bag",
+        "handbag",
+        "purse",
+        "shoulder",
+        "satchel",
+        "hobo",
+        "vintage",
+        "leather",
+        "crossbody",
+        "clutch",
+        "designer"
+      ],
+      "trial": true
     }
   ],
   "discovery_labels": [
