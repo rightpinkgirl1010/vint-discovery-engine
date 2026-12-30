@@ -117,10 +117,10 @@ class PinterestArchetypeTests(unittest.TestCase):
         archetypes = build_section_archetypes(self.pins)
         self.assertTrue(all(item["label"] and not item["label"].startswith("Archetype") for item in archetypes))
 
-    def test_fast_matcher_marks_hints_as_version_four(self):
+    def test_fast_matcher_marks_hints_as_version_five_and_uses_full_archive(self):
         source = (Path(__file__).resolve().parent.parent / "archetype_matcher.py").read_text(encoding="utf-8")
         import ast; tree = ast.parse(source); row_versions = {n.value.value for n in ast.walk(tree) if isinstance(n, ast.Assign) and isinstance(n.value, ast.Constant) and any(isinstance(t, ast.Subscript) and isinstance(t.slice, ast.Constant) and t.slice.value == "pinArchetypeVersion" for t in n.targets)}
-        meta_versions = {v.value for n in ast.walk(tree) if isinstance(n, ast.Dict) for k, v in zip(n.keys, n.values) if isinstance(k, ast.Constant) and k.value == "version" and isinstance(v, ast.Constant)}; self.assertEqual(row_versions, {4}); self.assertEqual(meta_versions, {4})
+        meta_versions = {v.value for n in ast.walk(tree) if isinstance(n, ast.Dict) for k, v in zip(n.keys, n.values) if isinstance(k, ast.Constant) and k.value == "version" and isinstance(v, ast.Constant)}; self.assertEqual(row_versions, {5}); self.assertEqual(meta_versions, {5})
         imported = {a.name for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) for a in n.names}; self.assertIn("build_visual_archetypes", imported)
 
     def test_invalid_or_empty_metadata_does_not_create_fake_section_matches(self):
@@ -160,6 +160,29 @@ class PinterestArchetypeTests(unittest.TestCase):
         self.assertEqual(len(archetypes), 1)
         self.assertEqual(archetypes[0]["section"], "On Top")
         self.assertEqual(archetypes[0]["reference_count"], 3)
+
+    def test_visual_only_images_are_kept_for_visual_clustering(self):
+        pins = [
+            {"pin_id": f"visual-{index}", "section": "Outfits", "title": "", "_visual_only": True}
+            for index in range(4)
+        ]
+        embeddings = np.asarray([
+            [1.0, 0.0, 0.0], [0.99, 0.01, 0.0],
+            [0.0, 1.0, 0.0], [0.01, 0.99, 0.0],
+        ], dtype=np.float32)
+        archetypes, centroids = build_visual_archetypes(pins, embeddings, max_archetypes=3)
+        self.assertEqual(sum(item["reference_count"] for item in archetypes), 4)
+        self.assertGreaterEqual(len(archetypes), 1)
+        self.assertEqual(centroids.shape[1], 3)
+
+    def test_hardware_and_construction_details_are_exposed(self):
+        archetypes = build_section_archetypes([{
+            "section": "Bags Baby",
+            "title": "Black leather handbag with D-ring buckle chain hardware contrast stitching multi-pocket",
+        }])
+        self.assertEqual(len(archetypes), 1)
+        details = set(archetypes[0]["details"])
+        self.assertTrue({"buckle", "chain hardware", "contrast stitching", "multi-pocket", "d-ring"}.issubset(details))
 
     def test_section_archetype_labels_do_not_duplicate_vibe_words(self):
         archetypes = build_section_archetypes([
