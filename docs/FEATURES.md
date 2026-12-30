@@ -90,3 +90,8 @@ A release candidate should meet all of these before being called ready:
 8. No unapproved paid source, scraping bypass, hidden credential, or unverified location is introduced.
 9. A real Pages deployment completes after merging; a passing test run alone is not deployment verification.
 10. The published page is checked after deployment against the deployed `main` commit and current data snapshots.
+
+
+## Shared Saved Finds
+
+Saved Finds uses Firebase Anonymous Authentication and Cloud Firestore. A visitor clicks a heart once; the site silently authenticates the browser, writes to one shared list document, and updates every visitor through a realtime listener. Visitors do not need GitHub accounts. The public web configuration is stored in `firebase-config.js`; the restrictive rules are in `firestore.rules`. `data/favorites.json` is used only to seed a new Firestore document.
