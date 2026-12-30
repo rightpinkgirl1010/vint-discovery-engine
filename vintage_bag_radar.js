@@ -78,7 +78,8 @@
     var priceRange = item.price_target_usd && item.price_target_usd.length === 2
       ? '<div class="ar-bag-target">Good buy target: ' + money(item.price_target_usd[0]) + '–' + money(item.price_target_usd[1]) +
         (item.price_guide_label ? ' · ' + esc(item.price_guide_label) : '') +
-        (item.price_guide_confidence ? ' · ' + esc(item.price_guide_confidence) + ' confidence' : '') + '</div>' : "";
+        (item.price_guide_confidence ? ' · ' + esc(item.price_guide_confidence) + ' confidence' : '') +
+        (item.price_guide_evidence_type ? ' · ' + esc(item.price_guide_evidence_type) : '') + '</div>' : "";
     var priceStatus = priceNote(item);
     var drop = item.price_drop_percent != null
       ? '<span class="ar-bag-chip ar-bag-chip--drop">Down ' + esc(item.price_drop_percent) + '%</span>' : "";
