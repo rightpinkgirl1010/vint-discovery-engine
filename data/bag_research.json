@@ -126,7 +126,22 @@
       "vintage black leather grommet shoulder bag",
       "Y2K front pocket multi zip leather shoulder bag",
       "vintage dark brown suede fringe shoulder bag",
-      "90s oxblood leather east west handbag"
+      "90s oxblood leather east west handbag",
+      "Elliott Lucca vintage leather hobo",
+      "Elliott Lucca woven leather shoulder bag",
+      "Elliott Lucca front zip shoulder bag",
+      "Hayden Harnett Lorca turn lock handbag",
+      "Hayden Harnett Lilly pebbled leather bag",
+      "Hayden Harnett front pocket shoulder bag",
+      "Baby Phat vintage Y2K studded handbag",
+      "Baby Phat front pocket shoulder bag 2000s",
+      "Baby Phat croc embossed Y2K purse",
+      "Foley Corinna Jet Set bag vintage",
+      "Foley + Corinna Southside Hobo leather",
+      "L.A.M.B. Alchemy handbag vintage",
+      "Gryson Olivia vintage leather handbag",
+      "Gryson 2000s designer hobo bag",
+      "Foley Corinna City Tote 2000s"
     ]
   },
   "price_guides": [
@@ -1277,6 +1292,245 @@
         "Bally vintage quilted leather handbag",
         "Bally old leather purse logo plaque",
         "Bally vintage handbag under 100"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "Elliott Lucca",
+      "tier": "accessible contemporary leather label",
+      "models": [
+        "woven leather hobos",
+        "front-zip shoulder bags",
+        "braided-handle satchels"
+      ],
+      "target_buy_usd": [
+        20,
+        60
+      ],
+      "typical_reference_usd": [
+        20,
+        98
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Observed sold examples for leather styles cluster around $20–$55, including woven, braided-handle and front-zip bags. An excellent-condition black patent hobo sold higher at $98. A good low-cost route to textured leather, woven straps and hardware without luxury-brand pricing.",
+      "sources": [
+        {
+          "label": "eBay sold Elliott Lucca red leather handbag · $20",
+          "url": "https://www.ebay.com/itm/177303163837",
+          "observed_price": 20,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Elliott Lucca quilted/studded black leather bag · $22.99",
+          "url": "https://www.ebay.com/itm/196582123531",
+          "observed_price": 22.99,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Elliott Lucca woven brown leather hobo · $33.50",
+          "url": "https://www.ebay.com/itm/287107046341",
+          "observed_price": 33.5,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Elliott Lucca burgundy stitch-detail tote · $45",
+          "url": "https://www.ebay.com/itm/336833940808",
+          "observed_price": 45,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Elliott Lucca black patent leather hobo · $98",
+          "url": "https://www.ebay.com/itm/146854101630",
+          "observed_price": 98,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "Elliott Lucca vintage leather hobo",
+        "Elliott Lucca woven leather shoulder bag",
+        "Elliott Lucca front zip shoulder bag",
+        "Elliott Lucca braided handle handbag"
+      ],
+      "priority_class": "accessible"
+    },
+    {
+      "brand": "Hayden Harnett",
+      "tier": "New York contemporary leather designer · 2000s",
+      "models": [
+        "Lorca turn-lock bags",
+        "Lilly pebbled leather flap bags",
+        "multi-compartment leather satchels"
+      ],
+      "target_buy_usd": [
+        25,
+        65
+      ],
+      "typical_reference_usd": [
+        20,
+        55
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Observed sold examples include a Hayden Harnett woven bag at $20, a gold leather Lorca turn-lock bag at $39.70 and a cognac pebbled-leather Lilly with front pockets at $55. This is a strong overlooked lane for front-pocket construction, buckles and soft 2000s leather.",
+      "sources": [
+        {
+          "label": "eBay sold Hayden Harnett woven handbag · $20",
+          "url": "https://www.ebay.com/itm/286212342445",
+          "observed_price": 20,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Hayden Harnett Lorca turn-lock bag · $39.70",
+          "url": "https://www.ebay.com/itm/267627954011",
+          "observed_price": 39.7,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Hayden Harnett Lilly pebbled leather flap bag · $55",
+          "url": "https://www.ebay.com/itm/115587481422",
+          "observed_price": 55,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "Hayden Harnett Lorca turn lock handbag",
+        "Hayden Harnett Lilly pebbled leather bag",
+        "Hayden Harnett vintage leather satchel",
+        "Hayden Harnett front pocket shoulder bag"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "Baby Phat",
+      "tier": "Y2K fashion archive label · style-led value lane",
+      "models": [
+        "studded front-pocket shoulder bags",
+        "quilted chain-strap bags",
+        "croc-embossed and denim monogram satchels"
+      ],
+      "target_buy_usd": [
+        25,
+        65
+      ],
+      "typical_reference_usd": [
+        25,
+        94
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "A clear style match for the Y2K/industrial side of the Pinterest archive: sold examples include faux-python cargo hobos around $25, monogram/crossbody styles around $37–$60, and studded or quilted bags around $75–$95. This is a Y2K fashion label, not a luxury-house valuation.",
+      "sources": [
+        {
+          "label": "eBay sold Baby Phat faux-python cargo hobo · $25",
+          "url": "https://www.ebay.com/itm/800064069195",
+          "observed_price": 25,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Baby Phat hot-pink croc-trim crossbody · $36.99",
+          "url": "https://www.ebay.com/itm/146951680592",
+          "observed_price": 36.99,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Baby Phat purple studded/rhinestone shoulder bag · $59.99",
+          "url": "https://www.ebay.com/itm/198707841425",
+          "observed_price": 59.99,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Baby Phat black studded front-pocket bag · $80.50",
+          "url": "https://www.ebay.com/itm/278194102861",
+          "observed_price": 80.5,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Baby Phat denim monogram studded satchel · $84",
+          "url": "https://www.ebay.com/itm/198627682975",
+          "observed_price": 84,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "Baby Phat vintage Y2K studded handbag",
+        "Baby Phat front pocket shoulder bag 2000s",
+        "Baby Phat croc embossed Y2K purse",
+        "Baby Phat quilted chain shoulder bag"
+      ],
+      "priority_class": "accessible"
+    },
+    {
+      "brand": "Foley + Corinna",
+      "tier": "New York contemporary designer · 2000s",
+      "models": [
+        "Jet Set bag",
+        "Southside Hobo",
+        "City Tote"
+      ],
+      "target_buy_usd": [
+        60,
+        140
+      ],
+      "typical_reference_usd": [
+        139,
+        157
+      ],
+      "confidence": "low",
+      "evidence_type": "sold examples",
+      "evidence_summary": "A small sold sample includes a cranberry leather Southside Hobo at about $140 and a burgundy Jet Set bag at about $157. Search the Jet Set and Southside Hobo by model name; the target is deliberately cautious because the sample is thin.",
+      "sources": [
+        {
+          "label": "eBay sold Foley + Corinna Southside Hobo · $139.99",
+          "url": "https://www.ebay.com/itm/154399659070",
+          "observed_price": 139.99,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Foley + Corinna burgundy Jet Set bag · $157.45",
+          "url": "https://www.ebay.com/itm/178314909240",
+          "observed_price": 157.45,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "Foley Corinna Jet Set bag vintage",
+        "Foley + Corinna Southside Hobo leather",
+        "Foley Corinna City Tote 2000s"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "L.A.M.B.",
+      "tier": "Y2K designer fashion label",
+      "models": [
+        "Alchemy handbag",
+        "leather shoulder bags",
+        "logo and hardware shoulder bags"
+      ],
+      "target_buy_usd": [
+        50,
+        120
+      ],
+      "typical_reference_usd": [
+        115,
+        115
+      ],
+      "confidence": "low",
+      "evidence_type": "single sold example",
+      "evidence_summary": "A sold L.A.M.B. Alchemy leather handbag was $115. This is a single model-specific signal, not a reliable brand-wide valuation; search exact model names and compare construction and condition.",
+      "sources": [
+        {
+          "label": "eBay sold L.A.M.B. Gwen Stefani Alchemy leather handbag · $115",
+          "url": "https://www.ebay.com/itm/227543173051",
+          "observed_price": 115,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "L.A.M.B. Alchemy handbag vintage",
+        "Gwen Stefani L.A.M.B. leather shoulder bag",
+        "L.A.M.B. 2000s leather handbag"
       ],
       "priority_class": "designer"
     }
