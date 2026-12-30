@@ -60,10 +60,15 @@ class BagIntelligenceTests(unittest.TestCase):
                     "price": "80", "price_currency": "EUR", "image": "https://img.test/etro.jpg",
                     "url": "https://shop.test/etro", "active": True,
                 },
+                {
+                    "id": "bag-4", "title": "Vintage Furla leather purse",
+                    "price": "75", "image": "https://img.test/furla-unknown-currency.jpg",
+                    "url": "https://shop.test/furla-unknown-currency", "active": True,
+                },
             ],
         }
 
-    def test_only_active_image_backed_usd_or_unspecified_bag_listings_are_included(self):
+    def test_only_active_image_backed_usd_bag_listings_are_included(self):
         payload, history = build_payload(
             self.listings, self.manifest, self.research, {"items": {}}, self.now
         )
