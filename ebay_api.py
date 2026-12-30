@@ -84,7 +84,8 @@ def _select_queries(settings, now):
     if not isinstance(priority, list) or not all(isinstance(q, str) and q.strip() for q in priority):
         raise ValueError("Priority search queries must be a list of non-empty strings")
     if not priority:
-        limit = min(MAX_QUERIES, max(1, int(settings.get("max_searches_per_run", MAX_QUERIES))))
+        configured_limit = settings.get("max_total_searches_per_run", settings.get("max_searches_per_run", MAX_QUERIES))
+        limit = min(MAX_QUERIES, max(1, int(configured_limit)))
         return _rotate([q.strip() for q in queries], limit, now), 0
 
     total_limit = min(MAX_QUERIES, max(1, int(settings.get("max_total_searches_per_run", MAX_QUERIES))))
