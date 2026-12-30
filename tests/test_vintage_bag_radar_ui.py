@@ -20,7 +20,7 @@ class VintageBagRadarUiTests(unittest.TestCase):
         self.assertIn('style.href = "vintage_bag_radar.css"', self.loader)
 
     def test_daily_edit_likes_price_watch_and_designer_guides_are_separate_sections(self):
-        for element in ("arBagDaily", "arBagLikes", "arBagDrops", "arBagGuides", "arBagRefs"):
+        for element in ("arBagFeatured", "arBagDaily", "arBagLikes", "arBagDrops", "arBagGuides", "arBagRefs"):
             self.assertIn('id="' + element + '"', self.ui)
 
     def test_bag_likes_are_separate_browser_local_storage(self):
@@ -28,6 +28,7 @@ class VintageBagRadarUiTests(unittest.TestCase):
         self.assertIn("not mixed with shared Saved Finds", self.ui)
 
     def test_carousels_have_controls_and_price_history_visualization(self):
+        self.assertIn("featured_today", self.ui)
         self.assertIn("data-bag-scroll", self.ui)
         self.assertIn("ar-bag-sparkline", self.ui)
         self.assertIn(".ar-bag-nav", self.css)
