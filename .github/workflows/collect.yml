@@ -7,6 +7,8 @@ on:
       - "index.html"
       - "map.html"
       - "privacy.html"
+      - "firebase-config.js"
+      - "attic_radar_shared_favorites.js"
       - "attic_radar_ui_v2.css"
       - "attic_radar_ui_v2.js"
       - "quick_ux.js"
