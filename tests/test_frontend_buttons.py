@@ -436,6 +436,14 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.assertEqual(self.page.locator("#arHuntSaved [data-ar-saved]").count(), 0)
         self.assertIn("Removed saved hunt", self.page.locator("#arHuntStatus").inner_text())
 
+    def test_failed_saved_hunt_write_is_not_shown_as_saved(self):
+        self.click_view("collection")
+        self.page.locator('[data-ar-kit="bags"]').click()
+        self.page.evaluate("() => { const original = Storage.prototype.setItem; Storage.prototype.setItem = function (key, value) { if (key === 'attic-radar-saved-hunts-v1') throw new Error('quota'); return original.call(this, key, value); }; return true; }")
+        self.page.locator("#arHuntSave").click()
+        self.assertEqual(self.page.locator("#arHuntSaved [data-ar-saved]").count(), 0)
+        self.assertIn("Browser storage is unavailable", self.page.locator("#arHuntStatus").inner_text())
+
     def test_marketplace_radar_pagination_filter_and_twelve_site_search(self):
         original = self.payloads["featured.json"]
         platforms = {

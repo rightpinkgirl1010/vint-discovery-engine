@@ -50,7 +50,7 @@ class MarketplaceHuntStudioTests(unittest.TestCase):
 
     def test_blocked_terms_and_storage_failures_are_handled_honestly(self):
         self.assertIn("That search contains a blocked brand or phrase", self.js)
-        self.assertIn("if(!writeSaved())return", self.js)
+        self.assertIn("if(!writeSaved()){state.saved=previous;return;}", self.js)
         self.assertIn("Browser storage is unavailable; this hunt was not saved.", self.js)
 
     def test_no_scraping_claims_or_inflated_inventory(self):
