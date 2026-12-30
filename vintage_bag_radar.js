@@ -102,6 +102,8 @@
   }
   function guideCard(guide) {
     var range = guide.target_buy_usd || [];
+    var reference = guide.typical_reference_usd || [];
+    var evidenceType = guide.evidence_type || "research references";
     var sources = (guide.sources || []).slice(0, 2).map(function (s) {
       return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.label) + '</a>';
     }).join("");
@@ -130,7 +132,8 @@
     return '<article class="ar-bag-guide">' +
       '<div class="ar-bag-guide-kicker">' + esc(guide.tier || "Designer discovery") + ' · ' + esc(guide.confidence || "directional") + ' confidence</div>' +
       '<h4>' + esc(guide.brand) + '</h4>' +
-      '<div class="ar-bag-guide-price">Target buy: ' + money(range[0]) + '–' + money(range[1]) + '</div>' +
+      '<div class="ar-bag-guide-price">Good buy target: ' + money(range[0]) + '–' + money(range[1]) + '</div>' +
+      (reference.length === 2 ? '<div class="ar-bag-guide-reference">Observed reference: ' + money(reference[0]) + '–' + money(reference[1]) + ' · ' + esc(evidenceType) + '</div>' : '') +
       '<p>' + esc(guide.evidence_summary || "") + '</p>' +
       liveHtml +
       '<div class="ar-bag-guide-sources">' + sources + '</div>' +
