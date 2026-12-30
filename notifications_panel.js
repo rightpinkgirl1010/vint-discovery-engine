@@ -890,15 +890,56 @@
       '<span>Notifications</span>' +
       '<span class="ar-notif-badge" id="arNotifBadge" hidden>0</span>';
 
-    function mountBellButton() { const dups = document.querySelectorAll('#arNotificationsBtn'); if (dups.length > 1) { for (let i = 0; i < dups.length; i += 1) { if (dups[i] !== bellBtn) dups[i].remove(); } } const host = document.querySelector('header.topbar .top-actions') || document.querySelector('.top-actions'); if (host) { bellBtn.classList.remove('is-floating'); bellBtn.style.position = ''; bellBtn.style.top = ''; bellBtn.style.right = ''; bellBtn.style.bottom = ''; bellBtn.style.zIndex = ''; if (bellBtn.parentNode !== host) host.appendChild(bellBtn); } else { bellBtn.classList.add('is-floating'); if (bellBtn.parentNode !== document.body && document.body) document.body.appendChild(bellBtn); } } mountBellButton(); let mountTimer = null; const mountObserver = (typeof MutationObserver !== 'undefined' && document.body) ? new MutationObserver(() => { if (mountTimer) return; mountTimer = setTimeout(() => { mountTimer = null; const host = document.querySelector('header.topbar .top-actions') || document.querySelector('.top-actions'); const needRemount = !document.body.contains(bellBtn) || (host && bellBtn.parentNode !== host) || (!host && bellBtn.parentNode !== document.body); if (needRemount) mountBellButton(); }, 120); }) : null; if (mountObserver) { mountObserver.observe(document.body, { childList: true, subtree: true }); window.addEventListener('beforeunload', () => { mountObserver.disconnect(); if (mountTimer) clearTimeout(mountTimer); }, { once: true }); window.addEventListener('pagehide', () => { mountObserver.disconnect(); if (mountTimer) clearTimeout(mountTimer); }, { once: true }); } const topActions = document.querySelector('header.topbar .top-actions') || document.querySelector('.top-actions');
-    if (topActions) {
-      topActions.appendChild(bellBtn);
-    } else {
-      bellBtn.style.position = 'fixed';
-      bellBtn.style.bottom = '18px';
-      bellBtn.style.right = '18px';
-      bellBtn.style.zIndex = '9989';
-      document.body.appendChild(bellBtn);
+    function mountBellButton() {
+      const existing = document.querySelectorAll('#arNotificationsBtn');
+      existing.forEach((button) => {
+        if (button !== bellBtn) button.remove();
+      });
+
+      const host =
+        document.querySelector('header.topbar .top-actions') ||
+        document.querySelector('.top-actions');
+
+      if (host) {
+        bellBtn.classList.remove('is-floating');
+        bellBtn.style.position = '';
+        bellBtn.style.top = '';
+        bellBtn.style.right = '';
+        bellBtn.style.bottom = '';
+        bellBtn.style.zIndex = '';
+        if (bellBtn.parentNode !== host) host.appendChild(bellBtn);
+      } else if (document.body && bellBtn.parentNode !== document.body) {
+        bellBtn.classList.add('is-floating');
+        document.body.appendChild(bellBtn);
+      } else {
+        bellBtn.classList.add('is-floating');
+      }
+    }
+
+    mountBellButton();
+
+    let mountTimer = null;
+    if (typeof MutationObserver !== 'undefined' && document.body) {
+      const mountObserver = new MutationObserver(() => {
+        if (mountTimer) return;
+        mountTimer = setTimeout(() => {
+          mountTimer = null;
+          const host =
+            document.querySelector('header.topbar .top-actions') ||
+            document.querySelector('.top-actions');
+          const shouldMove =
+            !document.body.contains(bellBtn) ||
+            (host && bellBtn.parentNode !== host) ||
+            (!host && bellBtn.parentNode !== document.body);
+          if (shouldMove) mountBellButton();
+        }, 120);
+      });
+
+      mountObserver.observe(document.body, { childList: true, subtree: true });
+      window.addEventListener('pagehide', () => {
+        mountObserver.disconnect();
+        if (mountTimer) clearTimeout(mountTimer);
+      }, { once: true });
     }
 
     const backdrop = document.createElement('div');
