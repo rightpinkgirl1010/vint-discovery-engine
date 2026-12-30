@@ -315,7 +315,7 @@ def run():
     shop_all["pinterest_archetypes"] = [
         {key: item.get(key) for key in (
             "id", "section", "label", "vibe", "descriptor", "reference_count",
-            "colors", "materials", "silhouettes", "details", "styles",
+            "colors", "materials", "silhouettes", "details", "bag_shapes", "styles",
         )}
         for item in archetypes
     ]
