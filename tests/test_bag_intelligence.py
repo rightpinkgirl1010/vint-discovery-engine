@@ -100,12 +100,14 @@ class BagIntelligenceTests(unittest.TestCase):
             {"id": "bag-1", "category": "Bags Baby", "file": "Bags Baby/Coach-Soho.jpg"},
             {"id": "outfit-1", "category": "Outfits", "file": "Outfits_web/Alt-Industrial-Black-ContrastStich.jpg"},
             {"id": "outfit-2", "category": "Outfits", "title": "Patchwork maxi skirt outfit", "image_url": "https://img.test/outfit.jpg"},
+            {"id": "outfit-3", "category": "Outfits", "file": "Outfits_web/pinterest_526287906454688433.jpg"},
             {"id": "top-1", "category": "On Top", "file": "On Top/ChocolateBrown-Oversized-LeatherJacket.jpg"},
             {"id": "bottom-1", "category": "Bottom Bitches", "file": "Bottom Bitches/MilitaryCut-MilitaryBuckles-Oversize-Jacket.jpg"},
         ]}
         refs, profile, terms = pinterest_style_context(manifest)
-        self.assertEqual(profile["style_reference_count"], 4)
-        self.assertEqual(len(refs), 4)
+        self.assertEqual(profile["style_reference_count"], 5)
+        self.assertEqual(len(refs), 5)
+        self.assertIn("Outfits reference", [ref["title"] for ref in refs])
         self.assertIn("Outfits", profile["style_reference_categories"])
         self.assertIn("industrial hardware", profile["style_keywords"])
         self.assertIn("contrast stitching", profile["style_keywords"])
