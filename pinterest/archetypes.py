@@ -244,10 +244,10 @@ def _aggregate(members):
     category = top_category if top_count / max(1, len(members)) >= 0.5 else "fashion items"
     return {
         "category": category,
-        "colors": [x for x, _ in colors.most_common(2)],
-        "materials": [x for x, _ in materials.most_common(2)],
-        "silhouettes": [x for x, _ in silhouettes.most_common(1)],
-        "details": [x for x, _ in details.most_common(2)],
+        "colors": [x for x, _ in colors.most_common(3)],
+        "materials": [x for x, _ in materials.most_common(3)],
+        "silhouettes": [x for x, _ in silhouettes.most_common(2)],
+        "details": [x for x, _ in details.most_common(5)],
     }
 
 
