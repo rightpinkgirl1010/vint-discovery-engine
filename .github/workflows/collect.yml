@@ -5,6 +5,7 @@ on:
     paths:
       - "build_bag_intelligence.py"
       - "data/bag_research.json"
+      - "data/shoe_guide.json"
       - "data/featured.json"
       - "data/local_sales.json"
       - "data/local_directory.json"
@@ -80,6 +81,7 @@ jobs:
           path: |
             data/listings.json
             data/bag_price_history.json
+            data/shoe_price_history.json
             data/depop_rate_state.json
             data/historical_sales.json
             data/property_context.json
@@ -176,9 +178,11 @@ jobs:
           cp data/listings.json "$persist_dir/data/listings.json"
           cp data/bag_intelligence.json "$persist_dir/data/bag_intelligence.json"
           cp data/bag_price_history.json "$persist_dir/data/bag_price_history.json"
+          cp data/shoe_intelligence.json "$persist_dir/data/shoe_intelligence.json"
+          cp data/shoe_price_history.json "$persist_dir/data/shoe_price_history.json"
           git -C "$persist_dir" config user.name "github-actions[bot]"
           git -C "$persist_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C "$persist_dir" add data/listings.json data/bag_intelligence.json data/bag_price_history.json
+          git -C "$persist_dir" add data/listings.json data/bag_intelligence.json data/bag_price_history.json data/shoe_intelligence.json data/shoe_price_history.json
           if git -C "$persist_dir" diff --cached --quiet; then
             echo "Saved listings are already current; no commit needed."
             exit 0
@@ -323,7 +327,7 @@ jobs:
           cp data/bag_price_history.json "$persist_dir/data/bag_price_history.json"
           git -C "$persist_dir" config user.name "github-actions[bot]"
           git -C "$persist_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C "$persist_dir" add data/bag_intelligence.json data/bag_price_history.json
+          git -C "$persist_dir" add data/bag_intelligence.json data/bag_price_history.json data/shoe_intelligence.json data/shoe_price_history.json
           if git -C "$persist_dir" diff --cached --quiet; then
             echo "Handbag radar is already current after Pinterest matching."
             exit 0

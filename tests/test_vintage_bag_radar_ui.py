@@ -21,7 +21,7 @@ class VintageBagRadarUiTests(unittest.TestCase):
         self.assertIn('style.href = "vintage_bag_radar.css"', self.loader)
 
     def test_daily_edit_likes_price_watch_and_designer_guides_are_separate_sections(self):
-        for element in ("arBagFeatured", "arBagDaily", "arBagLikes", "arBagDrops", "arBagGuides", "arBagDiscoveryLabels", "arBagRefs"):
+        for element in ("arBagFeatured", "arBagDaily", "arBagLikes", "arBagDrops", "arBagGuides", "arBagDiscoveryLabels", "arBagRefs", "arBagStyleRefs"):
             self.assertIn('id="' + element + '"', self.ui)
 
     def test_bag_likes_are_separate_browser_local_storage(self):

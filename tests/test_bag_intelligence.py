@@ -4,10 +4,64 @@ import json
 import pathlib
 import unittest
 
-from build_bag_intelligence import build_payload, identify_brand
+from build_bag_intelligence import build_payload, build_shoe_payload, identify_brand, pinterest_style_context, shoe_size_status
 
 
 class BagIntelligenceTests(unittest.TestCase):
+
+    def test_full_pinterest_archive_shapes_bag_style_references_and_queries(self):
+        manifest = {"items": [
+            {"id": "outfit-1", "category": "Outfits", "file": "Outfits/Chocolate-Leather-Look.jpg"},
+            {"id": "shoe-1", "category": "Twinkle Toes", "file": "Twinkle Toes/Black-Platform-Boots.jpg"},
+            {"id": "top-1", "category": "On Top", "file": "On Top/Lace-Top.jpg"},
+            {"id": "bag-1", "category": "Bags Baby", "file": "Bags Baby/Brown-Hobo.jpg"},
+        ]}
+        archetypes = [{
+            "vibe": "dark academia", "colors": ["oxblood"], "materials": ["suede"],
+            "silhouettes": ["slouchy"], "details": ["grommet"], "bag_shapes": ["hobo"],
+            "styles": ["Y2K"],
+        }]
+        refs, profile, terms = pinterest_style_context(manifest, archetypes)
+        self.assertEqual(profile["style_reference_count"], 3)
+        self.assertEqual({ref["category"] for ref in refs}, {"Outfits", "Twinkle Toes", "On Top"})
+        self.assertTrue(any("oxblood" in term for term in terms))
+        self.assertTrue(any("grommet" in term for term in terms))
+        self.assertTrue(any("hobo" in term for term in terms))
+
+
+    def test_shoe_builder_tracks_size_evidence_price_history_and_twinkle_toes_refs(self):
+        listings = {"updated": "2026-12-30T12:00:00Z", "listings": [
+            {"id": "shoe-11", "title": "Vintage Fornarina platform boots size 11", "price": "48",
+             "price_currency": "USD", "image": "https://img.example/11.jpg",
+             "url": "https://shop.example/11", "source": "Vintage Shop", "active": True},
+            {"id": "shoe-wide", "title": "Vintage black leather wide-width boots", "price": "62",
+             "price_currency": "USD", "image": "https://img.example/wide.jpg",
+             "url": "https://shop.example/wide", "source": "Vintage Shop", "active": True},
+            {"id": "shoe-small", "title": "Vintage platform boots size 8", "price": "30",
+             "price_currency": "USD", "image": "https://img.example/8.jpg",
+             "url": "https://shop.example/8", "source": "Vintage Shop", "active": True},
+        ]}
+        guide = {"brands": [
+            {"name": "Fornarina", "tier": "Designer / heritage", "low": 25, "high": 70,
+             "size": "Check listing", "why": "Y2K boots"},
+        ], "search_terms": ["Fornarina vintage boots size 11"]}
+        manifest = {"items": [
+            {"id": "twinkle-1", "category": "Twinkle Toes", "file": "Twinkle Toes/Black-Platform-Boots.jpg"},
+            {"id": "outfit-1", "category": "Outfits", "file": "Outfits/Look.jpg"},
+        ]}
+        first, history = build_shoe_payload(listings, manifest, guide, {"items": {}}, self.now)
+        self.assertEqual(first["summary"]["active_shoe_listings"], 2)
+        self.assertEqual(first["summary"]["size_11_12_or_wide_count"], 2)
+        self.assertEqual(first["summary"]["pinterest_shoe_references"], 1)
+        self.assertEqual(first["featured_today"]["brand"], "Fornarina")
+        self.assertEqual(shoe_size_status(listings["listings"][2]), "excluded_smaller_size")
+        lower = dict(listings)
+        lower["listings"] = [dict(listings["listings"][0], price="35")]
+        second, updated = build_shoe_payload(lower, manifest, guide, history, self.now + dt.timedelta(days=1))
+        tracked = next(item for item in second["tracked_listings"] if item["id"] == "shoe-11")
+        self.assertEqual(tracked["price_drop_percent"], 27.1)
+        self.assertEqual(len(updated["items"]["shoe-11"]), 2)
+
     def setUp(self):
         self.now = dt.datetime(2026, 12, 30, 12, 0, tzinfo=dt.timezone.utc)
         self.research = {
