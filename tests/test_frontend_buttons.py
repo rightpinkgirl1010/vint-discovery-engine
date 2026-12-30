@@ -514,7 +514,11 @@ export async function runTransaction(_db, callback) {
             urls = [quick.nth(index).get_attribute("href") for index in range(12)]
             self.assertIn("Vintage%20Coach%20bag%20%26%20belt", urls[0])
             self.assertIn("Vintage%20Coach%20bag%20%26%20belt", urls[1])
-            self.assertTrue(all("Vintage%20Coach%20bag%20%26%20belt" in url for url in urls))\n            self.assertTrue(any("ebay.com" in url for url in urls))\n            self.assertTrue(any("mercari.com" in url for url in urls))\n            self.assertTrue(any("depop.com" in url for url in urls))\n            self.assertTrue(any("craigslist.org" in url for url in urls))
+            self.assertTrue(all("Vintage%20Coach%20bag%20%26%20belt" in url for url in urls))
+            self.assertTrue(any("ebay.com" in url for url in urls))
+            self.assertTrue(any("mercari.com" in url for url in urls))
+            self.assertTrue(any("depop.com" in url for url in urls))
+            self.assertTrue(any("craigslist.org" in url for url in urls))
             self.assertEqual(
                 [quick.nth(index).get_attribute("target") for index in range(12)],
                 ["_blank"] * 12,
