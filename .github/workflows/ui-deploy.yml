@@ -33,7 +33,11 @@ jobs:
           mkdir -p _site
           # Publish every root-level page and browser asset so a UI-only release
           # cannot accidentally omit an existing feature's supporting file.
-          find . -maxdepth 1 -type f \\( -name '*.html' -o -name '*.css' -o -name '*.js' \\) ! -name 'server.js' -exec cp {} _site/ \\
+          for file in ./*.html ./*.css ./*.js; do
+            [ -f "$file" ] || continue
+            [ "${file#./}" = "server.js" ] && continue
+            cp "$file" _site/
+          done
           cp -r data _site/data
           rm -f _site/data/geocode_cache.json
           for d in pins Pins; do
