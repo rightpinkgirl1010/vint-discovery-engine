@@ -97,6 +97,13 @@ class BagIntelligenceTests(unittest.TestCase):
         payload, _ = build_payload(listings, self.manifest, self.research, {"items": {}}, self.now)
         self.assertEqual(payload["featured_today"]["id"], "bag-1")
 
+    def test_generic_source_category_does_not_hide_a_bag_title(self):
+        row = dict(self.listings["listings"][0], category="other")
+        payload, _ = build_payload(
+            {**self.listings, "listings": [row]}, self.manifest, self.research, {"items": {}}, self.now
+        )
+        self.assertEqual(payload["summary"]["active_bag_listings"], 1)
+
     def test_pinterest_fit_uses_only_qualified_non_reused_bags_baby_matches(self):
         payload, _ = build_payload(
             self.listings, self.manifest, self.research, {"items": {}}, self.now
