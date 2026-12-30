@@ -43,11 +43,9 @@ class CollectorSyntaxTests(unittest.TestCase):
         self.assertIn('Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8")', workflow)
         self.assertIn('output.write(f"should_run={should_run_value}\\n")', workflow)
         self.assertIn('print(f"Photo listings: {photo_count}")', workflow)
-        self.assertIn("schedule:\n    - cron:", workflow)
+        self.assertIn("on:\n  schedule:", workflow)
         self.assertIn("  workflow_dispatch:", workflow)
-        self.assertIn("  push:", workflow)
-        self.assertIn('      - "collector.py"', workflow)
-        self.assertIn('      - "matching.py"', workflow)
+        self.assertNotIn("  push:", workflow)
         self.assertIn("        ref: main", workflow)
         source = (pathlib.Path(__file__).resolve().parent.parent / "collector.py").read_text(encoding="utf-8")
         self.assertEqual(_eval_match_limit(source), 240)
@@ -101,12 +99,11 @@ class CollectorSyntaxTests(unittest.TestCase):
         self.assertIn('pins = [] if STAGE == "marketplace" else load_pins()', source)
         self.assertIn('prior_pin_progress.get("reference_key") if STAGE == "marketplace" else None', source)
 
-    def test_only_collection_pipeline_auto_publishes_site_updates(self):
+    def test_collection_and_ui_deploy_publish_through_separate_workflows(self):
         root = pathlib.Path(__file__).resolve().parent.parent
-        collect = (root / ".github" / "workflows" / "collect.yml").read_text(encoding="utf-8")
-        self.assertIn("index.html", collect)
-        self.assertIn("map.html", collect)
-        self.assertIn("privacy.html", collect)
+        workflows = root / ".github" / "workflows"
+        collect = (workflows / "collect.yml").read_text(encoding="utf-8")
+        ui_deploy = (workflows / "ui-deploy.yml").read_text(encoding="utf-8")
         self.assertIn('"pick_snapshot.py"', collect)
         self.assertIn("Match the remaining Pinterest listing photos", collect)
         self.assertIn("COLLECT_STAGE=match python -u collector.py", collect)
@@ -118,8 +115,11 @@ class CollectorSyntaxTests(unittest.TestCase):
         self.assertLess(collect.index("Match the remaining Pinterest listing photos"),
                         collect.index("Keep these listings for the next run"))
         self.assertIn("uses: actions/deploy-pages@v5", collect)
-        self.assertIn("pick_snapshot.py", collect)
-        self.assertFalse((root / ".github" / "workflows" / "deploy-pages.yml").exists())
+        for asset in ('"index.html"', '"map.html"', '"privacy.html"', '"*.css"', '"*.js"'):
+            self.assertIn(asset, ui_deploy)
+        self.assertIn("Assemble the static site without running collection", ui_deploy)
+        self.assertIn("uses: actions/deploy-pages@v5", ui_deploy)
+        self.assertFalse((workflows / "deploy-pages.yml").exists())
 
     def test_visual_similarity_dispatches_the_single_pages_publisher(self):
         root = pathlib.Path(__file__).resolve().parent.parent
