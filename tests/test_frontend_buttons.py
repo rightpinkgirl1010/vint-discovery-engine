@@ -653,7 +653,7 @@ export async function runTransaction(_db, callback) {
             "() => document.querySelector('#statSaved')?.textContent.trim() === '0'"
         )
         self.assertEqual(self.worker_state["favorites"], [])
-        self.assertEqual(self.page.locator("#favoritesModeNote").inner_text(), "Live shared list. Saves update for everyone automatically.")
+        self.assertEqual(self.page.locator("#favoritesModeNote").inner_text(), "Live shared list · saves sync through Cloudflare.")
 
     def test_saved_finds_import_writes_directly_to_shared_list(self):
         self.page.locator("#ar-v2-import-input").set_input_files({
