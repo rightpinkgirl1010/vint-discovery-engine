@@ -88,7 +88,15 @@
       "four vintage Dior shoulder bags black",
       "Prada dark green satchel shoulder bag",
       "alternative sheepskin large shoulder bag vintage",
-      "pierced black leather shoulder bag vintage"
+      "pierced black leather shoulder bag vintage",
+      "vintage unbranded brown leather shoulder bag",
+      "vintage unbranded leather hobo shoulder bag",
+      "unbranded croc embossed vintage hobo",
+      "vintage lizard print shoulder bag",
+      "vintage tapestry floral top handle handbag",
+      "Y2K metallic sequin mini shoulder bag",
+      "HOBO International vintage leather hobo",
+      "Rosetti multi pocket utility shoulder bag"
     ]
   },
   "pinterest_references": [
@@ -329,8 +337,11 @@
     "pinterest_top_similarity": 0.754,
     "pinterest_reference_title": "Dooney&Bourke Black Suede Presley Crossbody",
     "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Black-Suede-Presley-Crossbody.jpg",
-    "price_target_usd": null,
-    "price_position": "not_scored",
+    "price_target_usd": [
+      20,
+      45
+    ],
+    "price_position": "within_researched_buy_band",
     "price_drop_percent": null,
     "price_history": [
       {
@@ -342,7 +353,10 @@
     "search_terms": [
       "vintage leather handbag",
       "black leather suede vintage bag"
-    ]
+    ],
+    "price_guide_label": "Unbranded croc / lizard-effect bag",
+    "price_guide_confidence": "low",
+    "price_guide_evidence_type": "sold example"
   },
   "daily_picks": [
     {
@@ -371,8 +385,11 @@
       "pinterest_top_similarity": 0.754,
       "pinterest_reference_title": "Dooney&Bourke Black Suede Presley Crossbody",
       "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Black-Suede-Presley-Crossbody.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        20,
+        45
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -384,7 +401,10 @@
       "search_terms": [
         "vintage leather handbag",
         "black leather suede vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded croc / lizard-effect bag",
+      "price_guide_confidence": "low",
+      "price_guide_evidence_type": "sold example"
     },
     {
       "id": "f|103929a9171c85ca",
@@ -415,8 +435,11 @@
       "pinterest_top_similarity": 0.761,
       "pinterest_reference_title": "Dooney&Bourke Black Suede Presley Crossbody",
       "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Black-Suede-Presley-Crossbody.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        20,
+        45
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -428,7 +451,10 @@
       "search_terms": [
         "vintage leather handbag",
         "black leather suede vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded croc / lizard-effect bag",
+      "price_guide_confidence": "low",
+      "price_guide_evidence_type": "sold example"
     },
     {
       "id": "f|523468a00d9d2b79",
@@ -457,8 +483,11 @@
       "pinterest_top_similarity": 0.671,
       "pinterest_reference_title": "y2k Black Leather ShoulderBag",
       "pinterest_reference_file": "Pins/bags-baby/y2k-Black-Leather-ShoulderBag.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        20,
+        45
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -470,49 +499,10 @@
       "search_terms": [
         "vintage leather handbag",
         "black leather suede vintage bag"
-      ]
-    },
-    {
-      "id": "f|daeb3d8812a9680c",
-      "title": "Vintage Rosetti Dark Chocolate Brown Multi-Pocket Utility Hobo Shoulder Bag",
-      "brand": null,
-      "brand_tier": null,
-      "price": 42,
-      "currency": "USD",
-      "image": "https://cdn.shopify.com/s/files/1/0648/1592/3422/files/8AD5D24B-5A7A-41F2-BAF0-81CD46446701.jpg?v=1797988053",
-      "url": "https://balaganvintage.com/products/rosetti-brown-utility-hobo-bag",
-      "source": "Balagan Vintage",
-      "condition": null,
-      "listed": "2026-12-13T16:55:19+03:00",
-      "checked": "2026-12-30T07:17:01Z",
-      "active": true,
-      "style_tags": [
-        "chocolate / espresso",
-        "leather",
-        "suede",
-        "hobo / slouchy",
-        "shoulder / baguette",
-        "front pockets / utility"
       ],
-      "pinterest_fit_score": 89,
-      "pinterest_match_count": 5,
-      "pinterest_top_similarity": 0.799,
-      "pinterest_reference_title": "Coach Vintage LinseyHampton Mahogany",
-      "pinterest_reference_file": "Pins/bags-baby/Coach-Vintage-LinseyHampton-Mahogany.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
-      "price_drop_percent": null,
-      "price_history": [
-        {
-          "observed_at": "2026-12-30T07:17:01Z",
-          "price": 42,
-          "currency": "USD"
-        }
-      ],
-      "search_terms": [
-        "vintage leather handbag",
-        "chocolate / espresso leather suede vintage bag"
-      ]
+      "price_guide_label": "Y2K metallic / sequin mini bag",
+      "price_guide_confidence": "low",
+      "price_guide_evidence_type": "current asking price and limited comparable evidence"
     },
     {
       "id": "f|9b55c2880132a86a",
@@ -540,8 +530,11 @@
       "pinterest_top_similarity": 0.789,
       "pinterest_reference_title": "ChocolateBrown Leather ShoulderBag Utilitarian",
       "pinterest_reference_file": "Pins/bags-baby/ChocolateBrown-Leather-ShoulderBag-Utilitarian.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -553,7 +546,10 @@
       "search_terms": [
         "vintage leather handbag",
         "chocolate / espresso leather hobo / slouchy vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|5268f1ad68a90c3b",
@@ -595,7 +591,10 @@
       "search_terms": [
         "vintage leather handbag",
         "black leather suede vintage bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|67dd5c14da62efd9",
@@ -637,37 +636,42 @@
       "search_terms": [
         "vintage leather handbag",
         "chocolate / espresso leather suede vintage bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
-      "id": "f|f2c0c7d9351f916e",
-      "title": "Vintage Y2K Metallic Silver & Cognac Brown Croc-Effect Bowling Bag",
+      "id": "f|6b6c451d8dd29383",
+      "title": "Vintage Black Leather Mini Crossbody Bag with Antique Gold Ball Chain",
       "brand": null,
       "brand_tier": null,
       "price": 48,
       "currency": "USD",
-      "image": "https://cdn.shopify.com/s/files/1/0648/1592/3422/files/E0C8F14B-72A6-491E-AE0D-CA6CC00755F5.jpg?v=1797987903",
-      "url": "https://balaganvintage.com/products/vintage-y2k-metallic-silver-bag",
+      "image": "https://cdn.shopify.com/s/files/1/0648/1592/3422/files/06E1C898-516E-46A7-BA6F-88C939E15091.jpg?v=1797987885",
+      "url": "https://balaganvintage.com/products/vintage-black-leather-crossbody-bag",
       "source": "Balagan Vintage",
       "condition": null,
-      "listed": "2026-12-13T16:55:09+03:00",
+      "listed": "2026-12-13T16:55:08+03:00",
       "checked": "2026-12-30T07:17:01Z",
       "active": true,
       "style_tags": [
-        "chocolate / espresso",
+        "black",
         "leather",
-        "suede",
-        "croc / embossed texture",
-        "satchel / bowling",
+        "crossbody",
+        "pierced / perforated",
         "Y2K / early 2000s"
       ],
       "pinterest_fit_score": 89,
       "pinterest_match_count": 5,
-      "pinterest_top_similarity": 0.785,
-      "pinterest_reference_title": "Coach Vintage LinseyHampton Mahogany",
-      "pinterest_reference_file": "Pins/bags-baby/Coach-Vintage-LinseyHampton-Mahogany.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "pinterest_top_similarity": 0.764,
+      "pinterest_reference_title": "Coach Medium Mandy Black Leather",
+      "pinterest_reference_file": "Pins/bags-baby/Coach-Medium-Mandy-Black-Leather.jpg",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -678,8 +682,59 @@
       ],
       "search_terms": [
         "vintage leather handbag",
-        "chocolate / espresso leather suede vintage bag"
-      ]
+        "black leather crossbody vintage bag"
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
+    },
+    {
+      "id": "f|bff8710ab5847b68",
+      "title": "Vintage Nikki Black Floral Tapestry Mini Top Handle Bag - 90s Cottagecore",
+      "brand": null,
+      "brand_tier": null,
+      "price": 48,
+      "currency": "USD",
+      "image": "https://cdn.shopify.com/s/files/1/0648/1592/3422/files/D8EAFE10-E291-4150-B234-7198B22DB45E.jpg?v=1797987875",
+      "url": "https://balaganvintage.com/products/vintage-nikki-floral-tapestry-bag",
+      "source": "Balagan Vintage",
+      "condition": null,
+      "listed": "2026-12-13T16:55:06+03:00",
+      "checked": "2026-12-30T07:17:01Z",
+      "active": true,
+      "style_tags": [
+        "black",
+        "leather",
+        "suede",
+        "crossbody",
+        "Y2K / early 2000s",
+        "90s"
+      ],
+      "pinterest_fit_score": 89,
+      "pinterest_match_count": 5,
+      "pinterest_top_similarity": 0.732,
+      "pinterest_reference_title": "Dooney&Bourke Black Suede Presley Crossbody",
+      "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Black-Suede-Presley-Crossbody.jpg",
+      "price_target_usd": [
+        25,
+        65
+      ],
+      "price_position": "within_researched_buy_band",
+      "price_drop_percent": null,
+      "price_history": [
+        {
+          "observed_at": "2026-12-30T07:17:01Z",
+          "price": 48,
+          "currency": "USD"
+        }
+      ],
+      "search_terms": [
+        "vintage leather handbag",
+        "black leather suede vintage bag"
+      ],
+      "price_guide_label": "Vintage tapestry / floral textile handbag",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     }
   ],
   "price_drops": [],
@@ -710,8 +765,11 @@
       "pinterest_top_similarity": 0.754,
       "pinterest_reference_title": "Dooney&Bourke Black Suede Presley Crossbody",
       "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Black-Suede-Presley-Crossbody.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        20,
+        45
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -723,7 +781,10 @@
       "search_terms": [
         "vintage leather handbag",
         "black leather suede vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded croc / lizard-effect bag",
+      "price_guide_confidence": "low",
+      "price_guide_evidence_type": "sold example"
     },
     {
       "id": "f|103929a9171c85ca",
@@ -754,8 +815,11 @@
       "pinterest_top_similarity": 0.761,
       "pinterest_reference_title": "Dooney&Bourke Black Suede Presley Crossbody",
       "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Black-Suede-Presley-Crossbody.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        20,
+        45
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -767,7 +831,10 @@
       "search_terms": [
         "vintage leather handbag",
         "black leather suede vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded croc / lizard-effect bag",
+      "price_guide_confidence": "low",
+      "price_guide_evidence_type": "sold example"
     },
     {
       "id": "f|523468a00d9d2b79",
@@ -796,8 +863,11 @@
       "pinterest_top_similarity": 0.671,
       "pinterest_reference_title": "y2k Black Leather ShoulderBag",
       "pinterest_reference_file": "Pins/bags-baby/y2k-Black-Leather-ShoulderBag.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        20,
+        45
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -809,49 +879,10 @@
       "search_terms": [
         "vintage leather handbag",
         "black leather suede vintage bag"
-      ]
-    },
-    {
-      "id": "f|daeb3d8812a9680c",
-      "title": "Vintage Rosetti Dark Chocolate Brown Multi-Pocket Utility Hobo Shoulder Bag",
-      "brand": null,
-      "brand_tier": null,
-      "price": 42,
-      "currency": "USD",
-      "image": "https://cdn.shopify.com/s/files/1/0648/1592/3422/files/8AD5D24B-5A7A-41F2-BAF0-81CD46446701.jpg?v=1797988053",
-      "url": "https://balaganvintage.com/products/rosetti-brown-utility-hobo-bag",
-      "source": "Balagan Vintage",
-      "condition": null,
-      "listed": "2026-12-13T16:55:19+03:00",
-      "checked": "2026-12-30T07:17:01Z",
-      "active": true,
-      "style_tags": [
-        "chocolate / espresso",
-        "leather",
-        "suede",
-        "hobo / slouchy",
-        "shoulder / baguette",
-        "front pockets / utility"
       ],
-      "pinterest_fit_score": 89,
-      "pinterest_match_count": 5,
-      "pinterest_top_similarity": 0.799,
-      "pinterest_reference_title": "Coach Vintage LinseyHampton Mahogany",
-      "pinterest_reference_file": "Pins/bags-baby/Coach-Vintage-LinseyHampton-Mahogany.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
-      "price_drop_percent": null,
-      "price_history": [
-        {
-          "observed_at": "2026-12-30T07:17:01Z",
-          "price": 42,
-          "currency": "USD"
-        }
-      ],
-      "search_terms": [
-        "vintage leather handbag",
-        "chocolate / espresso leather suede vintage bag"
-      ]
+      "price_guide_label": "Y2K metallic / sequin mini bag",
+      "price_guide_confidence": "low",
+      "price_guide_evidence_type": "current asking price and limited comparable evidence"
     },
     {
       "id": "f|9b55c2880132a86a",
@@ -879,8 +910,11 @@
       "pinterest_top_similarity": 0.789,
       "pinterest_reference_title": "ChocolateBrown Leather ShoulderBag Utilitarian",
       "pinterest_reference_file": "Pins/bags-baby/ChocolateBrown-Leather-ShoulderBag-Utilitarian.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -892,7 +926,10 @@
       "search_terms": [
         "vintage leather handbag",
         "chocolate / espresso leather hobo / slouchy vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|5268f1ad68a90c3b",
@@ -934,7 +971,10 @@
       "search_terms": [
         "vintage leather handbag",
         "black leather suede vintage bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|67dd5c14da62efd9",
@@ -976,49 +1016,10 @@
       "search_terms": [
         "vintage leather handbag",
         "chocolate / espresso leather suede vintage bag"
-      ]
-    },
-    {
-      "id": "f|f2c0c7d9351f916e",
-      "title": "Vintage Y2K Metallic Silver & Cognac Brown Croc-Effect Bowling Bag",
-      "brand": null,
-      "brand_tier": null,
-      "price": 48,
-      "currency": "USD",
-      "image": "https://cdn.shopify.com/s/files/1/0648/1592/3422/files/E0C8F14B-72A6-491E-AE0D-CA6CC00755F5.jpg?v=1797987903",
-      "url": "https://balaganvintage.com/products/vintage-y2k-metallic-silver-bag",
-      "source": "Balagan Vintage",
-      "condition": null,
-      "listed": "2026-12-13T16:55:09+03:00",
-      "checked": "2026-12-30T07:17:01Z",
-      "active": true,
-      "style_tags": [
-        "chocolate / espresso",
-        "leather",
-        "suede",
-        "croc / embossed texture",
-        "satchel / bowling",
-        "Y2K / early 2000s"
       ],
-      "pinterest_fit_score": 89,
-      "pinterest_match_count": 5,
-      "pinterest_top_similarity": 0.785,
-      "pinterest_reference_title": "Coach Vintage LinseyHampton Mahogany",
-      "pinterest_reference_file": "Pins/bags-baby/Coach-Vintage-LinseyHampton-Mahogany.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
-      "price_drop_percent": null,
-      "price_history": [
-        {
-          "observed_at": "2026-12-30T07:17:01Z",
-          "price": 48,
-          "currency": "USD"
-        }
-      ],
-      "search_terms": [
-        "vintage leather handbag",
-        "chocolate / espresso leather suede vintage bag"
-      ]
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|6b6c451d8dd29383",
@@ -1046,8 +1047,11 @@
       "pinterest_top_similarity": 0.764,
       "pinterest_reference_title": "Coach Medium Mandy Black Leather",
       "pinterest_reference_file": "Pins/bags-baby/Coach-Medium-Mandy-Black-Leather.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -1059,7 +1063,10 @@
       "search_terms": [
         "vintage leather handbag",
         "black leather crossbody vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|bff8710ab5847b68",
@@ -1088,8 +1095,11 @@
       "pinterest_top_similarity": 0.732,
       "pinterest_reference_title": "Dooney&Bourke Black Suede Presley Crossbody",
       "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Black-Suede-Presley-Crossbody.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        65
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -1101,7 +1111,10 @@
       "search_terms": [
         "vintage leather handbag",
         "black leather suede vintage bag"
-      ]
+      ],
+      "price_guide_label": "Vintage tapestry / floral textile handbag",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|924d7560e3949887",
@@ -1142,7 +1155,10 @@
       "search_terms": [
         "vintage leather handbag",
         "chocolate / espresso red / burgundy leather vintage bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|568f94cd062c2f6f",
@@ -1182,7 +1198,10 @@
       "search_terms": [
         "vintage leather handbag",
         "black leather crossbody vintage bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|15ae4ab06724d53b",
@@ -1209,8 +1228,11 @@
       "pinterest_top_similarity": 0.784,
       "pinterest_reference_title": "y2k Black Leather ShoulderBag",
       "pinterest_reference_file": "Pins/bags-baby/y2k-Black-Leather-ShoulderBag.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -1222,7 +1244,10 @@
       "search_terms": [
         "vintage leather handbag",
         "black leather crossbody vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|dc317fe325beb5d5",
@@ -1249,8 +1274,11 @@
       "pinterest_top_similarity": 0.77,
       "pinterest_reference_title": "Dooney&Bourke Vintage CrocLeather ShoulderBag",
       "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Vintage-CrocLeather-ShoulderBag.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -1262,7 +1290,10 @@
       "search_terms": [
         "Sondra Roberts vintage handbag",
         "black leather satchel / bowling vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|2e0f21851c6a77db",
@@ -1289,8 +1320,11 @@
       "pinterest_top_similarity": 0.765,
       "pinterest_reference_title": "Dooney&Bourke Vintage CrocLeather ShoulderBag",
       "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Vintage-CrocLeather-ShoulderBag.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -1302,7 +1336,10 @@
       "search_terms": [
         "vintage leather handbag",
         "black leather croc / embossed texture vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|b5b3250541526c23",
@@ -1329,8 +1366,11 @@
       "pinterest_top_similarity": 0.751,
       "pinterest_reference_title": "Dooney&Bourke Vintage CrocLeather ShoulderBag",
       "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Vintage-CrocLeather-ShoulderBag.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -1342,13 +1382,16 @@
       "search_terms": [
         "vintage leather handbag",
         "black leather paisley / patterned vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|4d541e2f390f8311",
       "title": "B. Makowsky Blue & Cream Tie-Dye Genuine Leather Multi-Pocket Hobo Shoulder Bag",
       "brand": "B. Makowsky",
-      "brand_tier": null,
+      "brand_tier": "accessible leather label",
       "price": 52,
       "currency": "USD",
       "image": "https://cdn.shopify.com/s/files/1/0648/1592/3422/files/F7F9529C-844A-44CE-91BB-469353328335.jpg?v=1797988011",
@@ -1369,8 +1412,11 @@
       "pinterest_top_similarity": 0.772,
       "pinterest_reference_title": "Dooney&Bourke Vintage CrocLeather ShoulderBag",
       "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Vintage-CrocLeather-ShoulderBag.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -1382,7 +1428,10 @@
       "search_terms": [
         "B. Makowsky vintage handbag",
         "leather hobo / slouchy shoulder / baguette vintage bag"
-      ]
+      ],
+      "price_guide_label": "B. Makowsky",
+      "price_guide_confidence": "low",
+      "price_guide_evidence_type": "sold example"
     },
     {
       "id": "f|2d970bc4e52ccc71",
@@ -1409,8 +1458,11 @@
       "pinterest_top_similarity": 0.793,
       "pinterest_reference_title": "y2k Black Leather ShoulderBag",
       "pinterest_reference_file": "Pins/bags-baby/y2k-Black-Leather-ShoulderBag.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -1422,87 +1474,10 @@
       "search_terms": [
         "vintage leather handbag",
         "black red / burgundy leather vintage bag"
-      ]
-    },
-    {
-      "id": "f|4eaf08541770ec12",
-      "title": "Aqua Madonna leather and calf purse black tote",
-      "brand": null,
-      "brand_tier": null,
-      "price": 65,
-      "currency": "USD",
-      "image": "https://cdn.shopify.com/s/files/1/2046/0435/products/image_479363f6-31f5-40ad-928a-7f1ea44fdf9d.jpg?v=1631901651",
-      "url": "https://www.ethelleevintage.com/products/aqua-madonna-leather-and-calf-purse-black-tote",
-      "source": "Ethel Lee Vintage — Handbags",
-      "condition": null,
-      "listed": "2021-09-17T13:58:45-04:00",
-      "checked": "2026-12-30T07:17:01Z",
-      "active": true,
-      "style_tags": [
-        "black",
-        "leather",
-        "crossbody",
-        "Y2K / early 2000s"
       ],
-      "pinterest_fit_score": 81,
-      "pinterest_match_count": 5,
-      "pinterest_top_similarity": 0.777,
-      "pinterest_reference_title": "y2k Black Leather ShoulderBag",
-      "pinterest_reference_file": "Pins/bags-baby/y2k-Black-Leather-ShoulderBag.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
-      "price_drop_percent": null,
-      "price_history": [
-        {
-          "observed_at": "2026-12-30T07:17:01Z",
-          "price": 65,
-          "currency": "USD"
-        }
-      ],
-      "search_terms": [
-        "vintage leather handbag",
-        "black leather crossbody vintage bag"
-      ]
-    },
-    {
-      "id": "f|1918868935674d1d",
-      "title": "Vintage Colicuer Leather Purse Black Lizard Grain Gold Tone Metal GG",
-      "brand": null,
-      "brand_tier": null,
-      "price": 80,
-      "currency": "USD",
-      "image": "https://cdn.shopify.com/s/files/1/2046/0435/products/image_8ad81373-0b4e-469f-b550-5e474e8d1ec4.jpg?v=1632597700",
-      "url": "https://www.ethelleevintage.com/products/vintage-colicuer-leather-purse-black-lizard-grain-gold-tone-metal-gg",
-      "source": "Ethel Lee Vintage — Handbags",
-      "condition": null,
-      "listed": "2021-11-15T16:36:49-05:00",
-      "checked": "2026-12-30T07:17:01Z",
-      "active": true,
-      "style_tags": [
-        "black",
-        "leather",
-        "croc / embossed texture",
-        "crossbody"
-      ],
-      "pinterest_fit_score": 81,
-      "pinterest_match_count": 5,
-      "pinterest_top_similarity": 0.777,
-      "pinterest_reference_title": "Brighton Crossbody BlackBrown Leather",
-      "pinterest_reference_file": "Pins/bags-baby/Brighton-Crossbody-BlackBrown-Leather.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
-      "price_drop_percent": null,
-      "price_history": [
-        {
-          "observed_at": "2026-12-30T07:17:01Z",
-          "price": 80,
-          "currency": "USD"
-        }
-      ],
-      "search_terms": [
-        "vintage leather handbag",
-        "black leather croc / embossed texture vintage bag"
-      ]
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|d029eabd5d18cc9c",
@@ -1528,8 +1503,11 @@
       "pinterest_top_similarity": 0.804,
       "pinterest_reference_title": "y2k Black Leather ShoulderBag",
       "pinterest_reference_file": "Pins/bags-baby/y2k-Black-Leather-ShoulderBag.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -1541,7 +1519,10 @@
       "search_terms": [
         "vintage leather handbag",
         "black leather Y2K / early 2000s vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|23aee08007145c2b",
@@ -1567,8 +1548,11 @@
       "pinterest_top_similarity": 0.773,
       "pinterest_reference_title": "Dooney&Bourke Vintage CrocLeather ShoulderBag",
       "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Vintage-CrocLeather-ShoulderBag.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        20,
+        45
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -1580,7 +1564,10 @@
       "search_terms": [
         "vintage leather handbag",
         "leather croc / embossed texture shoulder / baguette vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded croc / lizard-effect bag",
+      "price_guide_confidence": "low",
+      "price_guide_evidence_type": "sold example"
     },
     {
       "id": "f|7a1c6d20a2c28e98",
@@ -1606,8 +1593,11 @@
       "pinterest_top_similarity": 0.802,
       "pinterest_reference_title": "ChocolateBrown Leather ShoulderBag Utilitarian",
       "pinterest_reference_file": "Pins/bags-baby/ChocolateBrown-Leather-ShoulderBag-Utilitarian.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -1619,7 +1609,10 @@
       "search_terms": [
         "Kenneth Cole vintage handbag",
         "chocolate / espresso leather croc / embossed texture vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|a1bb5443303c8a5e",
@@ -1645,8 +1638,11 @@
       "pinterest_top_similarity": 0.762,
       "pinterest_reference_title": "ChocolateBrown Leather ShoulderBag Utilitarian",
       "pinterest_reference_file": "Pins/bags-baby/ChocolateBrown-Leather-ShoulderBag-Utilitarian.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -1658,7 +1654,10 @@
       "search_terms": [
         "vintage leather handbag",
         "chocolate / espresso leather paisley / patterned vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|53cea70de9cb007f",
@@ -1684,8 +1683,11 @@
       "pinterest_top_similarity": 0.769,
       "pinterest_reference_title": "PebbledLeather vintage handbag black",
       "pinterest_reference_file": "Pins/bags-baby/PebbledLeather-vintage-handbag-black.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -1697,7 +1699,10 @@
       "search_terms": [
         "vintage leather handbag",
         "black leather crossbody vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|d9b3792c68be12a8",
@@ -1723,8 +1728,11 @@
       "pinterest_top_similarity": 0.796,
       "pinterest_reference_title": "ChocolateBrown Leather ShoulderBag Utilitarian",
       "pinterest_reference_file": "Pins/bags-baby/ChocolateBrown-Leather-ShoulderBag-Utilitarian.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -1736,7 +1744,10 @@
       "search_terms": [
         "vintage leather handbag",
         "chocolate / espresso leather shoulder / baguette vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|ad0aebe39c4cbc80",
@@ -1775,7 +1786,10 @@
       "search_terms": [
         "vintage leather handbag",
         "chocolate / espresso leather suede vintage bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|880502bc33d3ae3a",
@@ -1801,8 +1815,11 @@
       "pinterest_top_similarity": 0.743,
       "pinterest_reference_title": "Brighton Taylormasterpiece Espresso Handbag",
       "pinterest_reference_file": "Pins/bags-baby/Brighton-Taylormasterpiece-Espresso-Handbag.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        65
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -1814,7 +1831,10 @@
       "search_terms": [
         "vintage leather handbag",
         "chocolate / espresso shoulder / baguette Y2K / early 2000s vintage bag"
-      ]
+      ],
+      "price_guide_label": "Vintage tapestry / floral textile handbag",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|6fc54c6d4bfa350d",
@@ -1840,8 +1860,11 @@
       "pinterest_top_similarity": 0.743,
       "pinterest_reference_title": "Dooney&Bourke Vintage CrocLeather ShoulderBag",
       "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Vintage-CrocLeather-ShoulderBag.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -1853,7 +1876,10 @@
       "search_terms": [
         "vintage leather handbag",
         "black leather Y2K / early 2000s vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|8814e0c9c2f8aee9",
@@ -1879,8 +1905,11 @@
       "pinterest_top_similarity": 0.74,
       "pinterest_reference_title": "Dooney&Bourke Vintage CrocLeather ShoulderBag",
       "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Vintage-CrocLeather-ShoulderBag.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -1892,85 +1921,10 @@
       "search_terms": [
         "vintage leather handbag",
         "black leather Y2K / early 2000s vintage bag"
-      ]
-    },
-    {
-      "id": "f|804310ef0ed271c9",
-      "title": "Ponyhair Leather Purse By Artmex",
-      "brand": null,
-      "brand_tier": null,
-      "price": 95,
-      "currency": "USD",
-      "image": "https://cdn.shopify.com/s/files/1/1568/6679/products/ArtmexBrownPonyHair.jpg?v=1484604466",
-      "url": "https://quirkyfinds.com/products/ponyhair-leather-purse-by-artmex",
-      "source": "Quirky Finds — Vintage Leather Purses",
-      "condition": null,
-      "listed": "2017-01-23T21:49:00-06:00",
-      "checked": "2026-12-30T07:17:01Z",
-      "active": true,
-      "style_tags": [
-        "black",
-        "leather",
-        "Y2K / early 2000s"
       ],
-      "pinterest_fit_score": 73,
-      "pinterest_match_count": 5,
-      "pinterest_top_similarity": 0.756,
-      "pinterest_reference_title": "Dooney&Bourke Vintage CrocLeather ShoulderBag",
-      "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Vintage-CrocLeather-ShoulderBag.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
-      "price_drop_percent": null,
-      "price_history": [
-        {
-          "observed_at": "2026-12-30T07:17:01Z",
-          "price": 95,
-          "currency": "USD"
-        }
-      ],
-      "search_terms": [
-        "vintage leather handbag",
-        "black leather Y2K / early 2000s vintage bag"
-      ]
-    },
-    {
-      "id": "f|108eba9e055bb07f",
-      "title": "Peruzzi Made in Italy Leather Crossbody Bag",
-      "brand": null,
-      "brand_tier": null,
-      "price": 95,
-      "currency": "USD",
-      "image": "https://cdn.shopify.com/s/files/1/2046/0435/products/image_94f9446f-edf0-4237-9347-1143bf9e4ce2.jpg?v=1584590557",
-      "url": "https://www.ethelleevintage.com/products/peruzzi-made-in-italy-leather-crossbody-bag",
-      "source": "Ethel Lee Vintage — Handbags",
-      "condition": null,
-      "listed": "2020-03-18T21:59:32-04:00",
-      "checked": "2026-12-30T07:17:01Z",
-      "active": true,
-      "style_tags": [
-        "black",
-        "leather",
-        "crossbody"
-      ],
-      "pinterest_fit_score": 73,
-      "pinterest_match_count": 5,
-      "pinterest_top_similarity": 0.746,
-      "pinterest_reference_title": "Dooney&Bourke PebbleLeather Reddetailing LogoLock",
-      "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-PebbleLeather-Reddetailing-LogoLock.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
-      "price_drop_percent": null,
-      "price_history": [
-        {
-          "observed_at": "2026-12-30T07:17:01Z",
-          "price": 95,
-          "currency": "USD"
-        }
-      ],
-      "search_terms": [
-        "vintage leather handbag",
-        "black leather crossbody vintage bag"
-      ]
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|37d560fab84463bf",
@@ -1995,8 +1949,11 @@
       "pinterest_top_similarity": 0.756,
       "pinterest_reference_title": "BlastersClub Pirced Leather Shoulderbag",
       "pinterest_reference_file": "Pins/bags-baby/BlastersClub-Pirced-Leather-Shoulderbag.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -2008,7 +1965,10 @@
       "search_terms": [
         "vintage leather handbag",
         "red / burgundy leather vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|9583122fef0f1b78",
@@ -2033,8 +1993,11 @@
       "pinterest_top_similarity": 0.75,
       "pinterest_reference_title": "BlastersClub Pirced Leather Shoulderbag",
       "pinterest_reference_file": "Pins/bags-baby/BlastersClub-Pirced-Leather-Shoulderbag.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -2046,13 +2009,16 @@
       "search_terms": [
         "vintage leather handbag",
         "leather hardware / buckle detail vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|f74ca0867fcf0e61",
       "title": "B. MAKOWSKY large champagne color textured leather shoulder bag purse",
       "brand": "B. Makowsky",
-      "brand_tier": null,
+      "brand_tier": "accessible leather label",
       "price": 40,
       "currency": "USD",
       "image": "https://cdn.shopify.com/s/files/1/2046/0435/products/image_9d6f2ddf-73e6-4862-b955-10ed83635342.jpg?v=1588181547",
@@ -2071,8 +2037,11 @@
       "pinterest_top_similarity": 0.774,
       "pinterest_reference_title": "Dooney&Bourke Vintage CrocLeather ShoulderBag",
       "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Vintage-CrocLeather-ShoulderBag.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -2084,7 +2053,10 @@
       "search_terms": [
         "B. Makowsky vintage handbag",
         "leather shoulder / baguette vintage bag"
-      ]
+      ],
+      "price_guide_label": "B. Makowsky",
+      "price_guide_confidence": "low",
+      "price_guide_evidence_type": "sold example"
     },
     {
       "id": "f|c8960c796a16c2b9",
@@ -2109,8 +2081,11 @@
       "pinterest_top_similarity": 0.766,
       "pinterest_reference_title": "Coach Vintage LinseyHampton Mahogany",
       "pinterest_reference_file": "Pins/bags-baby/Coach-Vintage-LinseyHampton-Mahogany.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -2122,7 +2097,10 @@
       "search_terms": [
         "vintage leather handbag",
         "chocolate / espresso leather vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|fa28c14aed93f0b8",
@@ -2147,8 +2125,11 @@
       "pinterest_top_similarity": 0.756,
       "pinterest_reference_title": "Dooney&Bourke Vintage CrocLeather ShoulderBag",
       "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Vintage-CrocLeather-ShoulderBag.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -2160,7 +2141,10 @@
       "search_terms": [
         "vintage leather handbag",
         "leather hobo / slouchy vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|5a8571d741ae2f30",
@@ -2185,8 +2169,11 @@
       "pinterest_top_similarity": 0.76,
       "pinterest_reference_title": "Dooney&Bourke Vintage CrocLeather ShoulderBag",
       "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Vintage-CrocLeather-ShoulderBag.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -2198,7 +2185,10 @@
       "search_terms": [
         "vintage leather handbag",
         "leather crossbody vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|9093010b67153e0f",
@@ -2223,8 +2213,11 @@
       "pinterest_top_similarity": 0.78,
       "pinterest_reference_title": "ChocolateBrown Leather ShoulderBag Utilitarian",
       "pinterest_reference_file": "Pins/bags-baby/ChocolateBrown-Leather-ShoulderBag-Utilitarian.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -2236,7 +2229,10 @@
       "search_terms": [
         "vintage leather handbag",
         "chocolate / espresso leather vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|495da10c58a8c1db",
@@ -2260,8 +2256,11 @@
       "pinterest_top_similarity": 0.772,
       "pinterest_reference_title": "Dooney&Bourke Vintage CrocLeather ShoulderBag",
       "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Vintage-CrocLeather-ShoulderBag.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -2273,7 +2272,10 @@
       "search_terms": [
         "vintage leather handbag",
         "leather vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|760e6dc087f82f05",
@@ -2297,8 +2299,11 @@
       "pinterest_top_similarity": 0.751,
       "pinterest_reference_title": "Dooney&Bourke Vintage CrocLeather ShoulderBag",
       "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Vintage-CrocLeather-ShoulderBag.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -2310,7 +2315,10 @@
       "search_terms": [
         "vintage leather handbag",
         "leather vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|0d3567dda2e99625",
@@ -2334,8 +2342,11 @@
       "pinterest_top_similarity": 0.737,
       "pinterest_reference_title": "Textured chocolatebrown bag EbossedLeather",
       "pinterest_reference_file": "Pins/bags-baby/Textured-chocolatebrown-bag-EbossedLeather.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -2347,7 +2358,10 @@
       "search_terms": [
         "vintage leather handbag",
         "leather vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|d6004349582faa2d",
@@ -2371,8 +2385,11 @@
       "pinterest_top_similarity": 0.73,
       "pinterest_reference_title": "Dooney&Bourke Vintage CrocLeather ShoulderBag",
       "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Vintage-CrocLeather-ShoulderBag.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -2384,7 +2401,10 @@
       "search_terms": [
         "vintage leather handbag",
         "leather vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|d10b0583b745fbdb",
@@ -2421,7 +2441,10 @@
       "search_terms": [
         "vintage leather handbag",
         "leather vintage bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|c485053566391a0f",
@@ -2458,7 +2481,10 @@
       "search_terms": [
         "vintage leather handbag",
         "leather vintage bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|f10a720c2a0f0c8c",
@@ -2482,8 +2508,11 @@
       "pinterest_top_similarity": 0.744,
       "pinterest_reference_title": "Dooney&Bourke Vintage CrocLeather ShoulderBag",
       "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Vintage-CrocLeather-ShoulderBag.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -2495,7 +2524,10 @@
       "search_terms": [
         "vintage leather handbag",
         "leather vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|84b04ca8485a9a26",
@@ -2534,7 +2566,10 @@
       "search_terms": [
         "vintage leather handbag",
         "black suede crossbody vintage bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|94a1ac8729f6b5fa",
@@ -2573,7 +2608,10 @@
       "search_terms": [
         "vintage leather handbag",
         "red / burgundy shoulder / baguette 90s vintage bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|0d4d2a97cef8d812",
@@ -2597,8 +2635,11 @@
       "pinterest_top_similarity": 0.768,
       "pinterest_reference_title": "Dooney&Bourke Vintage CrocLeather ShoulderBag",
       "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Vintage-CrocLeather-ShoulderBag.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -2610,7 +2651,10 @@
       "search_terms": [
         "vintage leather handbag",
         "leather vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|83ff19627527fc16",
@@ -2634,8 +2678,11 @@
       "pinterest_top_similarity": 0.766,
       "pinterest_reference_title": "Dooney&Bourke Vintage CrocLeather ShoulderBag",
       "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Vintage-CrocLeather-ShoulderBag.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -2647,7 +2694,10 @@
       "search_terms": [
         "vintage leather handbag",
         "leather vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|30844a8301b12b9c",
@@ -2685,7 +2735,10 @@
       "search_terms": [
         "vintage leather handbag",
         "black red / burgundy vintage bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|c64e0788e63c47e7",
@@ -2720,7 +2773,10 @@
       "search_terms": [
         "vintage leather handbag",
         "vintage designer shoulder bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|997bfee111b05620",
@@ -2742,8 +2798,11 @@
       "pinterest_top_similarity": null,
       "pinterest_reference_title": null,
       "pinterest_reference_file": null,
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        65
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -2755,7 +2814,10 @@
       "search_terms": [
         "vintage leather handbag",
         "vintage designer shoulder bag"
-      ]
+      ],
+      "price_guide_label": "Vintage tapestry / floral textile handbag",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|7826f56cd7898c40",
@@ -2790,7 +2852,10 @@
       "search_terms": [
         "vintage leather handbag",
         "vintage designer shoulder bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|f7a2b16bf115caa3",
@@ -2825,7 +2890,10 @@
       "search_terms": [
         "vintage leather handbag",
         "vintage designer shoulder bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|c617af05e452d7a1",
@@ -2860,7 +2928,10 @@
       "search_terms": [
         "vintage leather handbag",
         "vintage designer shoulder bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|a6cfbd4e0b18d775",
@@ -2895,7 +2966,10 @@
       "search_terms": [
         "vintage leather handbag",
         "vintage designer shoulder bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|4596a36c87fe7e58",
@@ -2930,7 +3004,10 @@
       "search_terms": [
         "vintage leather handbag",
         "vintage designer shoulder bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|9d3ea283dde425b1",
@@ -2965,7 +3042,10 @@
       "search_terms": [
         "vintage leather handbag",
         "vintage designer shoulder bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|ebe37b9ea7b22474",
@@ -3003,7 +3083,10 @@
       "search_terms": [
         "vintage leather handbag",
         "crossbody front pockets / utility vintage bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|7fc369462c64e46f",
@@ -3040,7 +3123,10 @@
       "search_terms": [
         "vintage leather handbag",
         "crossbody vintage bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|5618a7a615e44eaf",
@@ -3079,7 +3165,10 @@
       "search_terms": [
         "vintage leather handbag",
         "shoulder / baguette hardware / buckle detail Y2K / early 2000s vintage bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|45caf7093c98bb3c",
@@ -3101,8 +3190,11 @@
       "pinterest_top_similarity": null,
       "pinterest_reference_title": null,
       "pinterest_reference_file": null,
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        65
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -3114,7 +3206,10 @@
       "search_terms": [
         "vintage leather handbag",
         "vintage designer shoulder bag"
-      ]
+      ],
+      "price_guide_label": "Vintage tapestry / floral textile handbag",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|d1a83aeb63d7356e",
@@ -3151,7 +3246,10 @@
       "search_terms": [
         "vintage leather handbag",
         "hobo / slouchy vintage bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|c36521bdf3a86ba1",
@@ -3186,7 +3284,10 @@
       "search_terms": [
         "vintage leather handbag",
         "vintage designer shoulder bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|c6317353f2e0c0b8",
@@ -3221,7 +3322,10 @@
       "search_terms": [
         "vintage leather handbag",
         "vintage designer shoulder bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|2581b01cb4432378",
@@ -3262,7 +3366,10 @@
       "search_terms": [
         "Longchamp vintage handbag",
         "satchel / bowling crossbody vintage bag"
-      ]
+      ],
+      "price_guide_label": "Longchamp",
+      "price_guide_confidence": "low",
+      "price_guide_evidence_type": "current asking prices"
     },
     {
       "id": "f|96a2a176e8279a5d",
@@ -3297,7 +3404,10 @@
       "search_terms": [
         "vintage leather handbag",
         "vintage designer shoulder bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|e4bfe5abf18c034c",
@@ -3332,7 +3442,10 @@
       "search_terms": [
         "vintage leather handbag",
         "vintage designer shoulder bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|3eef36b85bf0cf55",
@@ -3367,7 +3480,10 @@
       "search_terms": [
         "vintage leather handbag",
         "vintage designer shoulder bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|6e51bdf7dbffbf9d",
@@ -3402,7 +3518,10 @@
       "search_terms": [
         "vintage leather handbag",
         "vintage designer shoulder bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|70ffffabd28a765b",
@@ -3437,7 +3556,10 @@
       "search_terms": [
         "vintage leather handbag",
         "vintage designer shoulder bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|b4046ac672968927",
@@ -3472,7 +3594,10 @@
       "search_terms": [
         "vintage leather handbag",
         "vintage designer shoulder bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|8c4c2de509b39a67",
@@ -3507,7 +3632,106 @@
       "search_terms": [
         "vintage leather handbag",
         "vintage designer shoulder bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
+    },
+    {
+      "id": "f|daeb3d8812a9680c",
+      "title": "Vintage Rosetti Dark Chocolate Brown Multi-Pocket Utility Hobo Shoulder Bag",
+      "brand": "Rosetti",
+      "brand_tier": "accessible mall-era label",
+      "price": 42,
+      "currency": "USD",
+      "image": "https://cdn.shopify.com/s/files/1/0648/1592/3422/files/8AD5D24B-5A7A-41F2-BAF0-81CD46446701.jpg?v=1797988053",
+      "url": "https://balaganvintage.com/products/rosetti-brown-utility-hobo-bag",
+      "source": "Balagan Vintage",
+      "condition": null,
+      "listed": "2026-12-13T16:55:19+03:00",
+      "checked": "2026-12-30T07:17:01Z",
+      "active": true,
+      "style_tags": [
+        "chocolate / espresso",
+        "leather",
+        "suede",
+        "hobo / slouchy",
+        "shoulder / baguette",
+        "front pockets / utility"
+      ],
+      "pinterest_fit_score": 89,
+      "pinterest_match_count": 5,
+      "pinterest_top_similarity": 0.799,
+      "pinterest_reference_title": "Coach Vintage LinseyHampton Mahogany",
+      "pinterest_reference_file": "Pins/bags-baby/Coach-Vintage-LinseyHampton-Mahogany.jpg",
+      "price_target_usd": [
+        15,
+        35
+      ],
+      "price_position": "above_researched_buy_band",
+      "price_drop_percent": null,
+      "price_history": [
+        {
+          "observed_at": "2026-12-30T07:17:01Z",
+          "price": 42,
+          "currency": "USD"
+        }
+      ],
+      "search_terms": [
+        "vintage leather handbag",
+        "chocolate / espresso leather suede vintage bag"
+      ],
+      "price_guide_label": "Rosetti",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
+    },
+    {
+      "id": "f|f2c0c7d9351f916e",
+      "title": "Vintage Y2K Metallic Silver & Cognac Brown Croc-Effect Bowling Bag",
+      "brand": null,
+      "brand_tier": null,
+      "price": 48,
+      "currency": "USD",
+      "image": "https://cdn.shopify.com/s/files/1/0648/1592/3422/files/E0C8F14B-72A6-491E-AE0D-CA6CC00755F5.jpg?v=1797987903",
+      "url": "https://balaganvintage.com/products/vintage-y2k-metallic-silver-bag",
+      "source": "Balagan Vintage",
+      "condition": null,
+      "listed": "2026-12-13T16:55:09+03:00",
+      "checked": "2026-12-30T07:17:01Z",
+      "active": true,
+      "style_tags": [
+        "chocolate / espresso",
+        "leather",
+        "suede",
+        "croc / embossed texture",
+        "satchel / bowling",
+        "Y2K / early 2000s"
+      ],
+      "pinterest_fit_score": 89,
+      "pinterest_match_count": 5,
+      "pinterest_top_similarity": 0.785,
+      "pinterest_reference_title": "Coach Vintage LinseyHampton Mahogany",
+      "pinterest_reference_file": "Pins/bags-baby/Coach-Vintage-LinseyHampton-Mahogany.jpg",
+      "price_target_usd": [
+        20,
+        45
+      ],
+      "price_position": "above_researched_buy_band",
+      "price_drop_percent": null,
+      "price_history": [
+        {
+          "observed_at": "2026-12-30T07:17:01Z",
+          "price": 48,
+          "currency": "USD"
+        }
+      ],
+      "search_terms": [
+        "vintage leather handbag",
+        "chocolate / espresso leather suede vintage bag"
+      ],
+      "price_guide_label": "Unbranded croc / lizard-effect bag",
+      "price_guide_confidence": "low",
+      "price_guide_evidence_type": "sold example"
     },
     {
       "id": "f|bfa77b431a59e61c",
@@ -3536,8 +3760,11 @@
       "pinterest_top_similarity": 0.77,
       "pinterest_reference_title": "Dooney&Bourke Black Suede Presley Crossbody",
       "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Black-Suede-Presley-Crossbody.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        20,
+        45
+      ],
+      "price_position": "above_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -3549,7 +3776,192 @@
       "search_terms": [
         "vintage leather handbag",
         "black leather suede vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded croc / lizard-effect bag",
+      "price_guide_confidence": "low",
+      "price_guide_evidence_type": "sold example"
+    },
+    {
+      "id": "f|4eaf08541770ec12",
+      "title": "Aqua Madonna leather and calf purse black tote",
+      "brand": null,
+      "brand_tier": null,
+      "price": 65,
+      "currency": "USD",
+      "image": "https://cdn.shopify.com/s/files/1/2046/0435/products/image_479363f6-31f5-40ad-928a-7f1ea44fdf9d.jpg?v=1631901651",
+      "url": "https://www.ethelleevintage.com/products/aqua-madonna-leather-and-calf-purse-black-tote",
+      "source": "Ethel Lee Vintage — Handbags",
+      "condition": null,
+      "listed": "2021-09-17T13:58:45-04:00",
+      "checked": "2026-12-30T07:17:01Z",
+      "active": true,
+      "style_tags": [
+        "black",
+        "leather",
+        "crossbody",
+        "Y2K / early 2000s"
+      ],
+      "pinterest_fit_score": 81,
+      "pinterest_match_count": 5,
+      "pinterest_top_similarity": 0.777,
+      "pinterest_reference_title": "y2k Black Leather ShoulderBag",
+      "pinterest_reference_file": "Pins/bags-baby/y2k-Black-Leather-ShoulderBag.jpg",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "above_researched_buy_band",
+      "price_drop_percent": null,
+      "price_history": [
+        {
+          "observed_at": "2026-12-30T07:17:01Z",
+          "price": 65,
+          "currency": "USD"
+        }
+      ],
+      "search_terms": [
+        "vintage leather handbag",
+        "black leather crossbody vintage bag"
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
+    },
+    {
+      "id": "f|1918868935674d1d",
+      "title": "Vintage Colicuer Leather Purse Black Lizard Grain Gold Tone Metal GG",
+      "brand": null,
+      "brand_tier": null,
+      "price": 80,
+      "currency": "USD",
+      "image": "https://cdn.shopify.com/s/files/1/2046/0435/products/image_8ad81373-0b4e-469f-b550-5e474e8d1ec4.jpg?v=1632597700",
+      "url": "https://www.ethelleevintage.com/products/vintage-colicuer-leather-purse-black-lizard-grain-gold-tone-metal-gg",
+      "source": "Ethel Lee Vintage — Handbags",
+      "condition": null,
+      "listed": "2021-11-15T16:36:49-05:00",
+      "checked": "2026-12-30T07:17:01Z",
+      "active": true,
+      "style_tags": [
+        "black",
+        "leather",
+        "croc / embossed texture",
+        "crossbody"
+      ],
+      "pinterest_fit_score": 81,
+      "pinterest_match_count": 5,
+      "pinterest_top_similarity": 0.777,
+      "pinterest_reference_title": "Brighton Crossbody BlackBrown Leather",
+      "pinterest_reference_file": "Pins/bags-baby/Brighton-Crossbody-BlackBrown-Leather.jpg",
+      "price_target_usd": [
+        20,
+        45
+      ],
+      "price_position": "above_researched_buy_band",
+      "price_drop_percent": null,
+      "price_history": [
+        {
+          "observed_at": "2026-12-30T07:17:01Z",
+          "price": 80,
+          "currency": "USD"
+        }
+      ],
+      "search_terms": [
+        "vintage leather handbag",
+        "black leather croc / embossed texture vintage bag"
+      ],
+      "price_guide_label": "Unbranded croc / lizard-effect bag",
+      "price_guide_confidence": "low",
+      "price_guide_evidence_type": "sold example"
+    },
+    {
+      "id": "f|804310ef0ed271c9",
+      "title": "Ponyhair Leather Purse By Artmex",
+      "brand": null,
+      "brand_tier": null,
+      "price": 95,
+      "currency": "USD",
+      "image": "https://cdn.shopify.com/s/files/1/1568/6679/products/ArtmexBrownPonyHair.jpg?v=1484604466",
+      "url": "https://quirkyfinds.com/products/ponyhair-leather-purse-by-artmex",
+      "source": "Quirky Finds — Vintage Leather Purses",
+      "condition": null,
+      "listed": "2017-01-23T21:49:00-06:00",
+      "checked": "2026-12-30T07:17:01Z",
+      "active": true,
+      "style_tags": [
+        "black",
+        "leather",
+        "Y2K / early 2000s"
+      ],
+      "pinterest_fit_score": 73,
+      "pinterest_match_count": 5,
+      "pinterest_top_similarity": 0.756,
+      "pinterest_reference_title": "Dooney&Bourke Vintage CrocLeather ShoulderBag",
+      "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Vintage-CrocLeather-ShoulderBag.jpg",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "above_researched_buy_band",
+      "price_drop_percent": null,
+      "price_history": [
+        {
+          "observed_at": "2026-12-30T07:17:01Z",
+          "price": 95,
+          "currency": "USD"
+        }
+      ],
+      "search_terms": [
+        "vintage leather handbag",
+        "black leather Y2K / early 2000s vintage bag"
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
+    },
+    {
+      "id": "f|108eba9e055bb07f",
+      "title": "Peruzzi Made in Italy Leather Crossbody Bag",
+      "brand": null,
+      "brand_tier": null,
+      "price": 95,
+      "currency": "USD",
+      "image": "https://cdn.shopify.com/s/files/1/2046/0435/products/image_94f9446f-edf0-4237-9347-1143bf9e4ce2.jpg?v=1584590557",
+      "url": "https://www.ethelleevintage.com/products/peruzzi-made-in-italy-leather-crossbody-bag",
+      "source": "Ethel Lee Vintage — Handbags",
+      "condition": null,
+      "listed": "2020-03-18T21:59:32-04:00",
+      "checked": "2026-12-30T07:17:01Z",
+      "active": true,
+      "style_tags": [
+        "black",
+        "leather",
+        "crossbody"
+      ],
+      "pinterest_fit_score": 73,
+      "pinterest_match_count": 5,
+      "pinterest_top_similarity": 0.746,
+      "pinterest_reference_title": "Dooney&Bourke PebbleLeather Reddetailing LogoLock",
+      "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-PebbleLeather-Reddetailing-LogoLock.jpg",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "above_researched_buy_band",
+      "price_drop_percent": null,
+      "price_history": [
+        {
+          "observed_at": "2026-12-30T07:17:01Z",
+          "price": 95,
+          "currency": "USD"
+        }
+      ],
+      "search_terms": [
+        "vintage leather handbag",
+        "black leather crossbody vintage bag"
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|3488b3dc5bcf5f37",
@@ -3575,8 +3987,11 @@
       "pinterest_top_similarity": 0.757,
       "pinterest_reference_title": "Dooney&Bourke Vintage CrocLeather ShoulderBag",
       "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Vintage-CrocLeather-ShoulderBag.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "above_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -3588,7 +4003,10 @@
       "search_terms": [
         "vintage leather handbag",
         "black leather Y2K / early 2000s vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|8858112565b01d67",
@@ -3614,8 +4032,11 @@
       "pinterest_top_similarity": 0.768,
       "pinterest_reference_title": "Textured chocolatebrown bag EbossedLeather",
       "pinterest_reference_file": "Pins/bags-baby/Textured-chocolatebrown-bag-EbossedLeather.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "above_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -3627,7 +4048,10 @@
       "search_terms": [
         "vintage leather handbag",
         "leather hobo / slouchy shoulder / baguette vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|0101c7cfb2001422",
@@ -3652,8 +4076,11 @@
       "pinterest_top_similarity": 0.738,
       "pinterest_reference_title": "ChocolateBrown Leather ShoulderBag Utilitarian",
       "pinterest_reference_file": "Pins/bags-baby/ChocolateBrown-Leather-ShoulderBag-Utilitarian.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "above_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -3665,7 +4092,10 @@
       "search_terms": [
         "vintage leather handbag",
         "chocolate / espresso leather vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|2bd8f342f435cb85",
@@ -3690,8 +4120,11 @@
       "pinterest_top_similarity": 0.716,
       "pinterest_reference_title": "Dooney&Bourke Vintage CrocLeather ShoulderBag",
       "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Vintage-CrocLeather-ShoulderBag.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "above_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -3703,7 +4136,10 @@
       "search_terms": [
         "vintage leather handbag",
         "red / burgundy leather vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded vintage leather shoulder / hobo",
+      "price_guide_confidence": "medium",
+      "price_guide_evidence_type": "sold examples"
     },
     {
       "id": "f|3e4bd32c20b241bc",
@@ -3741,7 +4177,10 @@
       "search_terms": [
         "vintage leather handbag",
         "black Y2K / early 2000s vintage bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     },
     {
       "id": "f|3d9daf31b52c4bbe",
@@ -3765,8 +4204,11 @@
       "pinterest_top_similarity": null,
       "pinterest_reference_title": null,
       "pinterest_reference_file": null,
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        20,
+        45
+      ],
+      "price_position": "above_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -3778,7 +4220,10 @@
       "search_terms": [
         "vintage leather handbag",
         "croc / embossed texture vintage bag"
-      ]
+      ],
+      "price_guide_label": "Unbranded croc / lizard-effect bag",
+      "price_guide_confidence": "low",
+      "price_guide_evidence_type": "sold example"
     },
     {
       "id": "f|00aaaefc8d9d1262",
@@ -3813,7 +4258,10 @@
       "search_terms": [
         "vintage leather handbag",
         "vintage designer shoulder bag"
-      ]
+      ],
+      "price_guide_label": null,
+      "price_guide_confidence": null,
+      "price_guide_evidence_type": null
     }
   ],
   "price_guides": [
@@ -4546,6 +4994,170 @@
       ],
       "active_listing_count": 0,
       "current_listings": []
+    },
+    {
+      "brand": "HOBO International",
+      "tier": "accessible leather designer label",
+      "models": [
+        "slouchy leather hobos",
+        "east-west shoulder bags",
+        "multi-pocket crossbodies"
+      ],
+      "target_buy_usd": [
+        30,
+        70
+      ],
+      "typical_reference_usd": [
+        29,
+        78
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Recent sold examples for vintage leather shoulder and hobo styles span about $29–$78, with many examples around $40–$70. Check leather condition, strap wear and lining.",
+      "sources": [
+        {
+          "label": "eBay sold HOBO International brown leather slouchy hobo · $78",
+          "url": "https://www.ebay.com/itm/820144809090",
+          "observed_price": 78,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold HOBO International cognac leather hobo · $69.99",
+          "url": "https://www.ebay.com/itm/137756847228",
+          "observed_price": 69.99,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold HOBO International black leather shoulder bag · $65",
+          "url": "https://www.ebay.com/itm/147322858537",
+          "observed_price": 65,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold HOBO International pleated glazed leather bag · $47.99",
+          "url": "https://www.ebay.com/itm/168186316591",
+          "observed_price": 47.99,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold HOBO International black east-west shoulder bag · $39.42",
+          "url": "https://www.ebay.com/itm/398077668146",
+          "observed_price": 39.42,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "HOBO International vintage leather shoulder bag",
+        "HOBO International Y2K slouchy hobo",
+        "HOBO International multi pocket crossbody vintage"
+      ],
+      "active_listing_count": 0,
+      "current_listings": []
+    },
+    {
+      "brand": "Rosetti",
+      "tier": "accessible mall-era label",
+      "models": [
+        "multi-pocket utility hobos",
+        "buckle-detail shoulder bags",
+        "dark brown Y2K bags"
+      ],
+      "target_buy_usd": [
+        15,
+        35
+      ],
+      "typical_reference_usd": [
+        20,
+        22
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Recent sold examples for ordinary Rosetti shoulder bags were around $20–$22. A more detailed leather or multi-pocket style can justify more, but $42 is above the ordinary sold examples and should be judged on condition and construction.",
+      "sources": [
+        {
+          "label": "eBay sold Rosetti black buckle shoulder bag · $22",
+          "url": "https://www.ebay.com/itm/389820805656",
+          "observed_price": 22,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Rosetti vintage shoulder bag · $20",
+          "url": "https://www.ebay.com/itm/298690019640",
+          "observed_price": 20,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "Rosetti vintage multi pocket shoulder bag",
+        "Rosetti dark brown leather hobo Y2K",
+        "Rosetti buckle accent vintage handbag"
+      ],
+      "active_listing_count": 1,
+      "current_listings": [
+        {
+          "id": "f|daeb3d8812a9680c",
+          "title": "Vintage Rosetti Dark Chocolate Brown Multi-Pocket Utility Hobo Shoulder Bag",
+          "price": 42,
+          "image": "https://cdn.shopify.com/s/files/1/0648/1592/3422/files/8AD5D24B-5A7A-41F2-BAF0-81CD46446701.jpg?v=1797988053",
+          "url": "https://balaganvintage.com/products/rosetti-brown-utility-hobo-bag",
+          "source": "Balagan Vintage",
+          "checked": "2026-12-30T07:17:01Z"
+        }
+      ]
+    },
+    {
+      "brand": "B. Makowsky",
+      "tier": "accessible leather label",
+      "models": [
+        "brown leather hobos",
+        "pebbled leather shoulder bags",
+        "front-pocket leather satchels"
+      ],
+      "target_buy_usd": [
+        25,
+        60
+      ],
+      "typical_reference_usd": [
+        35,
+        70
+      ],
+      "confidence": "low",
+      "evidence_type": "sold example",
+      "evidence_summary": "A brown vintage Y2K leather hobo sold at $35. The label can be a lower-cost way into soft leather and hardware-heavy silhouettes; use $25–$60 as a cautious target until more sold examples are collected.",
+      "sources": [
+        {
+          "label": "eBay sold B. Makowsky brown leather Y2K hobo · $35",
+          "url": "https://www.ebay.com/itm/297396507005",
+          "observed_price": 35,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "B Makowsky vintage leather hobo bag",
+        "B Makowsky brown leather shoulder bag Y2K",
+        "B Makowsky multi pocket leather purse"
+      ],
+      "active_listing_count": 2,
+      "current_listings": [
+        {
+          "id": "f|4d541e2f390f8311",
+          "title": "B. Makowsky Blue & Cream Tie-Dye Genuine Leather Multi-Pocket Hobo Shoulder Bag",
+          "price": 52,
+          "image": "https://cdn.shopify.com/s/files/1/0648/1592/3422/files/F7F9529C-844A-44CE-91BB-469353328335.jpg?v=1797988011",
+          "url": "https://balaganvintage.com/products/makowsky-blue-tiedye-leather-hobo",
+          "source": "Balagan Vintage",
+          "checked": "2026-12-30T07:17:01Z"
+        },
+        {
+          "id": "f|f74ca0867fcf0e61",
+          "title": "B. MAKOWSKY large champagne color textured leather shoulder bag purse",
+          "price": 40,
+          "image": "https://cdn.shopify.com/s/files/1/2046/0435/products/image_9d6f2ddf-73e6-4862-b955-10ed83635342.jpg?v=1588181547",
+          "url": "https://www.ethelleevintage.com/products/b-makowsky-large-champagne-color-textured-leather-shoulder-bag-purse",
+          "source": "Ethel Lee Vintage — Handbags",
+          "checked": "2026-12-30T07:17:01Z"
+        }
+      ]
     }
   ],
   "discovery_labels": [
@@ -5103,7 +5715,15 @@
     "four vintage Dior shoulder bags black",
     "Prada dark green satchel shoulder bag",
     "alternative sheepskin large shoulder bag vintage",
-    "pierced black leather shoulder bag vintage"
+    "pierced black leather shoulder bag vintage",
+    "vintage unbranded brown leather shoulder bag",
+    "vintage unbranded leather hobo shoulder bag",
+    "unbranded croc embossed vintage hobo",
+    "vintage lizard print shoulder bag",
+    "vintage tapestry floral top handle handbag",
+    "Y2K metallic sequin mini shoulder bag",
+    "HOBO International vintage leather hobo",
+    "Rosetti multi pocket utility shoulder bag"
   ],
   "source_coverage": [
     {
@@ -5159,7 +5779,154 @@
       "message": "25 items in the feed",
       "checked": "2026-12-30T07:17:01Z",
       "last_success": "2026-12-30T07:19:13Z"
+    },
+    {
+      "name": "Lucille Golden Vintage — Designer Handbags",
+      "status": "trial",
+      "count": 0,
+      "active_count": 0,
+      "message": "Trial feed added; awaiting first collection run",
+      "checked": null,
+      "last_success": null
+    },
+    {
+      "name": "Foundry Vintage — Designer Bags Under $400",
+      "status": "trial",
+      "count": 0,
+      "active_count": 0,
+      "message": "Trial feed added; awaiting first collection run",
+      "checked": null,
+      "last_success": null
+    },
+    {
+      "name": "FashioNica — Designer Bag Price Drops",
+      "status": "trial",
+      "count": 0,
+      "active_count": 0,
+      "message": "Trial feed added; awaiting first collection run",
+      "checked": null,
+      "last_success": null
+    },
+    {
+      "name": "Foundry Vintage — Vintage Handbags",
+      "status": "trial",
+      "count": 0,
+      "active_count": 0,
+      "message": "Trial feed added; awaiting first collection run",
+      "checked": null,
+      "last_success": null
     }
   ],
-  "price_method_note": "Price history begins when Attic Radar first observes a listing. A missing listing is not assumed sold. Estimated buy bands are directional research guides, not appraisals or proof of a bargain. Only active listings with confirmed USD asking prices are shown."
+  "price_method_note": "Price history begins when Attic Radar first observes a listing. A missing listing is not assumed sold. Estimated buy bands are directional research guides, not appraisals or proof of a bargain. Only active listings with confirmed USD asking prices are shown.",
+  "style_price_guides": [
+    {
+      "id": "unbranded_leather",
+      "label": "Unbranded vintage leather shoulder / hobo",
+      "target_buy_usd": [
+        25,
+        60
+      ],
+      "typical_reference_usd": [
+        25,
+        60
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Unbranded vintage leather shoulder bags sold around $25.95–$59.99 in the observed sample. Condition, leather quality and construction matter.",
+      "sources": [
+        {
+          "label": "eBay sold unbranded brown leather patchwork hobo · $25.95",
+          "url": "https://www.ebay.com/itm/297849630731",
+          "observed_price": 25.95,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold unbranded hand-tooled leather shoulder bag · $55",
+          "url": "https://www.ebay.com/itm/377229862714",
+          "observed_price": 55,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold unbranded brown leather turn-lock shoulder bag · $59.99",
+          "url": "https://www.ebay.com/itm/236906277061",
+          "observed_price": 59.99,
+          "status": "sold"
+        }
+      ]
+    },
+    {
+      "id": "unbranded_croc",
+      "label": "Unbranded croc / lizard-effect bag",
+      "target_buy_usd": [
+        20,
+        45
+      ],
+      "typical_reference_usd": [
+        25,
+        45
+      ],
+      "confidence": "low",
+      "evidence_type": "sold example",
+      "evidence_summary": "A vintage unbranded faux-croc hobo sold at $24.99. Treat the material as faux unless the listing proves otherwise.",
+      "sources": [
+        {
+          "label": "eBay sold unbranded faux-croc embossed hobo · $24.99",
+          "url": "https://www.ebay.com/itm/116936773338",
+          "observed_price": 24.99,
+          "status": "sold"
+        }
+      ]
+    },
+    {
+      "id": "tapestry",
+      "label": "Vintage tapestry / floral textile handbag",
+      "target_buy_usd": [
+        25,
+        65
+      ],
+      "typical_reference_usd": [
+        33,
+        65
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Vintage tapestry and floral textile bags sold around $32.99–$65 in the observed sample. Rare mid-century construction and exceptional condition can go higher.",
+      "sources": [
+        {
+          "label": "eBay sold vintage Dover tapestry bag · $32.99",
+          "url": "https://www.ebay.com/itm/178001692522",
+          "observed_price": 32.99,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Morris Moskowitz floral tapestry handbag · $45",
+          "url": "https://www.ebay.com/itm/167379303962",
+          "observed_price": 45,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Fabrigue velvet tapestry floral bag · $65",
+          "url": "https://www.ebay.com/itm/386782717489",
+          "observed_price": 65,
+          "status": "sold"
+        }
+      ]
+    },
+    {
+      "id": "y2k_metallic",
+      "label": "Y2K metallic / sequin mini bag",
+      "target_buy_usd": [
+        20,
+        45
+      ],
+      "typical_reference_usd": [
+        39,
+        50
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking price and limited comparable evidence",
+      "evidence_summary": "The current feed includes a metallic/sequin mini bag around $39. A $20–$45 target is a cautious shopping band until more sold comparisons are gathered.",
+      "sources": []
+    }
+  ]
 }
