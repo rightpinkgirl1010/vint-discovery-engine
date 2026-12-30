@@ -31,6 +31,7 @@ BRANDS = [
     (r"\bchlo[eé]\b", "Chloe"),
     (r"\bfendi\b", "Fendi"),
     (r"\bprada\b", "Prada"),
+    (r"\bdior\b", "Dior"),
     (r"\bcoach\b", "Coach"),
     (r"\bfossil\b", "Fossil"),
     (r"\btignanello\b", "Tignanello"),
