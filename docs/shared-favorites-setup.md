@@ -1,33 +1,21 @@
-# Shared saved finds with GitHub Actions
+# One-click shared Saved Finds
 
-## How saves work
+## Visitor experience
 
-The public list lives in data/favorites.json in this repository. No Cloudflare account, Worker, database, paid service, browser write token, or personal access token is used.
+A visitor clicks a heart once. Attic Radar silently creates a Firebase anonymous session for that browser, writes the change to one shared Firestore document, and updates the Saved Finds view for everyone through a real-time listener. Visitors do not need a GitHub account, Google sign-in, email, password, or visible account flow.
 
-1. A visitor clicks a heart on a public listing.
-2. Attic Radar opens a pre-filled GitHub issue for that save or removal.
-3. The visitor signs in to GitHub (if needed) and selects **Create issue**.
-4. The update-favorites workflow validates the listing ID against the public inventory, updates data/favorites.json in a Git commit, and dispatches the GitHub Pages deployment.
-5. The workflow closes the request issue. The page refreshes the shared list after deployment.
+## One-time Firebase setup
 
-The list is public and shared across visitors. Anyone with a GitHub account can request that an item be added or removed. Requests are visible in the repository briefly and automatically closed after processing.
+The site uses the existing Firebase Spark project `a1233333` and its public web-app configuration in `firebase-config.js`. These browser configuration values identify the project; they are not admin credentials. Never publish a service-account key.
 
-## Important limits
+1. In Firebase Console, open Authentication → Sign-in method and enable **Anonymous**.
+2. In Authentication → Settings → Authorized domains, add `rightpinkgirl1010.github.io` if it is not already listed.
+3. Create a Cloud Firestore database in **Native mode**.
+4. Open Firestore Rules and publish the repository's `firestore.rules` exactly as written.
+5. Confirm the public web app's API key, project ID, auth domain and app ID match `firebase-config.js`.
 
-- GitHub Pages is static hosting. It cannot securely write to its own repository on behalf of anonymous visitors.
-- Visitors must have a GitHub account to submit a save/remove request. The website does not contain a write token.
-- The heart click opens the request form; the visitor must confirm **Create issue**. The change appears after the workflow commits the file and Pages republishes.
-- The public list is intentionally one shared list, not private per-user favorites.
-- Only listings in the repository's public listing or featured inventory can be saved. Browser-only manual entries are not part of the public inventory and cannot be shared through this mechanism.
-- The processor ignores blocked names (Sean/Sean John and Akademiks) and unknown item IDs.
+The first visitor initializes the shared document from `data/favorites.json`. Later page loads never overwrite it with the seed. Saves and removals use Firestore transactions and live listeners, so two visitors' changes are synchronized without taking anyone to GitHub.
 
-## Files
+## Privacy and limits
 
-- data/favorites.json: the current shared list of listing IDs.
-- scripts/process_favorite_requests.py: validates requests, commits the file, and triggers Pages.
-- .github/workflows/update-favorites.yml: processes new and queued requests.
-- .github/workflows/deploy-pages.yml: republishes the site after the shared file changes.
-
-## Testing
-
-The repository tests cover request parsing, blocked/unknown listing IDs, save/remove behavior, and the frontend's GitHub issue request links.
+Visitors are authenticated anonymously. The feature does not ask for names, emails, passwords or GitHub accounts. The shared list is public to visitors who use the app. Only public listing IDs are stored. Manual browser-only entries cannot be shared because they are not part of the public inventory. Firestore security rules restrict each write to adding or removing one listing ID.
