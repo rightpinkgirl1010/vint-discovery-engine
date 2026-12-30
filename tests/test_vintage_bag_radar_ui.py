@@ -32,6 +32,13 @@ class VintageBagRadarUiTests(unittest.TestCase):
         self.assertIn("item.image", self.ui)
         self.assertIn("price_drop_percent", self.ui)
 
+    def test_designer_guides_link_to_multiple_resale_marketplaces(self):
+        for site in ("eBay", "Poshmark", "Depop", "Mercari", "Etsy",
+                     "The RealReal", "Vestiaire", "Grailed"):
+            self.assertIn('["' + site + '"', self.ui)
+        self.assertIn("ar-bag-guide-searches", self.ui)
+        self.assertIn(".ar-bag-guide-searches", self.css)
+
     def test_hourly_collector_builds_and_persists_price_history(self):
         self.assertIn("build_bag_intelligence.py", self.workflow)
         self.assertIn("data/bag_price_history.json", self.workflow)
