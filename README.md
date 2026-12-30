@@ -18,7 +18,7 @@ The original product requirements and completion criteria are in [docs/PRODUCT_V
 | **Local sales** | Shows public sale events and local source directories, with a separate full map at `map.html`. |
 | **Collection control** | Shows source states, manual marketplace shortcuts, import/export tools, and collection diagnostics. The marketplace radar contains 474 curated search phrases and 2,400 direct live-search links across nine resale marketplaces. |
 
-The dashboard's counts come from the loaded data files; they are not fixed promises about how many new listings a provider will return. The marketplace radar's 915 links are live search shortcuts (305 terms × 3 marketplaces), not scraped inventory.
+The dashboard's counts come from the loaded data files; they are not fixed promises about how many new listings a provider will return. The marketplace radar's 2,400 links are live search shortcuts across nine marketplaces, not scraped inventory.
 
 ## Main workflows
 
