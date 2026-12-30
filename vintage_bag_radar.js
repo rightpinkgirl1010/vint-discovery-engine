@@ -292,3 +292,79 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, {once:true});
   else mount();
 })();
+
+/* Shoe Edit: a second tab inside the radar. Data: data/shoe_guide.json and data/listings.json. */
+(function () {
+  "use strict";
+  var LIKES = "attic-radar-shoe-likes-v1", SEEN = "attic-radar-shoe-prices-v1";
+  function load(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (_) { return {}; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
+  function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+  function num(v) { return Number(String(v == null ? "" : v).replace(/[^0-9.]/g, "")) || 0; }
+  function link(u, label) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + label + ' ↗</a>'; }
+  var SHOE = /\b(shoes?|boots?(?![ -]?cut)|booties?|heels?(?! tab)|sneakers?|loafers?|sandals?|mules?|pumps?|mary ?janes?|slingbacks?|oxfords?|clogs?|wedges?)\b/i;
+  var SIZE = /\b(size|sz|us)\s*(11|12)(\.5)?(?!\d|\s*(oz|inch|"))|\b(11|12)(\.5)?\s*(w|ww|wide)\b|\bwide (width|fit|calf)\b/i;
+  var guide = null, items = [], likes = load(LIKES), seen = load(SEEN);
+  function card(x) {
+    var liked = !!likes[x.id], was = seen[x.id] || 0, drop = was > num(x.price) ? was - num(x.price) : 0;
+    return '<article class="ar-bag-card"><a class="ar-bag-photo" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' +
+      (/^https?:/i.test(x.image || "") ? '<img src="' + esc(x.image) + '" alt="' + esc(x.title) + '" loading="lazy">' : '<span class="ar-bag-no-photo">No listing photo</span>') +
+      '<span class="ar-bag-photo-tags">' + (x.fits ? '<span class="ar-bag-chip">Mentions 11/12 or wide</span>' : "") + (drop ? '<span class="ar-bag-chip ar-bag-chip--drop">$' + drop.toFixed(0) + ' lower</span>' : "") + (x.gone ? '<span class="ar-bag-chip">Not in latest feed</span>' : "") + '</span></a>' +
+      '<div class="ar-bag-card-body"><h4>' + esc(x.title) + '</h4><div class="ar-bag-price-line"><strong>$' + num(x.price).toFixed(0) + '</strong><span>' + esc(x.source) + '</span></div>' +
+      '<div class="ar-bag-card-actions">' + link(x.url, "View listing") + '<button type="button" class="ar-bag-like' + (liked ? " is-liked" : "") + '" data-shoe-like="' + esc(x.id) + '" aria-pressed="' + liked + '">' + (liked ? "♥ Liked" : "♡ Like") + '</button></div></div></article>';
+  }
+  function brand(b) {
+    var q = encodeURIComponent(b.q || b.name + " vintage shoes 11");
+    var found = items.filter(function (x) { return x.title.toLowerCase().indexOf(b.name.toLowerCase()) > -1; });
+    return '<article class="ar-bag-guide"><div class="ar-bag-guide-kicker">' + esc(b.size) + '</div><h4>' + esc(b.name) + '</h4>' +
+      '<div class="ar-bag-guide-price">Estimated used price: $' + b.low + '–$' + b.high + '</div><p>' + esc(b.why) + '</p>' +
+      (found.length ? '<p><b>' + found.length + ' in your feeds now</b> · ' + link(found[0].url, "see one") + '</p>' : "") +
+      '<div class="ar-bag-guide-searches">' + link("https://www.ebay.com/sch/i.html?_nkw=" + q, "eBay") + link("https://poshmark.com/search?query=" + q, "Poshmark") + link("https://www.depop.com/search/?q=" + q, "Depop") + link("https://www.mercari.com/search/?keyword=" + q, "Mercari") + link("https://www.etsy.com/search?q=" + q, "Etsy") + '</div></article>';
+  }
+  function shelf(title, note, html, cls) { return '<section class="ar-bag-subsection"><div class="ar-bag-subhead"><div><h4>' + title + '</h4><p>' + note + '</p></div></div><div class="' + (cls || "ar-bag-carousel") + '">' + (html || '<div class="ar-bag-empty">Nothing here yet.</div>') + '</div></section>'; }
+  function render(box) {
+    if (!guide) return;
+    var day = new Date().toDateString();
+    function roll(x) { return (day + x.id).split("").reduce(function (h, c) { return (h * 31 + c.charCodeAt(0)) >>> 0; }, 7) % 997; }
+    var live = items.filter(function (x) { return !x.gone; }).sort(function (a, b) { return (b.fits - a.fits) || (roll(a) - roll(b)); });
+    var liked = Object.keys(likes).map(function (id) { var now = items.filter(function (x) { return x.id === id; })[0]; return now || Object.assign({}, likes[id], {gone: true}); });
+    box.innerHTML = shelf("Today’s shoes", "From your feeds, changes daily. Listings mentioning 11, 12 or wide come first. Always check the seller’s size.", live.slice(0, 16).map(card).join("")) +
+      shelf("Your shoe likes", "Saved only in this browser.", liked.map(card).join("")) +
+      shelf("Price drops", "Cheaper than when this browser first saw them.", live.filter(function (x) { return seen[x.id] > num(x.price); }).map(card).join("")) +
+      shelf("Brands for 11–12 and wide", "Size notes describe the brand’s range, not a given pair. Prices are rough estimates.", guide.brands.map(brand).join(""), "ar-bag-guides");
+  }
+  function mount(root) {
+    var tabs = document.createElement("div"), box = document.createElement("div");
+    tabs.className = "ar-tabs"; box.id = "arShoeRadar"; box.hidden = true;
+    tabs.innerHTML = '<button type="button" data-radar-tab="bags" aria-pressed="true">👜 Bags</button><button type="button" data-radar-tab="shoes" aria-pressed="false">👠 Shoes</button>';
+    root.insertBefore(tabs, root.firstChild); root.appendChild(box);
+    root.addEventListener("click", function (event) {
+      var tab = event.target.closest("[data-radar-tab]"), like = event.target.closest("[data-shoe-like]");
+      if (tab) {
+        var shoes = tab.getAttribute("data-radar-tab") === "shoes";
+        root.classList.toggle("ar-shoes-on", shoes); box.hidden = !shoes;
+        tabs.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(b === tab)); });
+      }
+      if (like) {
+        var id = like.getAttribute("data-shoe-like");
+        if (likes[id]) delete likes[id]; else likes[id] = items.filter(function (x) { return x.id === id; })[0];
+        save(LIKES, likes); render(box);
+      }
+    });
+    function get(u) { return fetch(u, {cache: "no-store"}).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }); }
+    Promise.all([get("data/shoe_guide.json"), get("data/listings.json")]).then(function (data) {
+      guide = data[0];
+      items = (data[1].listings || []).filter(function (x) {
+        return x.active !== false && ["sold", "removed", "unavailable", "ended"].indexOf(x.availability_status) < 0 && num(x.price) > 0 && SHOE.test(x.title || "");
+      }).map(function (x) { return {id: String(x.id), title: x.title, url: x.url, image: x.image, price: x.price, source: x.source, fits: SIZE.test(x.title + " " + (x.description || "")) ? 1 : 0}; });
+      render(box);
+      items.forEach(function (x) { if (!seen[x.id]) seen[x.id] = num(x.price); });
+      save(SEEN, seen);
+    }).catch(function () { box.innerHTML = '<div class="ar-bag-empty">Shoe data could not be loaded. Try again after the next deploy.</div>'; });
+  }
+  var tries = 0, timer = setInterval(function () {
+    var root = document.getElementById("arVintageBagRadar");
+    if (root) mount(root);
+    if (root || ++tries > 100) clearInterval(timer);
+  }, 100);
+})();
