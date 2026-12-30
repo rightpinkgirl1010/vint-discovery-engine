@@ -14,7 +14,7 @@ The filenames and board references provide a more useful handbag search vocabula
 - Front pockets, multi-zip utility details, buckles, contrast stitching and substantial hardware.
 - Pierced/perforated leather, logo plaques and early-2000s proportions.
 
-The generated Bag Edit uses only qualified, non-reused image matches from the Bags Baby section for its Pinterest-fit signal. A similar-looking image is not proof of exact model, brand, authenticity or condition.
+The 276 eBay search phrases now include model-specific terms for Coach Soho/Ali/Legacy, Dooney Presley, Brighton Taylor Masterpiece, Etro Y2K/paisley/buckle, Dior shoulder bags, Prada satchels, Celine Boogie, Marc Jacobs Multi-Pocket, Chloé Bay and Alexander Wang Rocco. The collector rotates a bounded set of 12 searches per hourly run. The generated Bag Edit uses only qualified, non-reused image matches from the Bags Baby section for its Pinterest-fit signal. A similar-looking image is not proof of exact model, brand, authenticity or condition.
 
 ## Current feed audit
 
@@ -44,6 +44,9 @@ These are directional buy targets, not appraisals or guaranteed market values. S
 | Dooney & Bourke | $30–$100 | Large sold-listing guide reports average/good/mint/deadstock examples near $29/$48/$63/$99; medium |
 | Longchamp leather | $60–$130 | Current resale asks around $135–$165; asking-price evidence only; low |
 | Fendi Pequin / Zucca | $125–$250 | Current under-$200 resale ask observed around $155; asking-price evidence only; low |
+| Coach Soho / Ali-Legacy | $100–$200 | Sold examples around $135–$250, with special examples above $300; medium |
+| Dior vintage shoulder bags | $200–$350 | Authenticated resale sold examples around $197–$485; model-specific outliers can be much higher; low-medium |
+| Brighton leather | $30–$70 | Sold examples around $25–$70; a Masterpiece applique bag sold at $112; medium |
 | Marc Jacobs Blake / Multi-Pocket | $100–$220 | Sold examples around $157.50–$175.99, with higher special examples; medium |
 | Chloé Bay | $150–$275 | Sold examples around $134–$325; medium |
 | Alexander Wang Rocco | $120–$200 | Sold examples around $180 and $298; low-medium |
@@ -54,6 +57,9 @@ Primary references:
 - Etro sold examples: https://poshmark.com/listing/Etro-Vintage-Y2K-Brown-Coated-Leather-Paisley-Print-Large-Travel-Shoulder-Bag-6acd1d9e765ce5bc0ab24e92 · https://www.ebay.com/itm/137373383518
 - Celine Boogie sold examples: https://www.ebay.com/itm/257277895290 · https://www.ebay.com/itm/336554456015 · https://us.vestiairecollective.com/women-bags/handbags/celine/black-leather-boogie-celine-handbag-52567398.shtml · https://www.austinauction.com/pastresults/lot/bidsquare-6996222
 - YSL Muse: https://www.ebay.com/itm/176376697166 · https://www.purseblog.com/listicles/four-of-the-most-underrated-vintage-designer-bags/
+- Coach Soho/Ali/Legacy: https://www.ebay.com/itm/306600130611 · https://www.ebay.com/itm/307194742233 · https://www.ebay.com/itm/318748978909
+- Dior shoulder bags: https://www.therealreal.com/products/women/handbags/shoulder-bags/christian-dior-leather-shoulder-bag-vintage-p7foy · https://www.therealreal.com/products/women/handbags/shoulder-bags/christian-dior-leather-shoulder-bag-vintage-ozwpx
+- Brighton sold examples: https://www.ebay.com/itm/285003184594 · https://www.ebay.com/itm/137786463617 · https://www.ebay.com/itm/276669182194
 - Dooney: https://www.flipper-vintage.com/worth/dooney-and-bourke-bag
 - Longchamp and Fendi asking-price examples: https://www.therealreal.com/sales/under-200-dollars-finds?taxons%5B%5D=493
 - Prada early-2000s sold examples and editorial context: https://us.vestiairecollective.com/women-bags/handbags/prada/brown-leather-bowling-prada-handbag-63498807.shtml · https://www.elle.com/uk/fashion/trends/a63934915/vintage-bags-to-buy-now/
