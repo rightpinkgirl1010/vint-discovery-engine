@@ -235,10 +235,18 @@ def pinterest_style_context(manifest: dict) -> tuple[list[dict], dict, list[str]
         ]
         candidates.sort(key=lambda ref: (
             0 if ref.get("title") or ref.get("description") else 1,
-            0 if ref.get("source") == "pinterest-rss" else 1,
             str(ref.get("file") or ref.get("id") or ""),
         ))
-        selected.extend(candidates[:quota])
+        if category == "outfits":
+            rss = [ref for ref in candidates if ref.get("source") == "pinterest-rss"]
+            local = [ref for ref in candidates if ref.get("source") == "pinterest-local"]
+            selected.extend(rss[:4])
+            selected.extend(local[:4])
+            if len(rss[:4]) + len(local[:4]) < quota:
+                used = {str(ref.get("id") or ref.get("pin_id") or ref.get("file")) for ref in selected}
+                selected.extend(ref for ref in candidates if str(ref.get("id") or ref.get("pin_id") or ref.get("file")) not in used) 
+        else:
+            selected.extend(candidates[:quota])
     if len(selected) < 16:
         selected_ids = {str(ref.get("id") or ref.get("pin_id") or ref.get("file")) for ref in selected}
         remainder = [
@@ -256,7 +264,8 @@ def pinterest_style_context(manifest: dict) -> tuple[list[dict], dict, list[str]
         file = str(ref.get("file") or "")
         title = str(ref.get("title") or "")
         if not title and file:
-            title = re.sub(r"[-_]+", " ", pathlib.PurePosixPath(file).stem).strip()
+            stem = pathlib.PurePosixPath(file).stem
+            title = "Outfits reference" if re.fullmatch(r"pinterest_(?:e1_)?\d+", stem, re.I) else re.sub(r"[-_]+", " ", stem).strip()
         style_references.append({
             "id": ref.get("id") or ref.get("pin_id"),
             "category": ref.get("category") or "Pinterest style",
