@@ -269,7 +269,12 @@ class BagIntelligenceTests(unittest.TestCase):
                      "unbranded vintage brown leather shoulder bag",
                      "mandarina duck vintage y2k multipocket crossbody",
                      "francesco biasia vintage leather hobo",
-                     "botkier trigger vintage leather satchel"):
+                     "botkier trigger vintage leather satchel",
+                     "elliott lucca vintage leather hobo",
+                     "hayden harnett lorca turn lock handbag",
+                     "baby phat vintage y2k studded handbag",
+                     "foley corinna jet set bag vintage",
+                     "l.a.m.b. alchemy handbag vintage"):
             self.assertIn(term, terms)
         feed_names = {feed["name"] for feed in sources["feeds"]}
         self.assertIn("Lucille Golden Vintage — Designer Handbags", feed_names)
@@ -286,8 +291,17 @@ class BagIntelligenceTests(unittest.TestCase):
         for brand in ("Celine", "Marc Jacobs", "Chloe", "Alexander Wang",
                       "Coach", "Dior", "Brighton", "HOBO International", "Rosetti",
                       "B. Makowsky", "Francesco Biasia", "Mandarina Duck", "Lancel",
-                      "Coccinelle", "Botkier"):
+                      "Coccinelle", "Botkier", "Etienne Aigner", "Bally",
+                      "Elliott Lucca", "Hayden Harnett", "Baby Phat",
+                      "Foley + Corinna", "L.A.M.B."):
             self.assertIn(brand, guide_names)
+
+    def test_overlooked_y2k_brands_are_recognized_from_listing_titles(self):
+        self.assertEqual(identify_brand("Vintage Elliott Lucca woven leather hobo"), "Elliott Lucca")
+        self.assertEqual(identify_brand("Hayden Harnett Lorca turn lock handbag"), "Hayden Harnett")
+        self.assertEqual(identify_brand("Vintage Baby Phat studded Y2K purse"), "Baby Phat")
+        self.assertEqual(identify_brand("Foley + Corinna Jet Set leather bag"), "Foley + Corinna")
+        self.assertEqual(identify_brand("L.A.M.B. Alchemy handbag"), "L.A.M.B.")
 
     def test_full_pinterest_style_context_drives_bag_searches(self):
         manifest = {"items": [
