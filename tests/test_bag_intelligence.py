@@ -253,7 +253,10 @@ class BagIntelligenceTests(unittest.TestCase):
                      "black dior shoulder bag contrast stitching",
                      "brighton taylor masterpiece handbag",
                      "hobo international vintage leather shoulder bag",
-                     "unbranded vintage brown leather shoulder bag"):
+                     "unbranded vintage brown leather shoulder bag",
+                     "Mandarina Duck vintage Y2K multipocket crossbody",
+                     "Francesco Biasia vintage leather hobo",
+                     "Botkier Trigger vintage leather satchel"):
             self.assertIn(term, terms)
         feed_names = {feed["name"] for feed in sources["feeds"]}
         self.assertIn("Lucille Golden Vintage — Designer Handbags", feed_names)
@@ -269,7 +272,8 @@ class BagIntelligenceTests(unittest.TestCase):
         guide_names = {guide["brand"] for guide in research["price_guides"]}
         for brand in ("Celine", "Marc Jacobs", "Chloe", "Alexander Wang",
                       "Coach", "Dior", "Brighton", "HOBO International", "Rosetti",
-                      "B. Makowsky"):
+                      "B. Makowsky", "Francesco Biasia", "Mandarina Duck", "Lancel",
+                      "Coccinelle", "Botkier"):
             self.assertIn(brand, guide_names)
 
     def test_source_coverage_exposes_ebay_api_readiness(self):
