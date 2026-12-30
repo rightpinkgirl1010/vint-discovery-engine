@@ -175,7 +175,7 @@
     host.innerHTML = refs.map(function (ref) {
       var local = ref.file ? pinPath(ref.file) : "";
       var image = local || safeImage(ref.image_url);
-      var href = /^https?:\\/\\//i.test(String(ref.url || "")) ? ref.url : (local || image || "#");
+      var href = /^https?:\/\//i.test(String(ref.url || "")) ? ref.url : (local || image || "#");
       if (!image) return "";
       return '<a class="ar-bag-ref ar-bag-style-ref" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" title="' + esc(ref.title) + '">' +
         '<img src="' + esc(image) + '" alt="' + esc(ref.title) + '" loading="lazy" decoding="async">' +
