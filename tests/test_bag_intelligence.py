@@ -4,7 +4,7 @@ import json
 import pathlib
 import unittest
 
-from build_bag_intelligence import build_payload, identify_brand
+from build_bag_intelligence import build_payload, identify_brand, pinterest_style_context
 
 
 class BagIntelligenceTests(unittest.TestCase):
@@ -288,6 +288,43 @@ class BagIntelligenceTests(unittest.TestCase):
                       "B. Makowsky", "Francesco Biasia", "Mandarina Duck", "Lancel",
                       "Coccinelle", "Botkier"):
             self.assertIn(brand, guide_names)
+
+    def test_full_pinterest_style_context_drives_bag_searches(self):
+        manifest = {"items": [
+            {"id": "outfit-1", "category": "Outfits", "file": "Outfits_web/pinterest_100000001.jpg"},
+            {"id": "top-1", "category": "On Top", "file": "On Top/Black-Velvet-Top.jpg"},
+            {"id": "bottom-1", "category": "Bottom Bitches", "file": "Bottom Bitches/Leather-Skirt.jpg"},
+            {"id": "bag-1", "category": "Bags Baby", "file": "bags-baby/Coach-Ali.jpg"},
+        ]}
+        archetypes = [{
+            "id": "style-1", "section": "Outfits", "label": "whimsigoth black leather",
+            "vibe": "whimsigoth", "reference_count": 240,
+            "colors": ["black"], "materials": ["leather"],
+            "silhouettes": ["slouchy"], "details": ["buckle"], "styles": ["y2k"],
+        }]
+        refs, profile, terms = pinterest_style_context(manifest, archetypes)
+        self.assertEqual(profile["style_reference_count"], 3)
+        self.assertEqual(len(refs), 3)
+        self.assertIn("vintage whimsigoth leather shoulder bag", terms)
+        self.assertIn("vintage black leather shoulder bag", terms)
+        self.assertIn("vintage slouchy leather hobo bag", terms)
+        self.assertEqual(profile["style_archetypes"][0]["reference_count"], 240)
+
+    def test_bag_payload_exposes_separate_pinterest_style_references(self):
+        manifest = {"items": [
+            {"id": "outfit-1", "category": "Outfits", "file": "Outfits_web/pinterest_100000001.jpg"},
+            {"id": "bag-1", "category": "Bags Baby", "file": "bags-baby/Coach-Ali.jpg"},
+        ]}
+        listings = {**self.listings, "shop_all": {"pinterest_archetypes": [{
+            "vibe": "dark romantic", "reference_count": 200, "colors": ["burgundy"],
+            "materials": ["suede"], "silhouettes": ["slouchy"], "details": ["chain hardware"],
+            "styles": ["goth"],
+        }]}}
+        payload, _ = build_payload(listings, manifest, self.research, {"items": {}}, self.now)
+        self.assertEqual(len(payload["pinterest_style_references"]), 1)
+        self.assertEqual(payload["pinterest_style_references"][0]["category"], "Outfits")
+        self.assertIn("vintage dark romantic leather shoulder bag", payload["search_terms"])
+        self.assertIn("vintage burgundy suede shoulder bag", payload["search_terms"])
 
     def test_source_coverage_exposes_ebay_api_readiness(self):
         payload, _ = build_payload(self.listings, self.manifest, self.research, {"items": {}}, self.now)
