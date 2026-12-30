@@ -745,6 +745,12 @@
       "url": "https://foundryvintage.com/collections/designer-vintage-bags-under-400.atom",
       "trial": true,
       "include": ["bag", "handbag", "purse", "shoulder", "satchel", "hobo", "vintage", "Y2K", "leather", "Guess", "Mar-Shel"]
+    },
+    {
+      "name": "FashioNica — Designer Bag Price Drops",
+      "url": "https://fashionica.com/collections/preowned-handbag-deals.atom",
+      "trial": true,
+      "include": ["bag", "handbag", "purse", "vintage", "1990s", "2000s", "Fendi", "Prada", "Celine", "Chloe", "Gucci", "Dior", "Bottega"]
     }  ],
   "depop": {
     "enabled": false,
@@ -1091,7 +1097,17 @@
       "vintage pebbled leather hobo bag",
       "vintage oversized leather slouchy hobo",
       "vintage designer bag front zip pockets",
-      "vintage logo plaque leather shoulder bag"    ],
+      "vintage logo plaque leather shoulder bag",
+      "Marc Jacobs Blake multi pocket bag vintage",
+      "Marc Jacobs multi pocket shoulder bag 2000s",
+      "Marc by Marc Jacobs multi pocket hobo",
+      "Marc Jacobs front pocket leather hobo",
+      "Chloe Bay bag vintage leather",
+      "Chloe Bay bag brown front pockets",
+      "Chloe Bay Y2K shoulder bag",
+      "Alexander Wang Rocco studded bag",
+      "Alexander Wang Rocco pebbled leather shoulder bag",
+      "Alexander Wang studded Boston bag vintage"    ],
     "max_searches_per_run": 12,
     "minimum_delay_seconds": 10,
     "maximum_concurrent_requests": 1,
