@@ -42,10 +42,13 @@ class WithheldSaleSnapshotTests(unittest.TestCase):
         self.assertEqual(event.get("location_release_at"), RELEASE_AT)
         self.assertEqual(event.get("url"), SOURCE_URL)
 
-    def test_etsy_is_off_but_public_bad_moon_feed_is_preserved(self):
+    def test_etsy_uses_only_official_api_and_public_bad_moon_feed_is_preserved(self):
         payload = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))
-        self.assertFalse(payload["etsy"]["enabled"])
+        self.assertTrue(payload["etsy"]["enabled"])
+        self.assertEqual(payload["etsy"]["collection_method"], "official_open_api_v3")
+        self.assertTrue(payload["etsy"]["requires_commercial_access"])
         self.assertFalse(payload["etsy"]["anti_bot_bypass"])
+        self.assertIn("Commercial Access", payload["etsy"]["authorization_note"])
         bad_moon = next(row for row in payload["feeds"] if row["name"] == "Bad Moon Vintage")
         self.assertTrue(bad_moon["enabled"])
         self.assertTrue(bad_moon["url"].endswith("/collections/all.atom"))
