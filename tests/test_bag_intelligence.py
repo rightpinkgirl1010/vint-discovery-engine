@@ -60,6 +60,7 @@ class BagIntelligenceTests(unittest.TestCase):
         self.assertTrue(any("grommet" in term for term in first["search_terms"]))
         self.assertEqual(first["featured_today"]["brand"], "Fornarina")
         self.assertEqual(shoe_size_status(listings["listings"][2]), "excluded_smaller_size")
+        self.assertEqual(shoe_size_status({"title": "Japanese Denim Rhinestone Heeled Boots (7.5–8)"}), "excluded_smaller_size")
         lower = dict(listings)
         lower["listings"] = [dict(listings["listings"][0], price="35")]
         second, updated = build_shoe_payload(lower, manifest, guide, history, self.now + dt.timedelta(days=1))
