@@ -1,0 +1,697 @@
+/* Attic Radar — Standalone Notifications Hub Stylesheet
+ * Pairs with notifications_panel.js (and PR #215 polish selectors).
+ * Uses warm editorial --ar-* tokens with safe standalone fallbacks.
+ */
+
+:root {
+  --ar-hub-olive: var(--ar-olive, #2f412f);
+  --ar-hub-olive-hover: var(--ar-olive-hover, #3f543d);
+  --ar-hub-olive-soft: var(--ar-olive-soft, #e3e8df);
+  --ar-hub-surface: var(--ar-surface, #fbf8f2);
+  --ar-hub-bg: var(--ar-bg, #f6f1e7);
+  --ar-hub-matte: var(--ar-matte, #ede6d8);
+  --ar-hub-border: var(--ar-border, #d9d0be);
+  --ar-hub-ink: var(--ar-ink, #242320);
+  --ar-hub-muted: var(--ar-muted, #656055);
+  --ar-hub-serif: var(--ar-serif, Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif);
+  --ar-hub-sans: var(--ar-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+  --ar-hub-radius: var(--ar-radius, 12px);
+  --ar-hub-shadow: var(--ar-shadow, 0 2px 10px rgba(36, 35, 32, 0.06));
+  --ar-hub-shadow-elevated: var(--ar-shadow-hover, 0 12px 32px rgba(36, 35, 32, 0.16));
+
+  /* Semantic badge colors */
+  --ar-hub-match-bg: #e3ece0;
+  --ar-hub-match-ink: #1f4421;
+  --ar-hub-match-border: #bfd2ba;
+
+  --ar-hub-soon-bg: var(--ar-amber-bg, #f3e6cb);
+  --ar-hub-soon-ink: var(--ar-amber-ink, #6e4f16);
+  --ar-hub-soon-border: #e0c997;
+
+  --ar-hub-upcoming-bg: #e8eef4;
+  --ar-hub-upcoming-ink: #234361;
+  --ar-hub-upcoming-border: #c3d2e1;
+
+  --ar-hub-sync-bg: #efeae0;
+  --ar-hub-sync-ink: #4f493e;
+  --ar-hub-sync-border: #d7cec0;
+
+  --ar-hub-badge-alert: #9e3d35;
+  --ar-hub-badge-ink: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+ * 1. Header Bell Button & Unread Badge Pill
+ * -------------------------------------------------------------------------- */
+header.topbar .top-actions #arNotificationsBtn,
+.ar-notif-btn,
+#arNotificationsBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--ar-hub-border);
+  border-radius: 999px;
+  background: var(--ar-hub-surface);
+  color: var(--ar-hub-ink);
+  font-family: var(--ar-hub-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: var(--ar-hub-shadow);
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+header.topbar .top-actions #arNotificationsBtn:hover,
+.ar-notif-btn:hover,
+#arNotificationsBtn:hover {
+  background: var(--ar-hub-olive-soft);
+  border-color: var(--ar-hub-olive);
+  color: var(--ar-hub-olive);
+}
+
+header.topbar .top-actions #arNotificationsBtn:active,
+.ar-notif-btn:active,
+#arNotificationsBtn:active {
+  transform: translateY(1px);
+}
+
+header.topbar .top-actions #arNotificationsBtn[aria-expanded="true"],
+.ar-notif-btn[aria-expanded="true"],
+#arNotificationsBtn[aria-expanded="true"] {
+  background: var(--ar-hub-olive);
+  border-color: var(--ar-hub-olive);
+  color: var(--ar-hub-surface);
+}
+
+.ar-notif-badge,
+#arNotifBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--ar-hub-badge-alert);
+  color: var(--ar-hub-badge-ink);
+  font-family: var(--ar-hub-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px var(--ar-hub-surface);
+}
+
+.ar-notif-badge:empty,
+#arNotifBadge:empty,
+.ar-notif-badge[hidden],
+#arNotifBadge[hidden] {
+  display: none;
+}
+
+/* Floating fallback button */
+#arNotificationsBtn.is-floating,
+.ar-notif-btn.is-floating {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 980;
+  min-height: 44px;
+  padding: 10px 14px;
+  box-shadow: var(--ar-hub-shadow-elevated);
+}
+
+/* --------------------------------------------------------------------------
+ * 2. Backdrop & Slide-Over Desktop Hub
+ * -------------------------------------------------------------------------- */
+.ar-notif-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1090;
+  background: rgba(36, 35, 32, 0.34);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 220ms ease, visibility 220ms ease;
+}
+
+.ar-notif-backdrop.is-open,
+.ar-notif-backdrop[aria-hidden="false"] {
+  opacity: 1;
+  visibility: visible;
+}
+
+.ar-notif-panel,
+#arNotificationsPanel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  width: min(420px, 100vw);
+  max-height: 100dvh;
+  background: var(--ar-hub-surface);
+  color: var(--ar-hub-ink);
+  border-left: 1px solid var(--ar-hub-border);
+  box-shadow: -10px 0 36px rgba(36, 35, 32, 0.14);
+  font-family: var(--ar-hub-sans);
+  transform: translateX(100%);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+}
+
+.ar-notif-panel.is-open,
+#arNotificationsPanel.is-open,
+.ar-notif-panel[aria-hidden="false"],
+#arNotificationsPanel[aria-hidden="false"] {
+  transform: translateX(0);
+}
+
+/* Header */
+.ar-notif-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 14px;
+  background: var(--ar-hub-bg);
+  border-bottom: 1px solid var(--ar-hub-border);
+}
+
+.ar-notif-title-wrap {
+  min-width: 0;
+}
+
+.ar-notif-title-wrap h2,
+.ar-notif-title-wrap h3 {
+  margin: 0;
+  font-family: var(--ar-hub-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ar-hub-ink);
+  letter-spacing: -0.01em;
+}
+
+.ar-notif-subtitle,
+#arNotifSubtitle {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--ar-hub-muted);
+}
+
+.ar-notif-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ar-notif-close,
+#arNotifClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--ar-hub-border);
+  border-radius: 50%;
+  background: var(--ar-hub-surface);
+  color: var(--ar-hub-ink);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.ar-notif-close:hover,
+#arNotifClose:hover {
+  background: var(--ar-hub-matte);
+  border-color: var(--ar-hub-olive);
+  color: var(--ar-hub-olive);
+}
+
+/* Summary Strip (PR #215) */
+#arNotifSummary,
+.ar-notif-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: var(--ar-hub-surface);
+  border-bottom: 1px solid var(--ar-hub-border);
+  font-size: 0.8rem;
+  color: var(--ar-hub-muted);
+}
+
+/* Tabs */
+.ar-notif-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  background: var(--ar-hub-surface);
+  border-bottom: 1px solid var(--ar-hub-border);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.ar-notif-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ar-hub-muted);
+  font-family: var(--ar-hub-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.ar-notif-tab:hover {
+  background: var(--ar-hub-bg);
+  color: var(--ar-hub-ink);
+}
+
+.ar-notif-tab.is-active,
+.ar-notif-tab[aria-selected="true"] {
+  background: var(--ar-hub-olive);
+  color: var(--ar-hub-surface);
+  border-color: var(--ar-hub-olive);
+}
+
+/* Body & Items */
+.ar-notif-body,
+#arNotifBody {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 14px 16px;
+  background: var(--ar-hub-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ar-notif-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px 14px;
+  background: var(--ar-hub-surface);
+  border: 1px solid var(--ar-hub-border);
+  border-radius: var(--ar-hub-radius);
+  box-shadow: var(--ar-hub-shadow);
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.ar-notif-item:hover {
+  border-color: var(--ar-hub-olive);
+  box-shadow: 0 6px 18px rgba(36, 35, 32, 0.08);
+}
+
+.ar-notif-item.is-unread {
+  border-left: 3px solid var(--ar-hub-olive);
+}
+
+.ar-notif-item.is-read {
+  opacity: 0.84;
+}
+
+.ar-notif-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ar-notif-item-title {
+  margin: 0;
+  font-family: var(--ar-hub-serif);
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ar-hub-ink);
+}
+
+.ar-notif-item-meta {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--ar-hub-muted);
+}
+
+.ar-notif-item-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 2px;
+}
+
+.ar-notif-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ar-hub-olive);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ar-notif-link:hover {
+  color: var(--ar-hub-olive-hover);
+}
+
+.ar-notif-dismiss,
+.ar-notif-text-btn,
+.ar-notif-reset,
+#arNotifReset,
+#arNotifMarkAll {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ar-hub-muted);
+  font-family: var(--ar-hub-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.ar-notif-dismiss:hover,
+.ar-notif-text-btn:hover,
+.ar-notif-reset:hover,
+#arNotifReset:hover,
+#arNotifMarkAll:hover {
+  background: var(--ar-hub-matte);
+  color: var(--ar-hub-ink);
+}
+
+/* --------------------------------------------------------------------------
+ * 3. Distinct Semantic Badges
+ *    (80%+ Match, Address Release Soon, Upcoming Event, Sync Status)
+ * -------------------------------------------------------------------------- */
+.ar-notif-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 1px solid var(--ar-hub-border);
+  border-radius: 999px;
+  background: var(--ar-hub-matte);
+  color: var(--ar-hub-ink);
+  font-family: var(--ar-hub-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* 80%+ Match */
+.ar-notif-chip--match,
+.ar-notif-chip.is-match,
+.ar-notif-chip[data-kind="match"],
+.ar-notif-chip[data-type="match"],
+.ar-notif-chip[data-badge="80-match"] {
+  background: var(--ar-hub-match-bg);
+  color: var(--ar-hub-match-ink);
+  border-color: var(--ar-hub-match-border);
+}
+
+/* Address Release Soon */
+.ar-notif-chip--address-soon,
+.ar-notif-chip.is-address-soon,
+.ar-notif-chip[data-kind="address-release"],
+.ar-notif-chip[data-kind="address_release"],
+.ar-notif-chip[data-type="address_release"],
+.ar-notif-chip[data-badge="address-release-soon"] {
+  background: var(--ar-hub-soon-bg);
+  color: var(--ar-hub-soon-ink);
+  border-color: var(--ar-hub-soon-border);
+}
+
+/* Upcoming Event */
+.ar-notif-chip--upcoming,
+.ar-notif-chip.is-upcoming,
+.ar-notif-chip[data-kind="upcoming"],
+.ar-notif-chip[data-type="upcoming"],
+.ar-notif-chip[data-badge="upcoming-event"] {
+  background: var(--ar-hub-upcoming-bg);
+  color: var(--ar-hub-upcoming-ink);
+  border-color: var(--ar-hub-upcoming-border);
+}
+
+/* Sync Status */
+.ar-notif-chip--sync,
+.ar-notif-chip.is-sync,
+.ar-notif-chip[data-kind="sync"],
+.ar-notif-chip[data-type="sync"],
+.ar-notif-chip[data-badge="sync-status"],
+.ar-notif-pipeline,
+#arNotifPipeline {
+  background: var(--ar-hub-sync-bg);
+  color: var(--ar-hub-sync-ink);
+  border-color: var(--ar-hub-sync-border);
+}
+
+.ar-notif-pipeline,
+#arNotifPipeline {
+  padding: 10px 12px;
+  border: 1px solid var(--ar-hub-sync-border);
+  border-radius: var(--ar-hub-radius);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+/* Empty State */
+.ar-notif-empty {
+  padding: 28px 18px;
+  text-align: center;
+  border: 1px dashed var(--ar-hub-border);
+  border-radius: var(--ar-hub-radius);
+  background: var(--ar-hub-surface);
+  color: var(--ar-hub-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* --------------------------------------------------------------------------
+ * 4. Opt-In Browser Alerts Toggle Switch & Footer
+ * -------------------------------------------------------------------------- */
+.ar-notif-alerts-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 20px;
+  background: var(--ar-hub-bg);
+  border-top: 1px solid var(--ar-hub-border);
+}
+
+.ar-notif-toggle-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ar-hub-ink);
+  cursor: pointer;
+}
+
+.ar-notif-toggle-label small {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--ar-hub-muted);
+}
+
+.ar-notif-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 24px;
+  cursor: pointer;
+}
+
+.ar-notif-toggle-input,
+.ar-notif-toggle input[type="checkbox"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  margin: 0;
+  pointer-events: none;
+}
+
+.ar-notif-toggle-track {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ar-hub-matte);
+  border: 1px solid var(--ar-hub-border);
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.ar-notif-toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ar-hub-surface);
+  box-shadow: 0 1px 3px rgba(36, 35, 32, 0.24);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ar-notif-toggle input[type="checkbox"]:checked + .ar-notif-toggle-track,
+.ar-notif-toggle-input:checked + .ar-notif-toggle-track {
+  background: var(--ar-hub-olive);
+  border-color: var(--ar-hub-olive);
+}
+
+.ar-notif-toggle input[type="checkbox"]:checked + .ar-notif-toggle-track .ar-notif-toggle-thumb,
+.ar-notif-toggle-input:checked + .ar-notif-toggle-track .ar-notif-toggle-thumb {
+  transform: translateX(20px);
+}
+
+.ar-notif-toggle input[type="checkbox"]:disabled + .ar-notif-toggle-track,
+.ar-notif-toggle-input:disabled + .ar-notif-toggle-track {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ar-notif-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+  background: var(--ar-hub-bg);
+  border-top: 1px solid var(--ar-hub-border);
+}
+
+/* --------------------------------------------------------------------------
+ * 5. Accessible :focus-visible Outlines
+ * -------------------------------------------------------------------------- */
+#arNotificationsBtn:focus-visible,
+.ar-notif-btn:focus-visible,
+.ar-notif-close:focus-visible,
+.ar-notif-tab:focus-visible,
+.ar-notif-link:focus-visible,
+.ar-notif-dismiss:focus-visible,
+.ar-notif-text-btn:focus-visible,
+.ar-notif-reset:focus-visible,
+.ar-notif-toggle input[type="checkbox"]:focus-visible + .ar-notif-toggle-track,
+.ar-notif-toggle-input:focus-visible + .ar-notif-toggle-track {
+  outline: 2px solid var(--ar-hub-olive);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+ * 6. Mobile Bottom Sheet & Zero-Collision Header Placement (<= 760px)
+ * -------------------------------------------------------------------------- */
+@media (max-width: 760px) {
+  header.topbar .top-actions #arNotificationsBtn,
+  .ar-notif-btn,
+  #arNotificationsBtn {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 0.8125rem;
+    flex-shrink: 0;
+  }
+
+  #arNotificationsBtn.is-floating,
+  .ar-notif-btn.is-floating {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  .ar-notif-panel,
+  #arNotificationsPanel {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100vw;
+    max-height: min(86dvh, 720px);
+    border-left: 0;
+    border-top: 1px solid var(--ar-hub-border);
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -10px 36px rgba(36, 35, 32, 0.18);
+    transform: translateY(100%);
+  }
+
+  .ar-notif-panel.is-open,
+  #arNotificationsPanel.is-open,
+  .ar-notif-panel[aria-hidden="false"],
+  #arNotificationsPanel[aria-hidden="false"] {
+    transform: translateY(0);
+  }
+
+  .ar-notif-header {
+    padding: 14px 16px 12px;
+  }
+
+  #arNotifSummary,
+  .ar-notif-summary,
+  .ar-notif-tabs,
+  .ar-notif-alerts-row,
+  .ar-notif-footer {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .ar-notif-body,
+  #arNotifBody {
+    padding: 12px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * 7. Reduced Motion Handling
+ * -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .ar-notif-backdrop,
+  .ar-notif-panel,
+  #arNotificationsPanel,
+  .ar-notif-btn,
+  #arNotificationsBtn,
+  .ar-notif-close,
+  .ar-notif-tab,
+  .ar-notif-item,
+  .ar-notif-dismiss,
+  .ar-notif-text-btn,
+  .ar-notif-reset,
+  .ar-notif-toggle-track,
+  .ar-notif-toggle-thumb {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
