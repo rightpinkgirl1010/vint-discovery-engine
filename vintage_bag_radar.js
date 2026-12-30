@@ -1,0 +1,217 @@
+/* Attic Radar vintage handbag discovery panel.
+   Listing cards come only from data/bag_intelligence.json. Likes are private to this browser.
+*/
+(function () {
+  "use strict";
+  var ROOT_ID = "arVintageBagRadar";
+  var LIKES_KEY = "attic-radar-bag-likes-v1";
+  var payload = null;
+  var likes = readLikes();
+  var activeFilter = "all";
+
+  function readLikes() {
+    try {
+      var value = JSON.parse(localStorage.getItem(LIKES_KEY) || "[]");
+      return Array.isArray(value) ? value.map(String) : [];
+    } catch (_) { return []; }
+  }
+  function writeLikes() {
+    try {
+      localStorage.setItem(LIKES_KEY, JSON.stringify(likes.slice(0, 500)));
+      return true;
+    } catch (_) {
+      announce("Browser storage is unavailable. Your like was not saved.");
+      return false;
+    }
+  }
+  function esc(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function money(value) {
+    var n = Number(value);
+    return Number.isFinite(n) ? "$" + n.toLocaleString("en-US", {maximumFractionDigits: 0}) : "Price not supplied";
+  }
+  function announce(message) {
+    var el = document.getElementById("arBagStatus");
+    if (el) el.textContent = message;
+  }
+  function safeImage(url) {
+    return /^https?:\/\//i.test(String(url || "")) ? url : "";
+  }
+  function pinPath(file) {
+    return "Pins/" + String(file || "").split("/").map(encodeURIComponent).join("/");
+  }
+  function isLiked(id) { return likes.indexOf(String(id)) !== -1; }
+  function tagLine(tags) {
+    return (tags || []).slice(0, 4).map(esc).join(" · ");
+  }
+  function priceNote(item) {
+    if (item.price_position === "within_researched_buy_band") return "Within researched buy target";
+    if (item.price_position === "below_researched_buy_band") return "Below researched buy band";
+    if (item.price_position === "above_researched_buy_band") return "Above researched buy target";
+    return "";
+  }
+  function listingCard(item, compact) {
+    var liked = isLiked(item.id);
+    var img = safeImage(item.image);
+    var match = item.pinterest_fit_score != null
+      ? '<span class="ar-bag-chip ar-bag-chip--match">Bags Baby visual match</span>' : "";
+    var priceRange = item.price_target_usd && item.price_target_usd.length === 2
+      ? '<div class="ar-bag-target">Researched buy target: ' + money(item.price_target_usd[0]) + '–' + money(item.price_target_usd[1]) + '</div>' : "";
+    var priceStatus = priceNote(item);
+    var drop = item.price_drop_percent != null
+      ? '<span class="ar-bag-chip ar-bag-chip--drop">Down ' + esc(item.price_drop_percent) + '%</span>' : "";
+    return '<article class="ar-bag-card' + (compact ? ' ar-bag-card--compact' : '') + '" data-bag-id="' + esc(item.id) + '">' +
+      '<a class="ar-bag-photo" href="' + esc(item.url) + '" target="_blank" rel="noopener noreferrer" aria-label="Open ' + esc(item.title) + '">' +
+        (img ? '<img src="' + esc(img) + '" alt="' + esc(item.title) + '" loading="lazy" decoding="async">' : '<span class="ar-bag-no-photo">No listing photo</span>') +
+        '<span class="ar-bag-photo-tags">' + match + drop + '</span>' +
+      '</a>' +
+      '<div class="ar-bag-card-body">' +
+        '<div class="ar-bag-card-kicker">' + esc(item.brand || "Unidentified label") + (item.brand_tier ? ' · ' + esc(item.brand_tier) : '') + '</div>' +
+        '<h4><a href="' + esc(item.url) + '" target="_blank" rel="noopener noreferrer">' + esc(item.title) + '</a></h4>' +
+        '<div class="ar-bag-price-line"><strong>' + money(item.price) + '</strong><span>' + esc(item.source || "") + '</span></div>' +
+        (priceStatus ? '<div class="ar-bag-price-status">' + esc(priceStatus) + '</div>' : '') +
+        priceRange +
+        (item.style_tags && item.style_tags.length ? '<div class="ar-bag-tags">' + tagLine(item.style_tags) + '</div>' : '') +
+        '<div class="ar-bag-card-actions">' +
+          '<a class="ar-bag-open" href="' + esc(item.url) + '" target="_blank" rel="noopener noreferrer">View listing ↗</a>' +
+          '<button type="button" class="ar-bag-like' + (liked ? ' is-liked' : '') + '" data-bag-like="' + esc(item.id) + '" aria-pressed="' + (liked ? 'true' : 'false') + '">' + (liked ? '♥ Liked' : '♡ Like') + '</button>' +
+        '</div>' +
+      '</div></article>';
+  }
+  function guideCard(guide) {
+    var range = guide.target_buy_usd || [];
+    var sources = (guide.sources || []).slice(0, 2).map(function (s) {
+      return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.label) + '</a>';
+    }).join("");
+    var live = guide.current_listings || [];
+    var liveHtml = live.length
+      ? '<div class="ar-bag-guide-live"><b>' + live.length + ' current listing' + (live.length === 1 ? '' : 's') + ' in the feed</b>' +
+        live.slice(0, 2).map(function (x) {
+          return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' + esc(x.title) + ' · ' + money(x.price) + '</a>';
+        }).join("") + '</div>'
+      : '<div class="ar-bag-guide-live ar-bag-muted">No matching active listing in the current feed snapshot.</div>';
+    var query = guide.queries && guide.queries[0] ? guide.queries[0] : "vintage " + guide.brand + " handbag";
+    return '<article class="ar-bag-guide">' +
+      '<div class="ar-bag-guide-kicker">' + esc(guide.tier || "Designer discovery") + ' · ' + esc(guide.confidence || "directional") + ' confidence</div>' +
+      '<h4>' + esc(guide.brand) + '</h4>' +
+      '<div class="ar-bag-guide-price">Target buy: ' + money(range[0]) + '–' + money(range[1]) + '</div>' +
+      '<p>' + esc(guide.evidence_summary || "") + '</p>' +
+      liveHtml +
+      '<div class="ar-bag-guide-sources">' + sources + '</div>' +
+      '<a class="ar-bag-search" href="https://www.ebay.com/sch/i.html?_nkw=' + encodeURIComponent(query) + '" target="_blank" rel="noopener noreferrer">Search this label ↗</a>' +
+    '</article>';
+  }
+  function renderRefs() {
+    var refs = payload.pinterest_references || [];
+    var host = document.getElementById("arBagRefs");
+    if (!host) return;
+    host.innerHTML = refs.map(function (ref) {
+      return '<a class="ar-bag-ref" href="' + esc(pinPath(ref.file)) + '" target="_blank" rel="noopener noreferrer" title="' + esc(ref.title) + '">' +
+        '<img src="' + esc(pinPath(ref.file)) + '" alt="' + esc(ref.title) + '" loading="lazy">' +
+        '<span>' + esc(ref.title) + '</span></a>';
+    }).join("");
+  }
+  function renderLikes() {
+    var host = document.getElementById("arBagLikes");
+    var count = document.getElementById("arBagLikesCount");
+    if (!host) return;
+    var all = payload.tracked_listings || [];
+    var liked = likes.map(function (id) { return all.find(function (item) { return String(item.id) === id; }); }).filter(Boolean);
+    if (count) count.textContent = liked.length + " saved on this browser";
+    host.innerHTML = liked.length
+      ? liked.map(function (item) { return listingCard(item, true); }).join("")
+      : '<div class="ar-bag-empty">Your bag likes will collect here. Like any listing in today’s edit or the price watch to build a personal shortlist.</div>';
+  }
+  function render() {
+    var root = document.getElementById(ROOT_ID);
+    if (!root || !payload) return;
+    var summary = payload.summary || {};
+    var update = payload.updated ? new Date(payload.updated).toLocaleString() : "Not yet updated";
+    var stats = document.getElementById("arBagStats");
+    if (stats) stats.textContent = (summary.active_bag_listings || 0) + " active bag listings · " +
+      (summary.pinterest_bag_references || 0) + " Bags Baby references · checked " + update;
+    var daily = document.getElementById("arBagDaily");
+    if (daily) daily.innerHTML = (payload.daily_picks || []).length
+      ? payload.daily_picks.map(function (item) { return listingCard(item, false); }).join("")
+      : '<div class="ar-bag-empty">No active handbag listings are available in the current snapshot. The search tools below are still ready.</div>';
+    var drops = document.getElementById("arBagDrops");
+    if (drops) drops.innerHTML = (payload.price_drops || []).length
+      ? payload.price_drops.map(function (item) { return listingCard(item, true); }).join("")
+      : '<div class="ar-bag-empty">Price tracking is active, but no price reductions have been observed yet. The first baseline is being recorded; a drop will appear after a later collection run confirms a lower price.</div>';
+    var guides = document.getElementById("arBagGuides");
+    if (guides) guides.innerHTML = (payload.price_guides || []).map(guideCard).join("");
+    var search = document.getElementById("arBagSearchTerms");
+    if (search) search.innerHTML = (payload.search_terms || []).slice(0, 24).map(function (term) {
+      return '<button type="button" class="ar-bag-term" data-bag-term="' + esc(term) + '">' + esc(term) + '</button>';
+    }).join("");
+    var coverage = document.getElementById("arBagCoverage");
+    if (coverage) coverage.innerHTML = (payload.source_coverage || []).map(function (source) {
+      var cls = source.status === "ok" ? "is-ok" : source.status === "blocked" ? "is-blocked" : "is-trial";
+      return '<div class="ar-bag-source"><span class="' + cls + '"></span><b>' + esc(source.name) + '</b><small>' +
+        esc(source.status || "unknown") + ' · ' + esc(source.active_count || 0) + ' active · ' + esc(source.message || "") + '</small></div>';
+    }).join("") || '<p class="ar-bag-muted">No dedicated bag-feed status was reported in this snapshot.</p>';
+    var note = document.getElementById("arBagMethod");
+    if (note) note.textContent = payload.price_method_note || "";
+    renderRefs();
+    renderLikes();
+  }
+  function mount() {
+    var panel = document.querySelector("#collection .market-panel");
+    if (!panel || document.getElementById(ROOT_ID)) return;
+    var root = document.createElement("section");
+    root.id = ROOT_ID;
+    root.className = "ar-bag-radar";
+    root.innerHTML =
+      '<div class="ar-bag-header"><div><div class="ar-bag-eyebrow">Pinterest-led handbag intelligence</div><h3>The Bag Edit</h3><p>Designer finds, overlooked leather labels and bags that echo your Bags Baby references — with actual listing photos and observed asking prices.</p></div><span class="ar-bag-live-mark">Hourly collection · price watch</span></div>' +
+      '<div id="arBagStats" class="ar-bag-stats">Loading bag listings and Pinterest references…</div>' +
+      '<section class="ar-bag-subsection"><div class="ar-bag-subhead"><div><h4>Your reference DNA</h4><p>Actual local Pinterest images from Bags Baby, not generated style guesses.</p></div><span>' + 'Bags Baby' + '</span></div><div id="arBagRefs" class="ar-bag-ref-strip"></div></section>' +
+      '<section class="ar-bag-subsection"><div class="ar-bag-subhead"><div><h4>Today’s bag edit</h4><p>A rotating selection of active listings, ranked by visual fit and researched buy targets.</p></div><span>Daily rotation</span></div><div id="arBagDaily" class="ar-bag-carousel"></div></section>' +
+      '<section class="ar-bag-subsection"><div class="ar-bag-subhead"><div><h4>Your bag likes</h4><p>A separate personal shortlist, saved only in this browser — not mixed with shared Saved Finds.</p></div><span id="arBagLikesCount">0 saved</span></div><div id="arBagLikes" class="ar-bag-carousel"></div></section>' +
+      '<section class="ar-bag-subsection"><div class="ar-bag-subhead"><div><h4>Price watch</h4><p>Only confirmed asking-price changes from repeated collector snapshots appear here. Missing listings are not assumed sold.</p></div><span>Observed changes</span></div><div id="arBagDrops" class="ar-bag-carousel"></div></section>' +
+      '<section class="ar-bag-subsection"><div class="ar-bag-subhead"><div><h4>Designer discoveries</h4><p>Brands and models worth searching before they become obvious trend purchases. Target bands are shopping guides, not appraisals.</p></div><span>Research-backed</span></div><div id="arBagGuides" class="ar-bag-guides"></div></section>' +
+      '<details class="ar-bag-details"><summary>Search the visual vocabulary and inspect feed coverage</summary><div class="ar-bag-detail-block"><h4>More search angles</h4><div id="arBagSearchTerms" class="ar-bag-terms"></div></div><div class="ar-bag-detail-block"><h4>Dedicated handbag feed status</h4><div id="arBagCoverage" class="ar-bag-coverage"></div></div><p id="arBagMethod" class="ar-bag-method"></p></details>' +
+      '<div id="arBagStatus" class="ar-bag-status" role="status" aria-live="polite">Likes are stored locally in this browser. Listing prices refresh with the scheduled collection.</div>';
+    var tools = panel.querySelector(".market-tools");
+    panel.insertBefore(root, tools || panel.firstChild.nextSibling);
+    root.addEventListener("click", function (event) {
+      var like = event.target.closest("[data-bag-like]");
+      if (like) {
+        var id = String(like.getAttribute("data-bag-like"));
+        likes = isLiked(id) ? likes.filter(function (value) { return value !== id; }) : likes.concat([id]);
+        if (!writeLikes()) return;
+        render();
+        announce(isLiked(id) ? "Added to your bag likes on this browser." : "Removed from your bag likes.");
+        return;
+      }
+      var term = event.target.closest("[data-bag-term]");
+      if (term) {
+        var input = document.getElementById("marketQuickQuery");
+        if (input) {
+          input.value = term.getAttribute("data-bag-term");
+          var button = document.getElementById("runMarketSearch");
+          if (button) button.click();
+          else announce("Search phrase copied into the marketplace search field.");
+        }
+      }
+    });
+    fetch("data/bag_intelligence.json", {cache: "no-store"})
+      .then(function (response) {
+        if (!response.ok) throw new Error("Bag intelligence data is not published yet.");
+        return response.json();
+      })
+      .then(function (data) {
+        payload = data || {};
+        render();
+      })
+      .catch(function (error) {
+        announce(error.message || "Bag discovery data could not be loaded.");
+        var daily = document.getElementById("arBagDaily");
+        if (daily) daily.innerHTML = '<div class="ar-bag-empty">Bag intelligence is waiting for the next successful marketplace collection.</div>';
+      });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, {once:true});
+  else mount();
+})();
