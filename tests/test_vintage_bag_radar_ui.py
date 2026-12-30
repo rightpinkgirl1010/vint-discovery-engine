@@ -21,8 +21,15 @@ class VintageBagRadarUiTests(unittest.TestCase):
         self.assertIn('style.href = "vintage_bag_radar.css"', self.loader)
 
     def test_daily_edit_likes_price_watch_and_designer_guides_are_separate_sections(self):
-        for element in ("arBagFeatured", "arBagDaily", "arBagLikes", "arBagDrops", "arBagGuides", "arBagDiscoveryLabels", "arBagRefs"):
+        for element in ("arBagFeatured", "arBagDaily", "arBagLikes", "arBagDrops", "arBagGuides", "arBagDiscoveryLabels", "arBagRefs", "arBagStyleRefs"):
             self.assertIn('id="' + element + '"', self.ui)
+
+    def test_wider_pinterest_archive_has_its_own_photo_carousel(self):
+        self.assertIn("pinterest_style_references", self.ui)
+        self.assertIn("pinterest_style_profile", self.ui)
+        self.assertIn("function renderStyleRefs()", self.ui)
+        self.assertIn("Your wider Pinterest style map", self.ui)
+        self.assertIn("style references", self.ui)
 
     def test_bag_likes_are_separate_browser_local_storage(self):
         self.assertIn("attic-radar-bag-likes-v1", self.ui)
