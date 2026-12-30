@@ -943,5 +943,391 @@
       ],
       "trial": true
     }
+  ],
+  "discovery_labels": [
+    {
+      "brand": "Boss Orange",
+      "tier": "under-the-radar designer diffusion label",
+      "target_buy_usd": [
+        25,
+        60
+      ],
+      "typical_reference_usd": [
+        40,
+        100
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking price",
+      "evidence_summary": "A slouchy Boss Orange hobo was listed at $40. Search soft early-2000s silhouettes.",
+      "sources": [
+        {
+          "label": "Lucille Golden Vintage · Boss Orange hobo $40",
+          "url": "https://www.lucillegoldenvintage.com/collections/vintage-designer-handbags",
+          "observed_price": 40,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Boss Orange slouchy hobo bag vintage",
+        "Boss Orange leather shoulder bag"
+      ]
+    },
+    {
+      "brand": "Courreges",
+      "tier": "French designer archive",
+      "target_buy_usd": [
+        100,
+        175
+      ],
+      "typical_reference_usd": [
+        148,
+        200
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking price",
+      "evidence_summary": "A Courrèges Paris leather crossbody was listed at $148. Search older leather saddle and crossbody shapes.",
+      "sources": [
+        {
+          "label": "Lucille Golden Vintage · Courrèges leather crossbody $148",
+          "url": "https://www.lucillegoldenvintage.com/collections/vintage-designer-handbags",
+          "observed_price": 148,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Courreges vintage leather crossbody bag",
+        "Courreges Paris leather shoulder bag vintage"
+      ]
+    },
+    {
+      "brand": "Tod's",
+      "tier": "Italian designer leather",
+      "target_buy_usd": [
+        175,
+        275
+      ],
+      "typical_reference_usd": [
+        248,
+        300
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking price",
+      "evidence_summary": "An early-2000s Tod's camel leather studded-panel tote was listed at $248. Look for seasonal bags, suede and studded leather.",
+      "sources": [
+        {
+          "label": "Lucille Golden Vintage · early-2000s Tod's tote $248",
+          "url": "https://www.lucillegoldenvintage.com/collections/vintage-designer-handbags",
+          "observed_price": 248,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Tod's vintage leather shoulder bag",
+        "Tod's early 2000s studded leather tote",
+        "Tod's suede hobo bag vintage"
+      ]
+    },
+    {
+      "brand": "Issey Miyake",
+      "tier": "Japanese design house",
+      "target_buy_usd": [
+        250,
+        350
+      ],
+      "typical_reference_usd": [
+        348,
+        400
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking price",
+      "evidence_summary": "A Pleats Please velvet drawstring bag was listed at $348. Verify the exact line and fabric before comparing.",
+      "sources": [
+        {
+          "label": "Lucille Golden Vintage · Issey Miyake Pleats Please bag $348",
+          "url": "https://www.lucillegoldenvintage.com/collections/vintage-designer-handbags",
+          "observed_price": 348,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Issey Miyake Pleats Please vintage bag",
+        "Issey Miyake vintage drawstring shoulder bag"
+      ]
+    },
+    {
+      "brand": "Mark Cross",
+      "tier": "heritage American luxury leather",
+      "target_buy_usd": [
+        75,
+        175
+      ],
+      "typical_reference_usd": [
+        75,
+        225
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking prices",
+      "evidence_summary": "Current listings included a Mark Cross stripe canvas crossbody at $75 and a brown crossbody at $225. The lower-priced canvas and simpler older shapes are the value lane.",
+      "sources": [
+        {
+          "label": "Lucille Golden Vintage · Mark Cross examples $75 and $225",
+          "url": "https://www.lucillegoldenvintage.com/collections/vintage-designer-handbags",
+          "observed_price": 75,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "vintage Mark Cross brown leather crossbody",
+        "Mark Cross vintage shoulder bag",
+        "Mark Cross stripe canvas crossbody vintage"
+      ]
+    },
+    {
+      "brand": "Kooba",
+      "tier": "2000s designer leather",
+      "target_buy_usd": [
+        75,
+        150
+      ],
+      "typical_reference_usd": [
+        109,
+        200
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking price",
+      "evidence_summary": "A Y2K Kooba Annie brown leather studded lace-up shoulder bag was listed at $109.99. Search early-2000s soft leather models.",
+      "sources": [
+        {
+          "label": "Foundry Vintage under-$400 · Kooba Annie $109.99",
+          "url": "https://foundryvintage.com/collections/designer-vintage-bags-under-400",
+          "observed_price": 109.99,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Kooba Annie brown leather studded bag",
+        "Kooba vintage leather shoulder bag Y2K",
+        "Kooba slouchy hobo bag vintage"
+      ]
+    },
+    {
+      "brand": "Thomas Wylde",
+      "tier": "alternative luxury designer",
+      "target_buy_usd": [
+        175,
+        300
+      ],
+      "typical_reference_usd": [
+        275,
+        350
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking price",
+      "evidence_summary": "A black leather skull slouchy shoulder bag was listed at $275. Strong match for the alternative/industrial side of the board.",
+      "sources": [
+        {
+          "label": "Foundry Vintage under-$400 · Thomas Wylde skull shoulder bag $275",
+          "url": "https://foundryvintage.com/collections/designer-vintage-bags-under-400",
+          "observed_price": 275,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Thomas Wylde black leather skull shoulder bag",
+        "Thomas Wylde vintage slouchy leather bag"
+      ]
+    },
+    {
+      "brand": "BE&D",
+      "tier": "2000s designer leather",
+      "target_buy_usd": [
+        60,
+        140
+      ],
+      "typical_reference_usd": [
+        89,
+        119
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking prices",
+      "evidence_summary": "Foundry's current under-$400 collection included BE&D leather shoulder bags around $89–$119. Search older shoulder and foldover styles.",
+      "sources": [
+        {
+          "label": "Foundry Vintage under-$400 · BE&D bags $89–$119",
+          "url": "https://foundryvintage.com/collections/designer-vintage-bags-under-400",
+          "observed_price": 89,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "BE&D vintage leather shoulder bag",
+        "BE&D metallic leather foldover clutch",
+        "Be and D leather bag 2000s"
+      ]
+    },
+    {
+      "brand": "Gianni Chiarini",
+      "tier": "Italian leather label",
+      "target_buy_usd": [
+        75,
+        150
+      ],
+      "typical_reference_usd": [
+        110,
+        160
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking price",
+      "evidence_summary": "A brown pony-hair/leather flap hobo was listed at $110. Search by material and silhouette.",
+      "sources": [
+        {
+          "label": "Foundry Vintage under-$400 · Gianni Chiarini pony-hair hobo $110",
+          "url": "https://foundryvintage.com/collections/designer-vintage-bags-under-400",
+          "observed_price": 110,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Gianni Chiarini pony hair leather hobo",
+        "Gianni Chiarini vintage leather shoulder bag"
+      ]
+    },
+    {
+      "brand": "Chi by Falchi",
+      "tier": "designer leather label",
+      "target_buy_usd": [
+        60,
+        120
+      ],
+      "typical_reference_usd": [
+        88,
+        150
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking price",
+      "evidence_summary": "A leather-and-snakeskin shoulder bag was listed at $88. Verify material labels and provenance before purchase.",
+      "sources": [
+        {
+          "label": "Lucille Golden Vintage · Chi by Falchi shoulder bag $88",
+          "url": "https://www.lucillegoldenvintage.com/collections/vintage-designer-handbags",
+          "observed_price": 88,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Chi by Falchi leather snakeskin shoulder bag",
+        "Chi by Falchi vintage handbag"
+      ]
+    },
+    {
+      "brand": "Adrienne Vittadini",
+      "tier": "accessible designer label",
+      "target_buy_usd": [
+        35,
+        80
+      ],
+      "typical_reference_usd": [
+        48,
+        100
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking price",
+      "evidence_summary": "A leather crossbody was listed at $48. Search older leather and hardware-heavy shapes.",
+      "sources": [
+        {
+          "label": "Lucille Golden Vintage · Adrienne Vittadini leather crossbody $48",
+          "url": "https://www.lucillegoldenvintage.com/collections/vintage-designer-handbags",
+          "observed_price": 48,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Adrienne Vittadini vintage leather crossbody",
+        "Adrienne Vittadini leather shoulder bag vintage"
+      ]
+    },
+    {
+      "brand": "Guess",
+      "tier": "accessible Y2K designer label",
+      "target_buy_usd": [
+        125,
+        225
+      ],
+      "typical_reference_usd": [
+        215,
+        250
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking price",
+      "evidence_summary": "A Y2K black studded butterfly shoulder bag was listed at $215. Look for unusual hardware and appliqué rather than generic logo canvas.",
+      "sources": [
+        {
+          "label": "Foundry Vintage under-$400 · Y2K Guess studded butterfly $215",
+          "url": "https://foundryvintage.com/collections/designer-vintage-bags-under-400",
+          "observed_price": 215,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Y2K Guess black studded butterfly shoulder bag",
+        "vintage Guess leather shoulder bag 2000s",
+        "Guess vintage studded leather bag"
+      ]
+    },
+    {
+      "brand": "Gucci",
+      "tier": "designer archive watch",
+      "target_buy_usd": [
+        150,
+        275
+      ],
+      "typical_reference_usd": [
+        180,
+        300
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking price",
+      "evidence_summary": "A red suede Gucci Horsebit vanity case was listed at $179.99. This is a model-specific watch, not a general Gucci price guide; authentication is essential.",
+      "sources": [
+        {
+          "label": "Foundry Vintage under-$400 · Gucci Horsebit red suede vanity $179.99",
+          "url": "https://foundryvintage.com/collections/designer-vintage-bags-under-400",
+          "observed_price": 179.99,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Gucci Horsebit red suede vintage vanity case",
+        "Gucci vintage suede shoulder bag",
+        "Gucci 2000s shoulder bag under 300"
+      ]
+    },
+    {
+      "brand": "R&Y Augousti",
+      "tier": "artisanal luxury accessories",
+      "target_buy_usd": [
+        60,
+        120
+      ],
+      "typical_reference_usd": [
+        90,
+        150
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking price",
+      "evidence_summary": "A vintage python/snakeskin hard-shell clutch was listed at $89.99. Verify material and species documentation before purchase.",
+      "sources": [
+        {
+          "label": "Foundry Vintage under-$400 · R&Y Augousti python clutch $89.99",
+          "url": "https://foundryvintage.com/collections/designer-vintage-bags-under-400",
+          "observed_price": 89.99,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "R&Y Augousti vintage python clutch",
+        "R&Y Augousti vintage hard shell handbag"
+      ]
+    }
   ]
 }
