@@ -6002,6 +6002,15 @@
       "message": "Trial feed added; awaiting first collection run",
       "checked": null,
       "last_success": null
+    },
+    {
+      "name": "eBay",
+      "status": "not_configured",
+      "count": 0,
+      "active_count": 0,
+      "message": "Official Browse API is enabled but missing: EBAY_CLIENT_ID (or EBAY_ID / EBAY_APP_ID) and EBAY_CLIENT_SECRET (or EBAY_SECRET / EBAY_CERT_ID).",
+      "checked": "2026-12-30T07:17:01Z",
+      "last_success": null
     }
   ],
   "price_method_note": "Price history begins when Attic Radar first observes a listing. A missing listing is not assumed sold. Estimated buy bands are directional research guides, not appraisals or proof of a bargain. Only active listings with confirmed USD asking prices are shown.",
