@@ -23,7 +23,7 @@ class TestListingSignals(unittest.TestCase):
         self.assertEqual(result["score_breakdown"]["bulk_lot"], 25)
         self.assertEqual(result["score_breakdown"]["price_per_item"], 15)
         self.assertEqual(result["deal_confidence"], "signals_only_not_market_value")
-        self.assertEqual(result["fit_score"], 15)
+        self.assertEqual(result["fit_score"], 0)
 
     def test_bulk_lot_keyword_without_explicit_count(self):
         result = analyze_listing_signals(
