@@ -284,6 +284,7 @@ def pinterest_style_context(manifest: dict, archetypes: list[dict]) -> tuple[lis
         materials = [str(value).casefold() for value in archetype.get("materials") or []]
         silhouettes = [str(value).casefold() for value in archetype.get("silhouettes") or []]
         details = [str(value).casefold() for value in archetype.get("details") or []]
+        bag_shapes = [str(value).casefold() for value in archetype.get("bag_shapes") or []]
         styles = [str(value).casefold() for value in archetype.get("styles") or []]
         color = next((value for value in colors if value in {
             "black", "chocolate brown", "brown", "burgundy", "wine", "oxblood",
@@ -309,6 +310,14 @@ def pinterest_style_context(manifest: dict, archetypes: list[dict]) -> tuple[lis
             term = f"vintage {detail} {material} handbag"
             if term not in dynamic_terms:
                 dynamic_terms.append(term)
+        bag_shape = next((value for value in bag_shapes if value in {
+            "east-west", "hobo", "crescent", "bowling", "bucket", "saddle",
+            "messenger", "tote", "top-handle", "doctor", "mini shoulder", "satchel", "flap",
+        }), "")
+        if bag_shape:
+            term = f"vintage {bag_shape} {material} handbag"
+            if term not in dynamic_terms:
+                dynamic_terms.append(term)
         if "y2k" in styles or "y2k" in vibe:
             term = f"Y2K {detail or material} shoulder bag"
             if term not in dynamic_terms:
@@ -322,7 +331,7 @@ def pinterest_style_context(manifest: dict, archetypes: list[dict]) -> tuple[lis
         "style_archetypes": [
             {key: item.get(key) for key in (
                 "id", "section", "label", "vibe", "descriptor", "reference_count",
-                "colors", "materials", "silhouettes", "details", "styles",
+                "colors", "materials", "silhouettes", "details", "bag_shapes", "styles",
             )}
             for item in archetypes[:24]
         ],
