@@ -1,0 +1,73 @@
+# Vintage Bag Intelligence
+
+Updated: 2026-12-30
+
+## Pinterest reference profile
+
+The repository's current `data/pinterest_manifest.json` contains 119 local reference images across four sections. The Bags Baby section contributes 30 images. This is the actual committed manifest count; it is not a claim that thousands of Pinterest images have been imported. The Pinterest account API importer remains optional and requires an authorized `PINTEREST_ACCESS_TOKEN`.
+
+The filenames and board references provide a more useful handbag search vocabulary than generic luxury terms:
+
+- Chocolate, espresso, dark-brown and black leather.
+- Suede, pebbled leather, croc-embossed and other tactile finishes.
+- Shoulder bags, hobos, satchels, bowling/Boston bags, baguettes and east-west silhouettes.
+- Front pockets, multi-zip utility details, buckles, contrast stitching and substantial hardware.
+- Pierced/perforated leather, logo plaques and early-2000s proportions.
+
+The generated Bag Edit uses only qualified, non-reused image matches from the Bags Baby section for its Pinterest-fit signal. A similar-looking image is not proof of exact model, brand, authenticity or condition.
+
+## Current feed audit
+
+At the 2026-12-30 07:17 UTC inventory snapshot, 87 listings matched handbag-related title/category terms; 86 were active and image-backed. The six dedicated bag feeds had these results:
+
+| Feed | Collector result | Interpretation |
+|---|---|---|
+| Quirky Finds — Vintage Leather Purses | 25 active | Working bag inventory |
+| Ethel Lee Vintage — Handbags | 25 active | Working bag inventory |
+| Lost Girls Vintage — Vintage Bags | 25 discovered, 0 eligible | Feed parses; current records did not pass downstream eligibility |
+| The Bricolage — Preloved Purses | 24 discovered, 0 eligible | Feed parses; current records did not pass downstream eligibility |
+| Metro Retro Vintage — Bags & Purses | 17 discovered, 0 eligible | Feed parses; current records did not pass downstream eligibility |
+| Another Time Vintage — Handbags | Unavailable | Malformed XML; parser reported an invalid token |
+
+The three parsed-but-ineligible feeds should not be reported as live product inventory. The collector's currency, shipping, ambiguity and eligibility rules must remain in place. Two additional specialist storefront feeds (Lucille Golden Vintage and Foundry Vintage) are added as trial sources; the collector checks robots.txt and reports their actual status on each run. A trial feed is not assumed to work.
+
+## Designer research and shopping bands
+
+These are directional buy targets, not appraisals or guaranteed market values. Sold examples are preferred; current asking prices and editorial estimates are labeled separately. Model, condition, material, hardware, authenticity evidence and completeness can change value substantially.
+
+| Brand / model lane | Research buy target | Evidence and confidence |
+|---|---:|---|
+| Furla vintage leather | $40–$100 | Multiple eBay sold examples around $32.50–$161.50; medium |
+| Etro paisley / leather | $75–$150 | Sold examples around $98 and $112; other models sold higher; medium |
+| Celine Boogie | $180–$300 | Sold examples from roughly $194 to $480, with common lower examples near $200–$250; medium |
+| YSL Muse | $225–$350 | Editorial reference near $260 and a sold example near $336; low |
+| Dooney & Bourke | $30–$100 | Large sold-listing guide reports average/good/mint/deadstock examples near $29/$48/$63/$99; medium |
+| Longchamp leather | $60–$130 | Current resale asks around $135–$165; asking-price evidence only; low |
+| Fendi Pequin / Zucca | $125–$250 | Current under-$200 resale ask observed around $155; asking-price evidence only; low |
+| Prada early-2000s bowling | $175–$300 | Editorial resale reference says examples can appear below $300; not a sold-comp range; low |
+
+Primary references:
+- Furla sold examples: https://www.ebay.com/itm/168424461872 · https://www.ebay.com/itm/800690967466 · https://www.ebay.com/itm/377068107649
+- Etro sold examples: https://poshmark.com/listing/Etro-Vintage-Y2K-Brown-Coated-Leather-Paisley-Print-Large-Travel-Shoulder-Bag-6acd1d9e765ce5bc0ab24e92 · https://www.ebay.com/itm/137373383518
+- Celine Boogie sold examples: https://www.ebay.com/itm/257277895290 · https://www.ebay.com/itm/336554456015 · https://us.vestiairecollective.com/women-bags/handbags/celine/black-leather-boogie-celine-handbag-52567398.shtml · https://www.austinauction.com/pastresults/lot/bidsquare-6996222
+- YSL Muse: https://www.ebay.com/itm/176376697166 · https://www.purseblog.com/listicles/four-of-the-most-underrated-vintage-designer-bags/
+- Dooney: https://www.flipper-vintage.com/worth/dooney-and-bourke-bag
+- Longchamp and Fendi asking-price examples: https://www.therealreal.com/sales/under-200-dollars-finds?taxons%5B%5D=493
+- Prada early-2000s reference: https://www.natalie-hughes.com/features/elle-%7C-under-the-radar-vintage-bags-to-buy-now
+
+The research deliberately separates designer houses (Furla, Etro, Celine, YSL, Fendi, Prada) from accessible/heritage labels (Brighton, Fossil, Etienne Aigner, Tignanello, B. Makowsky, Sondra Roberts, Kenneth Cole, Liz Claiborne, Stone Mountain and Relic). These accessible labels can offer good leather, interesting hardware and useful silhouettes without being mislabeled as luxury houses.
+
+## Price tracking and daily curation
+
+`build_bag_intelligence.py` runs after a successful marketplace collection:
+
+- Includes active, image-backed handbag listings only; non-USD prices are excluded.
+- Adds a first observed price point, then records a new point when the price changes or at least 24 hours have passed.
+- Does not infer that a missing listing sold. A listing missing from a later snapshot remains an unconfirmed absence.
+- Shows observed price reductions only after two snapshots establish a lower asking price.
+- Rotates a daily visual edit using the Pinterest fit, style descriptors and researched buy bands.
+- Cross-references researched designer guides with matching active listings from the RSS/API inventory.
+
+The public Bag Edit is updated with the hourly collector cadence, not a streaming real-time marketplace feed. Browser-only Bag Likes are separate from shared Saved Finds and remain local to that browser. The price history is public because the website's data files are public.
+
+A researched buy band is a shopping guide. It is not a verified below-market score, authentication result, condition assessment or guarantee of value.
