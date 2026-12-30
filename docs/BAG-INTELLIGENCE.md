@@ -52,6 +52,13 @@ These are directional buy targets, not appraisals or guaranteed market values. S
 | Alexander Wang Rocco | $120–$200 | Sold examples around $180 and $298; low-medium |
 | Prada early-2000s bowling | $300–$450 | Sold examples around $341 and $433; a 2002 Vitello example sold at $659. Model/material differences matter; medium-low |
 
+Additional under-the-radar leads are surfaced in a separate expandable shelf. The initial store-page observations (asking prices, not completed sales) include Boss Orange ($40), Courrèges ($148), Tod's ($248), Issey Miyake Pleats Please ($348), Mark Cross ($75–$225), Kooba ($109.99), Thomas Wylde ($275), BE&D ($89–$119), Gianni Chiarini ($110), Chi by Falchi ($88), Adrienne Vittadini ($48), Guess ($215), Gucci Horsebit red suede vanity ($179.99), and R&Y Augousti ($89.99). These are leads for further sold-comps research, not proven market values.
+
+Store-page sources:
+- Lucille Golden Vintage designer handbags: https://www.lucillegoldenvintage.com/collections/vintage-designer-handbags
+- Foundry Vintage designer bags under $400: https://foundryvintage.com/collections/designer-vintage-bags-under-400
+- FashioNica current price drops (high-end reference inventory; not a budget source): https://fashionica.com/collections/preowned-handbag-deals
+
 Primary references:
 - Furla sold examples: https://www.ebay.com/itm/116593286671 · https://www.ebay.com/itm/168424461872 · https://www.ebay.com/itm/800690967466 · https://www.ebay.com/itm/267801557631
 - Etro sold examples: https://poshmark.com/listing/Etro-Vintage-Y2K-Brown-Coated-Leather-Paisley-Print-Large-Travel-Shoulder-Bag-6acd1d9e765ce5bc0ab24e92 · https://www.ebay.com/itm/137373383518
