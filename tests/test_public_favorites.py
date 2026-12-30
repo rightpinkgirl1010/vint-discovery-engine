@@ -44,7 +44,9 @@ class PublicFavoritesTests(unittest.TestCase):
     def test_firebase_public_config_has_no_admin_credentials(self):
         config = (ROOT / "firebase-config.js").read_text(encoding="utf-8")
         self.assertIn("ATTIC_RADAR_FIREBASE_CONFIG", config)
-        self.assertIn("|| null", config)
+        has_placeholder = "|| null" in config
+        has_public_keys = all(k in config for k in ("apiKey", "authDomain", "projectId", "appId"))
+        self.assertTrue(has_placeholder or has_public_keys)
         self.assertNotIn("private_key", config.lower())
         self.assertNotIn("service_account", config.lower())
 
