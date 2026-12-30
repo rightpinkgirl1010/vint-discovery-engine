@@ -17,6 +17,7 @@ The original product requirements and completion criteria are in [docs/PRODUCT_V
 | **Saved finds** | Uses one public shared list stored in `data/favorites.json`. |
 | **Local sales** | Shows public sale events and local source directories, with a separate full map at `map.html`. |
 | **Collection control** | Shows source states, manual marketplace shortcuts, import/export tools, and collection diagnostics. The marketplace radar contains 529 curated search phrases and 4,494 direct live-search links across twelve resale destinations. |
+| **Vintage Bag Edit** | Pinterest-led daily handbag carousels, a separate browser-local likes shelf, researched designer buy bands, active RSS/API listing cross-references, and observed asking-price history. See [Bag Intelligence](docs/BAG-INTELLIGENCE.md). |
 
 The dashboard's counts come from the loaded data files; they are not fixed promises about how many new listings a provider will return. The marketplace radar's 4,494 links are live search shortcuts across twelve resale destinations, not scraped inventory.
 
