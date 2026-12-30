@@ -32,9 +32,9 @@ For the intended product and the acceptance standard, see [PRODUCT_VISION.md](PR
 - These are manual links, not imported listings; they do not increase inventory counts.
 
 ### Saved finds
-- One public shared favorites list stored in Cloud Firestore.
+- One public shared favorites list stored in Cloudflare Workers KV through the `attic-radar-api` Worker.
 - A heart click silently signs the browser in anonymously and saves or removes the listing in the shared document.
-- Realtime Firestore updates synchronize the list across visitors without GitHub accounts or issue creation. `data/favorites.json` is used only to seed a new Firestore document.
+- Cloudflare KV stores shared saves and notification read state. The browser polls for changes; KV is eventually consistent, not transactional. The existing Firebase document is read once only when migrating the initial shared list. `data/favorites.json` can seed a new KV list.
 - Manual browser-only entries cannot be added to the public list unless they become part of the public inventory.
 
 ### Sales map and public context
@@ -63,7 +63,7 @@ For the intended product and the acceptance standard, see [PRODUCT_VISION.md](PR
 | Full image-match coverage | A successful collector/matching run, usable listing photos, usable reference photos, and enough runtime/batch runs to process the queue. |
 | eBay Browse API | Approved production access plus `EBAY_CLIENT_ID` and `EBAY_CLIENT_SECRET` secrets. Without them, the source remains not configured or blocked. |
 | Geoapify fallback | Optional `GEOAPIFY_API_KEY`; Census geocoding is attempted first. |
-| Shared saved finds | Firebase Anonymous Authentication and Firestore must be enabled, and the restrictive `firestore.rules` must be published in the Firebase Console. |
+| Shared saved finds | The free Cloudflare Worker and its `ATTIC_KV` namespace must be deployed. The existing Firebase document is a one-time migration source only. |
 | Current local sales | Fresh, public, dated events from configured feeds or records; manual directory links are not collected events. |
 
 ## Intentionally manual or not guaranteed
