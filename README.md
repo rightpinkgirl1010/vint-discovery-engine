@@ -14,7 +14,7 @@ The original product requirements and completion criteria are in [docs/PRODUCT_V
 | **Shop all** | Searches and filters the collected inventory by text, category, brand, marketplace, condition, price range, and photo availability. Listings can be sorted by match, deal, date, price, or score. |
 | **Board matches** | Groups inventory by the five named style boards and the WrightCountryQue reference group. Preliminary style affinity is labeled separately from confirmed image-to-image matches. |
 | **Pinterest refs** | Shows the reference-image library available to the published build. |
-| **Saved finds** | Uses one public shared list stored in `data/favorites.json`. |
+| **Saved finds** | One live public list backed by Cloud Firestore; heart clicks sync for everyone without visitor GitHub accounts. |
 | **Local sales** | Shows public sale events and local source directories, with a separate full map at `map.html`. |
 | **Collection control** | Shows source states, manual marketplace shortcuts, import/export tools, and collection diagnostics. The marketplace radar contains 529 curated search phrases and 4,494 direct live-search links across twelve resale destinations. |
 | **Vintage Bag Edit** | Pinterest-led daily handbag carousels, a separate browser-local likes shelf, researched designer buy bands, active RSS/API listing cross-references, and observed asking-price history. See [Bag Intelligence](docs/BAG-INTELLIGENCE.md). |
@@ -52,9 +52,9 @@ Only the full image-to-image lane creates qualified `pinMatches`. Preliminary ar
 
 ### Shared saved finds
 
-The public list is `data/favorites.json`. When a visitor clicks a heart, the site opens a pre-filled GitHub issue. The visitor must sign in to GitHub (if necessary) and confirm **Create issue**. The `update-favorites.yml` workflow validates the listing ID, commits the shared file, and republishes the site.
+Saved Finds uses Firebase Anonymous Authentication and Cloud Firestore. A visitor clicks a heart once; the site silently authenticates the browser, writes the shared list, and receives live updates for every other visitor. Visitors do not need GitHub accounts, do not see an issue form, and are not asked to sign in.
 
-This is one list shared by everyone, not separate browser lists. Visitors need a GitHub account to submit a save/remove request because GitHub Pages is static and cannot securely write to the repository for anonymous visitors. Browser-only manual listings remain local to that browser and cannot be saved to the public shared list. See [docs/shared-favorites-setup.md](docs/shared-favorites-setup.md).
+The public Firebase web-app configuration is in `firebase-config.js`. The one-time project setup is documented in [docs/shared-favorites-setup.md](docs/shared-favorites-setup.md). Browser-only manual listings remain local to that browser and cannot be saved to the public shared list.
 
 ### Local sale map
 

@@ -13,7 +13,6 @@ class VintageBagRadarUiTests(unittest.TestCase):
         cls.ui = (ROOT / "vintage_bag_radar.js").read_text(encoding="utf-8")
         cls.css = (ROOT / "vintage_bag_radar.css").read_text(encoding="utf-8")
         cls.workflow = (ROOT / ".github" / "workflows" / "collect.yml").read_text(encoding="utf-8")
-        cls.pages_workflow = (ROOT / ".github" / "workflows" / "deploy-pages.yml").read_text(encoding="utf-8")
         cls.match_workflow = (ROOT / ".github" / "workflows" / "match-pinterest.yml").read_text(encoding="utf-8")
 
     def test_radar_module_is_loaded_by_existing_ui_layer(self):
@@ -70,7 +69,7 @@ class VintageBagRadarUiTests(unittest.TestCase):
 
     def test_hourly_collector_builds_and_persists_price_history(self):
         self.assertIn("build_bag_intelligence.py", self.workflow)
-        for workflow in (self.workflow, self.pages_workflow, self.match_workflow):
+        for workflow in (self.workflow, self.match_workflow):
             for asset in ("quick_ux.js", "vintage_bag_radar.js", "vintage_bag_radar.css"):
                 self.assertIn(asset, workflow)
         self.assertIn("data/bag_price_history.json", self.workflow)

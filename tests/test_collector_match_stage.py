@@ -102,7 +102,6 @@ class CollectorSyntaxTests(unittest.TestCase):
     def test_only_collection_pipeline_auto_publishes_site_updates(self):
         root = pathlib.Path(__file__).resolve().parent.parent
         collect = (root / ".github" / "workflows" / "collect.yml").read_text(encoding="utf-8")
-        static_deploy = (root / ".github" / "workflows" / "deploy-pages.yml").read_text(encoding="utf-8")
         self.assertIn('"index.html"', collect)
         self.assertIn('"map.html"', collect)
         self.assertIn('"privacy.html"', collect)
@@ -116,9 +115,15 @@ class CollectorSyntaxTests(unittest.TestCase):
                         collect.index("Enrich marketplace checkpoint with historical and public research"))
         self.assertLess(collect.index("Match the remaining Pinterest listing photos"),
                         collect.index("Keep these listings for the next run"))
-        self.assertIn("  workflow_dispatch:", static_deploy)
-        self.assertNotIn("  push:", static_deploy)
-        self.assertIn("pick_snapshot.py", static_deploy)
+        self.assertIn("uses: actions/deploy-pages@v5", collect)
+        self.assertIn("pick_snapshot.py", collect)
+        self.assertFalse((root / ".github" / "workflows" / "deploy-pages.yml").exists())
+
+    def test_visual_similarity_dispatches_the_single_pages_publisher(self):
+        root = pathlib.Path(__file__).resolve().parent.parent
+        workflow = (root / ".github" / "workflows" / "visual-similar.yml").read_text(encoding="utf-8")
+        self.assertIn("gh workflow run collect.yml --ref main", workflow)
+        self.assertNotIn("deploy-pages.yml", workflow)
 
     def test_qualified_matches_publish_before_slow_research_enrichment(self):
         root = pathlib.Path(__file__).resolve().parent.parent
@@ -133,7 +138,7 @@ class CollectorSyntaxTests(unittest.TestCase):
     def test_collection_workflows_serialize_without_cancelling_active_publish(self):
         root = pathlib.Path(__file__).resolve().parent.parent / ".github" / "workflows"
         groups = set()
-        for name in ("collect.yml", "match-pinterest.yml", "deploy-pages.yml"):
+        for name in ("collect.yml", "match-pinterest.yml"):
             with self.subTest(workflow=name):
                 source = (root / name).read_text(encoding="utf-8")
                 match = re.search(r"(?m)^  group: ([^\s#]+)", source)

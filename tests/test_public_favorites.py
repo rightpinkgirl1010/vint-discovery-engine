@@ -1,108 +1,69 @@
-import json
-import sys
-import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-from process_favorite_requests import (  # noqa: E402
-    MARKER,
-    apply_request,
-    parse_request,
-    public_listing_ids,
-    request_result_note,
-)
 
 
 class PublicFavoritesTests(unittest.TestCase):
-    def test_frontend_uses_git_file_and_issue_confirmation(self):
+    def test_frontend_uses_one_click_firebase_and_no_github_issue_flow(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
-        self.assertIn("./data/favorites.json", html)
-        self.assertIn("attic-radar-favorite-request:v1", html)
-        self.assertIn("issues/new", html)
-        self.assertIn("async function refreshGitFavorites()", html)
-        self.assertIn("async function initializeFavorites()", html)
-        self.assertIn("function toggleFavorite(key)", html)
-        self.assertNotIn("/api/favorites", html)
-        self.assertNotIn("favorites_config.json", html)
+        self.assertIn('src="firebase-config.js"', html)
+        self.assertIn('src="attic_radar_shared_favorites.js"', html)
+        self.assertIn("AtticRadarSharedFavorites.connect", html)
+        self.assertIn("favoriteBackend.setSaved", html)
+        self.assertIn("async function toggleFavorite(key)", html)
+        self.assertNotIn("issues/new", html)
+        self.assertNotIn("FAVORITES_REQUEST_MARKER", html)
+        self.assertNotIn("openGitFavoriteRequest", html)
+        self.assertNotIn("favoritesSyncTimer", html)
 
-    def test_workflow_has_issue_and_git_permissions_without_cloudflare(self):
-        workflow = (ROOT / ".github" / "workflows" / "update-favorites.yml").read_text(encoding="utf-8")
-        self.assertIn("issues:", workflow)
-        self.assertIn("opened, reopened, edited", workflow)
-        self.assertIn("contents: write", workflow)
-        self.assertIn("issues: write", workflow)
-        self.assertIn("actions: write", workflow)
-        self.assertIn("scripts/process_favorite_requests.py", workflow)
-        processor = (ROOT / "scripts" / "process_favorite_requests.py").read_text(encoding="utf-8")
-        self.assertIn("git", processor.lower())
-        self.assertIn('"git", "push", "origin", "HEAD:main"', processor)
-        self.assertIn("deploy-pages.yml/dispatches", processor)
-        self.assertNotIn("cloudflare", workflow.lower())
+    def test_client_silently_authenticates_and_subscribes_to_live_changes(self):
+        client = (ROOT / "attic_radar_shared_favorites.js").read_text(encoding="utf-8")
+        self.assertIn("signInAnonymously", client)
+        self.assertIn("onSnapshot", client)
+        self.assertIn("runTransaction", client)
+        self.assertIn("arrayUnion", client)
+        self.assertIn("arrayRemove", client)
+        self.assertIn("getIds()", client)
+        self.assertIn("13.5.1", client)
+        self.assertNotIn("window.open", client)
+        self.assertNotIn("github.com", client.lower())
 
-    def test_request_parser_and_known_listing_validation(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            (root / "data").mkdir()
-            (root / "data" / "listings.json").write_text(json.dumps({
-                "listings": [
-                    {"id": "listing-1", "title": "Vintage Coach bag"},
-                    {"id": "blocked-1", "title": "Sean John vintage shirt"},
-                    {"id": "listing-2", "title": "Vintage platform shoes"},
-                ]
-            }), encoding="utf-8")
-            allowed = public_listing_ids(root)
-        self.assertEqual(allowed, {"listing-1", "listing-2"})
-        body = MARKER + '\n{"version":1,"action":"save","ids":["listing-1","listing-2"]}'
-        action, ids = parse_request(body)
-        self.assertEqual(action, "save")
-        self.assertEqual(ids, ["listing-1", "listing-2"])
+    def test_firestore_rules_limit_access_to_one_shared_document(self):
+        rules = (ROOT / "firestore.rules").read_text(encoding="utf-8")
+        self.assertIn("request.auth.token.firebase.sign_in_provider == 'anonymous'", rules)
+        self.assertIn("match /publicData/sharedFavorites", rules)
+        self.assertIn("allow get: if isAnonymousVisitor()", rules)
+        self.assertIn("allow list: if false", rules)
+        self.assertIn("request.resource.data.ids.size() <= 1000", rules)
+        self.assertIn("request.resource.data.ids.hasAll(resource.data.ids)", rules)
+        self.assertIn("resource.data.ids.hasAll(request.resource.data.ids)", rules)
+        self.assertIn("allow delete: if false", rules)
+        self.assertNotIn("allow read, write: if true", rules)
 
-        current = set()
-        updated, accepted, rejected, changed = apply_request(current, action, ids, allowed)
-        self.assertEqual(updated, {"listing-1", "listing-2"})
-        self.assertEqual(accepted, ["listing-1", "listing-2"])
-        self.assertEqual(rejected, [])
-        self.assertTrue(changed)
+    def test_firebase_public_config_has_no_admin_credentials(self):
+        config = (ROOT / "firebase-config.js").read_text(encoding="utf-8")
+        self.assertIn("ATTIC_RADAR_FIREBASE_CONFIG", config)
+        self.assertIn('projectId: "a1233333"', config)
+        self.assertNotIn("private_key", config.lower())
+        self.assertNotIn("service_account", config.lower())
 
-        updated, accepted, rejected, changed = apply_request(
-            updated, "remove", ["listing-1", "unknown"], allowed
-        )
-        self.assertEqual(updated, {"listing-2"})
-        self.assertEqual(accepted, ["listing-1"])
-        self.assertEqual(rejected, ["unknown"])
-        self.assertTrue(changed)
+    def test_pages_workflows_publish_client_config_and_security_rules_stay_out_of_site(self):
+        collect = (ROOT / ".github/workflows/collect.yml").read_text(encoding="utf-8")
+        self.assertIn("firebase-config.js", collect)
+        self.assertIn("attic_radar_shared_favorites.js", collect)
+        self.assertNotIn("cp firestore.rules", collect)
+        self.assertFalse((ROOT / ".github/workflows/deploy-pages.yml").exists())
 
-    def test_duplicate_save_is_reported_as_already_saved(self):
-        note = request_result_note("save", ["listing-1"], [], {"listing-1"})
-        self.assertEqual(
-            note,
-            "No change was needed; all requested items are already in the public saved-finds list.",
-        )
-
-    def test_remove_of_unsaved_item_is_reported_as_noop(self):
-        note = request_result_note("remove", ["listing-1"], [], set())
-        self.assertEqual(
-            note,
-            "No change was needed; none of the requested items were in the public saved-finds list.",
-        )
-
-    def test_mixed_request_reports_only_actual_changes(self):
-        note = request_result_note(
-            "save", ["listing-1", "listing-2"], ["unknown"], {"listing-1"}
-        )
-        self.assertEqual(
-            note,
-            "Added to the public saved-finds list: 1 item(s). Rejected 1 unknown or unavailable item ID(s).",
-        )
-
-    def test_request_rejects_bad_action_and_oversized_batch(self):
-        with self.assertRaises(ValueError):
-            parse_request(MARKER + '\n{"version":1,"action":"wipe","ids":["listing-1"]}')
-        many = ["item-" + str(index) for index in range(101)]
-        with self.assertRaises(ValueError):
-            parse_request(MARKER + "\n" + json.dumps({"version":1,"action":"save","ids":many}))
+    def test_public_docs_no_longer_require_visitor_github_login(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        setup = (ROOT / "docs/shared-favorites-setup.md").read_text(encoding="utf-8")
+        features = (ROOT / "docs/FEATURES.md").read_text(encoding="utf-8")
+        self.assertIn("Firebase Anonymous Authentication", readme)
+        self.assertIn("Visitors do **not** need a GitHub account", setup)
+        self.assertIn("real-time updates", setup)
+        self.assertIn("Firestore", features)
+        self.assertNotIn("visitor must confirm **Create issue**", features)
 
 
 if __name__ == "__main__":
