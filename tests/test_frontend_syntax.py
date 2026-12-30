@@ -8,6 +8,19 @@ import unittest
 
 
 class FrontendSyntaxTests(unittest.TestCase):
+    def test_optional_visual_snapshot_and_favicon_are_present(self):
+        root = pathlib.Path(__file__).resolve().parent.parent
+        visual_path = root / "data" / "visual_similar.json"
+        favicon_path = root / "favicon.svg"
+        self.assertTrue(visual_path.is_file())
+        self.assertEqual(json.loads(visual_path.read_text(encoding="utf-8")), {})
+        self.assertTrue(favicon_path.is_file())
+        favicon = favicon_path.read_text(encoding="utf-8")
+        self.assertIn("<svg", favicon)
+        for html_name in ("index.html", "map.html", "privacy.html"):
+            html = (root / html_name).read_text(encoding="utf-8")
+            self.assertIn('href="favicon.svg"', html)
+
     def test_discovery_categories_and_newest_sort_work(self):
         node = shutil.which("node")
         if not node:

@@ -437,6 +437,7 @@ const staticAssets = new Map([
   ["/map_ui_v2.css", "map_ui_v2.css"],
   ["/map_ui_v2.js", "map_ui_v2.js"],
   ["/notifications_panel.js", "notifications_panel.js"],
+  ["/favicon.svg", "favicon.svg"],
 ]);
 
 for (const [route, filename] of staticAssets.entries()) {
