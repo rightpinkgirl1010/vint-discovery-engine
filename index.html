@@ -533,7 +533,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
    <label>City<input id="searchConfigCity" name="city" maxlength="80" required value="Frederick"></label>
    <label>State<input id="searchConfigState" name="state" maxlength="2" pattern="[A-Za-z]{2}" required value="MD"></label>
    <label class="wide">ZIP codes<input id="searchConfigZips" name="postalCodes" maxlength="120" value="21701, 21702, 21703, 21704" placeholder="21701, 21702, 21703, 21704"><small>Separate ZIP codes with commas.</small></label>
-   <label>Search radius (miles)<input id="searchConfigRadius" name="radiusMiles" type="number" min="1" max="250" step="1" value="25" required></label>
+   <label>Search radius (miles)<input id="searchConfigRadius" name="radiusMiles" type="number" min="1" max="250" step="1" value="50" required></label>
    <label>Minimum price (USD)<input id="searchConfigMinPrice" name="minPrice" type="number" min="0" step="0.01" placeholder="No minimum"></label>
    <label>Maximum price (USD)<input id="searchConfigMaxPrice" name="maxPrice" type="number" min="0" step="0.01" placeholder="No maximum"></label>
    <label>Categories<input id="searchConfigCategories" name="categories" placeholder="handbag, shoe, clothing"><small>Allowed: handbag, shoe, clothing, jewelry, other. Leave blank for all.</small></label>
@@ -586,7 +586,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <script>(()=>{const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];let listings=[],sales=[],marketSearches=[],marketSearchesExpanded=false,localShops=[],manualListings=[],shopAll={},activeCategory='all',activeBoard='',saved=new Set();try{const m=JSON.parse(localStorage.getItem('attic-radar-manual')||'[]');if(Array.isArray(m))manualListings=m.filter(x=>x&&typeof x==='object').map(x=>({...x,price_currency:x.price_currency||x.currency||(x.price!=null&&x.price!==''?'USD':null)}))}catch(e){manualListings=[]}let favoriteWritePending=false,favoritesReady=false,favoritesMode='checking',favoritesSyncTimer=null;const txt=(v,d='')=>v==null||v===''?d:String(v),first=(o,ks,d='')=>{for(const k of ks){const v=o?.[k];if(v!=null&&v!=='')return v}return d},esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),title=x=>txt(first(x,['title','name','item_title','product_title']),'Untitled listing'),desc=x=>txt(first(x,['description','summary','subtitle'])),excludedDiscoveryText=value=>/\bsean\b|\bakademiks\b/i.test(String(value||'').replace(/\+/g,' ').replace(/%20/gi,' ')),isExcludedListing=x=>excludedDiscoveryText([title(x),desc(x),x?.brand,x?.maker,x?.manufacturer].join(' ')),isExcludedSearch=x=>excludedDiscoveryText([x?.name,x?.url,x?.query,x?.brand].join(' ')),isExcludedPinterestReference=x=>excludedDiscoveryText([x?.title,x?.section,x?.board,x?.src,x?.pin_url].join(' ')),imageCandidates=x=>{const out=[],seen=new Set(),pick=v=>{if(typeof v==='string'){const u=v.trim();if((/^https?:\/\//i.test(u)||/^Pins(?:\/|%2F)/i.test(u))&&!seen.has(u)){seen.add(u);out.push(u)}return}if(Array.isArray(v)){v.forEach(pick);return}if(v&&typeof v==='object'){for(const k of ['url','src','original','original_url','image_url','imageUrl','contentUrl','content_url','thumbnail','thumbnail_url','large','medium'])if(v[k])pick(v[k])}};for(const k of ['image','image_url','imageUrl','thumbnail','thumbnail_url','photo','photo_url','picture','picture_url','image_src','imageSource','image_urls','images','photos','media','gallery','image_list'])if(x?.[k])pick(x[k]);return out},img=x=>imageCandidates(x)[0]||'',href=x=>{const u=String(first(x,['url','listing_url','item_url','link','web_url'])||'');if(!/^https?:\/\//i.test(u))return'';if(/thrifted/i.test(String(first(x,['platform','source','marketplace','site'],'')))&&!/^https:\/\/(?:www\.)?thrifted\.com\/products\/[^/?#]+(?:[?#].*)?$/i.test(u))return'';return u},platform=x=>txt(first(x,['platform','source','marketplace','site']),'Connected source'),price=x=>{const p=first(x,['price','asking_price','current_price','display_price']);if(p==null)return'Price not listed';const n=Number(String(p).replace(/[^0-9.]/g,''));if(!Number.isFinite(n)||n<=0)return'Price not listed';const currency=String(first(x,['price_currency','currency'],'')).toUpperCase();if(!currency)return'Currency unverified';if(currency!=='USD')return'Not available in US';try{return new Intl.NumberFormat('en-US',{style:'currency',currency,maximumFractionDigits:2}).format(n)}catch{return'Price not listed'}},cat=x=>{const raw=String(x.category||'').toLowerCase().replace(/[_-]+/g,' ');if(/\b(handbags?|purses?|pocketbooks?|bags?|satchels?|totes?|clutches?|wallets?)\b/.test(raw))return'handbag';if(/\b(shoes?|footwear|boots?|heels?|sneakers?|loafers?|flats?|sandals?|mules?|pumps?|wedges?)\b/.test(raw))return'shoe';if(/jewel|accessor(y|ies)/.test(raw))return'jewelry';if(/clothing|clothes|apparel|fashion|wear|tops?|shirts?|blouses?|bottoms?|denim|jeans?|pants?|trousers?|skirts?|dresses?|outerwear|jackets?|coats?|sweaters?|hoodies?|petticoats?|sweatshirts?|robes?|ponchos?|vests?|coveralls?|rompers?|suits?|jumpsuits?|playsuits?|polos?|tanks?|pullovers?/.test(raw))return'clothing';const s=(title(x)+' '+desc(x)+' '+raw).toLowerCase();if(/\b(handbags?|purses?|pocketbooks?|satchels?|totes?|clutches?|wallets?|shoulder ?bags?|bags?)\b/.test(s))return'handbag';if(/\b(shoes?|footwear|boots?(?![ -]?cut)|heels?|sneakers?|loafers?|flats?|sandals?|mules?|pumps?|wedges?)\b/.test(s))return'shoe';if(/\b(jewel(le)?ry|jewels?|necklaces?|bracelets?|rings?(?![ -]spun)|earrings?|brooch(es)?)\b/.test(s.replace(/\bo[ -]ring/g,'')))return'jewelry';if(/\b(shirts?|dress(es)?|jackets?|coats?|jeans?|skirts?|clothing|clothes|sweaters?|tops?|hoodies?|sweatshirts?|tees?|denim|pants?|trousers?|blouses?|blazers?|cardigans?|shorts|petticoats?|robes?|ponchos?|vests?|coveralls?|rompers?|suits?|jumpsuits?|playsuits?|polos?|tanks?|pullovers?|button[- ]?downs?|button front|rugby shirts?)\b/.test(s))return'clothing';return'other'},score=x=>Number(first(x,['opportunity_score','score','match_score','visual_similarity'],0))||0,match=x=>txt(first(x,['match_type','pinterest_match','match_classification','visual_match_type'])),isSale=x=>Boolean(first(x,['sale_date','event_date','start_date']))||/estate sale|yard sale|garage sale|moving sale|auction/i.test(title(x)+' '+desc(x)),id=x=>txt(first(x,['id','listing_id','item_id','url','listing_url']),title(x)),isSold=x=>x?.sold===true||x?.is_sold===true||['sold','sold out','unavailable','out_of_stock','outofstock','ended','removed','discontinued','not available'].includes(String(first(x,['availability_status','listing_status','status'],'')).trim().toLowerCase()),listingVisible=x=>!isSold(x)||saved.has(id(x));
 
 const SEARCH_CONFIG_KEY='attic-radar-search-config';
-const DEFAULT_SEARCH_CONFIG={version:1,location:{city:'Frederick',state:'MD',postalCodes:['21701','21702','21703','21704'],radiusMiles:25},keywords:{include:[],exclude:['Sean','Akademiks']},filters:{categories:[],minPrice:null,maxPrice:null,photoStatus:'all'}};
+const DEFAULT_SEARCH_CONFIG={version:1,location:{city:'Frederick',state:'MD',postalCodes:['21701','21702','21703','21704'],radiusMiles:50},keywords:{include:[],exclude:['Sean','Akademiks']},filters:{categories:[],minPrice:null,maxPrice:null,photoStatus:'all'}};
 function configList(value,limit=40){const values=Array.isArray(value)?value:String(value??'').split(/[,;\n]+/);return [...new Set(values.map(v=>String(v??'').trim()).filter(Boolean).map(v=>v.slice(0,100)))].slice(0,limit);}
 function configNumber(value){if(value===null||value===undefined||String(value).trim()==='')return null;const n=Number(value);return Number.isFinite(n)&&n>=0?n:null;}
 function normalizeSearchConfig(value){
@@ -597,7 +597,7 @@ function normalizeSearchConfig(value){
  const state=String(loc.state??'MD').trim().toUpperCase().slice(0,2);
  const radius=Number(loc.radiusMiles);
  const photoStatus=['all','yes','no'].includes(String(filters.photoStatus))?String(filters.photoStatus):'all';
- return {version:1,location:{city:String(loc.city??'Frederick').trim().slice(0,80)||'Frederick',state:/^[A-Z]{2}$/.test(state)?state:'MD',postalCodes,radiusMiles:Number.isFinite(radius)?Math.min(250,Math.max(1,Math.round(radius))):25},keywords:{include:configList(words.include,40),exclude:configList(words.exclude??DEFAULT_SEARCH_CONFIG.keywords.exclude,40)},filters:{categories:configList(filters.categories,8).filter(v=>allowedCategories.includes(v.toLowerCase())).map(v=>v.toLowerCase()),minPrice:configNumber(filters.minPrice),maxPrice:configNumber(filters.maxPrice),photoStatus}};
+ return {version:1,location:{city:String(loc.city??'Frederick').trim().slice(0,80)||'Frederick',state:/^[A-Z]{2}$/.test(state)?state:'MD',postalCodes,radiusMiles:Number.isFinite(radius)?Math.min(250,Math.max(1,Math.round(radius))):50},keywords:{include:configList(words.include,40),exclude:configList(words.exclude??DEFAULT_SEARCH_CONFIG.keywords.exclude,40)},filters:{categories:configList(filters.categories,8).filter(v=>allowedCategories.includes(v.toLowerCase())).map(v=>v.toLowerCase()),minPrice:configNumber(filters.minPrice),maxPrice:configNumber(filters.maxPrice),photoStatus}};
 }
 function searchConfigMatches(item,config){
  const c=config||DEFAULT_SEARCH_CONFIG,filters=c.filters||{},keywords=c.keywords||{};
@@ -886,18 +886,44 @@ async function load(){
   const researchSources=Array.isArray(researchPayload.sources)?researchPayload.sources:[];
   const allSources=[...checks,...researchSources];
   if(featuredItems.length&&!allSources.some(s=>s.name==='Curated public listings')) allSources.push({name:'Curated public listings',category:'Public snapshots',status:'snapshot',count:featuredItems.length,message:'Public listing snapshots; verify price and availability on the seller page.',checked:featuredUpdated});
-  const sourceCards=allSources.map(s=>{
+  const groupedMap=new Map();
+  for(const s of allSources){
+   const normName=String(txt(s.name,'Unknown source')).trim().toLowerCase();
+   const normCat=String(txt(s.category,'Marketplace & connected feeds')).trim().toLowerCase();
+   const normState=String(s.status||'unknown').toLowerCase().replace(/[^a-z0-9_-]/g,'');
+   const key=normName+'|'+normCat+'|'+normState;
+   const existing=groupedMap.get(key);
+   if(!existing){
+    groupedMap.set(key,{...s,attempts:1});
+   }else{
+    existing.attempts+=1;
+    const prevTime=existing.checked?Date.parse(existing.checked):0;
+    const nextTime=s.checked?Date.parse(s.checked):0;
+    if(nextTime>=prevTime){
+     if(s.checked) existing.checked=s.checked;
+     if(s.message) existing.message=s.message;
+     if(s.count!=null) existing.count=s.count;
+     if(s.discovered_count!=null) existing.discovered_count=s.discovered_count;
+    }else if(!existing.message&&s.message){
+     existing.message=s.message;
+    }
+   }
+  }
+  const groupedSources=[...groupedMap.values()];
+  const sourceCards=groupedSources.map(s=>{
    const state=String(s.status||'unknown').toLowerCase().replace(/[^a-z0-9_-]/g,'');
    const category=txt(s.category,'Marketplace & connected feeds');
    const count=Number(s.count||0),discovered=s.discovered_count==null?null:Number(s.discovered_count);
    const unit=/research|auction|inspiration|collectibles|newspaper/i.test(category)?'articles':'kept';
-   return '<div class="source-item" data-source-category="'+esc(category)+'"><div class="source-top"><span>'+esc(txt(s.name,'Unknown source'))+' <small class="source-category">'+esc(category)+'</small></span><span class="source-state '+state+'">'+esc(String(s.status||'unknown').replaceAll('_',' '))+'</span></div><div class="source-message">'+esc(txt(s.message,'No details supplied by collector'))+' · '+(discovered==null?count.toLocaleString()+' '+unit:count.toLocaleString()+' eligible / '+discovered.toLocaleString()+' discovered')+(s.checked?' · checked '+esc(new Date(s.checked).toLocaleString()):'')+'</div></div>';
+   const attemptTag=s.attempts>1?' · ×'+s.attempts+' attempts':'';
+   return '<div class="source-item" data-source-category="'+esc(category)+'" data-attempts="'+s.attempts+'"><div class="source-top"><span>'+esc(txt(s.name,'Unknown source'))+' <small class="source-category">'+esc(category)+'</small></span><span class="source-state '+state+'">'+esc(String(s.status||'unknown').replaceAll('_',' '))+'</span></div><div class="source-message">'+esc(txt(s.message,'No details supplied by collector'))+' · '+(discovered==null?count.toLocaleString()+' '+unit:count.toLocaleString()+' eligible / '+discovered.toLocaleString()+' discovered')+attemptTag+(s.checked?' · checked '+esc(new Date(s.checked).toLocaleString()):'')+'</div></div>';
   });
-  const states=allSources.map(s=>String(s.status||'unknown').toLowerCase());
+  const states=groupedSources.map(s=>String(s.status||'unknown').toLowerCase());
   const workingCount=states.filter(state=>['ok','snapshot'].includes(state)).length;
   const issueCount=states.filter(state=>['error','unavailable','blocked','not_configured','off','degraded','stale','partial'].includes(state)).length;
   const emptyCount=states.filter(state=>state==='empty').length;
-  $('#sourceSummary').textContent=allSources.length+' sources · '+workingCount+' working · '+issueCount+' need review · '+emptyCount+' with no results';
+  const dedupeNote=groupedSources.length<allSources.length?' (grouped from '+allSources.length+' entries)':'';
+  $('#sourceSummary').textContent=groupedSources.length+' sources'+dedupeNote+' · '+workingCount+' working · '+issueCount+' need review · '+emptyCount+' with no results';
   $('#sourceList').innerHTML=sourceCards.length?sourceCards.join(''):empty('No source report yet.','Run the collector to publish source-by-source status.');
   const articles=Array.isArray(researchPayload.articles)?researchPayload.articles:[];
   $('#researchList').innerHTML=articles.length?articles.slice(0,18).map(a=>'<article class="research-row"><a href="'+esc(a.url)+'" target="_blank" rel="noopener">'+esc(txt(a.title,'Untitled article'))+' ↗</a><div class="research-meta">'+esc(txt(a.source,'Research'))+' · '+esc(txt(a.category,'Research'))+(a.published?' · '+esc(new Date(a.published).toLocaleDateString()):'')+'</div>'+(a.summary?'<div class="research-summary">'+esc(String(a.summary).replace(/<[^>]*>/g,' ').slice(0,260))+'</div>':'')+'</article>').join(''):empty('No research articles loaded yet.','Feed articles will appear here when a source permits collection.');
