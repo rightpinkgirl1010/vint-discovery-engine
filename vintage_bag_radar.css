@@ -99,3 +99,5 @@
 .ar-bag-guide-live-item{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:7px}
 .ar-bag-guide-live-item img{width:42px;height:42px;object-fit:cover;border-radius:5px;background:#eee8dc}
 .ar-bag-guide-live-item .ar-bag-like{min-height:27px;padding:5px 7px;font-size:8px}
+
+.ar-bag-source .is-unavailable{background:#b6ad9b}
