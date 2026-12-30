@@ -50,7 +50,13 @@
       "Fendi Pequin vintage shoulder bag",
       "Dooney Bourke vintage suede shoulder bag",
       "Brighton vintage leather shoulder bag",
-      "Coach Legacy brown leather shoulder bag"
+      "Coach Legacy brown leather shoulder bag",
+      "Marc Jacobs Blake multi pocket Y2K shoulder bag",
+      "Marc Jacobs multi pocket leather hobo bag",
+      "Chloe Bay bag front pocket leather shoulder bag",
+      "Alexander Wang Rocco studded pebbled leather bag",
+      "early 2000s designer multi pocket shoulder bag",
+      "Y2K designer studded leather bowling bag"
     ]
   },
   "price_guides": [
@@ -73,8 +79,14 @@
       ],
       "confidence": "medium",
       "evidence_type": "sold examples",
-      "evidence_summary": "Observed sold examples span about $32.50–$161.50 for ordinary vintage leather bags, with a higher $245 example. Model, condition and hardware materially change the ceiling.",
+      "evidence_summary": "Observed sold examples span about $32.50–$161.50 for ordinary vintage leather bags, with higher outliers at $245–$275. Model, condition and hardware materially change the ceiling.",
       "sources": [
+        {
+          "label": "eBay sold vintage Furla dark-red mock-croc shoulder bag · $32.50",
+          "url": "https://www.ebay.com/itm/116593286671",
+          "observed_price": 32.5,
+          "status": "sold"
+        },
         {
           "label": "eBay sold Furla red leather shoulder bag · $44.99",
           "url": "https://www.ebay.com/itm/168424461872",
@@ -82,27 +94,39 @@
           "status": "sold"
         },
         {
-          "label": "eBay sold Furla black leather bag · $49",
+          "label": "eBay sold Furla black leather handbag · $49",
           "url": "https://www.ebay.com/itm/800690967466",
           "observed_price": 49,
           "status": "sold"
         },
         {
-          "label": "eBay sold Furla ring-detail hobo · $51.96",
-          "url": "https://www.ebay.com/itm/377068107649",
-          "observed_price": 51.96,
+          "label": "eBay sold Furla pebbled leather satchel · $65",
+          "url": "https://www.ebay.com/itm/318426527371",
+          "observed_price": 65,
           "status": "sold"
         },
         {
-          "label": "eBay sold Furla leather bag · $75",
+          "label": "eBay sold Furla shoulder bag · $75",
           "url": "https://www.ebay.com/itm/287445187429",
           "observed_price": 75,
           "status": "sold"
         },
         {
-          "label": "eBay sold Furla black pebbled shoulder bag · $65",
-          "url": "https://www.ebay.com/itm/147608061196",
-          "observed_price": 65,
+          "label": "eBay sold Furla dark-brown leather hobo · $89.96",
+          "url": "https://www.ebay.com/itm/257380813513",
+          "observed_price": 89.96,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Furla leather floral purse · $100",
+          "url": "https://www.ebay.com/itm/286457259959",
+          "observed_price": 100,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Furla black leather bow shoulder bag · $161.50",
+          "url": "https://www.ebay.com/itm/267801557631",
+          "observed_price": 161.5,
           "status": "sold"
         }
       ],
@@ -304,22 +328,16 @@
       ],
       "typical_reference_usd": [
         125,
-        165
+        135
       ],
       "confidence": "low",
       "evidence_type": "current asking prices",
-      "evidence_summary": "Current resale asks observed around $135–$165 for leather shoulder/crossbody examples. This is an asking-price reference, not sold-price proof; target lower and compare model and leather condition.",
+      "evidence_summary": "A current under-$200 resale snapshot showed a Longchamp leather shoulder bag around $135 and a leather backpack around $125. This is asking-price evidence, not sold-price proof; compare the exact model and leather condition.",
       "sources": [
         {
-          "label": "The RealReal under-$200 handbag listings · Longchamp examples",
-          "url": "https://www.therealreal.com/sales/under-200-dollars-finds?taxons%5B%5D=493",
+          "label": "The RealReal under-$200 handbags · Longchamp leather shoulder bag $135",
+          "url": "https://www.therealreal.com/shop/women/handbags?first=120&page=1&price_to=200&sort=newest",
           "observed_price": 135,
-          "status": "asking"
-        },
-        {
-          "label": "The RealReal vintage handbag listings · Longchamp leather crossbody",
-          "url": "https://www.therealreal.com/shop/women/handbags?vintage=1",
-          "observed_price": 165,
           "status": "asking"
         }
       ],
@@ -350,8 +368,8 @@
       "evidence_summary": "A current under-$200 resale listing showed a vintage Pequin bag at $155. Treat this as a watch target, not a sold-market median; check authenticity and condition.",
       "sources": [
         {
-          "label": "The RealReal under-$200 handbag listings · Fendi Pequin example",
-          "url": "https://www.therealreal.com/sales/under-200-dollars-finds?taxons%5B%5D=493",
+          "label": "The RealReal under-$200 handbags · Fendi Pequin vintage example $155",
+          "url": "https://www.therealreal.com/shop/women/handbags?first=120&page=1&price_to=200&sort=newest",
           "observed_price": 155,
           "status": "asking"
         }
@@ -372,28 +390,201 @@
         "dark leather satchels"
       ],
       "target_buy_usd": [
-        175,
-        300
+        300,
+        450
       ],
       "typical_reference_usd": [
-        200,
-        400
+        341,
+        659
       ],
       "confidence": "low",
-      "evidence_type": "editorial market reference",
-      "evidence_summary": "A current vintage-bag trend guide notes early-2000s Prada bowling bags appearing below $300 on eBay. This is a discovery target, not a verified sold-price range.",
+      "evidence_type": "sold examples and editorial asking-price context",
+      "evidence_summary": "Vintage Prada bowling bags vary sharply by model, leather, year and condition. Observed sold examples include about $341 and $433, with a more exceptional 2002 Vitello example at $659. ELLE notes early-2000s bowling styles can still appear below £300 on eBay; do not apply that ceiling to every model.",
       "sources": [
         {
-          "label": "ELLE under-the-radar vintage bags · Prada bowling bag reference",
-          "url": "https://www.natalie-hughes.com/features/elle-%7C-under-the-radar-vintage-bags-to-buy-now",
+          "label": "Vestiaire sold vintage Prada leather bowling bag · $341.40",
+          "url": "https://us.vestiairecollective.com/women-bags/handbags/prada/brown-leather-bowling-prada-handbag-63498807.shtml",
+          "observed_price": 341.4,
+          "status": "sold"
+        },
+        {
+          "label": "Vestiaire sold Prada S/S 2000 bowling bag · $433",
+          "url": "https://us.vestiairecollective.com/women-bags/handbags/prada/white-leather-bowling-prada-handbag-66607213.shtml",
+          "observed_price": 433,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold 2002 Prada Vitello Bowling Bag · $659",
+          "url": "https://www.ebay.com/itm/920022122614",
+          "observed_price": 659,
+          "status": "sold"
+        },
+        {
+          "label": "ELLE under-the-radar vintage bags · Prada bowling below £300 on eBay",
+          "url": "https://www.elle.com/uk/fashion/trends/a63934915/vintage-bags-to-buy-now/",
           "observed_price": 300,
-          "status": "editorial_reference"
+          "status": "editorial_asking_threshold"
         }
       ],
       "queries": [
         "Prada 2000s bowling bag",
         "Prada vintage leather shoulder bag",
         "Prada nylon shoulder bag 2000s"
+      ]
+    },
+    {
+      "brand": "Marc Jacobs",
+      "tier": "under-the-radar 2000s designer",
+      "models": [
+        "Blake Multi-Pocket",
+        "Multi Pocket Hobo",
+        "front-pocket shoulder bags"
+      ],
+      "target_buy_usd": [
+        100,
+        220
+      ],
+      "typical_reference_usd": [
+        157,
+        250
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples and editorial reference",
+      "evidence_summary": "The Blake/Multi-Pocket line is especially aligned with the Pinterest board's front-pocket and utility details. Sold examples include $157.50, $174.95 and $175.99; a worn/less complete example sold lower, while rare colors and excellent condition can exceed $300.",
+      "sources": [
+        {
+          "label": "eBay sold Marc Jacobs Blake multi-pocket shoulder bag · $157.50",
+          "url": "https://www.ebay.com/itm/168529464494",
+          "observed_price": 157.5,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Marc Jacobs white multi-pocket hobo · $174.95",
+          "url": "https://www.ebay.com/itm/257515027027",
+          "observed_price": 174.95,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold pink Y2K Marc Jacobs Blake multi-pocket bag · $175.99",
+          "url": "https://www.ebay.com/itm/298420170930",
+          "observed_price": 175.99,
+          "status": "sold"
+        },
+        {
+          "label": "PurseBlog underrated vintage bags · Multi Pocket reference $200",
+          "url": "https://www.purseblog.com/listicles/four-of-the-most-underrated-vintage-designer-bags/",
+          "observed_price": 200,
+          "status": "editorial_reference"
+        }
+      ],
+      "queries": [
+        "Marc Jacobs Blake multi pocket bag vintage",
+        "Marc Jacobs multi pocket shoulder bag 2000s",
+        "Marc by Marc Jacobs multi pocket hobo",
+        "Marc Jacobs front pocket leather hobo"
+      ]
+    },
+    {
+      "brand": "Chloe",
+      "tier": "under-the-radar designer",
+      "models": [
+        "Bay Bag",
+        "quilted Bay",
+        "front-pocket leather shoulder bag"
+      ],
+      "target_buy_usd": [
+        150,
+        275
+      ],
+      "typical_reference_usd": [
+        134,
+        325
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "The Bay has practical exterior zip pockets, soft early-2000s proportions and a recognizable but less overheated profile than the Paddington. Sold examples span roughly $134–$325 for ordinary pre-owned pieces, with condition and completeness driving the range.",
+      "sources": [
+        {
+          "label": "Vestiaire sold Chloé Bay · $134.44",
+          "url": "https://us.vestiairecollective.com/women-bags/handbags/chloe/black-leather-bay-chloe-handbag-64173215.shtml",
+          "observed_price": 134.44,
+          "status": "sold"
+        },
+        {
+          "label": "Vestiaire sold Chloé Bay · $173.57",
+          "url": "https://us.vestiairecollective.com/women-bags/handbags/chloe/black-patent-leather-bay-chloe-handbag-35124149.shtml",
+          "observed_price": 173.57,
+          "status": "sold"
+        },
+        {
+          "label": "The RealReal sold Chloé Bay · $225",
+          "url": "https://www.therealreal.com/products/women/handbags/totes/chloe-bay-bag-64-65",
+          "observed_price": 225,
+          "status": "sold"
+        },
+        {
+          "label": "The RealReal sold Chloé Bay · $260",
+          "url": "https://www.therealreal.com/products/women/handbags/handle-bags/chloe-bay-bag-48",
+          "observed_price": 260,
+          "status": "sold"
+        },
+        {
+          "label": "Poshmark sold Chloé Bay · $233",
+          "url": "https://poshmark.com/listing/Chloe-Bay-Bag-black-with-gold-hardware-boho-shoulder-bag-6845edfd24d2e7321786a0a6",
+          "observed_price": 233,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "Chloe Bay bag vintage leather",
+        "Chloe Bay bag brown front pockets",
+        "Chloe Bay Y2K shoulder bag",
+        "Chloe Bay bag under 275"
+      ]
+    },
+    {
+      "brand": "Alexander Wang",
+      "tier": "under-the-radar designer",
+      "models": [
+        "Rocco",
+        "studded pebbled-leather Boston bag",
+        "Rocco shoulder bag"
+      ],
+      "target_buy_usd": [
+        120,
+        200
+      ],
+      "typical_reference_usd": [
+        180,
+        298
+      ],
+      "confidence": "low",
+      "evidence_type": "sold examples and editorial price signal",
+      "evidence_summary": "The Rocco's pebbled leather and heavy studded base directly echo the board's tactile, hardware-heavy taste. A worn Poshmark example sold at $180 and a Grailed example at $298; condition and the studded base are key.",
+      "sources": [
+        {
+          "label": "Poshmark sold Alexander Wang Rocco studded shoulder bag · $180",
+          "url": "https://poshmark.com/listing/Alexander-Wang-Rocco-Studded-Shoulder-Bag-6ab94be4221dcb260cb90cbe",
+          "observed_price": 180,
+          "status": "sold"
+        },
+        {
+          "label": "Grailed sold Alexander Wang Rocco studded black leather bag · $298",
+          "url": "https://www.grailed.com/listings/106939682-alexander-wang-alexander-wang-rocco-studded-black-leather-bag",
+          "observed_price": 298,
+          "status": "sold"
+        },
+        {
+          "label": "ELLE under-the-radar vintage bags · Rocco price reference around £90",
+          "url": "https://www.elle.com/uk/fashion/trends/a63934915/vintage-bags-to-buy-now/",
+          "observed_price": 90,
+          "status": "editorial_reference_gbp"
+        }
+      ],
+      "queries": [
+        "Alexander Wang Rocco studded bag",
+        "Alexander Wang Rocco pebbled leather shoulder bag",
+        "Alexander Wang studded Boston bag vintage"
       ]
     }
   ],
@@ -539,6 +730,26 @@
         "leather",
         "Guess",
         "Mar-Shel"
+      ],
+      "trial": true
+    },
+    {
+      "name": "FashioNica — Designer Bag Price Drops",
+      "url": "https://fashionica.com/collections/preowned-handbag-deals.atom",
+      "include": [
+        "bag",
+        "handbag",
+        "purse",
+        "vintage",
+        "1990s",
+        "2000s",
+        "Fendi",
+        "Prada",
+        "Celine",
+        "Chloe",
+        "Gucci",
+        "Dior",
+        "Bottega"
       ],
       "trial": true
     }
