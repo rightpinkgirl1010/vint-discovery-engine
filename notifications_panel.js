@@ -197,7 +197,7 @@
     });
   }
 
-  function formatClockTime(date) {
+  function formatCalendarDateWithYear(date) {    return date.toLocaleDateString('en-US', {      weekday: 'short',      month: 'short',      day: 'numeric',      year: 'numeric',    });  }  function formatSyncTimestamp(raw) {    if (!raw || typeof raw !== 'string') return '';    const trimmed = raw.trim();    if (!trimmed) return '';    const bound = parseEventBound(trimmed, false);    if (!bound) return trimmed;    return bound.dateOnly      ? formatCalendarDateWithYear(bound.date)      : `${formatCalendarDate(bound.date)}, ${formatClockTime(bound.date)}`;  }  function resolvePinterestSyncTimestamp(listingsData, manifestData, rssData) {    const shopAll = listingsData && listingsData.shop_all;    const pinConn = shopAll && shopAll.pinterest_connection;    const candidates = [      manifestData && manifestData.updated,      manifestData && manifestData.last_sync,      manifestData && manifestData.last_rss_sync,      rssData && rssData.updated,      rssData && rssData.synced_at,      pinConn && pinConn.last_sync,      listingsData && listingsData.updated,    ];    for (const c of candidates) {      if (typeof c === 'string' && c.trim()) return c.trim();    }    return null;  }  function formatClockTime(date) {
     return date.toLocaleTimeString('en-US', {
       hour: 'numeric',
       minute: '2-digit',
@@ -460,8 +460,8 @@
           const cd = formatCountdown(releaseBound.date, nowDate);
           if (cd) {
             releaseNote = releaseBound.dateOnly
-              ? `Address releases ${formatCalendarDate(releaseBound.date)} (${cd})`
-              : `Address releases in ${cd}`;
+              ? `Address releases ${formatCalendarDateWithYear(releaseBound.date)} (${cd})`
+              : `Address releases ${formatCalendarDateWithYear(releaseBound.date)}, ${formatClockTime(releaseBound.date)} (${cd})`;
           }
         } else if (releaseBound) {
           releaseNote = 'Address release window reached — check listing';
@@ -484,7 +484,7 @@
         rawId: saleId,
         category: 'sales',
         isOngoing,
-        sortTime: startBound ? startBound.date.getTime() : Number.MAX_SAFE_INTEGER,
+        hasUpcomingRelease: Boolean(addressWithheld && releaseRaw && releaseNote && releaseNote.startsWith('Address releases ')), sortTime: startBound ? startBound.date.getTime() : Number.MAX_SAFE_INTEGER,
         title,
         price: '',
         badge: isOngoing ? 'Live now' : (releaseNote && addressWithheld ? 'Address soon' : 'Upcoming'),
@@ -569,7 +569,7 @@
       finds: finds.slice(0, MAX_FIND_ITEMS),
       sales,
       pipeline,
-      updated: (listingsData && listingsData.updated) || (localSalesData && localSalesData.updated) || null,
+      updated: (listingsData && listingsData.updated) || (localSalesData && localSalesData.updated) || null, pinterestSync: resolvePinterestSyncTimestamp(listingsData, manifestData, rssData), addressSoonCount: sales.filter((s) => s.hasUpcomingRelease).length,
     };
   }
 
@@ -619,7 +619,7 @@
         font-weight: 700;
         line-height: 1;
       }
-      .ar-notif-badge[hidden] { display: none !important; }
+      .ar-notif-badge[hidden] { display: none !important; } header.topbar .top-actions #arNotificationsBtn, header.topbar .top-actions #arNotificationsBtn.pill-btn, header.topbar .top-actions #arNotificationsBtn.pill-btn:last-child, .top-actions #arNotificationsBtn, .top-actions #arNotificationsBtn.pill-btn:last-child, #arNotificationsBtn.ar-notif-btn { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--line, #dfd8ca); background: var(--panel, #fffdf8); color: var(--ink, #29291f); font-family: 'DM Sans', system-ui, -apple-system, sans-serif; font-size: 13px; font-weight: 600; line-height: 1; cursor: pointer; white-space: nowrap; flex-shrink: 0; z-index: 2; box-shadow: 0 1px 2px rgba(46, 40, 28, 0.06); transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; } header.topbar .top-actions #arNotificationsBtn:hover, #arNotificationsBtn.ar-notif-btn:hover { background: var(--paper, #f4f0e7); border-color: var(--olive-dark, #4e573d); box-shadow: 0 3px 10px rgba(46, 40, 28, 0.12); } #arNotificationsBtn svg { width: 16px; height: 16px; flex-shrink: 0; } #arNotificationsBtn.is-floating { position: fixed !important; bottom: 18px !important; right: 18px !important; top: auto !important; left: auto !important; z-index: 9989 !important; box-shadow: 0 8px 24px rgba(41, 41, 31, 0.22) !important; } .ar-notif-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px 12px; background: #faf7f1; border-bottom: 1px solid var(--line, #dfd8ca); } .ar-notif-stat { background: #fffdf8; border: 1px solid var(--line, #dfd8ca); border-radius: 10px; padding: 6px 8px; display: flex; flex-direction: column; gap: 1px; min-width: 0; } .ar-notif-stat-label { font-size: 10px; font-weight: 600; color: var(--muted, #777568); text-transform: uppercase; letter-spacing: 0.03em; } .ar-notif-stat-value { font-size: 14px; font-weight: 700; color: var(--ink, #29291f); line-height: 1.2; } .ar-notif-stat-sub { font-size: 10px; color: var(--muted, #777568); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ar-notif-chip.is-status { background: #f3ede6; color: #6e4e2e; } .ar-notif-panel { top: 0; right: 0; bottom: 0; width: min(440px, 100vw); max-height: 100vh; border-radius: 16px 0 0 16px; border-right: none; } @media (max-width: 760px) { header.topbar .top-actions #arNotificationsBtn, .top-actions #arNotificationsBtn, #arNotificationsBtn.ar-notif-btn { position: fixed !important; bottom: 18px !important; right: 18px !important; top: auto !important; left: auto !important; z-index: 9989 !important; box-shadow: 0 8px 24px rgba(41, 41, 31, 0.22) !important; } .ar-notif-panel { top: auto; bottom: 0; left: 0; right: 0; width: 100vw; max-height: 85vh; border-radius: 16px 16px 0 0; border-bottom: none; } }
       .ar-notif-backdrop {
         position: fixed;
         inset: 0;
@@ -629,8 +629,8 @@
       .ar-notif-backdrop[hidden] { display: none !important; }
       .ar-notif-panel {
         position: fixed;
-        top: 16px;
-        right: 16px;
+        top: 0; bottom: 0;
+        right: 0;
         width: min(440px, calc(100vw - 24px));
         max-height: calc(100vh - 32px);
         display: flex;
@@ -884,19 +884,19 @@
     bellBtn.setAttribute('aria-expanded', 'false');
     bellBtn.setAttribute('aria-controls', 'arNotificationsPanel');
     bellBtn.innerHTML =
-      '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
       '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>' +
       '<path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>' +
-      '<span>Alerts</span>' +
+      '<span>Notifications</span>' +
       '<span class="ar-notif-badge" id="arNotifBadge" hidden>0</span>';
 
-    const topActions = document.querySelector('header.topbar .top-actions') || document.querySelector('.top-actions');
+    function mountBellButton() { const dups = document.querySelectorAll('#arNotificationsBtn'); if (dups.length > 1) { for (let i = 0; i < dups.length; i += 1) { if (dups[i] !== bellBtn) dups[i].remove(); } } const host = document.querySelector('header.topbar .top-actions') || document.querySelector('.top-actions'); if (host) { bellBtn.classList.remove('is-floating'); bellBtn.style.position = ''; bellBtn.style.top = ''; bellBtn.style.right = ''; bellBtn.style.bottom = ''; bellBtn.style.zIndex = ''; if (bellBtn.parentNode !== host) host.appendChild(bellBtn); } else { bellBtn.classList.add('is-floating'); if (bellBtn.parentNode !== document.body && document.body) document.body.appendChild(bellBtn); } } mountBellButton(); let mountTimer = null; const mountObserver = (typeof MutationObserver !== 'undefined' && document.body) ? new MutationObserver(() => { if (mountTimer) return; mountTimer = setTimeout(() => { mountTimer = null; const host = document.querySelector('header.topbar .top-actions') || document.querySelector('.top-actions'); const needRemount = !document.body.contains(bellBtn) || (host && bellBtn.parentNode !== host) || (!host && bellBtn.parentNode !== document.body); if (needRemount) mountBellButton(); }, 120); }) : null; if (mountObserver) { mountObserver.observe(document.body, { childList: true, subtree: true }); window.addEventListener('beforeunload', () => { mountObserver.disconnect(); if (mountTimer) clearTimeout(mountTimer); }, { once: true }); window.addEventListener('pagehide', () => { mountObserver.disconnect(); if (mountTimer) clearTimeout(mountTimer); }, { once: true }); } const topActions = document.querySelector('header.topbar .top-actions') || document.querySelector('.top-actions');
     if (topActions) {
       topActions.appendChild(bellBtn);
     } else {
       bellBtn.style.position = 'fixed';
-      bellBtn.style.top = '12px';
-      bellBtn.style.right = '12px';
+      bellBtn.style.bottom = '18px';
+      bellBtn.style.right = '18px';
       bellBtn.style.zIndex = '9989';
       document.body.appendChild(bellBtn);
     }
@@ -922,11 +922,11 @@
           <button type="button" class="ar-notif-close" id="arNotifClose" aria-label="Close notifications">&times;</button>
         </div>
       </div>
-      <div class="ar-notif-tabs" role="tablist" aria-label="Notification categories">
+      <div class="ar-notif-summary" id="arNotifSummary" aria-label="Live signal summary"></div><div class="ar-notif-tabs" role="tablist" aria-label="Notification categories">
         <button type="button" class="ar-notif-tab" role="tab" data-tab="all" aria-selected="true">All</button>
         <button type="button" class="ar-notif-tab" role="tab" data-tab="matches" aria-selected="false">Matches</button>
         <button type="button" class="ar-notif-tab" role="tab" data-tab="finds" aria-selected="false">Finds</button>
-        <button type="button" class="ar-notif-tab" role="tab" data-tab="sales" aria-selected="false">Local sales</button>
+        <button type="button" class="ar-notif-tab" role="tab" data-tab="sales" aria-selected="false">Local sales</button><button type="button" class="ar-notif-tab" role="tab" data-tab="status" aria-selected="false">Status</button>
       </div>
       <div class="ar-notif-body" id="arNotifBody"></div>
       <div class="ar-notif-pipeline" id="arNotifPipeline" hidden></div>
@@ -941,7 +941,7 @@
 
     const badgeEl = bellBtn.querySelector('#arNotifBadge');
     const bodyEl = panel.querySelector('#arNotifBody');
-    const subtitleEl = panel.querySelector('#arNotifSubtitle');
+    const subtitleEl = panel.querySelector('#arNotifSubtitle'); const summaryEl = panel.querySelector('#arNotifSummary');
     const pipelineEl = panel.querySelector('#arNotifPipeline');
     const resetEl = panel.querySelector('#arNotifReset');
     const markAllEl = panel.querySelector('#arNotifMarkAll');
@@ -954,7 +954,7 @@
     function getItemsForTab(tab) {
       if (tab === 'matches') return state.data.matches;
       if (tab === 'finds') return state.data.finds;
-      if (tab === 'sales') return state.data.sales;
+      if (tab === 'sales') return state.data.sales; if (tab === 'status') return state.data.pipeline.map((p) => ({ id: p.id, category: 'status', title: p.title, badge: 'Status', detail: p.detail, price: '' }));
       return getAllPrimaryItems();
     }
 
@@ -969,13 +969,13 @@
         all: state.data.matches.length + state.data.finds.length + state.data.sales.length,
         matches: state.data.matches.length,
         finds: state.data.finds.length,
-        sales: state.data.sales.length,
+        sales: state.data.sales.length, status: state.data.pipeline.length,
       };
       const tabLabels = {
         all: 'All',
         matches: 'Matches',
         finds: 'Finds',
-        sales: 'Local sales',
+        sales: 'Local sales', status: 'Status',
       };
       panel.querySelectorAll('.ar-notif-tab').forEach((btn) => {
         const t = btn.getAttribute('data-tab');
@@ -1020,7 +1020,7 @@
 
     function renderList() {
       updateBadgeAndTabs();
-      renderPipeline();
+      renderPipeline(); if (summaryEl) { if (!state.loaded) { summaryEl.innerHTML = ''; } else { const syncLabel = state.data.pinterestSync ? formatSyncTimestamp(state.data.pinterestSync) : 'Not reported'; const addrSoon = state.data.addressSoonCount || 0; const salesSub = addrSoon > 0 ? `${addrSoon} address soon` : 'Within ~50 mi'; const statusCount = state.data.pipeline.length; summaryEl.innerHTML = `<div class="ar-notif-stat"><span class="ar-notif-stat-label">Pin matches</span><span class="ar-notif-stat-value">${state.data.matches.length}</span><span class="ar-notif-stat-sub" title="${escapeHtml(syncLabel)}">Sync: ${escapeHtml(syncLabel)}</span></div><div class="ar-notif-stat"><span class="ar-notif-stat-label">Local sales</span><span class="ar-notif-stat-value">${state.data.sales.length}</span><span class="ar-notif-stat-sub">${escapeHtml(salesSub)}</span></div><div class="ar-notif-stat"><span class="ar-notif-stat-label">Status alerts</span><span class="ar-notif-stat-value">${statusCount}</span><span class="ar-notif-stat-sub">${statusCount > 0 ? 'See Status tab' : 'All feeds OK'}</span></div>`; } }
 
       if (!state.loaded) {
         bodyEl.innerHTML = '<div class="ar-notif-empty">Checking listings, Pinterest matches, and local sales…</div>';
@@ -1037,7 +1037,7 @@
         const isRead = state.readIds.has(item.id);
         const chipClass = item.category === 'matches'
           ? 'is-match'
-          : (item.isOngoing ? 'is-live' : (item.category === 'sales' ? 'is-sale' : ''));
+          : (item.category === 'status' ? 'is-status' : (item.isOngoing ? 'is-live' : (item.category === 'sales' ? 'is-sale' : '')));
         const titleLine = item.price
           ? `${escapeHtml(item.title)} — ${escapeHtml(item.price)}`
           : escapeHtml(item.title);
