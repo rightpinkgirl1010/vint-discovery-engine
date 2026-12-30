@@ -43,7 +43,7 @@ class CollectorSyntaxTests(unittest.TestCase):
         self.assertIn('Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8")', workflow)
         self.assertIn('output.write(f"should_run={should_run_value}\\n")', workflow)
         self.assertIn('print(f"Photo listings: {photo_count}")', workflow)
-        self.assertIn("on:\n  schedule:", workflow)
+        self.assertIn("schedule:\n    - cron:", workflow)
         self.assertIn("  workflow_dispatch:", workflow)
         self.assertNotIn("  push:", workflow)
         self.assertIn("        ref: main", workflow)
