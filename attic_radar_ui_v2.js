@@ -515,6 +515,28 @@
     );
   }
 
+
+  function ensureMarketplaceHuntStudio() {
+    if (typeof document === "undefined" || document.documentElement.dataset.arHuntStudioLoaded) return;
+    document.documentElement.dataset.arHuntStudioLoaded = "loading";
+    if (!document.querySelector('link[data-ar-hunt-studio-css]')) {
+      var style = document.createElement("link");
+      style.rel = "stylesheet";
+      style.href = "marketplace_hunt_studio.css";
+      style.setAttribute("data-ar-hunt-studio-css", "1");
+      document.head.appendChild(style);
+    }
+    var script = document.createElement("script");
+    script.src = "marketplace_hunt_studio.js";
+    script.async = true;
+    script.onload = function () { document.documentElement.dataset.arHuntStudioLoaded = "ready"; };
+    script.onerror = function () {
+      delete document.documentElement.dataset.arHuntStudioLoaded;
+      if (root.console && root.console.warn) root.console.warn("Marketplace Hunt Studio could not be loaded.");
+    };
+    document.body.appendChild(script);
+  }
+
   function enhanceExistingDom() {
     if (typeof document === "undefined" || !document.body) return;
     if (isEmbedMode()) document.body.classList.add("ar-embed-mode");
@@ -533,6 +555,7 @@
       document.body.classList.add("ar-has-primary-map");
     }
     syncActiveView();
+    ensureMarketplaceHuntStudio();
     if (!enhanceExistingDom._viewSyncBound) {
       enhanceExistingDom._viewSyncBound = true;
       document.addEventListener("click", function (ev) {
