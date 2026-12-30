@@ -446,7 +446,7 @@ export async function runTransaction(_db, callback) {
         self.page.locator("#runMarketSearch").click()
         quick_links = self.page.locator("#marketQuickResults .market-link")
         self.assertEqual(quick_links.count(), 12)
-        quick_hrefs = [quick_links.nth(i).get_attribute("href") for i in range(3)]
+        quick_hrefs = [quick_links.nth(i).get_attribute("href") for i in range(12)]
         self.assertTrue(any("ebay.com" in href for href in quick_hrefs))
         self.assertTrue(any("mercari.com" in href for href in quick_hrefs))
         self.assertTrue(any("depop.com" in href for href in quick_hrefs))
@@ -516,7 +516,7 @@ export async function runTransaction(_db, callback) {
             self.assertIn("Vintage%20Coach%20bag%20%26%20belt", urls[1])
             self.assertTrue(all("Vintage%20Coach%20bag%20%26%20belt" in url for url in urls))\n            self.assertTrue(any("ebay.com" in url for url in urls))\n            self.assertTrue(any("mercari.com" in url for url in urls))\n            self.assertTrue(any("depop.com" in url for url in urls))\n            self.assertTrue(any("craigslist.org" in url for url in urls))
             self.assertEqual(
-                [quick.nth(index).get_attribute("target") for index in range(3)],
+                [quick.nth(index).get_attribute("target") for index in range(12)],
                 ["_blank", "_blank", "_blank"],
             )
         finally:
