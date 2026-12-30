@@ -5,6 +5,50 @@ import requests
 from PIL import Image, ImageOps
 import connectors
 from matching import rank_pin_matches
+
+FEEDBACK_API = "https://attic-radar-feedback-api.attic-radar-feedback.workers.dev/feedback"
+
+
+def load_shared_feedback():
+    """Fetch anonymous, shared visitor feedback. Failure leaves ranking unchanged."""
+    try:
+        response = requests.get(FEEDBACK_API, timeout=12, headers={"Cache-Control": "no-cache"})
+        response.raise_for_status()
+        payload = response.json()
+        rows = payload.get("feedback", []) if isinstance(payload, dict) else []
+        overall, dimensions = {}, {}
+        for row in rows if isinstance(rows, list) else []:
+            if not isinstance(row, dict):
+                continue
+            key = str(row.get("listing_key") or "")
+            if not key:
+                continue
+            stamp = str(row.get("created_at") or "")
+            if row.get("kind") == "overall":
+                prior = overall.get(key)
+                if prior is None or stamp >= prior.get("_stamp", ""):
+                    overall[key] = {"label": row.get("label"), "_stamp": stamp}
+            elif row.get("kind") == "dimensions":
+                pin_src = str(row.get("pin_src") or "")
+                try:
+                    wrong = json.loads(row.get("wrong_dimensions") or "[]")
+                except (TypeError, ValueError):
+                    wrong = []
+                if not isinstance(wrong, list):
+                    wrong = []
+                target = key + "||" + pin_src
+                prior = dimensions.get(target)
+                if prior is None or stamp >= prior.get("_stamp", ""):
+                    dimensions[target] = {"wrong": wrong, "note": str(row.get("note") or ""), "_stamp": stamp}
+        for value in overall.values():
+            value.pop("_stamp", None)
+        for value in dimensions.values():
+            value.pop("_stamp", None)
+        print(f"Shared recommendation feedback loaded: {len(overall)} overall, {len(dimensions)} reference-specific.", flush=True)
+        return {"overall": overall, "dimensions": dimensions}
+    except Exception as exc:
+        print("::warning::Shared feedback unavailable; existing Pinterest ranking is unchanged: " + str(exc)[:180], flush=True)
+        return {}
 from listing_filters import filter_ambiguous_bundles, filter_excluded_listings, is_excluded_reference
 from pinterest.api import access_token, load_board_pins
 from pinterest_pin_sync import category_for_path, board_section
@@ -444,6 +488,7 @@ else:
     selected_ids = set()
     processed_this_run = 0
     matching_error = None
+    shared_feedback = load_shared_feedback() if STAGE == "match" else {}
     if pins and with_photo:
         try:
             from sentence_transformers import SentenceTransformer
@@ -499,6 +544,7 @@ else:
                     matches = rank_pin_matches(
                         s, pins, limit=5, threshold=0.0,
                         listing=row, exact_indices=exact_indices,
+                        feedback=shared_feedback, listing_key=row.get("id"),
                     )
                     qualified_matches = [m for m in matches if m.get("qualified_visual_match") is True and not m.get("image_reuse_warning")]
                     row["sim"] = max((m["sim"] for m in qualified_matches), default=0.0)
