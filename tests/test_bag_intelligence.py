@@ -4,7 +4,7 @@ import json
 import pathlib
 import unittest
 
-from build_bag_intelligence import build_payload, identify_brand
+from build_bag_intelligence import build_payload, identify_brand, pinterest_style_context
 
 
 class BagIntelligenceTests(unittest.TestCase):
@@ -94,6 +94,26 @@ class BagIntelligenceTests(unittest.TestCase):
         self.assertEqual(payload["featured_today"]["id"], payload["daily_picks"][0]["id"])
         self.assertEqual(payload["discovery_labels"][0]["active_listing_count"], 1)
         self.assertEqual(payload["discovery_labels"][0]["current_listings"][0]["id"], "bag-1")
+
+    def test_broader_pinterest_boards_supply_style_references_and_search_terms(self):
+        manifest = {"items": [
+            {"id": "bag-1", "category": "Bags Baby", "file": "Bags Baby/Coach-Soho.jpg"},
+            {"id": "outfit-1", "category": "Outfits", "file": "Outfits_web/Alt-Industrial-Black-ContrastStich.jpg"},
+            {"id": "outfit-2", "category": "Outfits", "title": "Patchwork maxi skirt outfit", "image_url": "https://img.test/outfit.jpg"},
+            {"id": "top-1", "category": "On Top", "file": "On Top/ChocolateBrown-Oversized-LeatherJacket.jpg"},
+            {"id": "bottom-1", "category": "Bottom Bitches", "file": "Bottom Bitches/MilitaryCut-MilitaryBuckles-Oversize-Jacket.jpg"},
+        ]}
+        refs, profile, terms = pinterest_style_context(manifest)
+        self.assertEqual(profile["style_reference_count"], 4)
+        self.assertEqual(len(refs), 4)
+        self.assertIn("Outfits", profile["style_reference_categories"])
+        self.assertIn("industrial hardware", profile["style_keywords"])
+        self.assertIn("contrast stitching", profile["style_keywords"])
+        self.assertIn("dark brown / chocolate", profile["style_keywords"])
+        self.assertIn("oversized / slouchy", profile["style_keywords"])
+        self.assertIn("Y2K industrial hardware multi-pocket shoulder bag", terms)
+        self.assertIn("vintage chocolate brown leather hobo bag", terms)
+        self.assertIn("black leather handbag contrast stitching", terms)
 
     def test_daily_rank_prefers_designer_brand_inside_the_same_buy_band(self):
         celine = {
