@@ -28,9 +28,50 @@ The namespace is already provisioned and its exact ID is in `wrangler.toml`. Do 
 
 The website is configured to call the deployed Worker. The Cloudflare account token is never placed in the website or repository.
 
-## Optional R2 image storage
+## Optional R2 image storage and bulk upload
 
-R2 is intentionally disabled to avoid creating an additional storage service that the site does not currently need. If image proxying is later needed, first check the current Cloudflare Free allowance and account billing settings. Do not enable paid R2 features.
+R2 is intentionally not created or bound right now. The Worker already contains the `/pins/:board/:file` handler, and the website continues to use its existing committed local images. Only enable this optional section if you decide you need Worker-hosted image copies. Check the current Cloudflare Free allowance first; do not enable paid features.
+
+Create the bucket:
+
+```powershell
+npx --yes wrangler@4.45.0 r2 bucket create attic-radar-pins
+```
+
+Then append this exact binding to `wrangler.toml`:
+
+```toml
+[[r2_buckets]]
+binding = "PINS_R2"
+bucket_name = "attic-radar-pins"
+```
+
+Upload every file under the existing `Pins\Outfits` directory in one PowerShell pass. Nested folder names are flattened into hyphenated filenames so the Worker image route remains `/pins/Outfits/:file`:
+
+```powershell
+$bucket = "attic-radar-pins"
+$folder = Join-Path (Get-Location) "Pins\Outfits"
+if (-not (Test-Path -LiteralPath $folder)) { throw "Pins\Outfits was not found in the repository folder." }
+
+Get-ChildItem -LiteralPath $folder -File -Recurse | ForEach-Object {
+    $relative = $_.FullName.Substring($folder.Length).TrimStart('\').Replace('\','-').Replace(' ','-')
+    $key = "Outfits/$relative"
+    $mime = switch ($_.Extension.ToLowerInvariant()) {
+        ".jpg"  { "image/jpeg" }
+        ".jpeg" { "image/jpeg" }
+        ".png"  { "image/png" }
+        ".webp" { "image/webp" }
+        ".gif"  { "image/gif" }
+        default { "application/octet-stream" }
+    }
+    npx --yes wrangler@4.45.0 r2 object put "$bucket/$key" --file="$($_.FullName)" --content-type "$mime"
+    if ($LASTEXITCODE -ne 0) { throw "R2 upload failed: $($_.FullName)" }
+}
+
+npx --yes wrangler@4.45.0 deploy
+```
+
+The final deploy attaches the optional R2 binding. Without this binding, `GET /pins/Outfits/example.jpg` correctly returns 404.
 
 ## Smoke tests
 
