@@ -1,5 +1,7 @@
 """Tests for Pinterest-led handbag discovery and observed price history."""
 import datetime as dt
+import json
+import pathlib
 import unittest
 
 from build_bag_intelligence import build_payload
@@ -115,6 +117,24 @@ class BagIntelligenceTests(unittest.TestCase):
         )
         self.assertEqual(payload["summary"]["pinterest_bag_references"], 1)
         self.assertEqual(payload["pinterest_references"][0]["board"], "Bags Baby")
+
+    def test_research_and_sources_include_bag_specific_search_and_trial_feed_coverage(self):
+        root = pathlib.Path(__file__).resolve().parent.parent
+        research = json.loads((root / "data" / "bag_research.json").read_text(encoding="utf-8"))
+        sources = json.loads((root / "sources.json").read_text(encoding="utf-8"))
+        terms = [term.casefold() for term in sources["ebay"]["queries"]]
+        for term in ("vintage furla leather shoulder bag", "vintage etro paisley bag",
+                     "celine boogie bag vintage", "ysl muse bag vintage",
+                     "vintage pierced leather shoulder bag"):
+            self.assertIn(term, terms)
+        feed_names = {feed["name"] for feed in sources["feeds"]}
+        self.assertIn("Lucille Golden Vintage — Designer Handbags", feed_names)
+        self.assertIn("Foundry Vintage — Designer Bags Under $400", feed_names)
+        self.assertTrue(all(feed.get("trial") for feed in sources["feeds"]
+                            if feed["name"] in {
+                                "Lucille Golden Vintage — Designer Handbags",
+                                "Foundry Vintage — Designer Bags Under $400"}))
+        self.assertTrue(any(guide["brand"] == "Celine" for guide in research["price_guides"]))
 
     def test_price_history_does_not_mark_missing_listings_as_sold(self):
         prior = {"items": {"bag-1": [{"observed_at": "2026-12-29T12:00:00Z", "price": 75, "currency": "USD"}]}}
