@@ -125,16 +125,23 @@ class BagIntelligenceTests(unittest.TestCase):
         terms = [term.casefold() for term in sources["ebay"]["queries"]]
         for term in ("vintage furla leather shoulder bag", "vintage etro paisley bag",
                      "celine boogie bag vintage", "ysl muse bag vintage",
-                     "vintage pierced leather shoulder bag"):
+                     "vintage pierced leather shoulder bag",
+                     "marc jacobs blake multi pocket bag vintage",
+                     "chloe bay bag vintage leather",
+                     "alexander wang rocco studded bag"):
             self.assertIn(term, terms)
         feed_names = {feed["name"] for feed in sources["feeds"]}
         self.assertIn("Lucille Golden Vintage — Designer Handbags", feed_names)
         self.assertIn("Foundry Vintage — Designer Bags Under $400", feed_names)
+        self.assertIn("FashioNica — Designer Bag Price Drops", feed_names)
         self.assertTrue(all(feed.get("trial") for feed in sources["feeds"]
                             if feed["name"] in {
                                 "Lucille Golden Vintage — Designer Handbags",
-                                "Foundry Vintage — Designer Bags Under $400"}))
-        self.assertTrue(any(guide["brand"] == "Celine" for guide in research["price_guides"]))
+                                "Foundry Vintage — Designer Bags Under $400",
+                                "FashioNica — Designer Bag Price Drops"}))
+        guide_names = {guide["brand"] for guide in research["price_guides"]}
+        for brand in ("Celine", "Marc Jacobs", "Chloe", "Alexander Wang"):
+            self.assertIn(brand, guide_names)
 
     def test_price_history_does_not_mark_missing_listings_as_sold(self):
         prior = {"items": {"bag-1": [{"observed_at": "2026-12-29T12:00:00Z", "price": 75, "currency": "USD"}]}}
