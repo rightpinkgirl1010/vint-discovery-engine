@@ -83,6 +83,20 @@ class BagIntelligenceTests(unittest.TestCase):
         self.assertEqual(payload["discovery_labels"][0]["active_listing_count"], 1)
         self.assertEqual(payload["discovery_labels"][0]["current_listings"][0]["id"], "bag-1")
 
+    def test_daily_rank_prioritizes_buy_band_over_expensive_visual_match(self):
+        expensive = {
+            "id": "dior-1", "title": "Vintage Dior Black Leather Shoulder Bag",
+            "price": "1000", "price_currency": "USD", "image": "https://img.test/dior.jpg",
+            "url": "https://shop.test/dior", "source": "Specialist Feed", "active": True,
+            "pinMatches": [
+                {"section": "Bags Baby", "title": "Black Dior shoulder bag", "sim": 0.98,
+                 "qualified_visual_match": True, "image_reuse_warning": False}
+            ],
+        }
+        listings = {**self.listings, "listings": [self.listings["listings"][0], expensive]}
+        payload, _ = build_payload(listings, self.manifest, self.research, {"items": {}}, self.now)
+        self.assertEqual(payload["featured_today"]["id"], "bag-1")
+
     def test_pinterest_fit_uses_only_qualified_non_reused_bags_baby_matches(self):
         payload, _ = build_payload(
             self.listings, self.manifest, self.research, {"items": {}}, self.now
