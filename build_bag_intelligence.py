@@ -265,7 +265,7 @@ def pinterest_style_context(manifest: dict) -> tuple[list[dict], dict, list[str]
         title = str(ref.get("title") or "")
         if not title and file:
             stem = pathlib.PurePosixPath(file).stem
-            title = "Outfits reference" if re.fullmatch(r"pinterest_(?:e1_)?\d+", stem, re.I) else re.sub(r"[-_]+", " ", stem).strip()
+            title = str(ref.get("category") or "Pinterest") + " reference" if re.fullmatch(r"pinterest_(?:e1_)?\d+", stem, re.I) else re.sub(r"[-_]+", " ", stem).strip()
         style_references.append({
             "id": ref.get("id") or ref.get("pin_id"),
             "category": ref.get("category") or "Pinterest style",
