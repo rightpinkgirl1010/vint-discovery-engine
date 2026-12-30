@@ -224,10 +224,17 @@ class MatchingTests(unittest.TestCase):
     def test_one_shared_attribute_is_not_a_qualified_visual_match(self):
         listing = {"title": "Red leather shoulder bag"}
         pin = {"title": "Red canvas shoulder bag"}
-        result = rank_pin_matches([.99], [{"src": "pin", **pin}], listing=listing)
+        result = rank_pin_matches([.60], [{"src": "pin", **pin}], listing=listing)
         self.assertEqual(result[0]["evidence"]["color"], "match")
         self.assertEqual(result[0]["corroboration_count"], 1)
         self.assertFalse(result[0]["qualified_visual_match"])
+
+    def test_one_attribute_with_strong_visual_similarity_can_qualify(self):
+        listing = {"title": "Red leather shoulder bag"}
+        pin = {"title": "Red canvas shoulder bag"}
+        result = rank_pin_matches([.65], [{"src": "pin", **pin}], listing=listing)
+        self.assertEqual(result[0]["corroboration_count"], 1)
+        self.assertTrue(result[0]["qualified_visual_match"])
 
     def test_two_independent_attributes_can_qualify_a_visual_match(self):
         listing = {"title": "Red leather shoulder bag"}
