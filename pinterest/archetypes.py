@@ -76,6 +76,19 @@ VISUAL_TAG_PROMPTS = [
     ("details", "rhinestone", "a rhinestone embellished fashion look", 0.22),
     ("details", "ruffle", "a fashion look with ruffle details", 0.22),
     ("details", "bow", "a fashion look with bow details", 0.22),
+    ("bag_shapes", "east-west", "a short wide east-west baguette shoulder handbag visible in a fashion photo", 0.24),
+    ("bag_shapes", "hobo", "a soft slouchy leather hobo handbag visible in a fashion photo", 0.24),
+    ("bag_shapes", "crescent", "a crescent shaped shoulder handbag visible in a fashion photo", 0.24),
+    ("bag_shapes", "bowling", "a rounded bowling handbag visible in a fashion photo", 0.24),
+    ("bag_shapes", "bucket", "a bucket shaped handbag visible in a fashion photo", 0.24),
+    ("bag_shapes", "saddle", "a saddle flap crossbody handbag visible in a fashion photo", 0.24),
+    ("bag_shapes", "messenger", "a messenger shoulder bag visible in a fashion photo", 0.24),
+    ("bag_shapes", "tote", "a tote handbag visible in a fashion photo", 0.24),
+    ("bag_shapes", "top-handle", "a structured top handle handbag visible in a fashion photo", 0.24),
+    ("bag_shapes", "doctor", "a vintage doctor frame handbag visible in a fashion photo", 0.24),
+    ("bag_shapes", "mini shoulder", "a small mini shoulder handbag visible in a fashion photo", 0.24),
+    ("bag_shapes", "satchel", "a leather satchel handbag visible in a fashion photo", 0.24),
+    ("bag_shapes", "flap", "a flap shoulder handbag visible in a fashion photo", 0.24),
 ]
 
 
