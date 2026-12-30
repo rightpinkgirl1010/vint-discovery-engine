@@ -44,7 +44,7 @@
   available=true;writeLocal(FAV,ids);
   const backend={
    mode:"cloudflare",
-   subscribe(fn){if(typeof fn!=="function")throw TypeError("Listener required.");subscribers.add(fn);fn(ids.slice());if(!poll)poll=setInterval(()=>{if(!stopped)refresh().catch(e=>{available=false;emit(e)})},10000);return()=>subscribers.delete(fn)},
+   subscribe(fn){if(typeof fn!=="function")throw TypeError("Listener required.");subscribers.add(fn);fn(ids.slice());if(!poll)poll=setInterval(()=>{if(!stopped)refresh().catch(e=>{available=false;emit(e)})},60000);return()=>subscribers.delete(fn)},
    async setSaved(rawId,shouldSave){
     const id=String(rawId||"").trim();if(!id||id.length>200)throw Error("Saved-find ID must be 1–200 characters.");
     if(typeof shouldSave!=="boolean")throw TypeError("Saved state must be true or false.");
