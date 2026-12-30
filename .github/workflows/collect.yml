@@ -9,6 +9,7 @@ on:
       - "privacy.html"
       - "attic_radar_ui_v2.css"
       - "attic_radar_ui_v2.js"
+      - "quick_ux.js"
       - "vintage_bag_radar.js"
       - "vintage_bag_radar.css"
       - "build_bag_intelligence.py"
