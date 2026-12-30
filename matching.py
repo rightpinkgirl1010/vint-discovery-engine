@@ -474,7 +474,15 @@ def rank_pin_matches(scores, pins, limit=5, threshold=0.0, listing=None, exact_i
             "evidence": evidence,
             "corroboration_count": corroboration_count,
             "score_breakdown": breakdown,
-            "qualified_visual_match": bool(identity or corroboration_count >= 1),
+            # One shared attribute (especially a common color) is not enough.
+            # Require two independent attribute matches, or strong same-model
+            # evidence backed by a high raw visual score. Brand conflicts and
+            # reused photos never qualify as a genuine Pinterest match.
+            "qualified_visual_match": bool(
+                not reused and not conflict and (
+                    corroboration_count >= 2 or (identity and raw >= 0.78)
+                )
+            ),
             "match_reason": _evidence_summary(evidence, identity, conflict)
                 if listing is not None else "Image resemblance · listing details unavailable",
         })
