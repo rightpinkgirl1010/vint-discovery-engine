@@ -274,7 +274,11 @@ class BagIntelligenceTests(unittest.TestCase):
                      "hayden harnett lorca turn lock handbag",
                      "baby phat vintage y2k studded handbag",
                      "foley corinna jet set bag vintage",
-                     "l.a.m.b. alchemy handbag vintage"):
+                     "l.a.m.b. alchemy handbag vintage",
+                     "fossil vintage leather handbag 75082",
+                     "patricia nash vintage tooled leather shoulder bag",
+                     "tignanello vintage leather hobo purse",
+                     "gryson olivia vintage leather handbag"):
             self.assertIn(term, terms)
         feed_names = {feed["name"] for feed in sources["feeds"]}
         self.assertIn("Lucille Golden Vintage — Designer Handbags", feed_names)
@@ -293,7 +297,8 @@ class BagIntelligenceTests(unittest.TestCase):
                       "B. Makowsky", "Francesco Biasia", "Mandarina Duck", "Lancel",
                       "Coccinelle", "Botkier", "Etienne Aigner", "Bally",
                       "Elliott Lucca", "Hayden Harnett", "Baby Phat",
-                      "Foley + Corinna", "L.A.M.B."):
+                      "Foley + Corinna", "L.A.M.B.", "Fossil",
+                      "Patricia Nash", "Tignanello"):
             self.assertIn(brand, guide_names)
 
     def test_overlooked_y2k_brands_are_recognized_from_listing_titles(self):
