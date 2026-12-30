@@ -7,8 +7,10 @@ additive 0-100 opportunity score with a transparent breakdown.
 
 from __future__ import annotations
 
+import datetime
 import math
 import re
+from email.utils import parsedate_to_datetime
 from typing import Any, Dict, List, Optional
 
 # Ordered patterns for negotiation signals (excluding age-based long_listed).
@@ -176,6 +178,52 @@ def _parse_age_days(value: Any) -> Optional[float]:
     return None
 
 
+def _parse_listing_age_days(listing: dict) -> Optional[float]:
+    """Derive listing age from source timestamps when age_days is absent.
+
+    Prefer the collector's checked timestamp as the reference so enrichment is
+    deterministic for a saved snapshot and does not depend on the machine clock.
+    """
+    explicit = _parse_age_days(listing.get("age_days"))
+    if explicit is not None:
+        return explicit
+
+    def parse_stamp(value: Any) -> Optional[datetime.datetime]:
+        if isinstance(value, datetime.datetime):
+            stamp = value
+        elif isinstance(value, str) and value.strip():
+            cleaned = value.strip()
+            try:
+                stamp = datetime.datetime.fromisoformat(cleaned.replace("Z", "+00:00"))
+            except ValueError:
+                try:
+                    stamp = parsedate_to_datetime(cleaned)
+                except (TypeError, ValueError, OverflowError):
+                    return None
+        else:
+            return None
+        if stamp.tzinfo is None:
+            stamp = stamp.replace(tzinfo=datetime.timezone.utc)
+        return stamp.astimezone(datetime.timezone.utc)
+
+    listed = next(
+        (listing.get(key) for key in ("listed", "created_at", "published_at", "date_posted")
+         if listing.get(key)),
+        None,
+    )
+    checked = next(
+        (listing.get(key) for key in ("checked", "collected_at", "updated")
+         if listing.get(key)),
+        None,
+    )
+    listed_at = parse_stamp(listed)
+    if listed_at is None:
+        return None
+    reference_at = parse_stamp(checked) or datetime.datetime.now(datetime.timezone.utc)
+    age = (reference_at - listed_at).total_seconds() / 86400.0
+    return age if math.isfinite(age) and age >= 0 else None
+
+
 def _detect_bulk_lot(text: str) -> tuple[bool, int]:
     """Detect whether the listing describes a bulk lot and estimate item count."""
     best_count = 0
@@ -306,7 +354,7 @@ def analyze_listing_signals(listing: dict) -> dict:
     combined_text = " ".join(part for part in parts if part)
 
     price = _parse_price(listing.get("price"))
-    age_days = _parse_age_days(listing.get("age_days"))
+    age_days = _parse_listing_age_days(listing)
 
     is_bulk_lot, estimated_item_count = _detect_bulk_lot(combined_text)
     price_per_item: Optional[float] = (
