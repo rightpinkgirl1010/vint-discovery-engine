@@ -806,7 +806,7 @@ function empty(head,body){return '<div class="empty"><strong>'+esc(head)+'</stro
 function renderMarketplace(){
  const q=($('#marketSearchFilter')?.value||'').trim().toLowerCase(),platformFilter=$('#marketPlatform')?.value||'all';
  const filtered=marketSearches.filter(s=>!isExcludedSearch(s)&&(platformFilter==='all'||String(s.name).startsWith(platformFilter+' · '))&&(!q||String(s.name).toLowerCase().includes(q)));
- const topics=['Vintage Coach','Dooney & Bourke','Etienne Aigner','Brighton','Fossil','Tignanello','Unbranded leather bags','Plus-size vintage','1X–6X vintage','Wide-width shoes','Wide-calf boots','JNCO','Southpole','FUBU','Phat Farm','Rocawear','Coogi','Girbaud','Levi’s SilverTab','Carhartt','Pelle Pelle','Under $25','Estate cleanout','Closet cleanout','Mislabelled vintage'];
+ const topics=['Vintage Coach','Dooney','Etienne Aigner','Brighton','Fossil','Tignanello','unbranded','plus size','1X','wide width','wide calf','JNCO','Southpole','FUBU','Phat Farm','Rocawear','Coogi','Girbaud','Levi’s SilverTab','Carhartt','Pelle Pelle','under 25','estate cleanout','closet cleanout','mislabelled'];
  const visibleLimit=48,visible=marketSearchesExpanded?filtered:filtered.slice(0,visibleLimit);
  $('#marketTotal').textContent=marketSearches.length.toLocaleString()+' searches';
  $('#marketTopics').innerHTML=topics.map(t=>'<button class="topic-chip" data-market-topic="'+esc(t)+'">'+esc(t)+'</button>').join('');
