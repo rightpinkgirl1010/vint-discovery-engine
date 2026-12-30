@@ -151,6 +151,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
     def setUp(self):
         # Each browser test gets a clean view of the shared public JSON file.
         self.payloads["favorites.json"] = {"version": 1, "updated_at": None, "ids": []}
+        self.worker_state = {"favorites": [], "favorites_updated": False, "read_ids": []}
         self.context = self.browser.new_context(accept_downloads=True)
         self.page = self.context.new_page()
         self._attach_routes(self.page)
@@ -183,6 +184,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
                 appId: "test-app-id"
             };""")
         page.route("**/data/*.json*", fulfill_data)
+        page.route("https://attic-radar-api.attic-radar-feedback.workers.dev/**", self._mock_cloudflare)
         page.route(
             "https://www.gstatic.com/firebasejs/13.5.1/**",
             self._mock_firebase_sdk,
@@ -190,6 +192,50 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         page.route("https://fonts.googleapis.com/**", lambda route: route.abort())
         page.route("https://fonts.gstatic.com/**", lambda route: route.abort())
         page.route("https://example.com/**", lambda route: route.abort())
+
+    def _mock_cloudflare(self, route):
+        request = route.request
+        path = request.url.split("attic-radar-feedback.workers.dev", 1)[-1].split("?", 1)[0]
+        headers = {
+            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+            "Access-Control-Allow-Headers": "Content-Type",
+        }
+        if request.method == "OPTIONS":
+            route.fulfill(status=204, headers=headers, body="")
+            return
+        if path == "/api/favorites" and request.method == "GET":
+            data = {"ids": self.worker_state["favorites"], "updatedAt": "test" if self.worker_state["favorites_updated"] else None}
+        elif path == "/api/favorites/initialize" and request.method == "POST":
+            body = request.post_data_json or {}
+            self.worker_state["favorites"] = list(dict.fromkeys(body.get("ids", [])))
+            self.worker_state["favorites_updated"] = True
+            data = {"ids": self.worker_state["favorites"], "updatedAt": "test", "initialized": True}
+        elif path == "/api/favorites/toggle" and request.method == "POST":
+            item_id = (request.post_data_json or {}).get("id")
+            if item_id in self.worker_state["favorites"]:
+                self.worker_state["favorites"].remove(item_id)
+                saved = False
+            else:
+                self.worker_state["favorites"].append(item_id)
+                saved = True
+            self.worker_state["favorites_updated"] = True
+            data = {"ids": self.worker_state["favorites"], "saved": saved, "updatedAt": "test"}
+        elif path == "/api/notifications/read" and request.method == "GET":
+            data = {"readIds": self.worker_state["read_ids"], "updatedAt": "test"}
+        elif path == "/api/notifications/read" and request.method == "POST":
+            body = request.post_data_json or {}
+            self.worker_state["read_ids"] = [] if body.get("clear") is True else list(dict.fromkeys(body.get("ids", [])))
+            data = {"readIds": self.worker_state["read_ids"], "updatedAt": "test"}
+        elif path == "/api/pinterest-rss/pull" and request.method == "POST":
+            data = {"ok": True, "boards": [], "count": 0, "errors": [], "updatedAt": "test"}
+        elif path == "/api/pinterest-rss" and request.method == "GET":
+            data = {"items": [], "boards": [], "updatedAt": "test"}
+        else:
+            data = {"ok": False, "error": "Mock route not found"}
+            route.fulfill(status=404, content_type="application/json", headers=headers, body=json.dumps(data))
+            return
+        route.fulfill(status=200, content_type="application/json", headers=headers, body=json.dumps(data))
 
     def _mock_firebase_sdk(self, route):
         filename = route.request.url.rsplit("/", 1)[-1]
@@ -227,6 +273,7 @@ function publish() {
 }
 export function getFirestore() { return {}; }
 export function doc() { return {}; }
+export async function getDoc() { return makeSnapshot(); }
 export function serverTimestamp() { return "mock-server-time"; }
 export function arrayUnion(id) { return { mockOperation: "union", id }; }
 export function arrayRemove(id) { return { mockOperation: "remove", id }; }
