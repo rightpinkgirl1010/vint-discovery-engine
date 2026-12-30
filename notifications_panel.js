@@ -116,7 +116,7 @@
     return '';
   }
 
-  function formatPrice(value, currency) {
+  function normalizeListingUrl(raw) { const valid = safeUrl(raw); if (!valid) return ''; try { const u = new URL(valid); u.hash = ''; u.hostname = u.hostname.toLowerCase().replace(/^www\./, ''); const drop = ['ref', 'referrer', 'fbclid', 'gclid', 'mc_cid', 'mc_eid', 'src']; for (const k of Array.from(u.searchParams.keys())) { const lk = k.toLowerCase(); if (lk.startsWith('utm_') || drop.includes(lk)) u.searchParams.delete(k); } const path = u.pathname.replace(/\/+$/, ''); const qs = u.searchParams.toString(); return `${u.protocol}//${u.hostname}${u.port ? ':' + u.port : ''}${path}${qs ? '?' + qs : ''}`; } catch { return valid.replace(/#.*$/, '').replace(/\/+$/, '').toLowerCase(); } } function extractListingImage(item) { if (!item || typeof item !== 'object') return ''; const keys = ['image', 'image_url', 'photo', 'photo_url', 'thumbnail', 'thumbnail_url', 'img', 'img_url']; for (const k of keys) { const val = safeUrl(item[k]); if (val) return val; } const arrKeys = ['images', 'image_urls', 'photos', 'thumbnails']; for (const k of arrKeys) { const arr = item[k]; if (Array.isArray(arr)) { for (const entry of arr) { const candidate = typeof entry === 'string' ? entry : (entry && (entry.url || entry.src || entry.image || entry.image_url)); const val = safeUrl(candidate); if (val) return val; } } } return ''; } function formatPrice(value, currency) {
     if (value === null || value === undefined || value === '') return '';
     const num = Number(String(value).replace(/[^0-9.-]/g, ''));
     if (!Number.isFinite(num) || num <= 0) return '';
@@ -136,7 +136,7 @@
     return num;
   }
 
-  function cleanPinName(pin) {
+  function getRawPinLabel(pin) { if (!pin) return 'Matched pin'; if (typeof pin === 'object') { if (pin.title && String(pin.title).trim()) return String(pin.title).trim(); const src = pin.src || pin.file || pin.url || ''; if (src) return getRawPinLabel(src); return pin.board || 'Matched pin'; } const s = String(pin); const tail = s.split('/').pop() || s; let decoded = tail; try { decoded = decodeURIComponent(tail); } catch { decoded = tail; } return decoded.replace(/\.(?:jpe?g|png|webp|gif)$/i, '').replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim() || 'Matched pin'; } function prettifyPinLabel(raw) { if (!raw) return 'Matched pin'; let s = String(raw).replace(/([a-z])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2').replace(/([a-zA-Z])(\d)/g, '$1 $2').replace(/(\d)([a-zA-Z])/g, '$1 $2').replace(/\s+/g, ' ').trim(); if (!s) return 'Matched pin'; if (s.length > 3 && (s === s.toLowerCase() || s === s.toUpperCase())) { s = s.toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase()); } return s; } function cleanPinName(pin) { return prettifyPinLabel(getRawPinLabel(pin)); } function _oldCleanPinName(pin) {
     if (!pin) return 'Matched pin';
     if (typeof pin === 'object') {
       if (pin.title && String(pin.title).trim()) return String(pin.title).trim();
@@ -304,7 +304,7 @@
     }
   }
 
-  function readPrefs() { const defaults = { browserAlertsEnabled: false }; try { const raw = window.localStorage.getItem(PREFS_STORAGE_KEY); if (!raw) return defaults; const parsed = JSON.parse(raw); if (!parsed || typeof parsed !== 'object') return defaults; return { browserAlertsEnabled: parsed.browserAlertsEnabled === true }; } catch { return defaults; } } function writePrefs(prefs) { try { const next = { browserAlertsEnabled: Boolean(prefs && prefs.browserAlertsEnabled === true) }; window.localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(next)); } catch {} } function buildBrowserAlertCandidates(data, seenIds) { const seen = seenIds instanceof Set ? seenIds : new Set(Array.isArray(seenIds) ? seenIds.map(String) : []); const isSeen = (id) => seen.has(id) || seen.has(`${NOTIFIED_PREFIX}${id}`); const out = []; const matches = data && Array.isArray(data.matches) ? data.matches : []; for (const m of matches) { if (!m || !m.id || isSeen(m.id)) continue; if (m.qualified_visual_match !== true || m.image_reuse_warning === true) continue; const sc = normalizeScore(m.score); if (sc < HIGH_MATCH_SCORE) continue; out.push({ id: m.id, category: 'matches', score: sc, title: m.title || 'High-confidence Pinterest match', detail: m.detail || `${Math.round(sc * 100)}% visual match`, url: safeUrl(m.url) }); } const sales = data && Array.isArray(data.sales) ? data.sales : []; for (const s of sales) { if (!s || !s.id || isSeen(s.id)) continue; const hasRelease = s.hasUpcomingRelease === true || Boolean(s.address_release_at || s.location_release_at); if (!hasRelease) continue; out.push({ id: s.id, category: 'sales', title: s.title || 'Upcoming local sale address release', detail: s.detail || 'Upcoming address release window', url: safeUrl(s.url) }); } return out; } function buildNotifications(payload, nowDate = new Date()) {
+  function readPrefs() { const defaults = { browserAlertsEnabled: false }; try { const raw = window.localStorage.getItem(PREFS_STORAGE_KEY); if (!raw) return defaults; const parsed = JSON.parse(raw); if (!parsed || typeof parsed !== 'object') return defaults; return { browserAlertsEnabled: parsed.browserAlertsEnabled === true }; } catch { return defaults; } } function writePrefs(prefs) { try { const next = { browserAlertsEnabled: Boolean(prefs && prefs.browserAlertsEnabled === true) }; window.localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(next)); } catch {} } function buildBrowserAlertCandidates(data, seenIds) { const seen = seenIds instanceof Set ? seenIds : new Set(Array.isArray(seenIds) ? seenIds.map(String) : []); const isSeen = (id) => seen.has(id) || seen.has(`${NOTIFIED_PREFIX}${id}`); const out = []; const matches = data && Array.isArray(data.matches) ? data.matches : []; for (const m of matches) { if (!m || !m.id || isSeen(m.id)) continue; if (m.qualified_visual_match !== true || m.image_reuse_warning === true) continue; const sc = normalizeScore(m.score); if (sc < HIGH_MATCH_SCORE) continue; out.push({ id: m.id, category: 'matches', score: sc, title: m.title || 'High-confidence Pinterest match', detail: m.detail || `${Math.floor(sc * 100)}% visual match`, url: safeUrl(m.url) }); } const sales = data && Array.isArray(data.sales) ? data.sales : []; for (const s of sales) { if (!s || !s.id || isSeen(s.id)) continue; const hasRelease = s.hasUpcomingRelease === true || Boolean(s.address_release_at || s.location_release_at); if (!hasRelease) continue; out.push({ id: s.id, category: 'sales', title: s.title || 'Upcoming local sale address release', detail: s.detail || 'Upcoming address release window', url: safeUrl(s.url) }); } return out; } function buildNotifications(payload, nowDate = new Date()) {
     const listingsData = payload.listings || null;
     const localSalesData = payload.localSales || null;
     const geocodedSalesData = payload.geocodedSales || null;
@@ -356,7 +356,7 @@
 
       if (bestPin && bestScore >= MIN_MATCH_SCORE) {
         const pct = Math.floor(bestScore * 100);
-        const pinLabel = cleanPinName(bestPin);
+        const rawPinLabel = getRawPinLabel(bestPin); const pinLabel = prettifyPinLabel(rawPinLabel);
         const board = bestPin.board ? String(bestPin.board).trim() : '';
         matches.push({
           id: `match:${id}`,
@@ -365,9 +365,9 @@
           score: bestScore,
           title,
           price: priceLabel,
-          image: safeUrl(item.image || item.image_url || item.photo || item.thumbnail),
+          image: extractListingImage(item),
           isHighMatch: bestScore >= HIGH_MATCH_SCORE, qualified_visual_match: true, image_reuse_warning: false, badge: bestScore >= HIGH_MATCH_SCORE ? '80%+ MATCH' : `${pct}% MATCH`,
-          detail: board ? `Pin: ${pinLabel} (${board})` : `Pin: ${pinLabel}`,
+          detail: board ? `Pin: ${pinLabel} (${board})` : `Pin: ${pinLabel}`, detailTitle: rawPinLabel,
           url,
           searchHint: title,
           pinUrl: safeUrl(bestPin.url),
@@ -393,9 +393,9 @@
           rank: (isHighOpp ? oppScore : 0) + (brandHits.length * 15) + (shoeSizes.length * 12),
           title,
           price: priceLabel,
-          image: safeUrl(item.image || item.image_url || item.photo || item.thumbnail),
+          image: extractListingImage(item),
           badge: isHighOpp ? `Opp ${oppScore}` : (brandHits[0] || `US ${shoeSizes[0]}`),
-          detail: reasons.join(' · '),
+          detail: (() => { const badgeVal = isHighOpp ? `Opp ${oppScore}` : (brandHits[0] || `US ${shoeSizes[0]}`); const badgeKey = String(badgeVal || '').trim().toLowerCase(); const cleaned = []; for (const seg of reasons) { if (String(seg).includes(',')) { const parts = String(seg).split(',').map((p) => p.trim()).filter((p) => p && p.toLowerCase() !== badgeKey); if (parts.length > 0) cleaned.push(parts.join(', ')); } else if (String(seg).trim().toLowerCase() !== badgeKey) { cleaned.push(String(seg).trim()); } } return cleaned.join(' · '); })(),
           url,
           searchHint: title,
         });
@@ -403,7 +403,7 @@
     }
 
     matches.sort((a, b) => b.score - a.score);
-    finds.sort((a, b) => b.rank - a.rank);
+    finds.sort((a, b) => b.rank - a.rank); const matchedUrlKeys = new Set(); const matchedRawIds = new Set(); const dedupedMatches = []; for (const m of matches) { const uk = normalizeListingUrl(m.url); if (uk && matchedUrlKeys.has(uk)) continue; if (uk) matchedUrlKeys.add(uk); if (m.rawId) matchedRawIds.add(m.rawId); dedupedMatches.push(m); } matches.splice(0, matches.length, ...dedupedMatches); const seenFindUrls = new Set(); const dedupedFinds = []; for (const f of finds) { const uk = normalizeListingUrl(f.url); if (uk && (matchedUrlKeys.has(uk) || seenFindUrls.has(uk))) continue; if (f.rawId && matchedRawIds.has(f.rawId)) continue; if (uk) seenFindUrls.add(uk); dedupedFinds.push(f); } finds.splice(0, finds.length, ...dedupedFinds);
 
     // 3. Nearby & Upcoming Local Sales (within ~50 mi of Frederick, MD 21701)
     const rawSales = [];
@@ -768,7 +768,7 @@
       .ar-notif-chip.is-match { background: #eef2e7; color: #3d4a2f; } .ar-notif-chip.is-high-match { background: #2f5b3a; color: #fffdf8; border-color: #264a2f; } .ar-notif-alerts-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 6px 12px; background: #f4f0e7; border-bottom: 1px solid var(--line, #dfd8ca); font-size: 11px; color: var(--muted, #777568); } .ar-notif-alerts-toggle { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink, #29291f); cursor: pointer; } .ar-notif-alerts-toggle input { accent-color: var(--olive-dark, #4e573d); cursor: pointer; } .ar-notif-alerts-note { font-size: 10.5px; color: var(--muted, #777568); }
       .ar-notif-chip.is-sale { background: #f8f1e6; color: #7a5c28; }
       .ar-notif-chip.is-live { background: #f6e7e4; color: #7c3f36; }
-      .ar-notif-item-meta {
+      .ar-notif-thumb { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex-shrink: 0; border: 1px solid var(--line, #dfd8ca); background: var(--paper, #f4f0e7); } .ar-notif-item-meta {
         font-size: 12px;
         color: var(--muted, #777568);
         line-height: 1.35;
@@ -1117,14 +1117,14 @@
               <div class="ar-notif-item-title">${titleLine}</div>
               <span class="ar-notif-chip ${chipClass}">${escapeHtml(item.badge)}</span>
             </div>
-            <div class="ar-notif-item-meta">${escapeHtml(item.detail)}</div>
+            ${item.detail ? `<div class="ar-notif-item-meta"${item.detailTitle ? ` title="${escapeHtml(item.detailTitle)}"` : ''}>${escapeHtml(item.detail)}</div>` : ''}
             <div class="ar-notif-item-actions">
               ${actions.join('')}
               <button type="button" class="ar-notif-dismiss" data-action="toggle-read" data-id="${escapeHtml(item.id)}">${isRead ? 'Mark unread' : 'Dismiss'}</button>
             </div>
           </article>
         `;
-      }).join('');
+      }).join(''); bodyEl.querySelectorAll('img.ar-notif-thumb').forEach((img) => img.addEventListener('error', () => img.remove(), { once: true }));
     }
 
     function openPanel() {
