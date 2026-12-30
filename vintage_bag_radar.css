@@ -93,3 +93,5 @@
 .ar-bag-featured .ar-bag-card-body{justify-content:center;padding:clamp(14px,2vw,22px)}
 .ar-bag-featured .ar-bag-card h4{font-size:clamp(17px,2vw,23px)}
 @media(max-width:620px){.ar-bag-featured .ar-bag-card{grid-template-columns:1fr}.ar-bag-featured .ar-bag-photo{height:210px;min-height:210px}}
+
+.ar-bag-guide-reference{margin-top:4px;color:#827b6e;font-size:8px;line-height:1.4}
