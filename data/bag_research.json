@@ -81,7 +81,15 @@
       "four vintage Dior shoulder bags black",
       "Prada dark green satchel shoulder bag",
       "alternative sheepskin large shoulder bag vintage",
-      "pierced black leather shoulder bag vintage"
+      "pierced black leather shoulder bag vintage",
+      "vintage unbranded brown leather shoulder bag",
+      "vintage unbranded leather hobo shoulder bag",
+      "unbranded croc embossed vintage hobo",
+      "vintage lizard print shoulder bag",
+      "vintage tapestry floral top handle handbag",
+      "Y2K metallic sequin mini shoulder bag",
+      "HOBO International vintage leather hobo",
+      "Rosetti multi pocket utility shoulder bag"
     ]
   },
   "price_guides": [
@@ -776,6 +784,135 @@
         "Brighton front pocket leather shoulder bag",
         "Brighton black brown leather crossbody vintage"
       ]
+    },
+    {
+      "brand": "HOBO International",
+      "tier": "accessible leather designer label",
+      "models": [
+        "slouchy leather hobos",
+        "east-west shoulder bags",
+        "multi-pocket crossbodies"
+      ],
+      "target_buy_usd": [
+        30,
+        70
+      ],
+      "typical_reference_usd": [
+        29,
+        78
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Recent sold examples for vintage leather shoulder and hobo styles span about $29–$78, with many examples around $40–$70. Check leather condition, strap wear and lining.",
+      "sources": [
+        {
+          "label": "eBay sold HOBO International brown leather slouchy hobo · $78",
+          "url": "https://www.ebay.com/itm/820144809090",
+          "observed_price": 78,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold HOBO International cognac leather hobo · $69.99",
+          "url": "https://www.ebay.com/itm/137756847228",
+          "observed_price": 69.99,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold HOBO International black leather shoulder bag · $65",
+          "url": "https://www.ebay.com/itm/147322858537",
+          "observed_price": 65,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold HOBO International pleated glazed leather bag · $47.99",
+          "url": "https://www.ebay.com/itm/168186316591",
+          "observed_price": 47.99,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold HOBO International black east-west shoulder bag · $39.42",
+          "url": "https://www.ebay.com/itm/398077668146",
+          "observed_price": 39.42,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "HOBO International vintage leather shoulder bag",
+        "HOBO International Y2K slouchy hobo",
+        "HOBO International multi pocket crossbody vintage"
+      ]
+    },
+    {
+      "brand": "Rosetti",
+      "tier": "accessible mall-era label",
+      "models": [
+        "multi-pocket utility hobos",
+        "buckle-detail shoulder bags",
+        "dark brown Y2K bags"
+      ],
+      "target_buy_usd": [
+        15,
+        35
+      ],
+      "typical_reference_usd": [
+        20,
+        22
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Recent sold examples for ordinary Rosetti shoulder bags were around $20–$22. A more detailed leather or multi-pocket style can justify more, but $42 is above the ordinary sold examples and should be judged on condition and construction.",
+      "sources": [
+        {
+          "label": "eBay sold Rosetti black buckle shoulder bag · $22",
+          "url": "https://www.ebay.com/itm/389820805656",
+          "observed_price": 22,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Rosetti vintage shoulder bag · $20",
+          "url": "https://www.ebay.com/itm/298690019640",
+          "observed_price": 20,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "Rosetti vintage multi pocket shoulder bag",
+        "Rosetti dark brown leather hobo Y2K",
+        "Rosetti buckle accent vintage handbag"
+      ]
+    },
+    {
+      "brand": "B. Makowsky",
+      "tier": "accessible leather label",
+      "models": [
+        "brown leather hobos",
+        "pebbled leather shoulder bags",
+        "front-pocket leather satchels"
+      ],
+      "target_buy_usd": [
+        25,
+        60
+      ],
+      "typical_reference_usd": [
+        35,
+        70
+      ],
+      "confidence": "low",
+      "evidence_type": "sold example",
+      "evidence_summary": "A brown vintage Y2K leather hobo sold at $35. The label can be a lower-cost way into soft leather and hardware-heavy silhouettes; use $25–$60 as a cautious target until more sold examples are collected.",
+      "sources": [
+        {
+          "label": "eBay sold B. Makowsky brown leather Y2K hobo · $35",
+          "url": "https://www.ebay.com/itm/297396507005",
+          "observed_price": 35,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "B Makowsky vintage leather hobo bag",
+        "B Makowsky brown leather shoulder bag Y2K",
+        "B Makowsky multi pocket leather purse"
+      ]
     }
   ],
   "accessible_labels": [
@@ -1346,6 +1483,117 @@
         "R&Y Augousti vintage python clutch",
         "R&Y Augousti vintage hard shell handbag"
       ]
+    }
+  ],
+  "style_price_guides": [
+    {
+      "id": "unbranded_leather",
+      "label": "Unbranded vintage leather shoulder / hobo",
+      "target_buy_usd": [
+        25,
+        60
+      ],
+      "typical_reference_usd": [
+        25,
+        60
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Unbranded vintage leather shoulder bags sold around $25.95–$59.99 in the observed sample. Condition, leather quality and construction matter.",
+      "sources": [
+        {
+          "label": "eBay sold unbranded brown leather patchwork hobo · $25.95",
+          "url": "https://www.ebay.com/itm/297849630731",
+          "observed_price": 25.95,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold unbranded hand-tooled leather shoulder bag · $55",
+          "url": "https://www.ebay.com/itm/377229862714",
+          "observed_price": 55,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold unbranded brown leather turn-lock shoulder bag · $59.99",
+          "url": "https://www.ebay.com/itm/236906277061",
+          "observed_price": 59.99,
+          "status": "sold"
+        }
+      ]
+    },
+    {
+      "id": "unbranded_croc",
+      "label": "Unbranded croc / lizard-effect bag",
+      "target_buy_usd": [
+        20,
+        45
+      ],
+      "typical_reference_usd": [
+        25,
+        45
+      ],
+      "confidence": "low",
+      "evidence_type": "sold example",
+      "evidence_summary": "A vintage unbranded faux-croc hobo sold at $24.99. Treat the material as faux unless the listing proves otherwise.",
+      "sources": [
+        {
+          "label": "eBay sold unbranded faux-croc embossed hobo · $24.99",
+          "url": "https://www.ebay.com/itm/116936773338",
+          "observed_price": 24.99,
+          "status": "sold"
+        }
+      ]
+    },
+    {
+      "id": "tapestry",
+      "label": "Vintage tapestry / floral textile handbag",
+      "target_buy_usd": [
+        25,
+        65
+      ],
+      "typical_reference_usd": [
+        33,
+        65
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Vintage tapestry and floral textile bags sold around $32.99–$65 in the observed sample. Rare mid-century construction and exceptional condition can go higher.",
+      "sources": [
+        {
+          "label": "eBay sold vintage Dover tapestry bag · $32.99",
+          "url": "https://www.ebay.com/itm/178001692522",
+          "observed_price": 32.99,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Morris Moskowitz floral tapestry handbag · $45",
+          "url": "https://www.ebay.com/itm/167379303962",
+          "observed_price": 45,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Fabrigue velvet tapestry floral bag · $65",
+          "url": "https://www.ebay.com/itm/386782717489",
+          "observed_price": 65,
+          "status": "sold"
+        }
+      ]
+    },
+    {
+      "id": "y2k_metallic",
+      "label": "Y2K metallic / sequin mini bag",
+      "target_buy_usd": [
+        20,
+        45
+      ],
+      "typical_reference_usd": [
+        39,
+        50
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking price and limited comparable evidence",
+      "evidence_summary": "The current feed includes a metallic/sequin mini bag around $39. A $20–$45 target is a cautious shopping band until more sold comparisons are gathered.",
+      "sources": []
     }
   ]
 }
