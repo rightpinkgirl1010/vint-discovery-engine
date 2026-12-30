@@ -500,34 +500,21 @@ else:
                         s, pins, limit=5, threshold=0.0,
                         listing=row, exact_indices=exact_indices,
                     )
-                    # If no category-compatible match exists, still show the closest
-                    # Pinterest images as clearly unconfirmed visual suggestions.
-                    if not matches:
-                        matches = rank_pin_matches(s, pins, limit=3, threshold=0.0, listing=None)
-                        for suggestion in matches:
-                            suggestion["qualified_visual_match"] = False
-                            suggestion["match_reason"] = (
-                                "Closest image-model reference only; category and item details "
-                                "were not corroborated"
-                            )
-                    row["sim"] = max(
-                        (match["sim"] for match in matches
-                         if match.get("qualified_visual_match") and not match.get("image_reuse_warning")),
-                        default=0.0,
-                    )
+                    qualified_matches = [m for m in matches if m.get("qualified_visual_match") is True and not m.get("image_reuse_warning")]
+                    row["sim"] = max((m["sim"] for m in qualified_matches), default=0.0)
                     row["visual_similarity"] = row["sim"]
-                    row["pinMatches"] = matches
+                    row["pinMatches"] = qualified_matches
                     row["pinKey"] = pin_key
                     row["pinMatchImageKey"] = pin_image_key(row.get("image"))
                     row.pop("pin", None)
                     row.pop("pinUrl", None)
-                    if matches:
-                        top_src = str(matches[0].get("src") or "").strip()
-                        top_url = str(matches[0].get("url") or "").strip()
+                    if qualified_matches:
+                        top_src = str(qualified_matches[0].get("src") or "").strip()
+                        top_url = str(qualified_matches[0].get("url") or "").strip()
                         if top_src:
                             row["pin"] = top_src
                         if top_url:
-                            row["pinUrl"] = top_url
+                            row["pinUrl"] = top_url                          
                 print(
                     f"Visual matching progress: {min(start + len(batch), len(with_photo))}/"
                     f"{len(with_photo)} selected listing photos processed",
