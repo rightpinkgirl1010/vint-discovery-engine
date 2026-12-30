@@ -69,9 +69,11 @@ class VintageBagRadarUiTests(unittest.TestCase):
 
     def test_hourly_collector_builds_and_persists_price_history(self):
         self.assertIn("build_bag_intelligence.py", self.workflow)
-        for workflow in (self.workflow, self.match_workflow):
-            for asset in ("quick_ux.js", "vintage_bag_radar.js", "vintage_bag_radar.css"):
-                self.assertIn(asset, workflow)
+        for asset in ("quick_ux.js", "vintage_bag_radar.js", "vintage_bag_radar.css"):
+            self.assertIn(asset, self.workflow)
+        # Pinterest matching now copies every root browser asset, not a brittle allowlist.
+        self.assertIn("for file in ./*.html ./*.css ./*.js", self.match_workflow)
+        self.assertIn('cp "$file" _site/', self.match_workflow)
         self.assertIn("data/bag_price_history.json", self.workflow)
         self.assertIn("data/bag_intelligence.json", self.workflow)
         self.assertIn("Refresh handbag radar after Pinterest matching", self.workflow)
