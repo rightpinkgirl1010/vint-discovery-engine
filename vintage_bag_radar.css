@@ -87,3 +87,9 @@
 .ar-bag-sparkline i{display:block;flex:1;min-width:4px;border-radius:2px 2px 0 0;background:#8b9671}
 .ar-bag-history small{color:#62694c;font-size:8px;font-weight:800}
 @media(max-width:620px){.ar-bag-subhead-tools{gap:6px}.ar-bag-nav button{width:25px;height:25px}}
+
+.ar-bag-featured .ar-bag-card{display:grid;grid-template-columns:minmax(200px,.85fr) minmax(0,1.15fr);min-height:250px}
+.ar-bag-featured .ar-bag-photo{height:100%;min-height:250px}
+.ar-bag-featured .ar-bag-card-body{justify-content:center;padding:clamp(14px,2vw,22px)}
+.ar-bag-featured .ar-bag-card h4{font-size:clamp(17px,2vw,23px)}
+@media(max-width:620px){.ar-bag-featured .ar-bag-card{grid-template-columns:1fr}.ar-bag-featured .ar-bag-photo{height:210px;min-height:210px}}
