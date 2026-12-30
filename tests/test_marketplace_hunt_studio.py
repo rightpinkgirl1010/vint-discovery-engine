@@ -32,6 +32,17 @@ class MarketplaceHuntStudioTests(unittest.TestCase):
                      "Facebook Marketplace", "Craigslist DC/MD"):
             self.assertIn('["' + site + '"', self.js)
 
+    def test_extended_fit_searches_are_explicit(self):
+        for term in ("plus size vintage 1X", "plus size vintage 4X",
+                     "vintage men's baggy jeans size 38",
+                     "women shoes size 10 wide", "women shoes size 12 wide"):
+            self.assertIn(term, self.js)
+
+    def test_price_filter_is_only_added_to_supported_marketplaces(self):
+        self.assertIn('site[0]==="eBay"', self.js)
+        self.assertIn('site[0]==="Etsy"', self.js)
+        self.assertIn("Price caps are passed only to destinations with supported search parameters", self.js)
+
     def test_saved_hunts_are_local_and_bounded(self):
         self.assertIn("attic-radar-saved-hunts-v1", self.js)
         self.assertIn("state.saved.slice(0,20)", self.js)
