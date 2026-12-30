@@ -436,6 +436,7 @@ const staticAssets = new Map([
   ["/attic_radar_ui_v2.js", "attic_radar_ui_v2.js"],
   ["/map_ui_v2.css", "map_ui_v2.css"],
   ["/map_ui_v2.js", "map_ui_v2.js"],
+  ["/notifications_panel.js", "notifications_panel.js"],
 ]);
 
 for (const [route, filename] of staticAssets.entries()) {
