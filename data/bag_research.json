@@ -89,7 +89,12 @@
       "vintage tapestry floral top handle handbag",
       "Y2K metallic sequin mini shoulder bag",
       "HOBO International vintage leather hobo",
-      "Rosetti multi pocket utility shoulder bag"
+      "Rosetti multi pocket utility shoulder bag",
+      "Bueno cognac brown multi zip crossbody bag vintage",
+      "Classiques Entier crocodile print shoulder bag",
+      "Triangle New York black lizard handbag",
+      "Miss Selfridge black metallic sequin mini bag",
+      "vintage unbranded grey ruched hobo shoulder bag"
     ]
   },
   "price_guides": [
@@ -1483,6 +1488,114 @@
         "R&Y Augousti vintage python clutch",
         "R&Y Augousti vintage hard shell handbag"
       ]
+    },
+    {
+      "brand": "Bueno",
+      "tier": "accessible leather and accessories label",
+      "target_buy_usd": [
+        25,
+        60
+      ],
+      "typical_reference_usd": [
+        35,
+        60
+      ],
+      "confidence": "low",
+      "evidence_type": "current RSS asking price",
+      "evidence_summary": "The current handbag feed includes a cognac multi-zip Bueno crossbody around $48. Treat $25–$60 as a cautious target until more sold comps are collected.",
+      "sources": [
+        {
+          "label": "Current RSS handbag listing · Bueno cognac multi-zip crossbody $48",
+          "url": "https://www.ebay.com/sch/i.html?_nkw=Bueno+vintage+multi+zip+crossbody",
+          "observed_price": 48,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Bueno cognac brown multi zip crossbody bag vintage",
+        "Bueno vintage leather shoulder bag"
+      ]
+    },
+    {
+      "brand": "Classiques Entier",
+      "tier": "accessible department-store label",
+      "target_buy_usd": [
+        20,
+        50
+      ],
+      "typical_reference_usd": [
+        30,
+        50
+      ],
+      "confidence": "low",
+      "evidence_type": "current RSS asking price",
+      "evidence_summary": "A crocodile-print shoulder bag in the current RSS snapshot is listed around $30. This is a style/asking-price lead, not sold-price evidence.",
+      "sources": [
+        {
+          "label": "Current RSS handbag listing · Classiques Entier crocodile-print shoulder bag $30",
+          "url": "https://www.ebay.com/sch/i.html?_nkw=Classiques+Entier+vintage+bag",
+          "observed_price": 30,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Classiques Entier crocodile print shoulder bag",
+        "Classiques Entier vintage leather handbag"
+      ]
+    },
+    {
+      "brand": "Triangle New York",
+      "tier": "overlooked contemporary-vintage label",
+      "target_buy_usd": [
+        15,
+        40
+      ],
+      "typical_reference_usd": [
+        25,
+        45
+      ],
+      "confidence": "low",
+      "evidence_type": "current RSS asking price",
+      "evidence_summary": "A black lizard-look handbag appears in the current feed around $25. Use this as an accessible style lead rather than a designer valuation.",
+      "sources": [
+        {
+          "label": "Current RSS handbag listing · Triangle New York black lizard handbag $25",
+          "url": "https://www.ebay.com/sch/i.html?_nkw=Triangle+New+York+vintage+handbag",
+          "observed_price": 25,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Triangle New York black lizard handbag",
+        "Triangle New York vintage shoulder bag"
+      ]
+    },
+    {
+      "brand": "Miss Selfridge",
+      "tier": "Y2K high-street archive",
+      "target_buy_usd": [
+        20,
+        45
+      ],
+      "typical_reference_usd": [
+        39,
+        50
+      ],
+      "confidence": "low",
+      "evidence_type": "current RSS asking price",
+      "evidence_summary": "A black metallic sequin mini crossbody/shoulder bag appears in the current feed around $39. The target is style-specific and not a designer resale comp.",
+      "sources": [
+        {
+          "label": "Current RSS handbag listing · Miss Selfridge metallic sequin mini bag $39",
+          "url": "https://www.ebay.com/sch/i.html?_nkw=Miss+Selfridge+metallic+sequin+bag",
+          "observed_price": 39,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Miss Selfridge black metallic sequin mini bag",
+        "Miss Selfridge Y2K shoulder bag"
+      ]
     }
   ],
   "style_price_guides": [
@@ -1594,6 +1707,21 @@
       "evidence_type": "current asking price and limited comparable evidence",
       "evidence_summary": "The current feed includes a metallic/sequin mini bag around $39. A $20–$45 target is a cautious shopping band until more sold comparisons are gathered.",
       "sources": []
+    },
+    {
+      "id": "unbranded_hobo",
+      "label": "Unbranded fabric / unknown-material hobo or shoulder bag",
+      "target_buy_usd": [
+        20,
+        50
+      ],
+      "typical_reference_usd": [
+        25,
+        48
+      ],
+      "confidence": "low",
+      "evidence_type": "current RSS asking prices",
+      "evidence_summary": "Unbranded or unidentified-material ruched and slouchy hobos in the current feed appear around $25–$48. Until material and construction are confirmed, use $20–$50 as a cautious target."
     }
   ]
 }
