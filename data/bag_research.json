@@ -141,7 +141,15 @@
       "L.A.M.B. Alchemy handbag vintage",
       "Gryson Olivia vintage leather handbag",
       "Gryson 2000s designer hobo bag",
-      "Foley Corinna City Tote 2000s"
+      "Foley Corinna City Tote 2000s",
+      "Fossil vintage leather handbag 75082",
+      "Fossil vintage front pocket leather shoulder bag",
+      "Fossil Sydney leather tote vintage",
+      "Patricia Nash vintage tooled leather shoulder bag",
+      "Patricia Nash Macellara vintage satchel",
+      "Patricia Nash Old World Traveler patch crossbody",
+      "Tignanello vintage leather hobo purse",
+      "Tignanello 1990s leather shoulder bag"
     ]
   },
   "price_guides": [
@@ -1533,6 +1541,152 @@
         "L.A.M.B. 2000s leather handbag"
       ],
       "priority_class": "designer"
+    },
+    {
+      "brand": "Fossil",
+      "tier": "accessible heritage leather label",
+      "models": [
+        "75082 buckle/front-pocket bags",
+        "Sydney leather totes",
+        "older pebbled leather shoulder bags"
+      ],
+      "target_buy_usd": [
+        15,
+        45
+      ],
+      "typical_reference_usd": [
+        12,
+        44
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Older Fossil leather bags with front pockets, key charms, buckles and pebbled finishes have sold around $12–$44 in the observed sample. This is one of the strongest low-cost quality lanes: prioritize older all-leather models and check edge paint, strap wear and lining.",
+      "sources": [
+        {
+          "label": "eBay sold vintage Fossil black leather shoulder bag · $35.98",
+          "url": "https://www.ebay.com/itm/158333813754",
+          "observed_price": 35.98,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Fossil brown leather double-front-pocket tote · $36",
+          "url": "https://www.ebay.com/itm/226899744787",
+          "observed_price": 36,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Fossil Vintage Revival leather satchel · $43.99",
+          "url": "https://www.ebay.com/itm/157985256536",
+          "observed_price": 43.99,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Fossil 75082 black buckle crossbody · $14.99",
+          "url": "https://www.ebay.com/itm/366419921276",
+          "observed_price": 14.99,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "Fossil vintage leather handbag 75082",
+        "Fossil vintage front pocket leather shoulder bag",
+        "Fossil Sydney leather tote vintage",
+        "Fossil vintage leather hobo key charm"
+      ],
+      "priority_class": "accessible"
+    },
+    {
+      "brand": "Patricia Nash",
+      "tier": "accessible Italian-inspired leather and tooled-bag label",
+      "models": [
+        "Macellara satchel",
+        "Old World Traveler patch crossbody",
+        "tooled leather shoulder bags"
+      ],
+      "target_buy_usd": [
+        25,
+        70
+      ],
+      "typical_reference_usd": [
+        30,
+        106
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Older Patricia Nash satchels, patchwork crossbodies and tooled oxblood leather bags sold around $30–$90 in the observed sample. The decorative tooling and patchwork can fit the boho/romantic side of the saved boards; check exact model and leather condition.",
+      "sources": [
+        {
+          "label": "eBay sold Patricia Nash Macellara satchel · $45",
+          "url": "https://www.ebay.com/itm/407145235886",
+          "observed_price": 45,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Patricia Nash Old World Traveler patch crossbody · $29.95",
+          "url": "https://www.ebay.com/itm/287464596270",
+          "observed_price": 29.95,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Patricia Nash tooled oxblood shoulder bag · $90",
+          "url": "https://www.ebay.com/itm/318543440406",
+          "observed_price": 90,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Patricia Nash floral leather bag · $105.99",
+          "url": "https://www.ebay.com/itm/267600181315",
+          "observed_price": 105.99,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "Patricia Nash vintage tooled leather shoulder bag",
+        "Patricia Nash Macellara vintage satchel",
+        "Patricia Nash Old World Traveler patch crossbody",
+        "Patricia Nash oxblood leather shoulder bag"
+      ],
+      "priority_class": "accessible"
+    },
+    {
+      "brand": "Tignanello",
+      "tier": "accessible leather label · older models",
+      "models": [
+        "older soft leather hobos",
+        "buckle-detail shoulder bags",
+        "green/brown leather double-strap purses"
+      ],
+      "target_buy_usd": [
+        20,
+        50
+      ],
+      "typical_reference_usd": [
+        25,
+        40
+      ],
+      "confidence": "low-medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "The small observed sample includes vintage leather shoulder bags selling around $25–$40. Worth keeping in the lower-price rotation for slouchy leather, buckle straps and practical pockets; do not pay a premium without model-specific evidence.",
+      "sources": [
+        {
+          "label": "eBay sold Tignanello forest-green leather shoulder bag · $40",
+          "url": "https://www.ebay.com/itm/357724539455",
+          "observed_price": 40,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Tignanello blue leather buckle/slouchy bag · $25",
+          "url": "https://www.ebay.com/itm/187780154605",
+          "observed_price": 25,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "Tignanello vintage leather hobo purse",
+        "Tignanello 1990s leather shoulder bag",
+        "Tignanello slouchy buckle shoulder bag"
+      ],
+      "priority_class": "accessible"
     }
   ],
   "accessible_labels": [
@@ -2294,6 +2448,20 @@
         "Tignanello 2000s shoulder bag",
         "Tignanello front pocket leather handbag"
       ]
+    },
+    {
+      "brand": "Gryson",
+      "tier": "2000s contemporary designer · under-the-radar",
+      "confidence": "low",
+      "evidence_type": "community discovery lead",
+      "evidence_summary": "Collectors mention Gryson alongside Treesje, Botkier and Kooba as a distinctive mid-2000s label. Search exact model names such as Olivia and look for slouchy leather, rivets, studs and oversized hardware. No dependable buy band is assigned until enough sold comps are gathered.",
+      "queries": [
+        "Gryson Olivia vintage leather handbag",
+        "Gryson 2000s designer hobo bag",
+        "Gryson leather satchel vintage",
+        "Gryson slouchy shoulder bag"
+      ],
+      "priority_class": "designer"
     }
   ],
   "style_price_guides": [
