@@ -440,9 +440,14 @@ def build_shoe_payload(
                      and not match.get("image_reuse_warning")
                      and re.search(r"twinkle|shoe", str(match.get("section") or ""), re.I)]
         archetypes = row.get("pinArchetypeMatches") if isinstance(row.get("pinArchetypeMatches"), list) else []
-        archetype_score = max([float(match.get("affinity") or 0) for match in archetypes
+        def score_value(value: Any) -> float:
+            try:
+                return float(value or 0)
+            except (TypeError, ValueError):
+                return 0.0
+        archetype_score = max([score_value(match.get("affinity")) for match in archetypes
                                if isinstance(match, dict) and re.search(r"twinkle|shoe", str(match.get("section") or ""), re.I)] or [0])
-        pinterest_score = round(max([float(match.get("sim") or match.get("similarity") or 0) for match in qualified] or [archetype_score]), 3)
+        pinterest_score = round(max([score_value(match.get("sim") or match.get("similarity")) for match in qualified] or [archetype_score]), 3)
         tags = []
         for label, pattern in (
             ("Y2K", r"y2k|2000s|00s"), ("Platform", r"platform|chunky|stacked"),
