@@ -279,9 +279,7 @@
     // listing is underpriced. Only verified sold-comparable output can create
     // a high-opportunity alert.
     if (signals.deal_confidence !== 'verified_sold_comps') return 0;
-    const raw = signals.verified_deal_score !== undefined
-      ? signals.verified_deal_score
-      : signals.opportunity_score;
+    const raw = signals.verified_deal_score;
     const n = Number(raw);
     if (!Number.isFinite(n) || n <= 0) return 0;
     return n <= 10 ? Math.round(n * 10) : Math.round(n);
