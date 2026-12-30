@@ -75,3 +75,15 @@
 .ar-bag-guide-searches{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
 .ar-bag-guide-searches a{display:inline-flex;padding:6px 7px;border:1px solid #ded7c9;border-radius:5px;background:#f8f5ee;color:#5b6147;font-size:8px;font-weight:800;text-decoration:none}
 .ar-bag-guide-searches a:hover{background:#e9eadf;border-color:#c8cbb7}
+
+.ar-bag-subhead-tools{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.ar-bag-nav{display:flex;gap:4px}
+.ar-bag-nav button{width:27px;height:27px;border:1px solid #d9d1c3;border-radius:50%;background:#fffdf8;color:#5e6449;font-size:16px;line-height:1;cursor:pointer}
+.ar-bag-nav button:hover{background:#e9eadf;border-color:#c7cbb7}
+.ar-bag-nav button:focus-visible{outline:2px solid #8b936f;outline-offset:2px}
+.ar-bag-history{display:grid;gap:4px;margin-top:2px;padding-top:7px;border-top:1px solid #eee8dc}
+.ar-bag-history>span{color:#807a6d;font-size:8px}
+.ar-bag-sparkline{display:flex;align-items:end;gap:3px;height:28px}
+.ar-bag-sparkline i{display:block;flex:1;min-width:4px;border-radius:2px 2px 0 0;background:#8b9671}
+.ar-bag-history small{color:#62694c;font-size:8px;font-weight:800}
+@media(max-width:620px){.ar-bag-subhead-tools{gap:6px}.ar-bag-nav button{width:25px;height:25px}}
