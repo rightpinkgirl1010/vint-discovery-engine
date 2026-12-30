@@ -47,12 +47,14 @@ class MarketplaceRadarTests(unittest.TestCase):
 
     def test_ebay_official_api_search_queue_includes_deal_hunting_terms(self):
         ebay = self.sources["ebay"]
-        queries = {query.casefold() for query in ebay["queries"]}
-        self.assertGreaterEqual(len(queries), 150)
+        queries = {query.casefold() for query in ebay["queries"] + ebay.get("priority_queries", [])}
+        self.assertGreaterEqual(len(queries), 300)
         self.assertIn("unbranded vintage leather handbag", queries)
         self.assertIn("plus size vintage 2x", queries)
         self.assertIn("vintage men's baggy jeans", queries)
-        self.assertGreaterEqual(ebay["max_searches_per_run"], 8)
+        self.assertEqual(ebay["priority_searches_per_run"], 6)
+        self.assertEqual(ebay["max_searches_per_run"], 2)
+        self.assertGreaterEqual(ebay["max_total_searches_per_run"], 8)
 
     def test_opaque_mystery_bundles_are_not_featured(self):
         for row in self.featured.get("listings", []):

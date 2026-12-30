@@ -332,3 +332,37 @@
   };
   return api;
 });
+
+
+/* Load the optional Pinterest-led vintage handbag workspace without coupling it
+   to the shared dashboard UI module. */
+(function () {
+  "use strict";
+  function ensureVintageBagRadar() {
+    if (typeof document === "undefined" || !document.body ||
+        document.documentElement.dataset.arVintageBagRadarLoaded) return;
+    if (!document.querySelector("#collection .market-panel")) return;
+    document.documentElement.dataset.arVintageBagRadarLoaded = "loading";
+    if (!document.querySelector('link[data-ar-vintage-bag-css]')) {
+      var style = document.createElement("link");
+      style.rel = "stylesheet";
+      style.href = "vintage_bag_radar.css";
+      style.setAttribute("data-ar-vintage-bag-css", "1");
+      document.head.appendChild(style);
+    }
+    var script = document.createElement("script");
+    script.src = "vintage_bag_radar.js";
+    script.async = true;
+    script.onload = function () { document.documentElement.dataset.arVintageBagRadarLoaded = "ready"; };
+    script.onerror = function () {
+      delete document.documentElement.dataset.arVintageBagRadarLoaded;
+      if (window.console && window.console.warn) window.console.warn("Vintage bag radar could not be loaded.");
+    };
+    document.body.appendChild(script);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", ensureVintageBagRadar, {once:true});
+  } else {
+    ensureVintageBagRadar();
+  }
+})();

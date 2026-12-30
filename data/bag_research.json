@@ -1,0 +1,2055 @@
+{
+  "schema_version": 1,
+  "research_updated": "2026-12-30",
+  "currency": "USD",
+  "research_method": "Directional secondhand shopping guidance based on cited sold examples and current asking prices. Not an appraisal, authentication result, or guaranteed resale value. Sold comps and current asking prices are labeled separately.",
+  "pinterest_profile": {
+    "board": "Bags Baby",
+    "reference_count_expected": 30,
+    "style_signals": [
+      "Chocolate, espresso and dark-brown leather",
+      "Black leather with strong hardware or contrast stitching",
+      "Suede and pebbled leather",
+      "Croc-embossed and other tactile finishes",
+      "Shoulder bags, hobos, satchels and east-west silhouettes",
+      "Front pockets, multi-zip utility details and structured hardware",
+      "Pierced, perforated and industrial detailing",
+      "Y2K and early-2000s proportions",
+      "Specific pinned model families: Coach Soho, Ali/Legacy, Mandy, Linsey/Hampton and Belted Ergo",
+      "Brighton Taylor Masterpiece, black/brown leather crossbodies and front-pocket bags",
+      "Dooney & Bourke Presley, pebble-grain, croc leather and logo-lock details",
+      "Etro large vintage and brown Y2K shoulder bags with buckle details",
+      "Black Dior shoulder bags with contrast stitching",
+      "Dark-green Prada satchel and pierced black leather shoulder bags"
+    ],
+    "search_terms": [
+      "vintage chocolate brown leather shoulder bag",
+      "dark espresso brown leather hobo bag",
+      "vintage brown suede shoulder bag",
+      "vintage black leather shoulder bag contrast stitching",
+      "vintage croc embossed leather shoulder bag",
+      "vintage pebbled leather hobo bag",
+      "vintage front pocket leather handbag",
+      "vintage multi zip leather shoulder bag",
+      "vintage utility pocket leather purse",
+      "vintage pierced leather shoulder bag",
+      "perforated leather vintage handbag",
+      "vintage buckle detail leather shoulder bag",
+      "Y2K brown leather baguette bag",
+      "early 2000s east west leather shoulder bag",
+      "vintage leather bowling bag",
+      "vintage leather satchel dark brown",
+      "vintage chocolate brown suede hobo",
+      "vintage red and black leather shoulder bag",
+      "vintage black leather bag silver hardware",
+      "vintage brown leather bag gold hardware",
+      "vintage logo plaque leather shoulder bag",
+      "vintage oversized leather slouchy hobo",
+      "vintage designer bag front zip pockets",
+      "vintage Etro brown paisley shoulder bag",
+      "Furla vintage leather hobo bag",
+      "Celine early 2000s Boogie bag",
+      "Celine Macadam shoulder bag vintage",
+      "Chloe Bay bag vintage",
+      "YSL Muse bag vintage",
+      "Prada 2000s bowling bag",
+      "Fendi Pequin vintage shoulder bag",
+      "Dooney Bourke vintage suede shoulder bag",
+      "Brighton vintage leather shoulder bag",
+      "Coach Legacy brown leather shoulder bag",
+      "Marc Jacobs Blake multi pocket Y2K shoulder bag",
+      "Marc Jacobs multi pocket leather hobo bag",
+      "Chloe Bay bag front pocket leather shoulder bag",
+      "Alexander Wang Rocco studded pebbled leather bag",
+      "early 2000s designer multi pocket shoulder bag",
+      "Y2K designer studded leather bowling bag",
+      "Coach Soho vintage leather shoulder bag",
+      "Coach Ali Legacy brown leather shoulder bag",
+      "Coach Medium Mandy black leather handbag",
+      "Coach Linsey Hampton mahogany handbag",
+      "Coach Belted Ergo chocolate brown bag",
+      "Dooney Bourke Presley black suede crossbody",
+      "Dooney Bourke pebbled leather red detailing logo lock bag",
+      "Dooney Bourke vintage croc leather shoulder bag",
+      "Brighton Taylor Masterpiece espresso handbag",
+      "Brighton leather shoulder bag front pockets",
+      "Brighton black brown leather crossbody",
+      "Etro vintage large handbag",
+      "Etro brown Y2K shoulder bag",
+      "Etro vintage shoulder bag buckle detail",
+      "black Dior shoulder bag contrast stitching",
+      "four vintage Dior shoulder bags black",
+      "Prada dark green satchel shoulder bag",
+      "alternative sheepskin large shoulder bag vintage",
+      "pierced black leather shoulder bag vintage",
+      "vintage unbranded brown leather shoulder bag",
+      "vintage unbranded leather hobo shoulder bag",
+      "unbranded croc embossed vintage hobo",
+      "vintage lizard print shoulder bag",
+      "vintage tapestry floral top handle handbag",
+      "Y2K metallic sequin mini shoulder bag",
+      "HOBO International vintage leather hobo",
+      "Rosetti multi pocket utility shoulder bag",
+      "Bueno cognac brown multi zip crossbody bag vintage",
+      "Classiques Entier crocodile print shoulder bag",
+      "Triangle New York black lizard handbag",
+      "Miss Selfridge black metallic sequin mini bag",
+      "vintage unbranded grey ruched hobo shoulder bag",
+      "Francesco Biasia slouchy brown leather hobo silver hardware",
+      "Mandarina Duck Y2K multipocket nylon messenger",
+      "Mandarina Duck burgundy red front pocket crossbody",
+      "Lancel dark brown leather baguette shoulder bag",
+      "Coccinelle Y2K velvet floral shoulder bag",
+      "Botkier Trigger studded multi zip satchel",
+      "Treesje 2000s hardware shoulder bag",
+      "Linea Pelle distressed leather hobo",
+      "Radley London vintage leather crossbody",
+      "Le Tanneur vintage French leather shoulder bag",
+      "Tignanello older vintage leather hobo"
+    ]
+  },
+  "price_guides": [
+    {
+      "brand": "Furla",
+      "tier": "accessible Italian designer",
+      "models": [
+        "vintage leather shoulder bags",
+        "hobo bags",
+        "bowling bags",
+        "Made in Italy leather bags"
+      ],
+      "target_buy_usd": [
+        40,
+        100
+      ],
+      "typical_reference_usd": [
+        40,
+        160
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Observed sold examples span about $32.50–$161.50 for ordinary vintage leather bags, with higher outliers at $245–$275. Model, condition and hardware materially change the ceiling.",
+      "sources": [
+        {
+          "label": "eBay sold vintage Furla dark-red mock-croc shoulder bag · $32.50",
+          "url": "https://www.ebay.com/itm/116593286671",
+          "observed_price": 32.5,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Furla red leather shoulder bag · $44.99",
+          "url": "https://www.ebay.com/itm/168424461872",
+          "observed_price": 44.99,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Furla black leather handbag · $49",
+          "url": "https://www.ebay.com/itm/800690967466",
+          "observed_price": 49,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Furla pebbled leather satchel · $65",
+          "url": "https://www.ebay.com/itm/318426527371",
+          "observed_price": 65,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Furla shoulder bag · $75",
+          "url": "https://www.ebay.com/itm/287445187429",
+          "observed_price": 75,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Furla dark-brown leather hobo · $89.96",
+          "url": "https://www.ebay.com/itm/257380813513",
+          "observed_price": 89.96,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Furla leather floral purse · $100",
+          "url": "https://www.ebay.com/itm/286457259959",
+          "observed_price": 100,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Furla black leather bow shoulder bag · $161.50",
+          "url": "https://www.ebay.com/itm/267801557631",
+          "observed_price": 161.5,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "vintage Furla leather shoulder bag",
+        "Furla vintage hobo bag",
+        "Furla Made in Italy purse",
+        "Furla black pebbled leather bag"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "Etro",
+      "tier": "designer discovery",
+      "models": [
+        "1990s paisley Boston bags",
+        "brown leather and coated-canvas shoulder bags",
+        "suede or studded statement bags"
+      ],
+      "target_buy_usd": [
+        75,
+        150
+      ],
+      "typical_reference_usd": [
+        98,
+        300
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Two ordinary vintage paisley examples sold around $98–$112; another sold at $300, while a heavily embellished suede statement bag reached $550. Search by model/material, not brand alone.",
+      "sources": [
+        {
+          "label": "Poshmark sold Etro Y2K paisley shoulder bag · $98",
+          "url": "https://poshmark.com/listing/Etro-Vintage-Y2K-Brown-Coated-Leather-Paisley-Print-Large-Travel-Shoulder-Bag-6acd1d9e765ce5bc0ab24e92",
+          "observed_price": 98,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold 1990 ETRO Boston paisley bag · $112",
+          "url": "https://www.ebay.com/itm/137373383518",
+          "observed_price": 112,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold ETRO paisley canvas/leather satchel · $300",
+          "url": "https://www.ebay.com/itm/188069227302",
+          "observed_price": 300,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "vintage Etro paisley bag",
+        "Etro brown leather shoulder bag vintage",
+        "1990s Etro Boston bag",
+        "Etro vintage bag under 150"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "Celine",
+      "tier": "designer watch",
+      "models": [
+        "early-2000s Boogie",
+        "Macadam Boston and shoulder bags",
+        "leather shoulder bags"
+      ],
+      "target_buy_usd": [
+        180,
+        300
+      ],
+      "typical_reference_usd": [
+        194,
+        480
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Boogie examples sold around $194–$250 at the lower end, with other sold examples around $288–$345 and higher-condition or special examples above $450. A sub-$250 Boogie is worth investigating, not an automatic bargain.",
+      "sources": [
+        {
+          "label": "eBay sold Celine Boogie · $194.02",
+          "url": "https://www.ebay.com/itm/257277895290",
+          "observed_price": 194.02,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold brown Celine Boogie · $250",
+          "url": "https://www.ebay.com/itm/336554456015",
+          "observed_price": 250,
+          "status": "sold"
+        },
+        {
+          "label": "Vestiaire sold black Celine Boogie · $288",
+          "url": "https://us.vestiairecollective.com/women-bags/handbags/celine/black-leather-boogie-celine-handbag-52567398.shtml",
+          "observed_price": 288,
+          "status": "sold"
+        },
+        {
+          "label": "Vestiaire sold Celine Boogie · $336.11",
+          "url": "https://us.vestiairecollective.com/women-bags/handbags/celine/beige-leather-boogie-celine-handbag-59992764.shtml",
+          "observed_price": 336.11,
+          "status": "sold"
+        },
+        {
+          "label": "Austin Auction Gallery Celine Large Boogie · $397 realized incl. buyer premium",
+          "url": "https://www.austinauction.com/pastresults/lot/bidsquare-6996222",
+          "observed_price": 397,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "Celine Boogie bag vintage",
+        "Celine Macadam vintage shoulder bag",
+        "Celine early 2000s leather handbag",
+        "Celine Boogie under 300"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "Yves Saint Laurent",
+      "tier": "designer watch",
+      "models": [
+        "Stefano Pilati-era Muse",
+        "Muse Two",
+        "early-2000s leather satchels"
+      ],
+      "target_buy_usd": [
+        225,
+        350
+      ],
+      "typical_reference_usd": [
+        260,
+        500
+      ],
+      "confidence": "low",
+      "evidence_type": "editorial and sold examples",
+      "evidence_summary": "The Muse is a documented under-the-radar early-2000s model. Editorial resale references have put it near $260; observed sold examples include about $336 and $500. Authentication and condition are especially important.",
+      "sources": [
+        {
+          "label": "eBay sold Yves Saint Laurent leather Muse · $335.75",
+          "url": "https://www.ebay.com/itm/176376697166",
+          "observed_price": 335.75,
+          "status": "sold"
+        },
+        {
+          "label": "PurseBlog under-the-radar vintage bag guide · Muse reference $260",
+          "url": "https://www.purseblog.com/listicles/four-of-the-most-underrated-vintage-designer-bags/",
+          "observed_price": 260,
+          "status": "editorial_reference"
+        }
+      ],
+      "queries": [
+        "YSL Muse bag vintage",
+        "Yves Saint Laurent Muse leather satchel",
+        "Saint Laurent early 2000s Muse bag"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "Dooney & Bourke",
+      "tier": "heritage leather label",
+      "models": [
+        "All-Weather Leather",
+        "pebble-grain satchels",
+        "vintage suede and crossbody bags"
+      ],
+      "target_buy_usd": [
+        30,
+        100
+      ],
+      "typical_reference_usd": [
+        29,
+        99
+      ],
+      "confidence": "medium",
+      "evidence_type": "large sold-listing dataset and auction examples",
+      "evidence_summary": "A sold-listing price guide reports average-condition examples around $29, good around $48, mint around $63 and deadstock around $99 across a large sold sample. Exceptional styles can exceed this; inspect corners, handles, lining and authenticity details.",
+      "sources": [
+        {
+          "label": "Flipper Vintage Dooney sold-price guide · 80,076 sold listings",
+          "url": "https://www.flipper-vintage.com/worth/dooney-and-bourke-bag",
+          "observed_price": 48,
+          "status": "sold_dataset"
+        }
+      ],
+      "queries": [
+        "vintage Dooney Bourke leather shoulder bag",
+        "Dooney Bourke All Weather Leather vintage",
+        "Dooney Bourke suede purse vintage",
+        "Dooney Bourke pebble grain crossbody"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "Longchamp",
+      "tier": "accessible designer",
+      "models": [
+        "vintage leather shoulder bags",
+        "leather crossbodies",
+        "older Le Pliage and small leather goods"
+      ],
+      "target_buy_usd": [
+        60,
+        130
+      ],
+      "typical_reference_usd": [
+        125,
+        135
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking prices",
+      "evidence_summary": "A current under-$200 resale snapshot showed a Longchamp leather shoulder bag around $135 and a leather backpack around $125. This is asking-price evidence, not sold-price proof; compare the exact model and leather condition.",
+      "sources": [
+        {
+          "label": "The RealReal under-$200 handbags · Longchamp leather shoulder bag $135",
+          "url": "https://www.therealreal.com/shop/women/handbags?first=120&page=1&price_to=200&sort=newest",
+          "observed_price": 135,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "vintage Longchamp leather shoulder bag",
+        "Longchamp vintage leather crossbody",
+        "Longchamp leather hobo vintage"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "Fendi",
+      "tier": "designer watch",
+      "models": [
+        "Pequin vintage",
+        "Zucca canvas shoulder bags",
+        "early-2000s baguette and bowling silhouettes"
+      ],
+      "target_buy_usd": [
+        125,
+        250
+      ],
+      "typical_reference_usd": [
+        155,
+        300
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking prices",
+      "evidence_summary": "A current under-$200 resale listing showed a vintage Pequin bag at $155. Treat this as a watch target, not a sold-market median; check authenticity and condition.",
+      "sources": [
+        {
+          "label": "The RealReal under-$200 handbags · Fendi Pequin vintage example $155",
+          "url": "https://www.therealreal.com/shop/women/handbags?first=120&page=1&price_to=200&sort=newest",
+          "observed_price": 155,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "vintage Fendi Pequin bag",
+        "Fendi Zucca vintage shoulder bag",
+        "Fendi early 2000s bowling bag",
+        "Fendi vintage bag under 250"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "Prada",
+      "tier": "designer watch",
+      "models": [
+        "early-2000s bowling bags",
+        "nylon shoulder bags",
+        "dark leather satchels"
+      ],
+      "target_buy_usd": [
+        300,
+        450
+      ],
+      "typical_reference_usd": [
+        341,
+        659
+      ],
+      "confidence": "low",
+      "evidence_type": "sold examples and editorial asking-price context",
+      "evidence_summary": "Vintage Prada bowling bags vary sharply by model, leather, year and condition. Observed sold examples include about $341 and $433, with a more exceptional 2002 Vitello example at $659. ELLE notes early-2000s bowling styles can still appear below £300 on eBay; do not apply that ceiling to every model.",
+      "sources": [
+        {
+          "label": "Vestiaire sold vintage Prada leather bowling bag · $341.40",
+          "url": "https://us.vestiairecollective.com/women-bags/handbags/prada/brown-leather-bowling-prada-handbag-63498807.shtml",
+          "observed_price": 341.4,
+          "status": "sold"
+        },
+        {
+          "label": "Vestiaire sold Prada S/S 2000 bowling bag · $433",
+          "url": "https://us.vestiairecollective.com/women-bags/handbags/prada/white-leather-bowling-prada-handbag-66607213.shtml",
+          "observed_price": 433,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold 2002 Prada Vitello Bowling Bag · $659",
+          "url": "https://www.ebay.com/itm/920022122614",
+          "observed_price": 659,
+          "status": "sold"
+        },
+        {
+          "label": "ELLE under-the-radar vintage bags · Prada bowling below £300 on eBay",
+          "url": "https://www.elle.com/uk/fashion/trends/a63934915/vintage-bags-to-buy-now/",
+          "observed_price": 300,
+          "status": "editorial_asking_threshold"
+        }
+      ],
+      "queries": [
+        "Prada 2000s bowling bag",
+        "Prada vintage leather shoulder bag",
+        "Prada nylon shoulder bag 2000s"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "Marc Jacobs",
+      "tier": "under-the-radar 2000s designer",
+      "models": [
+        "Blake Multi-Pocket",
+        "Multi Pocket Hobo",
+        "front-pocket shoulder bags"
+      ],
+      "target_buy_usd": [
+        100,
+        220
+      ],
+      "typical_reference_usd": [
+        157,
+        250
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples and editorial reference",
+      "evidence_summary": "The Blake/Multi-Pocket line is especially aligned with the Pinterest board's front-pocket and utility details. Sold examples include $157.50, $174.95 and $175.99; a worn/less complete example sold lower, while rare colors and excellent condition can exceed $300.",
+      "sources": [
+        {
+          "label": "eBay sold Marc Jacobs Blake multi-pocket shoulder bag · $157.50",
+          "url": "https://www.ebay.com/itm/168529464494",
+          "observed_price": 157.5,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Marc Jacobs white multi-pocket hobo · $174.95",
+          "url": "https://www.ebay.com/itm/257515027027",
+          "observed_price": 174.95,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold pink Y2K Marc Jacobs Blake multi-pocket bag · $175.99",
+          "url": "https://www.ebay.com/itm/298420170930",
+          "observed_price": 175.99,
+          "status": "sold"
+        },
+        {
+          "label": "PurseBlog underrated vintage bags · Multi Pocket reference $200",
+          "url": "https://www.purseblog.com/listicles/four-of-the-most-underrated-vintage-designer-bags/",
+          "observed_price": 200,
+          "status": "editorial_reference"
+        }
+      ],
+      "queries": [
+        "Marc Jacobs Blake multi pocket bag vintage",
+        "Marc Jacobs multi pocket shoulder bag 2000s",
+        "Marc by Marc Jacobs multi pocket hobo",
+        "Marc Jacobs front pocket leather hobo"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "Chloe",
+      "tier": "under-the-radar designer",
+      "models": [
+        "Bay Bag",
+        "quilted Bay",
+        "front-pocket leather shoulder bag"
+      ],
+      "target_buy_usd": [
+        150,
+        275
+      ],
+      "typical_reference_usd": [
+        134,
+        325
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "The Bay has practical exterior zip pockets, soft early-2000s proportions and a recognizable but less overheated profile than the Paddington. Sold examples span roughly $134–$325 for ordinary pre-owned pieces, with condition and completeness driving the range.",
+      "sources": [
+        {
+          "label": "Vestiaire sold Chloé Bay · $134.44",
+          "url": "https://us.vestiairecollective.com/women-bags/handbags/chloe/black-leather-bay-chloe-handbag-64173215.shtml",
+          "observed_price": 134.44,
+          "status": "sold"
+        },
+        {
+          "label": "Vestiaire sold Chloé Bay · $173.57",
+          "url": "https://us.vestiairecollective.com/women-bags/handbags/chloe/black-patent-leather-bay-chloe-handbag-35124149.shtml",
+          "observed_price": 173.57,
+          "status": "sold"
+        },
+        {
+          "label": "The RealReal sold Chloé Bay · $225",
+          "url": "https://www.therealreal.com/products/women/handbags/totes/chloe-bay-bag-64-65",
+          "observed_price": 225,
+          "status": "sold"
+        },
+        {
+          "label": "The RealReal sold Chloé Bay · $260",
+          "url": "https://www.therealreal.com/products/women/handbags/handle-bags/chloe-bay-bag-48",
+          "observed_price": 260,
+          "status": "sold"
+        },
+        {
+          "label": "Poshmark sold Chloé Bay · $233",
+          "url": "https://poshmark.com/listing/Chloe-Bay-Bag-black-with-gold-hardware-boho-shoulder-bag-6845edfd24d2e7321786a0a6",
+          "observed_price": 233,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "Chloe Bay bag vintage leather",
+        "Chloe Bay bag brown front pockets",
+        "Chloe Bay Y2K shoulder bag",
+        "Chloe Bay bag under 275"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "Alexander Wang",
+      "tier": "under-the-radar designer",
+      "models": [
+        "Rocco",
+        "studded pebbled-leather Boston bag",
+        "Rocco shoulder bag"
+      ],
+      "target_buy_usd": [
+        120,
+        200
+      ],
+      "typical_reference_usd": [
+        180,
+        298
+      ],
+      "confidence": "low",
+      "evidence_type": "sold examples and editorial price signal",
+      "evidence_summary": "The Rocco's pebbled leather and heavy studded base directly echo the board's tactile, hardware-heavy taste. A worn Poshmark example sold at $180 and a Grailed example at $298; condition and the studded base are key.",
+      "sources": [
+        {
+          "label": "Poshmark sold Alexander Wang Rocco studded shoulder bag · $180",
+          "url": "https://poshmark.com/listing/Alexander-Wang-Rocco-Studded-Shoulder-Bag-6ab94be4221dcb260cb90cbe",
+          "observed_price": 180,
+          "status": "sold"
+        },
+        {
+          "label": "Grailed sold Alexander Wang Rocco studded black leather bag · $298",
+          "url": "https://www.grailed.com/listings/106939682-alexander-wang-alexander-wang-rocco-studded-black-leather-bag",
+          "observed_price": 298,
+          "status": "sold"
+        },
+        {
+          "label": "ELLE under-the-radar vintage bags · Rocco price reference around £90",
+          "url": "https://www.elle.com/uk/fashion/trends/a63934915/vintage-bags-to-buy-now/",
+          "observed_price": 90,
+          "status": "editorial_reference_gbp"
+        }
+      ],
+      "queries": [
+        "Alexander Wang Rocco studded bag",
+        "Alexander Wang Rocco pebbled leather shoulder bag",
+        "Alexander Wang studded Boston bag vintage"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "Coach",
+      "tier": "heritage leather house",
+      "models": [
+        "Soho",
+        "Ali / Legacy",
+        "Mandy",
+        "Linsey / Hampton",
+        "Belted Ergo"
+      ],
+      "target_buy_usd": [
+        100,
+        200
+      ],
+      "typical_reference_usd": [
+        135,
+        315
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Your board repeatedly references Coach Soho, Ali/Legacy, Mandy, Hampton and Ergo shapes. Recent sold examples for common Y2K Soho/Ali/Legacy bags cluster around $135–$250, with rarer or exceptional examples above $300. Search model names and style numbers, not just Coach.",
+      "sources": [
+        {
+          "label": "eBay sold Coach Y2K Soho carryall · $135",
+          "url": "https://www.ebay.com/itm/306600130611",
+          "observed_price": 135,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Coach black Soho buckle flap · $172.50",
+          "url": "https://www.ebay.com/itm/307194742233",
+          "observed_price": 172.5,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Coach Legacy 9059 hobo · $200",
+          "url": "https://www.ebay.com/itm/206361270073",
+          "observed_price": 200,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Coach Legacy Ali · $235",
+          "url": "https://www.ebay.com/itm/318748978909",
+          "observed_price": 235,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Coach Ali Turnlock Legacy · $315",
+          "url": "https://www.ebay.com/itm/267512705453",
+          "observed_price": 315,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "vintage Coach Soho leather shoulder bag",
+        "Coach Ali Legacy brown leather shoulder bag",
+        "Coach Medium Mandy black leather bag",
+        "Coach Linsey Hampton mahogany bag",
+        "Coach Belted Ergo chocolate bag"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "Dior",
+      "tier": "designer archive watch",
+      "models": [
+        "2000s black leather shoulder bags",
+        "John Galliano-era utility and contrast-stitch styles",
+        "non-Saddle archival shoulder bags"
+      ],
+      "target_buy_usd": [
+        200,
+        350
+      ],
+      "typical_reference_usd": [
+        197,
+        485
+      ],
+      "confidence": "low-medium",
+      "evidence_type": "sold resale examples",
+      "evidence_summary": "The Bags Baby board contains several black Dior shoulder-bag references, including contrast stitching. Authenticated resale examples of older Dior shoulder bags have sold around $197–$485 depending on model and condition. Columbus and rare runway pieces can be far higher and are not represented by this target band.",
+      "sources": [
+        {
+          "label": "The RealReal sold vintage Dior black shoulder bag · $197.50",
+          "url": "https://www.therealreal.com/products/women/handbags/shoulder-bags/christian-dior-leather-shoulder-bag-vintage-p7foy",
+          "observed_price": 197.5,
+          "status": "sold"
+        },
+        {
+          "label": "The RealReal sold vintage Dior blue leather shoulder bag · $204",
+          "url": "https://www.therealreal.com/products/women/handbags/shoulder-bags/christian-dior-leather-shoulder-bag-vintage-ozwpx",
+          "observed_price": 204,
+          "status": "sold"
+        },
+        {
+          "label": "The RealReal sold vintage Dior shoulder bag · $318.50",
+          "url": "https://www.therealreal.com/products/women/handbags/shoulder-bags/christian-dior-leather-shoulder-bag-vintage-p06mz",
+          "observed_price": 318.5,
+          "status": "sold"
+        },
+        {
+          "label": "The RealReal sold vintage Dior black leather shoulder bag · $425",
+          "url": "https://www.therealreal.com/products/women/handbags/shoulder-bags/christian-dior-leather-shoulder-bag-vintage-rh2ry",
+          "observed_price": 425,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "vintage Dior black leather shoulder bag",
+        "Dior John Galliano 2004 shoulder bag",
+        "Dior vintage contrast stitching handbag",
+        "Dior 2000s leather shoulder bag"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "Brighton",
+      "tier": "accessible leather and accessories label",
+      "models": [
+        "Taylor Masterpiece collection",
+        "black/brown leather crossbody",
+        "front-pocket leather shoulder bags"
+      ],
+      "target_buy_usd": [
+        30,
+        70
+      ],
+      "typical_reference_usd": [
+        25,
+        112
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Brighton is not a luxury fashion house, but the board includes several very specific Brighton leather bags. Ordinary vintage leather shoulder and crossbody examples often sold around $25–$70; an ornate Masterpiece applique shoulder bag sold at $112.",
+      "sources": [
+        {
+          "label": "eBay sold Brighton black/brown croc leather shoulder bag · $24.98",
+          "url": "https://www.ebay.com/itm/285003184594",
+          "observed_price": 24.98,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Brighton black/brown croc-trim crossbody · $25",
+          "url": "https://www.ebay.com/itm/307063526469",
+          "observed_price": 25,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Brighton black pebbled leather shoulder bag · $55.72",
+          "url": "https://www.ebay.com/itm/137786463617",
+          "observed_price": 55.72,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Brighton Drew Masterpiece applique shoulder bag · $112",
+          "url": "https://www.ebay.com/itm/276669182194",
+          "observed_price": 112,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "vintage Brighton leather shoulder bag",
+        "Brighton Taylor Masterpiece handbag",
+        "Brighton front pocket leather shoulder bag",
+        "Brighton black brown leather crossbody vintage"
+      ],
+      "priority_class": "accessible"
+    },
+    {
+      "brand": "HOBO International",
+      "tier": "accessible leather designer label",
+      "models": [
+        "slouchy leather hobos",
+        "east-west shoulder bags",
+        "multi-pocket crossbodies"
+      ],
+      "target_buy_usd": [
+        30,
+        70
+      ],
+      "typical_reference_usd": [
+        29,
+        78
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Recent sold examples for vintage leather shoulder and hobo styles span about $29–$78, with many examples around $40–$70. Check leather condition, strap wear and lining.",
+      "sources": [
+        {
+          "label": "eBay sold HOBO International brown leather slouchy hobo · $78",
+          "url": "https://www.ebay.com/itm/820144809090",
+          "observed_price": 78,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold HOBO International cognac leather hobo · $69.99",
+          "url": "https://www.ebay.com/itm/137756847228",
+          "observed_price": 69.99,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold HOBO International black leather shoulder bag · $65",
+          "url": "https://www.ebay.com/itm/147322858537",
+          "observed_price": 65,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold HOBO International pleated glazed leather bag · $47.99",
+          "url": "https://www.ebay.com/itm/168186316591",
+          "observed_price": 47.99,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold HOBO International black east-west shoulder bag · $39.42",
+          "url": "https://www.ebay.com/itm/398077668146",
+          "observed_price": 39.42,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "HOBO International vintage leather shoulder bag",
+        "HOBO International Y2K slouchy hobo",
+        "HOBO International multi pocket crossbody vintage"
+      ],
+      "priority_class": "accessible"
+    },
+    {
+      "brand": "Rosetti",
+      "tier": "accessible mall-era label",
+      "models": [
+        "multi-pocket utility hobos",
+        "buckle-detail shoulder bags",
+        "dark brown Y2K bags"
+      ],
+      "target_buy_usd": [
+        15,
+        35
+      ],
+      "typical_reference_usd": [
+        20,
+        22
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Recent sold examples for ordinary Rosetti shoulder bags were around $20–$22. A more detailed leather or multi-pocket style can justify more, but $42 is above the ordinary sold examples and should be judged on condition and construction.",
+      "sources": [
+        {
+          "label": "eBay sold Rosetti black buckle shoulder bag · $22",
+          "url": "https://www.ebay.com/itm/389820805656",
+          "observed_price": 22,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Rosetti vintage shoulder bag · $20",
+          "url": "https://www.ebay.com/itm/298690019640",
+          "observed_price": 20,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "Rosetti vintage multi pocket shoulder bag",
+        "Rosetti dark brown leather hobo Y2K",
+        "Rosetti buckle accent vintage handbag"
+      ],
+      "priority_class": "accessible"
+    },
+    {
+      "brand": "B. Makowsky",
+      "tier": "accessible leather label",
+      "models": [
+        "brown leather hobos",
+        "pebbled leather shoulder bags",
+        "front-pocket leather satchels"
+      ],
+      "target_buy_usd": [
+        25,
+        60
+      ],
+      "typical_reference_usd": [
+        35,
+        70
+      ],
+      "confidence": "low",
+      "evidence_type": "sold example",
+      "evidence_summary": "A brown vintage Y2K leather hobo sold at $35. The label can be a lower-cost way into soft leather and hardware-heavy silhouettes; use $25–$60 as a cautious target until more sold examples are collected.",
+      "sources": [
+        {
+          "label": "eBay sold B. Makowsky brown leather Y2K hobo · $35",
+          "url": "https://www.ebay.com/itm/297396507005",
+          "observed_price": 35,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "B Makowsky vintage leather hobo bag",
+        "B Makowsky brown leather shoulder bag Y2K",
+        "B Makowsky multi pocket leather purse"
+      ],
+      "priority_class": "accessible"
+    },
+    {
+      "brand": "Francesco Biasia",
+      "tier": "Italian designer leather label",
+      "priority_class": "designer",
+      "target_buy_usd": [
+        30,
+        80
+      ],
+      "typical_reference_usd": [
+        25.5,
+        112
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Recent sold examples cluster around $30–$78, with a few more distinctive pieces above $100. Strong match for slouchy leather hobos, croc texture, front pockets and Y2K hardware.",
+      "sources": [
+        {
+          "label": "Vintage Francesco Biasia black leather hobo · $29.99",
+          "url": "https://www.ebay.com/itm/267788094658",
+          "observed_price": 29.99,
+          "status": "sold"
+        },
+        {
+          "label": "Francesco Biasia suede shoulder tote · $25.50",
+          "url": "https://www.ebay.com/itm/318617662267",
+          "observed_price": 25.5,
+          "status": "sold"
+        },
+        {
+          "label": "Francesco Biasia brown leather satchel · $39.99",
+          "url": "https://www.ebay.com/itm/267788064536",
+          "observed_price": 39.99,
+          "status": "sold"
+        },
+        {
+          "label": "Francesco Biasia brown suede bag · $49.99",
+          "url": "https://www.ebay.com/itm/317864742350",
+          "observed_price": 49.99,
+          "status": "sold"
+        },
+        {
+          "label": "Francesco Biasia croc leather crossbody · $50",
+          "url": "https://www.ebay.com/itm/156882655724",
+          "observed_price": 50,
+          "status": "sold"
+        },
+        {
+          "label": "Francesco Biasia black leather bag · $60",
+          "url": "https://www.ebay.com/itm/206087967400",
+          "observed_price": 60,
+          "status": "sold"
+        },
+        {
+          "label": "Francesco Biasia Y2K brown hobo · $78",
+          "url": "https://www.ebay.com/itm/198649009002",
+          "observed_price": 78,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "Francesco Biasia vintage leather hobo",
+        "Francesco Biasia Y2K croc crossbody",
+        "Francesco Biasia brown leather shoulder bag"
+      ]
+    },
+    {
+      "brand": "Mandarina Duck",
+      "tier": "Italian design house · technical Y2K bags",
+      "priority_class": "designer",
+      "target_buy_usd": [
+        35,
+        75
+      ],
+      "typical_reference_usd": [
+        49,
+        60
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Two recent Y2K crossbody/multipocket examples sold around $49–$60. Especially relevant for nylon, front-pocket, messenger and technical silhouettes.",
+      "sources": [
+        {
+          "label": "Y2K Mandarina Duck multipocket messenger · $59.99",
+          "url": "https://www.ebay.com/itm/168721560545",
+          "observed_price": 59.99,
+          "status": "sold"
+        },
+        {
+          "label": "Mandarina Duck vintage brown crossbody · $48.99",
+          "url": "https://www.ebay.com/itm/298540445371",
+          "observed_price": 48.99,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "Mandarina Duck vintage Y2K multipocket crossbody",
+        "Mandarina Duck brown leather crossbody bag",
+        "Mandarina Duck front pocket messenger bag vintage"
+      ]
+    },
+    {
+      "brand": "Lancel",
+      "tier": "French heritage leather house",
+      "priority_class": "designer",
+      "target_buy_usd": [
+        35,
+        70
+      ],
+      "typical_reference_usd": [
+        40,
+        55
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Vintage leather shoulder and baguette styles sold around $40–$55 in the observed sample. A strong low-logo alternative to more heavily marketed French labels.",
+      "sources": [
+        {
+          "label": "Lancel vintage dark brown leather baguette · $40",
+          "url": "https://www.ebay.com/itm/398024007443",
+          "observed_price": 40,
+          "status": "sold"
+        },
+        {
+          "label": "Lancel vintage leather shoulder bag · $55",
+          "url": "https://www.ebay.com/itm/205758758361",
+          "observed_price": 55,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "Lancel vintage dark brown leather baguette",
+        "Lancel vintage leather shoulder bag",
+        "Lancel 1990s 2000s front pocket handbag"
+      ]
+    },
+    {
+      "brand": "Coccinelle",
+      "tier": "Italian leather designer",
+      "priority_class": "designer",
+      "target_buy_usd": [
+        40,
+        100
+      ],
+      "typical_reference_usd": [
+        40,
+        150
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Observed sold examples range from about $40 for a Y2K velvet floral shoulder bag to $150 for a leather bag. Prioritize leather and distinctive textile/hardware designs; condition changes the target substantially.",
+      "sources": [
+        {
+          "label": "Coccinelle Y2K velvet floral shoulder bag · $40.49",
+          "url": "https://www.ebay.com/itm/137133703655",
+          "observed_price": 40.49,
+          "status": "sold"
+        },
+        {
+          "label": "Coccinelle vintage patent leather shoulder bag · $74",
+          "url": "https://www.ebay.com/itm/267454458454",
+          "observed_price": 74,
+          "status": "sold"
+        },
+        {
+          "label": "Coccinelle 2000s black leather shoulder bag · $75",
+          "url": "https://www.ebay.com/itm/277427629333",
+          "observed_price": 75,
+          "status": "sold"
+        },
+        {
+          "label": "Coccinelle Italian leather bag · $150",
+          "url": "https://www.ebay.com/itm/396917519987",
+          "observed_price": 150,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "Coccinelle vintage Y2K velvet floral shoulder bag",
+        "Coccinelle 2000s leather shoulder bag",
+        "Coccinelle vintage front pocket handbag"
+      ]
+    },
+    {
+      "brand": "Botkier",
+      "tier": "New York designer · 2000s hardware bags",
+      "priority_class": "designer",
+      "target_buy_usd": [
+        50,
+        100
+      ],
+      "typical_reference_usd": [
+        74,
+        85
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "The Trigger satchel's studded, multi-zip construction fits the 2000s hardware-heavy direction. Recent sold examples were $74–$85; inspect corners, strap edges and zipper function.",
+      "sources": [
+        {
+          "label": "Botkier Trigger dark green studded satchel · $74",
+          "url": "https://www.ebay.com/itm/278403326657",
+          "observed_price": 74,
+          "status": "sold"
+        },
+        {
+          "label": "Botkier Trigger brown leather bag · $85",
+          "url": "https://www.ebay.com/itm/206601064730",
+          "observed_price": 85,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "Botkier Trigger vintage leather satchel",
+        "Botkier Bianca 2000s bag",
+        "Botkier multi zip leather shoulder bag"
+      ]
+    }
+  ],
+  "accessible_labels": [
+    {
+      "brand": "Brighton",
+      "tier": "accessible branded leather",
+      "queries": [
+        "vintage Brighton leather shoulder bag",
+        "Brighton vintage crossbody leather purse"
+      ]
+    },
+    {
+      "brand": "Fossil",
+      "tier": "heritage leather label",
+      "queries": [
+        "vintage Fossil leather shoulder bag",
+        "Fossil vintage leather hobo bag"
+      ]
+    },
+    {
+      "brand": "Etienne Aigner",
+      "tier": "heritage leather label",
+      "queries": [
+        "Etienne Aigner vintage leather purse",
+        "vintage Etienne Aigner shoulder bag"
+      ]
+    },
+    {
+      "brand": "Tignanello",
+      "tier": "accessible leather label",
+      "queries": [
+        "Tignanello vintage leather handbag",
+        "Tignanello leather hobo purse"
+      ]
+    },
+    {
+      "brand": "B. Makowsky",
+      "tier": "accessible leather label",
+      "queries": [
+        "B Makowsky vintage leather hobo bag",
+        "B Makowsky leather shoulder bag"
+      ]
+    },
+    {
+      "brand": "Sondra Roberts",
+      "tier": "accessible designer label",
+      "queries": [
+        "Sondra Roberts vintage leather satchel",
+        "Sondra Roberts vintage handbag"
+      ]
+    },
+    {
+      "brand": "Kenneth Cole",
+      "tier": "accessible designer label",
+      "queries": [
+        "Kenneth Cole vintage leather handbag",
+        "Kenneth Cole Reaction vintage shoulder bag"
+      ]
+    },
+    {
+      "brand": "Liz Claiborne",
+      "tier": "heritage mall-era label",
+      "queries": [
+        "Liz Claiborne 1990s leather purse",
+        "Liz Claiborne vintage Y2K shoulder bag"
+      ]
+    },
+    {
+      "brand": "Stone Mountain",
+      "tier": "heritage leather label",
+      "queries": [
+        "Stone Mountain vintage leather purse",
+        "Stone Mountain vintage crossbody bag"
+      ]
+    },
+    {
+      "brand": "Relic",
+      "tier": "accessible leather label",
+      "queries": [
+        "Relic vintage leather shoulder bag",
+        "Relic 2000s handbag"
+      ]
+    }
+  ],
+  "marketplace_search_templates": [
+    {
+      "name": "eBay",
+      "url": "https://www.ebay.com/sch/i.html?_nkw={query}"
+    },
+    {
+      "name": "Poshmark",
+      "url": "https://poshmark.com/search?query={query}"
+    },
+    {
+      "name": "Depop",
+      "url": "https://www.depop.com/search/?q={query}"
+    },
+    {
+      "name": "The RealReal",
+      "url": "https://www.therealreal.com/products?keywords={query}"
+    },
+    {
+      "name": "Vestiaire Collective",
+      "url": "https://us.vestiairecollective.com/search/?q={query}"
+    },
+    {
+      "name": "Etsy",
+      "url": "https://www.etsy.com/search?q={query}"
+    }
+  ],
+  "rss_candidate_sources": [
+    {
+      "name": "Lucille Golden Vintage — Designer Handbags",
+      "url": "https://www.lucillegoldenvintage.com/collections/vintage-designer-handbags.atom",
+      "include": [
+        "handbag",
+        "purse",
+        "hobo",
+        "shoulder bag",
+        "satchel",
+        "crossbody",
+        "leather",
+        "Courreges",
+        "Tod's",
+        "Boss Orange",
+        "vintage"
+      ],
+      "trial": true
+    },
+    {
+      "name": "Foundry Vintage — Designer Bags Under $400",
+      "url": "https://foundryvintage.com/collections/designer-vintage-bags-under-400.atom",
+      "include": [
+        "bag",
+        "handbag",
+        "purse",
+        "shoulder",
+        "satchel",
+        "hobo",
+        "vintage",
+        "Y2K",
+        "leather",
+        "Guess",
+        "Mar-Shel"
+      ],
+      "trial": true
+    },
+    {
+      "name": "FashioNica — Designer Bag Price Drops",
+      "url": "https://fashionica.com/collections/preowned-handbag-deals.atom",
+      "include": [
+        "bag",
+        "handbag",
+        "purse",
+        "vintage",
+        "1990s",
+        "2000s",
+        "Fendi",
+        "Prada",
+        "Celine",
+        "Chloe",
+        "Gucci",
+        "Dior",
+        "Bottega"
+      ],
+      "trial": true
+    },
+    {
+      "name": "Foundry Vintage — Vintage Handbags",
+      "url": "https://foundryvintage.com/collections/buy-luxury-vintage-handbags.atom",
+      "include": [
+        "bag",
+        "handbag",
+        "purse",
+        "shoulder",
+        "satchel",
+        "hobo",
+        "vintage",
+        "leather",
+        "crossbody",
+        "clutch",
+        "designer"
+      ],
+      "trial": true
+    }
+  ],
+  "discovery_labels": [
+    {
+      "brand": "Boss Orange",
+      "tier": "under-the-radar designer diffusion label",
+      "target_buy_usd": [
+        25,
+        60
+      ],
+      "typical_reference_usd": [
+        40,
+        100
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking price",
+      "evidence_summary": "A slouchy Boss Orange hobo was listed at $40. Search soft early-2000s silhouettes.",
+      "sources": [
+        {
+          "label": "Lucille Golden Vintage · Boss Orange hobo $40",
+          "url": "https://www.lucillegoldenvintage.com/collections/vintage-designer-handbags",
+          "observed_price": 40,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Boss Orange slouchy hobo bag vintage",
+        "Boss Orange leather shoulder bag"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "Courreges",
+      "tier": "French designer archive",
+      "target_buy_usd": [
+        100,
+        175
+      ],
+      "typical_reference_usd": [
+        148,
+        200
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking price",
+      "evidence_summary": "A Courrèges Paris leather crossbody was listed at $148. Search older leather saddle and crossbody shapes.",
+      "sources": [
+        {
+          "label": "Lucille Golden Vintage · Courrèges leather crossbody $148",
+          "url": "https://www.lucillegoldenvintage.com/collections/vintage-designer-handbags",
+          "observed_price": 148,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Courreges vintage leather crossbody bag",
+        "Courreges Paris leather shoulder bag vintage"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "Tod's",
+      "tier": "Italian designer leather",
+      "target_buy_usd": [
+        175,
+        275
+      ],
+      "typical_reference_usd": [
+        248,
+        300
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking price",
+      "evidence_summary": "An early-2000s Tod's camel leather studded-panel tote was listed at $248. Look for seasonal bags, suede and studded leather.",
+      "sources": [
+        {
+          "label": "Lucille Golden Vintage · early-2000s Tod's tote $248",
+          "url": "https://www.lucillegoldenvintage.com/collections/vintage-designer-handbags",
+          "observed_price": 248,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Tod's vintage leather shoulder bag",
+        "Tod's early 2000s studded leather tote",
+        "Tod's suede hobo bag vintage"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "Issey Miyake",
+      "tier": "Japanese design house",
+      "target_buy_usd": [
+        250,
+        350
+      ],
+      "typical_reference_usd": [
+        348,
+        400
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking price",
+      "evidence_summary": "A Pleats Please velvet drawstring bag was listed at $348. Verify the exact line and fabric before comparing.",
+      "sources": [
+        {
+          "label": "Lucille Golden Vintage · Issey Miyake Pleats Please bag $348",
+          "url": "https://www.lucillegoldenvintage.com/collections/vintage-designer-handbags",
+          "observed_price": 348,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Issey Miyake Pleats Please vintage bag",
+        "Issey Miyake vintage drawstring shoulder bag"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "Mark Cross",
+      "tier": "heritage American luxury leather",
+      "target_buy_usd": [
+        75,
+        175
+      ],
+      "typical_reference_usd": [
+        75,
+        225
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking prices",
+      "evidence_summary": "Current listings included a Mark Cross stripe canvas crossbody at $75 and a brown crossbody at $225. The lower-priced canvas and simpler older shapes are the value lane.",
+      "sources": [
+        {
+          "label": "Lucille Golden Vintage · Mark Cross examples $75 and $225",
+          "url": "https://www.lucillegoldenvintage.com/collections/vintage-designer-handbags",
+          "observed_price": 75,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "vintage Mark Cross brown leather crossbody",
+        "Mark Cross vintage shoulder bag",
+        "Mark Cross stripe canvas crossbody vintage"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "Kooba",
+      "tier": "2000s designer leather",
+      "target_buy_usd": [
+        75,
+        150
+      ],
+      "typical_reference_usd": [
+        109,
+        200
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking price",
+      "evidence_summary": "A Y2K Kooba Annie brown leather studded lace-up shoulder bag was listed at $109.99. Search early-2000s soft leather models.",
+      "sources": [
+        {
+          "label": "Foundry Vintage under-$400 · Kooba Annie $109.99",
+          "url": "https://foundryvintage.com/collections/designer-vintage-bags-under-400",
+          "observed_price": 109.99,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Kooba Annie brown leather studded bag",
+        "Kooba vintage leather shoulder bag Y2K",
+        "Kooba slouchy hobo bag vintage"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "Thomas Wylde",
+      "tier": "alternative luxury designer",
+      "target_buy_usd": [
+        175,
+        300
+      ],
+      "typical_reference_usd": [
+        275,
+        350
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking price",
+      "evidence_summary": "A black leather skull slouchy shoulder bag was listed at $275. Strong match for the alternative/industrial side of the board.",
+      "sources": [
+        {
+          "label": "Foundry Vintage under-$400 · Thomas Wylde skull shoulder bag $275",
+          "url": "https://foundryvintage.com/collections/designer-vintage-bags-under-400",
+          "observed_price": 275,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Thomas Wylde black leather skull shoulder bag",
+        "Thomas Wylde vintage slouchy leather bag"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "BE&D",
+      "tier": "2000s designer leather",
+      "target_buy_usd": [
+        60,
+        140
+      ],
+      "typical_reference_usd": [
+        89,
+        119
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking prices",
+      "evidence_summary": "Foundry's current under-$400 collection included BE&D leather shoulder bags around $89–$119. Search older shoulder and foldover styles.",
+      "sources": [
+        {
+          "label": "Foundry Vintage under-$400 · BE&D bags $89–$119",
+          "url": "https://foundryvintage.com/collections/designer-vintage-bags-under-400",
+          "observed_price": 89,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "BE&D vintage leather shoulder bag",
+        "BE&D metallic leather foldover clutch",
+        "Be and D leather bag 2000s"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "Gianni Chiarini",
+      "tier": "Italian leather label",
+      "target_buy_usd": [
+        75,
+        150
+      ],
+      "typical_reference_usd": [
+        110,
+        160
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking price",
+      "evidence_summary": "A brown pony-hair/leather flap hobo was listed at $110. Search by material and silhouette.",
+      "sources": [
+        {
+          "label": "Foundry Vintage under-$400 · Gianni Chiarini pony-hair hobo $110",
+          "url": "https://foundryvintage.com/collections/designer-vintage-bags-under-400",
+          "observed_price": 110,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Gianni Chiarini pony hair leather hobo",
+        "Gianni Chiarini vintage leather shoulder bag"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "Chi by Falchi",
+      "tier": "designer leather label",
+      "target_buy_usd": [
+        60,
+        120
+      ],
+      "typical_reference_usd": [
+        88,
+        150
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking price",
+      "evidence_summary": "A leather-and-snakeskin shoulder bag was listed at $88. Verify material labels and provenance before purchase.",
+      "sources": [
+        {
+          "label": "Lucille Golden Vintage · Chi by Falchi shoulder bag $88",
+          "url": "https://www.lucillegoldenvintage.com/collections/vintage-designer-handbags",
+          "observed_price": 88,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Chi by Falchi leather snakeskin shoulder bag",
+        "Chi by Falchi vintage handbag"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "Adrienne Vittadini",
+      "tier": "accessible designer label",
+      "target_buy_usd": [
+        35,
+        80
+      ],
+      "typical_reference_usd": [
+        48,
+        100
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking price",
+      "evidence_summary": "A leather crossbody was listed at $48. Search older leather and hardware-heavy shapes.",
+      "sources": [
+        {
+          "label": "Lucille Golden Vintage · Adrienne Vittadini leather crossbody $48",
+          "url": "https://www.lucillegoldenvintage.com/collections/vintage-designer-handbags",
+          "observed_price": 48,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Adrienne Vittadini vintage leather crossbody",
+        "Adrienne Vittadini leather shoulder bag vintage"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "Guess",
+      "tier": "accessible Y2K designer label",
+      "target_buy_usd": [
+        125,
+        225
+      ],
+      "typical_reference_usd": [
+        215,
+        250
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking price",
+      "evidence_summary": "A Y2K black studded butterfly shoulder bag was listed at $215. Look for unusual hardware and appliqué rather than generic logo canvas.",
+      "sources": [
+        {
+          "label": "Foundry Vintage under-$400 · Y2K Guess studded butterfly $215",
+          "url": "https://foundryvintage.com/collections/designer-vintage-bags-under-400",
+          "observed_price": 215,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Y2K Guess black studded butterfly shoulder bag",
+        "vintage Guess leather shoulder bag 2000s",
+        "Guess vintage studded leather bag"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "Gucci",
+      "tier": "designer archive watch",
+      "target_buy_usd": [
+        150,
+        275
+      ],
+      "typical_reference_usd": [
+        180,
+        300
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking price",
+      "evidence_summary": "A red suede Gucci Horsebit vanity case was listed at $179.99. This is a model-specific watch, not a general Gucci price guide; authentication is essential.",
+      "sources": [
+        {
+          "label": "Foundry Vintage under-$400 · Gucci Horsebit red suede vanity $179.99",
+          "url": "https://foundryvintage.com/collections/designer-vintage-bags-under-400",
+          "observed_price": 179.99,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Gucci Horsebit red suede vintage vanity case",
+        "Gucci vintage suede shoulder bag",
+        "Gucci 2000s shoulder bag under 300"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "R&Y Augousti",
+      "tier": "artisanal luxury accessories",
+      "target_buy_usd": [
+        60,
+        120
+      ],
+      "typical_reference_usd": [
+        90,
+        150
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking price",
+      "evidence_summary": "A vintage python/snakeskin hard-shell clutch was listed at $89.99. Verify material and species documentation before purchase.",
+      "sources": [
+        {
+          "label": "Foundry Vintage under-$400 · R&Y Augousti python clutch $89.99",
+          "url": "https://foundryvintage.com/collections/designer-vintage-bags-under-400",
+          "observed_price": 89.99,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "R&Y Augousti vintage python clutch",
+        "R&Y Augousti vintage hard shell handbag"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "Bueno",
+      "tier": "accessible leather and accessories label",
+      "target_buy_usd": [
+        25,
+        60
+      ],
+      "typical_reference_usd": [
+        35,
+        60
+      ],
+      "confidence": "low",
+      "evidence_type": "current RSS asking price",
+      "evidence_summary": "The current handbag feed includes a cognac multi-zip Bueno crossbody around $48. Treat $25–$60 as a cautious target until more sold comps are collected.",
+      "sources": [
+        {
+          "label": "Balagan Vintage live RSS listing · $48",
+          "url": "https://balaganvintage.com/products/vintage-y2k-bueno-cognac-bag",
+          "observed_price": 48,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Bueno cognac brown multi zip crossbody bag vintage",
+        "Bueno vintage leather shoulder bag"
+      ],
+      "priority_class": "accessible"
+    },
+    {
+      "brand": "Classiques Entier",
+      "tier": "accessible department-store label",
+      "target_buy_usd": [
+        20,
+        50
+      ],
+      "typical_reference_usd": [
+        30,
+        50
+      ],
+      "confidence": "low",
+      "evidence_type": "current RSS asking price",
+      "evidence_summary": "A crocodile-print shoulder bag in the current RSS snapshot is listed around $30. This is a style/asking-price lead, not sold-price evidence.",
+      "sources": [
+        {
+          "label": "Ethel Lee Vintage live RSS listing · $30",
+          "url": "https://www.ethelleevintage.com/products/black-classiques-entier-crocodile-print-shoulder-bag",
+          "observed_price": 30,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Classiques Entier crocodile print shoulder bag",
+        "Classiques Entier vintage leather handbag"
+      ],
+      "priority_class": "accessible"
+    },
+    {
+      "brand": "Triangle New York",
+      "tier": "overlooked contemporary-vintage label",
+      "target_buy_usd": [
+        15,
+        40
+      ],
+      "typical_reference_usd": [
+        25,
+        45
+      ],
+      "confidence": "low",
+      "evidence_type": "current RSS asking price",
+      "evidence_summary": "A black lizard-look handbag appears in the current feed around $25. Use this as an accessible style lead rather than a designer valuation.",
+      "sources": [
+        {
+          "label": "Ethel Lee Vintage live RSS listing · $25",
+          "url": "https://www.ethelleevintage.com/products/vintage-triangle-new-york-black-lizard-handbag",
+          "observed_price": 25,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Triangle New York black lizard handbag",
+        "Triangle New York vintage shoulder bag"
+      ],
+      "priority_class": "accessible"
+    },
+    {
+      "brand": "Miss Selfridge",
+      "tier": "Y2K high-street archive",
+      "target_buy_usd": [
+        20,
+        45
+      ],
+      "typical_reference_usd": [
+        39,
+        50
+      ],
+      "confidence": "low",
+      "evidence_type": "current RSS asking price",
+      "evidence_summary": "A black metallic sequin mini crossbody/shoulder bag appears in the current feed around $39. The target is style-specific and not a designer resale comp.",
+      "sources": [
+        {
+          "label": "Balagan Vintage live RSS listing · $39",
+          "url": "https://balaganvintage.com/products/miss-selfridge-sequin-crossbody-bag",
+          "observed_price": 39,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Miss Selfridge black metallic sequin mini bag",
+        "Miss Selfridge Y2K shoulder bag"
+      ],
+      "priority_class": "accessible"
+    },
+    {
+      "brand": "Treesje",
+      "tier": "2000s contemporary designer",
+      "priority_class": "designer",
+      "confidence": "low",
+      "evidence_type": "community discovery lead",
+      "evidence_summary": "Collectors specifically call out Treesje for its mid-to-late-2000s aesthetic. Search the brand name plus distinctive model/material terms; sold-price guidance is not yet calibrated.",
+      "queries": [
+        "Treesje vintage Y2K leather handbag",
+        "Treesje 2000s multi pocket shoulder bag",
+        "Treesje slouchy hobo bag"
+      ]
+    },
+    {
+      "brand": "Linea Pelle",
+      "tier": "leather accessories designer label",
+      "priority_class": "designer",
+      "confidence": "low",
+      "evidence_type": "community discovery lead",
+      "evidence_summary": "Frequently mentioned alongside Kooba and other 2000s leather labels. Worth broad searches for distressed leather, slouchy hobos and hardware-heavy silhouettes.",
+      "queries": [
+        "Linea Pelle vintage leather hobo",
+        "Linea Pelle Y2K shoulder bag",
+        "Linea Pelle distressed leather crossbody"
+      ]
+    },
+    {
+      "brand": "Radley London",
+      "tier": "accessible British leather label",
+      "priority_class": "accessible",
+      "confidence": "low",
+      "evidence_type": "community discovery lead",
+      "evidence_summary": "A lower-priced secondhand route to well-made leather bags. Look for older Duke's Place and other structured/slouchy leather styles; target ranges need more sold samples.",
+      "queries": [
+        "Radley London vintage leather shoulder bag",
+        "Radley London Duke's Place vintage handbag",
+        "Radley London older leather crossbody"
+      ]
+    },
+    {
+      "brand": "Le Tanneur",
+      "tier": "French leather house",
+      "priority_class": "designer",
+      "confidence": "low",
+      "evidence_type": "community discovery lead",
+      "evidence_summary": "A French leather house mentioned by resale shoppers looking for quality outside the most hyped luxury labels. Search older leather shoulder and top-handle designs.",
+      "queries": [
+        "Le Tanneur vintage leather shoulder bag",
+        "Le Tanneur 1990s 2000s handbag",
+        "Le Tanneur vintage front pocket purse"
+      ]
+    },
+    {
+      "brand": "Tignanello",
+      "tier": "accessible leather label",
+      "priority_class": "accessible",
+      "confidence": "low",
+      "evidence_type": "community discovery lead",
+      "evidence_summary": "Collectors report older Tignanello bags as better quality than newer examples. Search older leather hobos, front-pocket styles and Y2K shoulder bags.",
+      "queries": [
+        "Tignanello vintage leather hobo",
+        "Tignanello 2000s shoulder bag",
+        "Tignanello front pocket leather handbag"
+      ]
+    }
+  ],
+  "style_price_guides": [
+    {
+      "id": "unbranded_leather",
+      "label": "Unbranded vintage leather shoulder / hobo",
+      "target_buy_usd": [
+        25,
+        60
+      ],
+      "typical_reference_usd": [
+        25,
+        60
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Unbranded vintage leather shoulder bags sold around $25.95–$59.99 in the observed sample. Condition, leather quality and construction matter.",
+      "sources": [
+        {
+          "label": "eBay sold unbranded brown leather patchwork hobo · $25.95",
+          "url": "https://www.ebay.com/itm/297849630731",
+          "observed_price": 25.95,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold unbranded hand-tooled leather shoulder bag · $55",
+          "url": "https://www.ebay.com/itm/377229862714",
+          "observed_price": 55,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold unbranded brown leather turn-lock shoulder bag · $59.99",
+          "url": "https://www.ebay.com/itm/236906277061",
+          "observed_price": 59.99,
+          "status": "sold"
+        }
+      ]
+    },
+    {
+      "id": "unbranded_croc",
+      "label": "Unbranded croc / lizard-effect bag",
+      "target_buy_usd": [
+        20,
+        45
+      ],
+      "typical_reference_usd": [
+        25,
+        45
+      ],
+      "confidence": "low",
+      "evidence_type": "sold example",
+      "evidence_summary": "A vintage unbranded faux-croc hobo sold at $24.99. Treat the material as faux unless the listing proves otherwise.",
+      "sources": [
+        {
+          "label": "eBay sold unbranded faux-croc embossed hobo · $24.99",
+          "url": "https://www.ebay.com/itm/116936773338",
+          "observed_price": 24.99,
+          "status": "sold"
+        }
+      ]
+    },
+    {
+      "id": "tapestry",
+      "label": "Vintage tapestry / floral textile handbag",
+      "target_buy_usd": [
+        25,
+        65
+      ],
+      "typical_reference_usd": [
+        33,
+        65
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Vintage tapestry and floral textile bags sold around $32.99–$65 in the observed sample. Rare mid-century construction and exceptional condition can go higher.",
+      "sources": [
+        {
+          "label": "eBay sold vintage Dover tapestry bag · $32.99",
+          "url": "https://www.ebay.com/itm/178001692522",
+          "observed_price": 32.99,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Morris Moskowitz floral tapestry handbag · $45",
+          "url": "https://www.ebay.com/itm/167379303962",
+          "observed_price": 45,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Fabrigue velvet tapestry floral bag · $65",
+          "url": "https://www.ebay.com/itm/386782717489",
+          "observed_price": 65,
+          "status": "sold"
+        }
+      ]
+    },
+    {
+      "id": "y2k_metallic",
+      "label": "Y2K metallic / sequin mini bag",
+      "target_buy_usd": [
+        20,
+        45
+      ],
+      "typical_reference_usd": [
+        39,
+        50
+      ],
+      "confidence": "low",
+      "evidence_type": "current asking price and limited comparable evidence",
+      "evidence_summary": "The current feed includes a metallic/sequin mini bag around $39. A $20–$45 target is a cautious shopping band until more sold comparisons are gathered.",
+      "sources": []
+    },
+    {
+      "id": "unbranded_hobo",
+      "label": "Unbranded fabric / unknown-material hobo or shoulder bag",
+      "target_buy_usd": [
+        20,
+        50
+      ],
+      "typical_reference_usd": [
+        25,
+        48
+      ],
+      "confidence": "low",
+      "evidence_type": "current RSS asking prices",
+      "evidence_summary": "Unbranded or unidentified-material ruched and slouchy hobos in the current feed appear around $25–$48. Until material and construction are confirmed, use $20–$50 as a cautious target."
+    }
+  ]
+}

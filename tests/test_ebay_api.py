@@ -21,6 +21,42 @@ class EbayBrowseApiTests(unittest.TestCase):
         self.assertIsNone(row["currency"])
         self.assertIsNone(row["price_currency"])
 
+    def test_priority_searches_reserve_six_hourly_slots_for_bags_and_rotate(self):
+        settings = {
+            "priority_queries": [f"bag query {i}" for i in range(12)],
+            "queries": [f"general query {i}" for i in range(8)],
+            "priority_searches_per_run": 6,
+            "max_searches_per_run": 2,
+            "max_total_searches_per_run": 8,
+        }
+        first, priority_count = ebay_api._select_queries(settings, "2026-12-30T00:00:00Z")
+        second, second_priority_count = ebay_api._select_queries(settings, "2026-12-30T01:00:00Z")
+        self.assertEqual(len(first), 8)
+        self.assertEqual(priority_count, 6)
+        self.assertEqual(second_priority_count, 6)
+        self.assertTrue(all(query.startswith("bag query") for query in first[:6]))
+        self.assertTrue(all(query.startswith("general query") for query in first[6:]))
+        self.assertNotEqual(first[:6], second[:6])
+        self.assertNotEqual(first[6:], second[6:])
+
+    def test_empty_priority_pool_falls_back_to_the_full_configured_budget(self):
+        settings = {
+            "priority_queries": [],
+            "queries": [f"general query {i}" for i in range(12)],
+            "priority_searches_per_run": 6,
+            "max_searches_per_run": 2,
+            "max_total_searches_per_run": 8,
+        }
+        selected, priority_count = ebay_api._select_queries(settings, "2026-12-30T00:00:00Z")
+        self.assertEqual(len(selected), 8)
+        self.assertEqual(priority_count, 0)
+
+    def test_legacy_query_configuration_keeps_existing_rotation(self):
+        settings = {"queries": ["vintage jacket", "vintage coat"], "max_searches_per_run": 12}
+        selected, priority_count = ebay_api._select_queries(settings, "2026-12-30T00:00:00Z")
+        self.assertEqual(selected, ["vintage jacket", "vintage coat"])
+        self.assertEqual(priority_count, 0)
+
     @patch.dict("os.environ", {"EBAY_CLIENT_ID": "test-id", "EBAY_CLIENT_SECRET": "test-secret"})
     @patch("ebay_api._token", return_value="test-token")
     def test_auth_and_locked_http_errors_stop_cleanly_without_retrying(self, token):
