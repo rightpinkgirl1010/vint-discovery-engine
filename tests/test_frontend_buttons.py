@@ -240,7 +240,13 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
 
         self.page.locator("#ar-v2-sort").select_option("price-asc")
         self.assertEqual(self.page.locator("#sortSelect").input_value(), "price-low")
-
+        asc_prices = self.page.locator("#recentGrid .card .price").evaluate_all("(nodes) => nodes.map((n) => parseFloat((n.textContent || '').replace(/[^0-9.-]+/g, '')))")
+        self.assertEqual(asc_prices, sorted(asc_prices))
+        self.page.locator("#ar-v2-sort").select_option("price-desc")
+        self.assertEqual(self.page.locator("#sortSelect").input_value(), "price-high")
+        desc_prices = self.page.locator("#recentGrid .card .price").evaluate_all("(nodes) => nodes.map((n) => parseFloat((n.textContent || '').replace(/[^0-9.-]+/g, '')))")
+        self.assertEqual(desc_prices, sorted(desc_prices, reverse=True))
+        
         card = self.page.locator("#allGrid .card").first
         self.assertEqual(card.get_attribute("data-below-threshold"), "true")
         self.assertEqual(card.evaluate("(node) => getComputedStyle(node).display"), "none")
