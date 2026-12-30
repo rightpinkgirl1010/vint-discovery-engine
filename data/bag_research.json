@@ -1505,8 +1505,8 @@
       "evidence_summary": "The current handbag feed includes a cognac multi-zip Bueno crossbody around $48. Treat $25–$60 as a cautious target until more sold comps are collected.",
       "sources": [
         {
-          "label": "Current RSS handbag listing · Bueno cognac multi-zip crossbody $48",
-          "url": "https://www.ebay.com/sch/i.html?_nkw=Bueno+vintage+multi+zip+crossbody",
+          "label": "Balagan Vintage live RSS listing · $48",
+          "url": "https://balaganvintage.com/products/vintage-y2k-bueno-cognac-bag",
           "observed_price": 48,
           "status": "asking"
         }
@@ -1532,8 +1532,8 @@
       "evidence_summary": "A crocodile-print shoulder bag in the current RSS snapshot is listed around $30. This is a style/asking-price lead, not sold-price evidence.",
       "sources": [
         {
-          "label": "Current RSS handbag listing · Classiques Entier crocodile-print shoulder bag $30",
-          "url": "https://www.ebay.com/sch/i.html?_nkw=Classiques+Entier+vintage+bag",
+          "label": "Ethel Lee Vintage live RSS listing · $30",
+          "url": "https://www.ethelleevintage.com/products/black-classiques-entier-crocodile-print-shoulder-bag",
           "observed_price": 30,
           "status": "asking"
         }
@@ -1559,8 +1559,8 @@
       "evidence_summary": "A black lizard-look handbag appears in the current feed around $25. Use this as an accessible style lead rather than a designer valuation.",
       "sources": [
         {
-          "label": "Current RSS handbag listing · Triangle New York black lizard handbag $25",
-          "url": "https://www.ebay.com/sch/i.html?_nkw=Triangle+New+York+vintage+handbag",
+          "label": "Ethel Lee Vintage live RSS listing · $25",
+          "url": "https://www.ethelleevintage.com/products/vintage-triangle-new-york-black-lizard-handbag",
           "observed_price": 25,
           "status": "asking"
         }
@@ -1586,8 +1586,8 @@
       "evidence_summary": "A black metallic sequin mini crossbody/shoulder bag appears in the current feed around $39. The target is style-specific and not a designer resale comp.",
       "sources": [
         {
-          "label": "Current RSS handbag listing · Miss Selfridge metallic sequin mini bag $39",
-          "url": "https://www.ebay.com/sch/i.html?_nkw=Miss+Selfridge+metallic+sequin+bag",
+          "label": "Balagan Vintage live RSS listing · $39",
+          "url": "https://balaganvintage.com/products/miss-selfridge-sequin-crossbody-bag",
           "observed_price": 39,
           "status": "asking"
         }
