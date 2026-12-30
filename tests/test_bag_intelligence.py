@@ -23,7 +23,9 @@ class BagIntelligenceTests(unittest.TestCase):
                 {"brand": "Furla", "tier": "under-the-radar", "target_buy_usd": [40, 100],
                  "confidence": "low", "sources": [], "queries": ["Furla vintage bag"]},
                 {"brand": "Bueno", "tier": "accessible label", "target_buy_usd": [25, 60],
-                 "confidence": "low", "sources": [], "queries": ["Bueno vintage bag"]}
+                 "confidence": "low", "priority_class": "accessible", "sources": [], "queries": ["Bueno vintage bag"]},
+                {"brand": "Rosetti", "tier": "accessible mall-era label", "target_buy_usd": [15, 35],
+                 "confidence": "medium", "priority_class": "accessible", "sources": [], "queries": ["Rosetti vintage bag"]}
             ],
             "style_price_guides": [
                 {"id": "unbranded_leather", "label": "Unbranded vintage leather shoulder / hobo",
@@ -92,6 +94,28 @@ class BagIntelligenceTests(unittest.TestCase):
         self.assertEqual(payload["featured_today"]["id"], payload["daily_picks"][0]["id"])
         self.assertEqual(payload["discovery_labels"][0]["active_listing_count"], 1)
         self.assertEqual(payload["discovery_labels"][0]["current_listings"][0]["id"], "bag-1")
+
+    def test_daily_rank_prefers_designer_brand_inside_the_same_buy_band(self):
+        celine = {
+            "id": "celine-1", "title": "Celine Boogie Brown Leather Shoulder Bag",
+            "price": "150", "price_currency": "USD", "image": "https://img.test/celine.jpg",
+            "url": "https://shop.test/celine", "active": True,
+            "pinMatches": [{"section": "Bags Baby", "title": "Celine brown shoulder bag", "sim": 0.82,
+                            "qualified_visual_match": True, "image_reuse_warning": False}],
+        }
+        rosetti = {
+            "id": "rosetti-1", "title": "Rosetti Brown Leather Hobo Shoulder Bag",
+            "price": "25", "price_currency": "USD", "image": "https://img.test/rosetti.jpg",
+            "url": "https://shop.test/rosetti", "active": True,
+            "pinMatches": [{"section": "Bags Baby", "title": "Brown slouchy shoulder bag", "sim": 0.99,
+                            "qualified_visual_match": True, "image_reuse_warning": False}],
+        }
+        payload, _ = build_payload(
+            {**self.listings, "listings": [celine, rosetti]},
+            self.manifest, self.research, {"items": {}}, self.now
+        )
+        self.assertEqual(payload["featured_today"]["id"], "celine-1")
+        self.assertEqual(payload["featured_today"]["brand_priority"], 2)
 
     def test_daily_rank_prioritizes_buy_band_over_expensive_visual_match(self):
         expensive = {
