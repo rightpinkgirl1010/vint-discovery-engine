@@ -28,7 +28,7 @@ For the intended product and the acceptance standard, see [PRODUCT_VISION.md](PR
 ### Marketplace search directory
 - 311 curated vintage/resale search terms are linked across eBay, Mercari, and Depop (933 live search links total).
 - Search terms can be filtered by text/topic and marketplace; the directory shows a bounded first page with a show-all control.
-- A custom query opens live searches on all three sites.
+- A custom query opens live searches across 12 resale and local-marketplace destinations.
 - These are manual links, not imported listings; they do not increase inventory counts.
 
 ### Saved finds
@@ -63,7 +63,7 @@ For the intended product and the acceptance standard, see [PRODUCT_VISION.md](PR
 | Full image-match coverage | A successful collector/matching run, usable listing photos, usable reference photos, and enough runtime/batch runs to process the queue. |
 | eBay Browse API | Approved production access plus `EBAY_CLIENT_ID` and `EBAY_CLIENT_SECRET` secrets. Without them, the source remains not configured or blocked. |
 | Geoapify fallback | Optional `GEOAPIFY_API_KEY`; Census geocoding is attempted first. |
-| Shared saved finds | GitHub issue creation by each visitor and successful Actions processing/deployment. |
+| Shared saved finds | Firebase Anonymous Authentication and Firestore must be enabled, and the restrictive `firestore.rules` must be published in the Firebase Console. |
 | Current local sales | Fresh, public, dated events from configured feeds or records; manual directory links are not collected events. |
 
 ## Intentionally manual or not guaranteed
@@ -82,7 +82,7 @@ A release candidate should meet all of these before being called ready:
 
 1. `python -m unittest discover -s tests -v` passes.
 2. The `feature-tests` workflow passes Python compilation and website JavaScript syntax checks.
-3. Playwright smoke tests cover the real navigation, filters, sort, listing details, board filters, source links, manual imports/exports, and shared-save request UI.
+3. Playwright smoke tests cover the real navigation, filters, sort, listing details, board filters, source links, manual imports/exports, and one-click shared-save UI.
 4. Every visible control either works or is clearly disabled with an explanation. No button should claim an action it cannot perform.
 5. Empty, blocked, stale, and unavailable source states are distinguishable from successful live collection.
 6. The website and map load on desktop and phone widths without clipped controls or unusable navigation.
