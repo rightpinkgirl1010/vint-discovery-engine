@@ -93,6 +93,12 @@ class PinterestPinSyncTests(unittest.TestCase):
         other=self.root/"other"/"Outfits"/"pinterest"/"rightpinkgirl10"; other.mkdir(parents=True)
         (other/"a_pinterest_e1_323456789.jpg").write_bytes(b"one"); (other/"b_pinterest_e1_323456789.jpg").write_bytes(b"two")
         rows=sync.scan_local_images(self.root/"other"); self.assertEqual(len(rows),1)
+    def test_outfits_web_archive_folder_is_indexed_as_outfits(self):
+        self.write(r"Outfits_web\\pinterest_526287906454688433.jpg", b"outfit-web")
+        rows = sync.scan_local_images(self.root)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["category"], "Outfits")
+
     def test_opaque_pinterest_pin_ids_are_supported(self):
         value = "https://www.pinterest.com/pin/e1_AfqPShzl-trWXRAMhQcDz50clKwSaYPjbkEEgXRpRtZSFdHIOFrd/"
         self.assertEqual(sync.pin_id(value), "e1_AfqPShzl-trWXRAMhQcDz50clKwSaYPjbkEEgXRpRtZSFdHIOFrd")
