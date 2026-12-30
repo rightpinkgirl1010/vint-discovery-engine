@@ -5,6 +5,18 @@
   }
   if (root && typeof root === "object") {
     root.ShopGoodwillPanel = api;
+    if (typeof document !== "undefined" && typeof window !== "undefined") {
+      const runAutoInit = function () {
+        if (root && root.__sgwPanelAutoInitDone) return;
+        if (root) root.__sgwPanelAutoInitDone = true;
+        api.autoInit();
+      };
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", runAutoInit, { once: true });
+      } else {
+        runAutoInit();
+      }
+    }
   }
 })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
@@ -50,6 +62,22 @@
 
   const SGW_SEARCH_BASE = "https://shopgoodwill.com/search?st=";
   const STYLE_ID = "sgw-panel-styles";
+  const ROOT_ID = "sgw-launcher-root";
+  const EXCLUDED_TERM_PATTERNS = [
+    /\bsean\s+john\b/i,
+    /\bsean\b/i,
+    /\bakademiks\b/i,
+    /\bbaby\s+me\b/i,
+    /\bmystery\s+(?:box|bundle|lot|bag)s?\b/i,
+    /\bsurprise\s+(?:box|bundle|lot|bag)s?\b/i,
+    /\bgrab[\s-]?bags?\b/i,
+  ];
+
+  function isExcludedTerm(text) {
+    const value = String(text || "");
+    if (!value.trim()) return false;
+    return EXCLUDED_TERM_PATTERNS.some((pattern) => pattern.test(value));
+  }
 
   function escapeHtml(value) {
     return String(value == null ? "" : value)
@@ -144,6 +172,7 @@
     if (typeof entry === "string") {
       const term = entry.trim();
       if (!term) return null;
+      if (isExcludedTerm(term)) return null;
       return {
         label: term,
         query: term,
@@ -164,6 +193,7 @@
       return null;
     }
     const finalQuery = query || label;
+    if (isExcludedTerm(label + " " + finalQuery + " " + String(entry.notes || entry.description || entry.hint || ""))) return null;
     return {
       label: label || finalQuery,
       query: finalQuery,
@@ -621,6 +651,57 @@
     };
   }
 
+  function getOrCreateContainer() {
+    if (typeof document === "undefined") {
+      return null;
+    }
+    const existing = document.getElementById(ROOT_ID);
+    if (existing) {
+      return existing;
+    }
+    if (!document.body) {
+      return null;
+    }
+    const container = document.createElement("div");
+    container.id = ROOT_ID;
+    container.setAttribute("data-sgw-automount", "true");
+    container.style.cssText =
+      "max-width:1280px;margin:20px auto;padding:0 16px;box-sizing:border-box;clear:both;";
+
+    const main = document.querySelector("main");
+    const footer = document.querySelector("footer");
+    if (main) {
+      main.appendChild(container);
+    } else if (footer && footer.parentNode === document.body) {
+      document.body.insertBefore(container, footer);
+    } else {
+      document.body.appendChild(container);
+    }
+    return container;
+  }
+
+  function autoInit(options) {
+    if (typeof document === "undefined") {
+      return Promise.resolve(null);
+    }
+    if (document.querySelector("section.sgw-panel")) {
+      return Promise.resolve(null);
+    }
+    const existingRoot = document.getElementById(ROOT_ID);
+    if (existingRoot && existingRoot.getAttribute("data-sgw-mounted") === "true") {
+      return Promise.resolve(null);
+    }
+    const container = getOrCreateContainer();
+    if (!container) {
+      return Promise.resolve(null);
+    }
+    container.setAttribute("data-sgw-mounted", "true");
+    return mount(container, options).catch(function () {
+      container.removeAttribute("data-sgw-mounted");
+      return null;
+    });
+  }
+
   return {
     CATEGORIES: CATEGORIES.slice(),
     DEFAULT_FILES: DEFAULT_FILES.slice(),
@@ -633,5 +714,7 @@
     loadTerms,
     renderMarkup,
     mount,
+    autoInit,
+    isExcludedTerm,
   };
 });
