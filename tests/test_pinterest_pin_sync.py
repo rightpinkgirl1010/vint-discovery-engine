@@ -93,6 +93,47 @@ class PinterestPinSyncTests(unittest.TestCase):
         other=self.root/"other"/"Outfits"/"pinterest"/"rightpinkgirl10"; other.mkdir(parents=True)
         (other/"a_pinterest_e1_323456789.jpg").write_bytes(b"one"); (other/"b_pinterest_e1_323456789.jpg").write_bytes(b"two")
         rows=sync.scan_local_images(self.root/"other"); self.assertEqual(len(rows),1)
+    def test_outfits_web_folder_is_indexed_as_outfits(self):
+        self.write(r"Outfits_web\\pinterest_526287906454688433.jpg", b"outfit-web")
+        rows = sync.scan_local_images(self.root)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["category"], "Outfits")
+
+    def test_opaque_pinterest_pin_ids_are_supported(self):
+        value = "https://www.pinterest.com/pin/e1_AfqPShzl-trWXRAMhQcDz50clKwSaYPjbkEEgXRpRtZSFdHIOFrd/"
+        self.assertEqual(sync.pin_id(value), "e1_AfqPShzl-trWXRAMhQcDz50clKwSaYPjbkEEgXRpRtZSFdHIOFrd")
+
+    def test_legacy_rss_cache_items_are_normalized(self):
+        pin = "e1_AfqPShzl-trWXRAMhQcDz50clKwSaYPjbkEEgXRpRtZSFdHIOFrd"
+        cache = {"updated": "2026-12-29T07:44:58Z", "feeds": [], "items": [{
+            "src": "https://i.pinimg.com/236x/test.jpg",
+            "pinUrl": "https://www.pinterest.com/pin/" + pin + "/",
+            "title": "Chocolate brown vintage outfit",
+            "pubDate": "Sun, 20 Dec 2026 00:16:29 GMT",
+            "feedUrl": "https://www.pinterest.com/rightpinkgirl10/outfits.rss",
+        }]}
+        rows = sync.merge_rss_cache(cache, [])
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["pin_id"], pin)
+        self.assertEqual(rows[0]["image_url"], "https://i.pinimg.com/236x/test.jpg")
+        self.assertEqual(rows[0]["url"], "https://www.pinterest.com/pin/" + pin + "/")
+        self.assertEqual(rows[0]["published"], "Sun, 20 Dec 2026 00:16:29 GMT")
+
+    def test_manifest_merges_rss_metadata_into_matching_local_pin(self):
+        pin = "e1_AfqPShzl-trWXRAMhQcDz50clKwSaYPjbkEEgXRpRtZSFdHIOFrd"
+        local = [{"id": pin, "pin_id": pin, "category": "Bags Baby",
+                  "source": "pinterest-local", "file": "Bags Baby/bag.jpg"}]
+        rss = [{"id": pin, "pin_id": pin, "category": "Outfits",
+                "source": "pinterest-rss", "title": "Chocolate brown vintage outfit",
+                "image_url": "https://i.pinimg.com/236x/test.jpg",
+                "url": "https://www.pinterest.com/pin/" + pin + "/"}]
+        manifest = sync.build_manifest(local, rss)
+        self.assertEqual(len(manifest["items"]), 1)
+        self.assertEqual(manifest["items"][0]["category"], "Bags Baby")
+        self.assertEqual(set(manifest["items"][0]["categories"]), {"Bags Baby", "Outfits"})
+        self.assertEqual(manifest["items"][0]["title"], "Chocolate brown vintage outfit")
+        self.assertEqual(manifest["local_reference_photos"][0]["image_url"], "https://i.pinimg.com/236x/test.jpg")
+
     def test_cumulative_rss_merge_preserves_old_and_dedupes(self):
         old=[{"id":"111111111","title":"Old pin","url":"https://www.pinterest.com/pin/111111111/"}]
         new=[{"id":"111111111","title":"Updated old"},{"id":"222222222","title":"New pin"}]
