@@ -53,6 +53,7 @@ def category_for_path(path, root):
 
     approved = {
         "outfits": "Outfits",
+        "outfits web": "Outfits",
         "on top": "On Top",
         "bottom bitches": "Bottom Bitches",
         "bags baby": "Bags Baby",
