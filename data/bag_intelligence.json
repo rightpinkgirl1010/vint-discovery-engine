@@ -9,7 +9,8 @@
     "price_drop_count": 0,
     "pinterest_bag_references": 30,
     "price_history_items": 82,
-    "price_guided_listings": 55
+    "price_guided_listings": 55,
+    "pinterest_style_references": 113
   },
   "pinterest_profile": {
     "board": "Bags Baby",
@@ -114,6 +115,35 @@
       "Radley London vintage leather crossbody",
       "Le Tanneur vintage French leather shoulder bag",
       "Tignanello older vintage leather hobo"
+    ],
+    "style_reference_count": 113,
+    "style_reference_categories": {
+      "Bottom Bitches": 33,
+      "On Top": 27,
+      "Twinkle Toes": 29,
+      "Outfits": 24
+    },
+    "style_keywords": [
+      "black",
+      "oversized / slouchy",
+      "leather / suede",
+      "lace / ruffle",
+      "industrial hardware",
+      "fur trim",
+      "patchwork / embroidery",
+      "plaid / camo",
+      "dark brown / chocolate",
+      "contrast stitching"
+    ],
+    "style_search_terms": [
+      "Y2K industrial hardware multi-pocket shoulder bag",
+      "black leather handbag contrast stitching",
+      "vintage chocolate brown leather hobo bag",
+      "oversized slouchy Y2K leather hobo bag",
+      "vintage patchwork embroidered tapestry shoulder bag",
+      "vintage camo plaid messenger shoulder bag",
+      "vintage faux fur trim shoulder bag",
+      "vintage lace ruffle detail handbag"
     ]
   },
   "pinterest_references": [
@@ -121,210 +151,270 @@
       "id": "495d29e2378491d8db67",
       "board": "Bags Baby",
       "file": "bags-baby/Black-Dior-ShoulderBag-ContrastStiching.jpg",
-      "title": "Black Dior ShoulderBag ContrastStiching",
+      "title": "Black Dior ShoulderBag ContrastStiching.jpg",
+      "image_url": null,
+      "url": null,
       "source": "pinterest-local"
     },
     {
       "id": "89c9626a33f43fbb250f",
       "board": "Bags Baby",
       "file": "bags-baby/BlastersClub-Pirced-Leather-Shoulderbag.jpg",
-      "title": "BlastersClub Pirced Leather Shoulderbag",
+      "title": "BlastersClub Pirced Leather Shoulderbag.jpg",
+      "image_url": null,
+      "url": null,
       "source": "pinterest-local"
     },
     {
       "id": "a0bc6d9a0d227a47404b",
       "board": "Bags Baby",
       "file": "bags-baby/Brighton-Crossbody-BlackBrown-Leather.jpg",
-      "title": "Brighton Crossbody BlackBrown Leather",
+      "title": "Brighton Crossbody BlackBrown Leather.jpg",
+      "image_url": null,
+      "url": null,
       "source": "pinterest-local"
     },
     {
       "id": "16ecabc548cfa687006d",
       "board": "Bags Baby",
       "file": "bags-baby/Brighton-Leather-ShoulderBag-Frontpockets.jpg",
-      "title": "Brighton Leather ShoulderBag Frontpockets",
+      "title": "Brighton Leather ShoulderBag Frontpockets.jpg",
+      "image_url": null,
+      "url": null,
       "source": "pinterest-local"
     },
     {
       "id": "6a9117dbfc661acf4d4a",
       "board": "Bags Baby",
       "file": "bags-baby/Brighton-Taylormasterpiece-Espresso-Handbag.jpg",
-      "title": "Brighton Taylormasterpiece Espresso Handbag",
+      "title": "Brighton Taylormasterpiece Espresso Handbag.jpg",
+      "image_url": null,
+      "url": null,
       "source": "pinterest-local"
     },
     {
       "id": "2b5f980ce8ca11e592fc",
       "board": "Bags Baby",
       "file": "bags-baby/Brown-Suede-Coach-Soho.jpg",
-      "title": "Brown Suede Coach Soho",
+      "title": "Brown Suede Coach Soho.jpg",
+      "image_url": null,
+      "url": null,
       "source": "pinterest-local"
     },
     {
       "id": "3152c3119c490330a35a",
       "board": "Bags Baby",
       "file": "bags-baby/Cartera-choclate-shoulderbag-large.jpg",
-      "title": "Cartera choclate shoulderbag large",
+      "title": "Cartera choclate shoulderbag large.jpg",
+      "image_url": null,
+      "url": null,
       "source": "pinterest-local"
     },
     {
       "id": "e825539c97240982b6cf",
       "board": "Bags Baby",
       "file": "bags-baby/ChocolateBrown-Leather-ShoulderBag-Utilitarian.jpg",
-      "title": "ChocolateBrown Leather ShoulderBag Utilitarian",
+      "title": "ChocolateBrown Leather ShoulderBag Utilitarian.jpg",
+      "image_url": null,
+      "url": null,
       "source": "pinterest-local"
     },
     {
       "id": "c67d7e8634744c9078eb",
       "board": "Bags Baby",
       "file": "bags-baby/Coach-Ali-Legacy-Brown.jpg",
-      "title": "Coach Ali Legacy Brown",
+      "title": "Coach Ali Legacy Brown.jpg",
+      "image_url": null,
+      "url": null,
       "source": "pinterest-local"
     },
     {
       "id": "668dca15aee7f335413b",
       "board": "Bags Baby",
       "file": "bags-baby/Coach-Brown-Industrial-Handbag.jpg",
-      "title": "Coach Brown Industrial Handbag",
+      "title": "Coach Brown Industrial Handbag.jpg",
+      "image_url": null,
+      "url": null,
       "source": "pinterest-local"
     },
     {
       "id": "003e935bae4b94b5e575",
       "board": "Bags Baby",
       "file": "bags-baby/Coach-Medium-Mandy-Black-Leather.jpg",
-      "title": "Coach Medium Mandy Black Leather",
+      "title": "Coach Medium Mandy Black Leather.jpg",
+      "image_url": null,
+      "url": null,
       "source": "pinterest-local"
     },
     {
       "id": "d1dc8d57e24c7656e8af",
       "board": "Bags Baby",
       "file": "bags-baby/Coach-Vintage-LinseyHampton-Mahogany.jpg",
-      "title": "Coach Vintage LinseyHampton Mahogany",
+      "title": "Coach Vintage LinseyHampton Mahogany.jpg",
+      "image_url": null,
+      "url": null,
       "source": "pinterest-local"
     },
     {
       "id": "4c494ea03fde86076c3d",
       "board": "Bags Baby",
       "file": "bags-baby/Dooney&Bourke-Black-Suede-Presley-Crossbody.jpg",
-      "title": "Dooney&Bourke Black Suede Presley Crossbody",
+      "title": "Dooney&Bourke Black Suede Presley Crossbody.jpg",
+      "image_url": null,
+      "url": null,
       "source": "pinterest-local"
     },
     {
       "id": "3eb290c87a830926126e",
       "board": "Bags Baby",
       "file": "bags-baby/Dooney&Bourke-PebbleLeather-Reddetailing-LogoLock.jpg",
-      "title": "Dooney&Bourke PebbleLeather Reddetailing LogoLock",
+      "title": "Dooney&Bourke PebbleLeather Reddetailing LogoLock.jpg",
+      "image_url": null,
+      "url": null,
       "source": "pinterest-local"
     },
     {
       "id": "b5056d41524f6df4ac88",
       "board": "Bags Baby",
       "file": "bags-baby/Dooney&Bourke-Vintage-CrocLeather-ShoulderBag.jpg",
-      "title": "Dooney&Bourke Vintage CrocLeather ShoulderBag",
+      "title": "Dooney&Bourke Vintage CrocLeather ShoulderBag.jpg",
+      "image_url": null,
+      "url": null,
       "source": "pinterest-local"
     },
     {
       "id": "b399f4a4dd573582608b",
       "board": "Bags Baby",
       "file": "bags-baby/Etro-Vintage-Large-Handbag.jpg",
-      "title": "Etro Vintage Large Handbag",
+      "title": "Etro Vintage Large Handbag.jpg",
+      "image_url": null,
+      "url": null,
       "source": "pinterest-local"
     },
     {
       "id": "8d78542a9b8a2b3e26ef",
       "board": "Bags Baby",
       "file": "bags-baby/Ettro-Brown-Y2k-ShoulderBag.jpg",
-      "title": "Ettro Brown Y2k ShoulderBag",
+      "title": "Ettro Brown Y2k ShoulderBag.jpg",
+      "image_url": null,
+      "url": null,
       "source": "pinterest-local"
     },
     {
       "id": "6f4d008cc3668c78e019",
       "board": "Bags Baby",
       "file": "bags-baby/Four-Vintage-Dior-Shoulderbags-Black.jpg",
-      "title": "Four Vintage Dior Shoulderbags Black",
+      "title": "Four Vintage Dior Shoulderbags Black.jpg",
+      "image_url": null,
+      "url": null,
       "source": "pinterest-local"
     },
     {
       "id": "33bd54fd408a9e507ddc",
       "board": "Bags Baby",
       "file": "bags-baby/GarciaPurple-Medium-Vintage-Coach.jpg",
-      "title": "GarciaPurple Medium Vintage Coach",
+      "title": "GarciaPurple Medium Vintage Coach.jpg",
+      "image_url": null,
+      "url": null,
       "source": "pinterest-local"
     },
     {
       "id": "449b83a242a422ea75a5",
       "board": "Bags Baby",
       "file": "bags-baby/PebbledLeather-vintage-handbag-black.jpg",
-      "title": "PebbledLeather vintage handbag black",
+      "title": "PebbledLeather vintage handbag black.jpg",
+      "image_url": null,
+      "url": null,
       "source": "pinterest-local"
     },
     {
       "id": "4853667f26a7432c8bfc",
       "board": "Bags Baby",
       "file": "bags-baby/Personsoul-Alt-Sheepskin-ShoulderBag-Large.jpg",
-      "title": "Personsoul Alt Sheepskin ShoulderBag Large",
+      "title": "Personsoul Alt Sheepskin ShoulderBag Large.jpg",
+      "image_url": null,
+      "url": null,
       "source": "pinterest-local"
     },
     {
       "id": "88b80cc697a382ab1ce5",
       "board": "Bags Baby",
       "file": "bags-baby/Pierced-Black-Leather-ShoulderBag.jpg",
-      "title": "Pierced Black Leather ShoulderBag",
+      "title": "Pierced Black Leather ShoulderBag.jpg",
+      "image_url": null,
+      "url": null,
       "source": "pinterest-local"
     },
     {
       "id": "b98fb6722f54da9f7295",
       "board": "Bags Baby",
       "file": "bags-baby/Prada-Satchel-ShoulderBag-DarkGreen.jpg",
-      "title": "Prada Satchel ShoulderBag DarkGreen",
+      "title": "Prada Satchel ShoulderBag DarkGreen.jpg",
+      "image_url": null,
+      "url": null,
       "source": "pinterest-local"
     },
     {
       "id": "ba22b81aeaa085aee212",
       "board": "Bags Baby",
       "file": "bags-baby/Red-Floral-Vintage-Shoulderbag-Fabric.jpg",
-      "title": "Red Floral Vintage Shoulderbag Fabric",
+      "title": "Red Floral Vintage Shoulderbag Fabric.jpg",
+      "image_url": null,
+      "url": null,
       "source": "pinterest-local"
     },
     {
       "id": "c78e66f9c1eb809d54fa",
       "board": "Bags Baby",
       "file": "bags-baby/RedandBlack-Shoulderbag-y2k.jpg",
-      "title": "RedandBlack Shoulderbag y2k",
+      "title": "RedandBlack Shoulderbag y2k.jpg",
+      "image_url": null,
+      "url": null,
       "source": "pinterest-local"
     },
     {
       "id": "03f6d43a6b803038bec2",
       "board": "Bags Baby",
       "file": "bags-baby/Textured-chocolatebrown-bag-EbossedLeather.jpg",
-      "title": "Textured chocolatebrown bag EbossedLeather",
+      "title": "Textured chocolatebrown bag EbossedLeather.jpg",
+      "image_url": null,
+      "url": null,
       "source": "pinterest-local"
     },
     {
       "id": "586af1fdb9aad25054f6",
       "board": "Bags Baby",
       "file": "bags-baby/Three-Alt-Shoulderbags-Leather.jpg",
-      "title": "Three Alt Shoulderbags Leather",
+      "title": "Three Alt Shoulderbags Leather.jpg",
+      "image_url": null,
+      "url": null,
       "source": "pinterest-local"
     },
     {
       "id": "9752c0d82fc43cae4d43",
       "board": "Bags Baby",
       "file": "bags-baby/Vintage-Coach-Belted-Ergo-Chocolate.jpg",
-      "title": "Vintage Coach Belted Ergo Chocolate",
+      "title": "Vintage Coach Belted Ergo Chocolate.jpg",
+      "image_url": null,
+      "url": null,
       "source": "pinterest-local"
     },
     {
       "id": "1078fb94466b357a668a",
       "board": "Bags Baby",
       "file": "bags-baby/Vintage-Etro-Shoulderbag-Buckle.jpg",
-      "title": "Vintage Etro Shoulderbag Buckle",
+      "title": "Vintage Etro Shoulderbag Buckle.jpg",
+      "image_url": null,
+      "url": null,
       "source": "pinterest-local"
     },
     {
       "id": "1b2384fa3b1e00002e80",
       "board": "Bags Baby",
       "file": "bags-baby/y2k-Black-Leather-ShoulderBag.jpg",
-      "title": "y2k Black Leather ShoulderBag",
+      "title": "y2k Black Leather ShoulderBag.jpg",
+      "image_url": null,
+      "url": null,
       "source": "pinterest-local"
     }
   ],
@@ -6349,7 +6439,15 @@
     "Linea Pelle distressed leather hobo",
     "Radley London vintage leather crossbody",
     "Le Tanneur vintage French leather shoulder bag",
-    "Tignanello older vintage leather hobo"
+    "Tignanello older vintage leather hobo",
+    "Y2K industrial hardware multi-pocket shoulder bag",
+    "black leather handbag contrast stitching",
+    "vintage chocolate brown leather hobo bag",
+    "oversized slouchy Y2K leather hobo bag",
+    "vintage patchwork embroidered tapestry shoulder bag",
+    "vintage camo plaid messenger shoulder bag",
+    "vintage faux fur trim shoulder bag",
+    "vintage lace ruffle detail handbag"
   ],
   "source_coverage": [
     {
@@ -6577,6 +6675,152 @@
       "confidence": "low",
       "evidence_type": "current RSS asking prices",
       "evidence_summary": "Unbranded or unidentified-material ruched and slouchy hobos in the current feed appear around $25–$48. Until material and construction are confirmed, use $20–$50 as a cautious target."
+    }
+  ],
+  "pinterest_style_references": [
+    {
+      "id": "e1_AfqPShynK6sS1E9YwbY4Af1piFhNxmqpp6dUvqGdBWqF6wDJK-q5",
+      "category": "Outfits",
+      "file": null,
+      "image_url": "https://i.pinimg.com/236x/94/8f/46/948f4697ee10a81a3f02011dc0e6772b.jpg",
+      "title": "#outfitinspo",
+      "url": "https://www.pinterest.com/pin/e1_AfqPShynK6sS1E9YwbY4Af1piFhNxmqpp6dUvqGdBWqF6wDJK-q5/",
+      "source": "pinterest-rss"
+    },
+    {
+      "id": "e1_AfqPShyQQIjNp-mH2s794-XHfZ7XjiViQ9_scPEIo7T4JvUF9eeL",
+      "category": "Outfits",
+      "file": null,
+      "image_url": "https://i.pinimg.com/236x/05/21/7a/05217a5e576ed3601ba3e003a53599c5.jpg",
+      "title": "Plaid skirt ourfit",
+      "url": "https://www.pinterest.com/pin/e1_AfqPShyQQIjNp-mH2s794-XHfZ7XjiViQ9_scPEIo7T4JvUF9eeL/",
+      "source": "pinterest-rss"
+    },
+    {
+      "id": "e1_AfqPShzW97-W1snjbmec52JmkaWsX5y-SJ7jru9vNchvEHk0rVDN",
+      "category": "Outfits",
+      "file": null,
+      "image_url": "https://i.pinimg.com/236x/f1/b4/31/f1b4311ac02afce461717108add66dc2.jpg",
+      "title": "90s streetwear inspiration featuring a casual blue pinstripe collared shirt and dark denim. Click the link to shop a variety of similar striped tops, silver necklaces, and grunge accessories from our Amazon list!   #vintage90s #indieoutfits #amazonfinds #streetwearvibes  Outfit inspo via Pinterest. Links are affiliate (Amazon). DM for photo credit or removal.",
+      "url": "https://www.pinterest.com/pin/e1_AfqPShzW97-W1snjbmec52JmkaWsX5y-SJ7jru9vNchvEHk0rVDN/",
+      "source": "pinterest-rss"
+    },
+    {
+      "id": "e1_AfqPShwAaCzvmsjVuH3TqfDNjya4E6dr7vpCcPu-FkvWNq1JsnPH",
+      "category": "Outfits",
+      "file": null,
+      "image_url": "https://i.pinimg.com/236x/35/2f/cd/352fcdf5bfe7dae7f07efae8feee74a0.jpg",
+      "title": "Pinterest style reference",
+      "url": "https://www.pinterest.com/pin/e1_AfqPShwAaCzvmsjVuH3TqfDNjya4E6dr7vpCcPu-FkvWNq1JsnPH/",
+      "source": "pinterest-rss"
+    },
+    {
+      "id": "e1_AfqPShwE-cnECruVFk93TcLNF_Ow0qFSgaZX5ERiXamqID4_WgLM",
+      "category": "Outfits",
+      "file": null,
+      "image_url": "https://i.pinimg.com/236x/b9/30/56/b9305665d484a37c057e38f57b2c80c9.jpg",
+      "title": "Pinterest style reference",
+      "url": "https://www.pinterest.com/pin/e1_AfqPShwE-cnECruVFk93TcLNF_Ow0qFSgaZX5ERiXamqID4_WgLM/",
+      "source": "pinterest-rss"
+    },
+    {
+      "id": "e1_AfqPShwhLUzmBPtqD_F9cLl9NbmyyguZjbHVE_XNtU7k3IxiYlh3",
+      "category": "Outfits",
+      "file": null,
+      "image_url": "https://i.pinimg.com/236x/ab/4b/eb/ab4beb739cf6ea95bd620a3f74835c00.jpg",
+      "title": "Pinterest style reference",
+      "url": "https://www.pinterest.com/pin/e1_AfqPShwhLUzmBPtqD_F9cLl9NbmyyguZjbHVE_XNtU7k3IxiYlh3/",
+      "source": "pinterest-rss"
+    },
+    {
+      "id": "e1_AfqPShwMOmjPS9JHZCOKWJxyYeo_v3CzihAMk9o-vDJ6kNTCCWkx",
+      "category": "Outfits",
+      "file": null,
+      "image_url": "https://i.pinimg.com/236x/71/fd/db/71fddb8de45e816b2dffa6001636d042.jpg",
+      "title": "Pinterest style reference",
+      "url": "https://www.pinterest.com/pin/e1_AfqPShwMOmjPS9JHZCOKWJxyYeo_v3CzihAMk9o-vDJ6kNTCCWkx/",
+      "source": "pinterest-rss"
+    },
+    {
+      "id": "e1_AfqPShww3cnE4q4hIiof85BtNdhpv8IPwAKxK05Fz3OXuM1LKhQ8",
+      "category": "Outfits",
+      "file": null,
+      "image_url": "https://i.pinimg.com/236x/ea/9c/e1/ea9ce14c06fed95d895881088fcdcb36.jpg",
+      "title": "Pinterest style reference",
+      "url": "https://www.pinterest.com/pin/e1_AfqPShww3cnE4q4hIiof85BtNdhpv8IPwAKxK05Fz3OXuM1LKhQ8/",
+      "source": "pinterest-rss"
+    },
+    {
+      "id": "a3e4e61266ddb974928a",
+      "category": "On Top",
+      "file": "On-Top/Alt-Black-MitliaryCut-MiltaryBuckles-Oversize-Jacket.jpg",
+      "image_url": null,
+      "title": "Alt Black MitliaryCut MiltaryBuckles Oversize Jacket.jpg",
+      "url": null,
+      "source": "pinterest-local"
+    },
+    {
+      "id": "f6ff0787896c363567db",
+      "category": "On Top",
+      "file": "On-Top/Brown-Patterned-GrandpaSweater-Oversized.jpg",
+      "image_url": null,
+      "title": "Brown Patterned GrandpaSweater Oversized.jpg",
+      "url": null,
+      "source": "pinterest-local"
+    },
+    {
+      "id": "f2b96891138687f3d1d5",
+      "category": "Bottom Bitches",
+      "file": "Bottom Bitches/Alt-Industrial-Black-CnotrastStich.jpg",
+      "image_url": null,
+      "title": "Alt Industrial Black CnotrastStich.jpg",
+      "url": null,
+      "source": "pinterest-local"
+    },
+    {
+      "id": "85787b1fc70765c7eea3",
+      "category": "Bottom Bitches",
+      "file": "Bottom Bitches/Black-Cotton-MiniSkirt.jpg",
+      "image_url": null,
+      "title": "Black Cotton MiniSkirt.jpg",
+      "url": null,
+      "source": "pinterest-local"
+    },
+    {
+      "id": "5b90f32df4637d42d35d",
+      "category": "Twinkle Toes",
+      "file": "Twinkle Toes/Alt-Loafers-Chunky.jpg",
+      "image_url": null,
+      "title": "Alt Loafers Chunky.jpg",
+      "url": null,
+      "source": "pinterest-local"
+    },
+    {
+      "id": "cfebc0abeaae5c2d5eb5",
+      "category": "Twinkle Toes",
+      "file": "Twinkle Toes/Black-Sketchers-Work-Shoes.jpg",
+      "image_url": null,
+      "title": "Black Sketchers Work Shoes.jpg",
+      "url": null,
+      "source": "pinterest-local"
+    },
+    {
+      "id": "f6ab7cd08d1e69a1c216",
+      "category": "Bottom Bitches",
+      "file": "Bottom Bitches/Camo-RollWaistband-Pants-Baggy.jpg",
+      "image_url": null,
+      "title": "Camo RollWaistband Pants Baggy.jpg",
+      "url": null,
+      "source": "pinterest-local"
+    },
+    {
+      "id": "57d25ef12f166d953b0e",
+      "category": "Bottom Bitches",
+      "file": "Bottom Bitches/CrossPOcket-Jorts-Jean-Oversized.jpg",
+      "image_url": null,
+      "title": "CrossPOcket Jorts Jean Oversized.jpg",
+      "url": null,
+      "source": "pinterest-local"
     }
   ]
 }
