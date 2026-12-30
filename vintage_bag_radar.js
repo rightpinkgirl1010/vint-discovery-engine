@@ -137,7 +137,12 @@
       ["Etsy", "https://www.etsy.com/search?q=" + q],
       ["The RealReal", "https://www.therealreal.com/products?keywords=" + q],
       ["Vestiaire", "https://us.vestiairecollective.com/search/?q=" + q],
-      ["Grailed", "https://www.grailed.com/shop?query=" + q]
+      ["Grailed", "https://www.grailed.com/shop?query=" + q],
+      ["ShopGoodwill", "https://shopgoodwill.com/search?st=" + q],
+      ["GoodwillFinds", "https://www.goodwillfinds.com/search/?q=" + q],
+      ["OfferUp", "https://offerup.com/search?q=" + q],
+      ["Facebook Marketplace", "https://www.facebook.com/marketplace/search/?query=" + q],
+      ["Craigslist DC/MD", "https://washingtondc.craigslist.org/search/sss?query=" + q]
     ];
     var searchLinks = destinations.map(function (destination) {
       return '<a href="' + esc(destination[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(destination[0]) + ' ↗</a>';
