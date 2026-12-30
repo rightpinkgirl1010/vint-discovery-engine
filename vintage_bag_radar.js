@@ -158,15 +158,33 @@
       '<div class="ar-bag-guide-searches">' + searchLinks + '</div>' +
     '</article>';
   }
+  function pinterestImage(ref) {
+    return ref.file ? pinPath(ref.file) : String(ref.image_url || "");
+  }
+  function pinterestLink(ref) {
+    return ref.url || pinterestImage(ref);
+  }
   function renderRefs() {
     var refs = payload.pinterest_references || [];
     var host = document.getElementById("arBagRefs");
     if (!host) return;
     host.innerHTML = refs.map(function (ref) {
-      return '<a class="ar-bag-ref" href="' + esc(pinPath(ref.file)) + '" target="_blank" rel="noopener noreferrer" title="' + esc(ref.title) + '">' +
-        '<img src="' + esc(pinPath(ref.file)) + '" alt="' + esc(ref.title) + '" loading="lazy">' +
+      var src = pinterestImage(ref);
+      return '<a class="ar-bag-ref" href="' + esc(pinterestLink(ref)) + '" target="_blank" rel="noopener noreferrer" title="' + esc(ref.title) + '">' +
+        '<img src="' + esc(src) + '" alt="' + esc(ref.title) + '" loading="lazy">' +
         '<span>' + esc(ref.title) + '</span></a>';
     }).join("");
+  }
+  function renderStyleRefs() {
+    var refs = payload.pinterest_style_references || [];
+    var host = document.getElementById("arBagStyleRefs");
+    if (!host) return;
+    host.innerHTML = refs.map(function (ref) {
+      var src = pinterestImage(ref);
+      return '<a class="ar-bag-ref ar-bag-style-ref" href="' + esc(pinterestLink(ref)) + '" target="_blank" rel="noopener noreferrer" title="' + esc(ref.title) + '">' +
+        '<img src="' + esc(src) + '" alt="' + esc(ref.title) + '" loading="lazy">' +
+        '<small>' + esc(ref.category || "Pinterest style") + '</small><span>' + esc(ref.title) + '</span></a>';
+    }).join("") || '<div class="ar-bag-empty">Broader Pinterest outfit references will appear here after the archive is indexed.</div>';
   }
   function renderLikes() {
     var host = document.getElementById("arBagLikes");
@@ -189,7 +207,8 @@
     var update = payload.updated ? new Date(payload.updated).toLocaleString() : "Not yet updated";
     var stats = document.getElementById("arBagStats");
     if (stats) stats.textContent = (summary.active_bag_listings || 0) + " active bag listings · " +
-      (summary.pinterest_bag_references || 0) + " Bags Baby references · checked " + update;
+      (summary.pinterest_bag_references || 0) + " Bags Baby references · " +
+      (summary.pinterest_style_references || 0) + " broader Pinterest style references · checked " + update;
     var featured = document.getElementById("arBagFeatured");
     if (featured) featured.innerHTML = payload.featured_today
       ? listingCard(payload.featured_today, false)
@@ -220,6 +239,7 @@
     var note = document.getElementById("arBagMethod");
     if (note) note.textContent = payload.price_method_note || "";
     renderRefs();
+    renderStyleRefs();
     renderLikes();
   }
   function mount() {
@@ -232,6 +252,7 @@
       '<div class="ar-bag-header"><div><div class="ar-bag-eyebrow">Pinterest-led handbag intelligence</div><h3>The Bag Edit</h3><p>Designer finds, overlooked leather labels and bags that echo your Bags Baby references — with actual listing photos and observed asking prices.</p></div><span class="ar-bag-live-mark">Hourly collection · price watch</span></div>' +
       '<div id="arBagStats" class="ar-bag-stats">Loading bag listings and Pinterest references…</div>' +
       '<section class="ar-bag-subsection"><div class="ar-bag-subhead"><div><h4>Your reference DNA</h4><p>Actual local Pinterest images from Bags Baby, not generated style guesses.</p></div><div class="ar-bag-subhead-tools"><span>Bags Baby</span><div class="ar-bag-nav"><button type="button" data-bag-scroll="arBagRefs" data-bag-dir="-1" aria-label="Scroll Pinterest references left">‹</button><button type="button" data-bag-scroll="arBagRefs" data-bag-dir="1" aria-label="Scroll Pinterest references right">›</button></div></div></div><div id="arBagRefs" class="ar-bag-ref-strip"></div></section>' +
+      '<section class="ar-bag-subsection"><div class="ar-bag-subhead"><div><h4>Your wider Pinterest style context</h4><p>Outfit, shoe and clothing boards inform palette, texture, hardware and silhouette. Only Bags Baby images count as direct handbag matches.</p></div><div class="ar-bag-subhead-tools"><span>Style inspiration</span><div class="ar-bag-nav"><button type="button" data-bag-scroll="arBagStyleRefs" data-bag-dir="-1" aria-label="Scroll Pinterest style references left">‹</button><button type="button" data-bag-scroll="arBagStyleRefs" data-bag-dir="1" aria-label="Scroll Pinterest style references right">›</button></div></div></div><div id="arBagStyleRefs" class="ar-bag-ref-strip"></div></section>' +
       '<section class="ar-bag-subsection"><div class="ar-bag-subhead"><div><h4>Featured today</h4><p>One standout from the daily rotation, chosen from the strongest current style and value candidates.</p></div><span>Bag of the day</span></div><div id="arBagFeatured" class="ar-bag-featured"></div></section>' +
       '<section class="ar-bag-subsection"><div class="ar-bag-subhead"><div><h4>More from today’s edit</h4><p>Additional active listings ranked by visual fit and researched buy targets.</p></div><div class="ar-bag-subhead-tools"><span>Daily rotation</span><div class="ar-bag-nav"><button type="button" data-bag-scroll="arBagDaily" data-bag-dir="-1" aria-label="Scroll today’s bag edit left">‹</button><button type="button" data-bag-scroll="arBagDaily" data-bag-dir="1" aria-label="Scroll today’s bag edit right">›</button></div></div></div><div id="arBagDaily" class="ar-bag-carousel"></div></section>' +
       '<section class="ar-bag-subsection"><div class="ar-bag-subhead"><div><h4>Your bag likes</h4><p>A separate personal shortlist, saved only in this browser — not mixed with shared Saved Finds.</p></div><div class="ar-bag-subhead-tools"><span id="arBagLikesCount">0 saved</span><div class="ar-bag-nav"><button type="button" data-bag-scroll="arBagLikes" data-bag-dir="-1" aria-label="Scroll bag likes left">‹</button><button type="button" data-bag-scroll="arBagLikes" data-bag-dir="1" aria-label="Scroll bag likes right">›</button></div></div></div><div id="arBagLikes" class="ar-bag-carousel"></div></section>' +
