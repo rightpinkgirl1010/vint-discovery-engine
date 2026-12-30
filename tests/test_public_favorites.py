@@ -50,7 +50,6 @@ class PublicFavoritesTests(unittest.TestCase):
 
     def test_pages_workflows_publish_client_config_and_security_rules_stay_out_of_site(self):
         collect = (ROOT / ".github/workflows/collect.yml").read_text(encoding="utf-8")
-        deploy = (ROOT / ".github/workflows/deploy-pages.yml").read_text(encoding="utf-8")
         self.assertIn("firebase-config.js", collect)
         self.assertIn("attic_radar_shared_favorites.js", collect)
         self.assertIn("firebase-config.js", deploy)
