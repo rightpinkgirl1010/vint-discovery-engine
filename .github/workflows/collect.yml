@@ -9,6 +9,10 @@ on:
       - "privacy.html"
       - "attic_radar_ui_v2.css"
       - "attic_radar_ui_v2.js"
+      - "vintage_bag_radar.js"
+      - "vintage_bag_radar.css"
+      - "build_bag_intelligence.py"
+      - "data/bag_research.json"
       - "map_ui_v2.css"
       - "map_ui_v2.js"
       - "pins/**"
@@ -87,6 +91,7 @@ jobs:
         with:
           path: |
             data/listings.json
+            data/bag_price_history.json
             data/depop_rate_state.json
             data/historical_sales.json
             data/property_context.json
@@ -153,6 +158,9 @@ jobs:
           CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
           EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID || secrets.EBAY_ID || secrets.EBAY_APP_ID }}
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET || secrets.EBAY_SECRET || secrets.EBAY_CERT_ID }}
+      - name: Build Pinterest-led vintage bag radar and record observed prices
+        if: steps.collect.outcome == 'success'
+        run: python -u build_bag_intelligence.py
       - id: persist_marketplace
         name: Persist non-empty marketplace listings immediately
         if: steps.collect.outcome == 'success'
@@ -178,9 +186,11 @@ jobs:
           git worktree add "$persist_dir" origin/main
           mkdir -p "$persist_dir/data"
           cp data/listings.json "$persist_dir/data/listings.json"
+          cp data/bag_intelligence.json "$persist_dir/data/bag_intelligence.json"
+          cp data/bag_price_history.json "$persist_dir/data/bag_price_history.json"
           git -C "$persist_dir" config user.name "github-actions[bot]"
           git -C "$persist_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C "$persist_dir" add data/listings.json
+          git -C "$persist_dir" add data/listings.json data/bag_intelligence.json data/bag_price_history.json
           if git -C "$persist_dir" diff --cached --quiet; then
             echo "Saved listings are already current; no commit needed."
             exit 0
