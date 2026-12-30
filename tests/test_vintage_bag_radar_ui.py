@@ -20,7 +20,7 @@ class VintageBagRadarUiTests(unittest.TestCase):
         self.assertIn('style.href = "vintage_bag_radar.css"', self.loader)
 
     def test_daily_edit_likes_price_watch_and_designer_guides_are_separate_sections(self):
-        for element in ("arBagFeatured", "arBagDaily", "arBagLikes", "arBagDrops", "arBagGuides", "arBagRefs"):
+        for element in ("arBagFeatured", "arBagDaily", "arBagLikes", "arBagDrops", "arBagGuides", "arBagDiscoveryLabels", "arBagRefs"):
             self.assertIn('id="' + element + '"', self.ui)
 
     def test_bag_likes_are_separate_browser_local_storage(self):
@@ -43,6 +43,10 @@ class VintageBagRadarUiTests(unittest.TestCase):
         self.assertIn('fetch("data/bag_intelligence.json"', self.ui)
         self.assertIn("item.image", self.ui)
         self.assertIn("price_drop_percent", self.ui)
+
+    def test_under_the_radar_labels_have_their_own_expandable_shelf(self):
+        self.assertIn("discovery_labels", self.ui)
+        self.assertIn("More under-the-radar labels worth searching", self.ui)
 
     def test_designer_guides_link_to_multiple_resale_marketplaces(self):
         for site in ("eBay", "Poshmark", "Depop", "Mercari", "Etsy",
