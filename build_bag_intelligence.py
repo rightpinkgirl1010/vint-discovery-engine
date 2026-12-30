@@ -348,7 +348,7 @@ SHOE_WORDS = re.compile(
 SHOE_SMALL_SIZE = re.compile(r"\b(?:size|sz|us|women'?s?)\s*(?:[5-9]|10)(?:\.5)?\b", re.I)
 SHOE_SIZE_11_12 = re.compile(
     r"\b(?:size|sz|us|women'?s?)\s*(?:11|12)(?:\.5)?\b|"
-    r"\b(?:11|12)(?:\.5)?\s*(?:w|ww|wide)\b|\bwide\s+(?:width|fit)\b", re.I
+    r"\b(?:11|12)(?:\.5)?\s*(?:w|ww|wide)\b|\bwide[\s-]+(?:width|fit)\b", re.I
 )
 
 
