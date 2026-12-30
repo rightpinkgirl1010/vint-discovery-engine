@@ -297,10 +297,10 @@
   }
 
   function writeDismissedSet(set) {
-    try {
-      window.localStorage.setItem(READ_STORAGE_KEY, JSON.stringify(Array.from(set)));
-    } catch {
-      // Storage unavailable (private mode or quota) — fail silently.
+    const ids = Array.from(set);
+    try { window.localStorage.setItem(READ_STORAGE_KEY, JSON.stringify(ids)); } catch {}
+    if (window.AtticRadarSharedFavorites && typeof window.AtticRadarSharedFavorites.syncReadIds === 'function') {
+      window.AtticRadarSharedFavorites.syncReadIds(ids).catch((error) => console.warn('Shared notification state sync failed:', error));
     }
   }
 
@@ -876,6 +876,16 @@
       readIds: readDismissedSet(),
       loaded: false,
     };
+    if (window.AtticRadarSharedFavorites && typeof window.AtticRadarSharedFavorites.loadReadState === 'function') {
+      window.AtticRadarSharedFavorites.loadReadState().then((ids) => {
+        state.readIds = new Set(Array.isArray(ids) ? ids.map(String) : []);
+        renderList();
+      }).catch((error) => console.warn('Could not load shared notification state:', error));
+    }
+    window.addEventListener('attic-radar:shared-read-state', (event) => {
+      state.readIds = new Set(Array.isArray(event.detail) ? event.detail.map(String) : []);
+      renderList();
+    });
 
     // Inject Bell button into existing .top-actions without wrapping or modifying a[href="map.html"]
     const bellBtn = document.createElement('button');
