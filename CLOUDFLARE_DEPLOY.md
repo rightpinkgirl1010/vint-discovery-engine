@@ -91,3 +91,7 @@ It checks Pinterest's `robots.txt` before fetching. HTTP 401, 403, and 423 respo
 The Worker stores the public favorites list and dismissed notification IDs in KV. The existing Firebase favorites document is read only as a one-time migration source when the KV favorites key is first initialized; subsequent saves and notification updates go to Cloudflare. The original Firebase document is not deleted or modified.
 
 KV is eventually consistent and has no atomic read-modify-write transaction. The API validates IDs and caps the shared list at 1,000 favorites, but near-simultaneous writes can race. CORS is restricted to the published GitHub Pages origin and localhost development; CORS is not authentication.
+
+## Current Pinterest RSS availability
+
+A live pull on 2026-12-30 checked all five configured board paths and received `robots_disallowed` for each. Pinterest's current catch-all robots rule blocks this collector's user agent, so the Worker does not fetch those feeds. It reports the skip as a warning, preserves the last good snapshot, and continues the rest of the run. The current RSS snapshot is empty; local Pinterest reference images remain available. No Pinterestbot impersonation, login, CAPTCHA bypass, or alternate unscoped feed is attempted. RSS can populate only if Pinterest changes the applicable robots policy or explicitly authorizes this collector.
