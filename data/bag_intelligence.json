@@ -96,7 +96,12 @@
       "vintage tapestry floral top handle handbag",
       "Y2K metallic sequin mini shoulder bag",
       "HOBO International vintage leather hobo",
-      "Rosetti multi pocket utility shoulder bag"
+      "Rosetti multi pocket utility shoulder bag",
+      "Bueno cognac brown multi zip crossbody bag vintage",
+      "Classiques Entier crocodile print shoulder bag",
+      "Triangle New York black lizard handbag",
+      "Miss Selfridge black metallic sequin mini bag",
+      "vintage unbranded grey ruched hobo shoulder bag"
     ]
   },
   "pinterest_references": [
@@ -314,8 +319,8 @@
   "featured_today": {
     "id": "f|8476e071d7e0ecd3",
     "title": "Vintage Triangle New York Black Lizard Handbag",
-    "brand": null,
-    "brand_tier": null,
+    "brand": "Triangle New York",
+    "brand_tier": "overlooked contemporary-vintage label",
     "price": 25,
     "currency": "USD",
     "image": "https://cdn.shopify.com/s/files/1/2046/0435/products/image_1f2be917-4645-457b-b1f6-ba9329da0174.jpg?v=1632681612",
@@ -338,8 +343,8 @@
     "pinterest_reference_title": "Dooney&Bourke Black Suede Presley Crossbody",
     "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Black-Suede-Presley-Crossbody.jpg",
     "price_target_usd": [
-      20,
-      45
+      15,
+      40
     ],
     "price_position": "within_researched_buy_band",
     "price_drop_percent": null,
@@ -354,16 +359,16 @@
       "vintage leather handbag",
       "black leather suede vintage bag"
     ],
-    "price_guide_label": "Unbranded croc / lizard-effect bag",
+    "price_guide_label": "Triangle New York",
     "price_guide_confidence": "low",
-    "price_guide_evidence_type": "sold example"
+    "price_guide_evidence_type": "current RSS asking price"
   },
   "daily_picks": [
     {
       "id": "f|8476e071d7e0ecd3",
       "title": "Vintage Triangle New York Black Lizard Handbag",
-      "brand": null,
-      "brand_tier": null,
+      "brand": "Triangle New York",
+      "brand_tier": "overlooked contemporary-vintage label",
       "price": 25,
       "currency": "USD",
       "image": "https://cdn.shopify.com/s/files/1/2046/0435/products/image_1f2be917-4645-457b-b1f6-ba9329da0174.jpg?v=1632681612",
@@ -386,8 +391,8 @@
       "pinterest_reference_title": "Dooney&Bourke Black Suede Presley Crossbody",
       "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Black-Suede-Presley-Crossbody.jpg",
       "price_target_usd": [
-        20,
-        45
+        15,
+        40
       ],
       "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
@@ -402,15 +407,15 @@
         "vintage leather handbag",
         "black leather suede vintage bag"
       ],
-      "price_guide_label": "Unbranded croc / lizard-effect bag",
+      "price_guide_label": "Triangle New York",
       "price_guide_confidence": "low",
-      "price_guide_evidence_type": "sold example"
+      "price_guide_evidence_type": "current RSS asking price"
     },
     {
       "id": "f|103929a9171c85ca",
       "title": "Black Classiques Entier Crocodile Print Shoulder Bag",
-      "brand": null,
-      "brand_tier": null,
+      "brand": "Classiques Entier",
+      "brand_tier": "accessible department-store label",
       "price": 30,
       "currency": "USD",
       "image": "https://cdn.shopify.com/s/files/1/2046/0435/products/image_1aa8af5f-8a3a-4d51-9f3b-bb9496fc4511.jpg?v=1633211861",
@@ -437,7 +442,7 @@
       "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Black-Suede-Presley-Crossbody.jpg",
       "price_target_usd": [
         20,
-        45
+        50
       ],
       "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
@@ -452,15 +457,15 @@
         "vintage leather handbag",
         "black leather suede vintage bag"
       ],
-      "price_guide_label": "Unbranded croc / lizard-effect bag",
+      "price_guide_label": "Classiques Entier",
       "price_guide_confidence": "low",
-      "price_guide_evidence_type": "sold example"
+      "price_guide_evidence_type": "current RSS asking price"
     },
     {
       "id": "f|523468a00d9d2b79",
       "title": "Miss Selfridge Black Metallic Sequin Mini Crossbody & Shoulder Bag",
-      "brand": null,
-      "brand_tier": null,
+      "brand": "Miss Selfridge",
+      "brand_tier": "Y2K high-street archive",
       "price": 39,
       "currency": "USD",
       "image": "https://cdn.shopify.com/s/files/1/0648/1592/3422/files/5FAD6922-7CBD-4C1E-A410-E38B891E57E0.jpg?v=1797988155",
@@ -500,9 +505,9 @@
         "vintage leather handbag",
         "black leather suede vintage bag"
       ],
-      "price_guide_label": "Y2K metallic / sequin mini bag",
+      "price_guide_label": "Miss Selfridge",
       "price_guide_confidence": "low",
-      "price_guide_evidence_type": "current asking price and limited comparable evidence"
+      "price_guide_evidence_type": "current RSS asking price"
     },
     {
       "id": "f|9b55c2880132a86a",
@@ -578,8 +583,11 @@
       "pinterest_top_similarity": 0.725,
       "pinterest_reference_title": "Four Vintage Dior Shoulderbags Black",
       "pinterest_reference_file": "Pins/bags-baby/Four-Vintage-Dior-Shoulderbags-Black.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        20,
+        50
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -592,15 +600,15 @@
         "vintage leather handbag",
         "black leather suede vintage bag"
       ],
-      "price_guide_label": null,
-      "price_guide_confidence": null,
-      "price_guide_evidence_type": null
+      "price_guide_label": "Unbranded fabric / unknown-material hobo or shoulder bag",
+      "price_guide_confidence": "low",
+      "price_guide_evidence_type": "current RSS asking prices"
     },
     {
       "id": "f|67dd5c14da62efd9",
       "title": "Vintage Y2K Style Bueno Cognac Brown Multi-Zip Crossbody Messenger Bag",
-      "brand": null,
-      "brand_tier": null,
+      "brand": "Bueno",
+      "brand_tier": "accessible leather and accessories label",
       "price": 48,
       "currency": "USD",
       "image": "https://cdn.shopify.com/s/files/1/0648/1592/3422/files/52B9CBB4-9E32-42C9-8B07-0EA788EC5493.jpg?v=1797987953",
@@ -623,8 +631,11 @@
       "pinterest_top_similarity": 0.795,
       "pinterest_reference_title": "Coach Vintage LinseyHampton Mahogany",
       "pinterest_reference_file": "Pins/bags-baby/Coach-Vintage-LinseyHampton-Mahogany.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -637,9 +648,9 @@
         "vintage leather handbag",
         "chocolate / espresso leather suede vintage bag"
       ],
-      "price_guide_label": null,
-      "price_guide_confidence": null,
-      "price_guide_evidence_type": null
+      "price_guide_label": "Bueno",
+      "price_guide_confidence": "low",
+      "price_guide_evidence_type": "current RSS asking price"
     },
     {
       "id": "f|6b6c451d8dd29383",
@@ -742,8 +753,8 @@
     {
       "id": "f|8476e071d7e0ecd3",
       "title": "Vintage Triangle New York Black Lizard Handbag",
-      "brand": null,
-      "brand_tier": null,
+      "brand": "Triangle New York",
+      "brand_tier": "overlooked contemporary-vintage label",
       "price": 25,
       "currency": "USD",
       "image": "https://cdn.shopify.com/s/files/1/2046/0435/products/image_1f2be917-4645-457b-b1f6-ba9329da0174.jpg?v=1632681612",
@@ -766,8 +777,8 @@
       "pinterest_reference_title": "Dooney&Bourke Black Suede Presley Crossbody",
       "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Black-Suede-Presley-Crossbody.jpg",
       "price_target_usd": [
-        20,
-        45
+        15,
+        40
       ],
       "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
@@ -782,15 +793,15 @@
         "vintage leather handbag",
         "black leather suede vintage bag"
       ],
-      "price_guide_label": "Unbranded croc / lizard-effect bag",
+      "price_guide_label": "Triangle New York",
       "price_guide_confidence": "low",
-      "price_guide_evidence_type": "sold example"
+      "price_guide_evidence_type": "current RSS asking price"
     },
     {
       "id": "f|103929a9171c85ca",
       "title": "Black Classiques Entier Crocodile Print Shoulder Bag",
-      "brand": null,
-      "brand_tier": null,
+      "brand": "Classiques Entier",
+      "brand_tier": "accessible department-store label",
       "price": 30,
       "currency": "USD",
       "image": "https://cdn.shopify.com/s/files/1/2046/0435/products/image_1aa8af5f-8a3a-4d51-9f3b-bb9496fc4511.jpg?v=1633211861",
@@ -817,7 +828,7 @@
       "pinterest_reference_file": "Pins/bags-baby/Dooney%26Bourke-Black-Suede-Presley-Crossbody.jpg",
       "price_target_usd": [
         20,
-        45
+        50
       ],
       "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
@@ -832,15 +843,15 @@
         "vintage leather handbag",
         "black leather suede vintage bag"
       ],
-      "price_guide_label": "Unbranded croc / lizard-effect bag",
+      "price_guide_label": "Classiques Entier",
       "price_guide_confidence": "low",
-      "price_guide_evidence_type": "sold example"
+      "price_guide_evidence_type": "current RSS asking price"
     },
     {
       "id": "f|523468a00d9d2b79",
       "title": "Miss Selfridge Black Metallic Sequin Mini Crossbody & Shoulder Bag",
-      "brand": null,
-      "brand_tier": null,
+      "brand": "Miss Selfridge",
+      "brand_tier": "Y2K high-street archive",
       "price": 39,
       "currency": "USD",
       "image": "https://cdn.shopify.com/s/files/1/0648/1592/3422/files/5FAD6922-7CBD-4C1E-A410-E38B891E57E0.jpg?v=1797988155",
@@ -880,9 +891,9 @@
         "vintage leather handbag",
         "black leather suede vintage bag"
       ],
-      "price_guide_label": "Y2K metallic / sequin mini bag",
+      "price_guide_label": "Miss Selfridge",
       "price_guide_confidence": "low",
-      "price_guide_evidence_type": "current asking price and limited comparable evidence"
+      "price_guide_evidence_type": "current RSS asking price"
     },
     {
       "id": "f|9b55c2880132a86a",
@@ -958,8 +969,11 @@
       "pinterest_top_similarity": 0.725,
       "pinterest_reference_title": "Four Vintage Dior Shoulderbags Black",
       "pinterest_reference_file": "Pins/bags-baby/Four-Vintage-Dior-Shoulderbags-Black.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        20,
+        50
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -972,15 +986,15 @@
         "vintage leather handbag",
         "black leather suede vintage bag"
       ],
-      "price_guide_label": null,
-      "price_guide_confidence": null,
-      "price_guide_evidence_type": null
+      "price_guide_label": "Unbranded fabric / unknown-material hobo or shoulder bag",
+      "price_guide_confidence": "low",
+      "price_guide_evidence_type": "current RSS asking prices"
     },
     {
       "id": "f|67dd5c14da62efd9",
       "title": "Vintage Y2K Style Bueno Cognac Brown Multi-Zip Crossbody Messenger Bag",
-      "brand": null,
-      "brand_tier": null,
+      "brand": "Bueno",
+      "brand_tier": "accessible leather and accessories label",
       "price": 48,
       "currency": "USD",
       "image": "https://cdn.shopify.com/s/files/1/0648/1592/3422/files/52B9CBB4-9E32-42C9-8B07-0EA788EC5493.jpg?v=1797987953",
@@ -1003,8 +1017,11 @@
       "pinterest_top_similarity": 0.795,
       "pinterest_reference_title": "Coach Vintage LinseyHampton Mahogany",
       "pinterest_reference_file": "Pins/bags-baby/Coach-Vintage-LinseyHampton-Mahogany.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        25,
+        60
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -1017,9 +1034,9 @@
         "vintage leather handbag",
         "chocolate / espresso leather suede vintage bag"
       ],
-      "price_guide_label": null,
-      "price_guide_confidence": null,
-      "price_guide_evidence_type": null
+      "price_guide_label": "Bueno",
+      "price_guide_confidence": "low",
+      "price_guide_evidence_type": "current RSS asking price"
     },
     {
       "id": "f|6b6c451d8dd29383",
@@ -2595,8 +2612,11 @@
       "pinterest_top_similarity": 0.75,
       "pinterest_reference_title": "Red Floral Vintage Shoulderbag Fabric",
       "pinterest_reference_file": "Pins/bags-baby/Red-Floral-Vintage-Shoulderbag-Fabric.jpg",
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        20,
+        50
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -2609,9 +2629,9 @@
         "vintage leather handbag",
         "red / burgundy shoulder / baguette 90s vintage bag"
       ],
-      "price_guide_label": null,
-      "price_guide_confidence": null,
-      "price_guide_evidence_type": null
+      "price_guide_label": "Unbranded fabric / unknown-material hobo or shoulder bag",
+      "price_guide_confidence": "low",
+      "price_guide_evidence_type": "current RSS asking prices"
     },
     {
       "id": "f|0d4d2a97cef8d812",
@@ -3152,8 +3172,11 @@
       "pinterest_top_similarity": null,
       "pinterest_reference_title": null,
       "pinterest_reference_file": null,
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        20,
+        50
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -3166,9 +3189,9 @@
         "vintage leather handbag",
         "shoulder / baguette hardware / buckle detail Y2K / early 2000s vintage bag"
       ],
-      "price_guide_label": null,
-      "price_guide_confidence": null,
-      "price_guide_evidence_type": null
+      "price_guide_label": "Unbranded fabric / unknown-material hobo or shoulder bag",
+      "price_guide_confidence": "low",
+      "price_guide_evidence_type": "current RSS asking prices"
     },
     {
       "id": "f|45caf7093c98bb3c",
@@ -3233,8 +3256,11 @@
       "pinterest_top_similarity": null,
       "pinterest_reference_title": null,
       "pinterest_reference_file": null,
-      "price_target_usd": null,
-      "price_position": "not_scored",
+      "price_target_usd": [
+        20,
+        50
+      ],
+      "price_position": "within_researched_buy_band",
       "price_drop_percent": null,
       "price_history": [
         {
@@ -3247,9 +3273,9 @@
         "vintage leather handbag",
         "hobo / slouchy vintage bag"
       ],
-      "price_guide_label": null,
-      "price_guide_confidence": null,
-      "price_guide_evidence_type": null
+      "price_guide_label": "Unbranded fabric / unknown-material hobo or shoulder bag",
+      "price_guide_confidence": "low",
+      "price_guide_evidence_type": "current RSS asking prices"
     },
     {
       "id": "f|c36521bdf3a86ba1",
@@ -5572,6 +5598,162 @@
       ],
       "active_listing_count": 0,
       "current_listings": []
+    },
+    {
+      "brand": "Bueno",
+      "tier": "accessible leather and accessories label",
+      "target_buy_usd": [
+        25,
+        60
+      ],
+      "typical_reference_usd": [
+        35,
+        60
+      ],
+      "confidence": "low",
+      "evidence_type": "current RSS asking price",
+      "evidence_summary": "The current handbag feed includes a cognac multi-zip Bueno crossbody around $48. Treat $25–$60 as a cautious target until more sold comps are collected.",
+      "sources": [
+        {
+          "label": "Balagan Vintage live RSS listing · $48",
+          "url": "https://balaganvintage.com/products/vintage-y2k-bueno-cognac-bag",
+          "observed_price": 48,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Bueno cognac brown multi zip crossbody bag vintage",
+        "Bueno vintage leather shoulder bag"
+      ],
+      "active_listing_count": 1,
+      "current_listings": [
+        {
+          "id": "f|67dd5c14da62efd9",
+          "title": "Vintage Y2K Style Bueno Cognac Brown Multi-Zip Crossbody Messenger Bag",
+          "price": 48,
+          "image": "https://cdn.shopify.com/s/files/1/0648/1592/3422/files/52B9CBB4-9E32-42C9-8B07-0EA788EC5493.jpg?v=1797987953",
+          "url": "https://balaganvintage.com/products/vintage-y2k-bueno-cognac-bag",
+          "source": "Balagan Vintage",
+          "checked": "2026-12-30T07:17:01Z"
+        }
+      ]
+    },
+    {
+      "brand": "Classiques Entier",
+      "tier": "accessible department-store label",
+      "target_buy_usd": [
+        20,
+        50
+      ],
+      "typical_reference_usd": [
+        30,
+        50
+      ],
+      "confidence": "low",
+      "evidence_type": "current RSS asking price",
+      "evidence_summary": "A crocodile-print shoulder bag in the current RSS snapshot is listed around $30. This is a style/asking-price lead, not sold-price evidence.",
+      "sources": [
+        {
+          "label": "Ethel Lee Vintage live RSS listing · $30",
+          "url": "https://www.ethelleevintage.com/products/black-classiques-entier-crocodile-print-shoulder-bag",
+          "observed_price": 30,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Classiques Entier crocodile print shoulder bag",
+        "Classiques Entier vintage leather handbag"
+      ],
+      "active_listing_count": 1,
+      "current_listings": [
+        {
+          "id": "f|103929a9171c85ca",
+          "title": "Black Classiques Entier Crocodile Print Shoulder Bag",
+          "price": 30,
+          "image": "https://cdn.shopify.com/s/files/1/2046/0435/products/image_1aa8af5f-8a3a-4d51-9f3b-bb9496fc4511.jpg?v=1633211861",
+          "url": "https://www.ethelleevintage.com/products/black-classiques-entier-crocodile-print-shoulder-bag",
+          "source": "Ethel Lee Vintage — Handbags",
+          "checked": "2026-12-30T07:17:01Z"
+        }
+      ]
+    },
+    {
+      "brand": "Triangle New York",
+      "tier": "overlooked contemporary-vintage label",
+      "target_buy_usd": [
+        15,
+        40
+      ],
+      "typical_reference_usd": [
+        25,
+        45
+      ],
+      "confidence": "low",
+      "evidence_type": "current RSS asking price",
+      "evidence_summary": "A black lizard-look handbag appears in the current feed around $25. Use this as an accessible style lead rather than a designer valuation.",
+      "sources": [
+        {
+          "label": "Ethel Lee Vintage live RSS listing · $25",
+          "url": "https://www.ethelleevintage.com/products/vintage-triangle-new-york-black-lizard-handbag",
+          "observed_price": 25,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Triangle New York black lizard handbag",
+        "Triangle New York vintage shoulder bag"
+      ],
+      "active_listing_count": 1,
+      "current_listings": [
+        {
+          "id": "f|8476e071d7e0ecd3",
+          "title": "Vintage Triangle New York Black Lizard Handbag",
+          "price": 25,
+          "image": "https://cdn.shopify.com/s/files/1/2046/0435/products/image_1f2be917-4645-457b-b1f6-ba9329da0174.jpg?v=1632681612",
+          "url": "https://www.ethelleevintage.com/products/vintage-triangle-new-york-black-lizard-handbag",
+          "source": "Ethel Lee Vintage — Handbags",
+          "checked": "2026-12-30T07:17:01Z"
+        }
+      ]
+    },
+    {
+      "brand": "Miss Selfridge",
+      "tier": "Y2K high-street archive",
+      "target_buy_usd": [
+        20,
+        45
+      ],
+      "typical_reference_usd": [
+        39,
+        50
+      ],
+      "confidence": "low",
+      "evidence_type": "current RSS asking price",
+      "evidence_summary": "A black metallic sequin mini crossbody/shoulder bag appears in the current feed around $39. The target is style-specific and not a designer resale comp.",
+      "sources": [
+        {
+          "label": "Balagan Vintage live RSS listing · $39",
+          "url": "https://balaganvintage.com/products/miss-selfridge-sequin-crossbody-bag",
+          "observed_price": 39,
+          "status": "asking"
+        }
+      ],
+      "queries": [
+        "Miss Selfridge black metallic sequin mini bag",
+        "Miss Selfridge Y2K shoulder bag"
+      ],
+      "active_listing_count": 1,
+      "current_listings": [
+        {
+          "id": "f|523468a00d9d2b79",
+          "title": "Miss Selfridge Black Metallic Sequin Mini Crossbody & Shoulder Bag",
+          "price": 39,
+          "image": "https://cdn.shopify.com/s/files/1/0648/1592/3422/files/5FAD6922-7CBD-4C1E-A410-E38B891E57E0.jpg?v=1797988155",
+          "url": "https://balaganvintage.com/products/miss-selfridge-sequin-crossbody-bag",
+          "source": "Balagan Vintage",
+          "checked": "2026-12-30T07:17:01Z"
+        }
+      ]
     }
   ],
   "accessible_labels": [
@@ -5723,7 +5905,12 @@
     "vintage tapestry floral top handle handbag",
     "Y2K metallic sequin mini shoulder bag",
     "HOBO International vintage leather hobo",
-    "Rosetti multi pocket utility shoulder bag"
+    "Rosetti multi pocket utility shoulder bag",
+    "Bueno cognac brown multi zip crossbody bag vintage",
+    "Classiques Entier crocodile print shoulder bag",
+    "Triangle New York black lizard handbag",
+    "Miss Selfridge black metallic sequin mini bag",
+    "vintage unbranded grey ruched hobo shoulder bag"
   ],
   "source_coverage": [
     {
@@ -5927,6 +6114,21 @@
       "evidence_type": "current asking price and limited comparable evidence",
       "evidence_summary": "The current feed includes a metallic/sequin mini bag around $39. A $20–$45 target is a cautious shopping band until more sold comparisons are gathered.",
       "sources": []
+    },
+    {
+      "id": "unbranded_hobo",
+      "label": "Unbranded fabric / unknown-material hobo or shoulder bag",
+      "target_buy_usd": [
+        20,
+        50
+      ],
+      "typical_reference_usd": [
+        25,
+        48
+      ],
+      "confidence": "low",
+      "evidence_type": "current RSS asking prices",
+      "evidence_summary": "Unbranded or unidentified-material ruched and slouchy hobos in the current feed appear around $25–$48. Until material and construction are confirmed, use $20–$50 as a cautious target."
     }
   ]
 }
