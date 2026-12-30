@@ -165,7 +165,7 @@ class PinterestArchetypeTests(unittest.TestCase):
         pin = {"title": "", "description": "", "_visual_only": True}
         scores = np.zeros((1, len(VISUAL_TAG_PROMPTS)), dtype=np.float32)
         desired = {("colors", "black"), ("materials", "leather"),
-                   ("styles", "goth"), ("details", "buckle")}
+                   ("styles", "goth"), ("details", "buckle"), ("bag_shapes", "hobo")}
         for index, (group, label, _prompt, _threshold) in enumerate(VISUAL_TAG_PROMPTS):
             if (group, label) in desired:
                 scores[0, index] = 0.35
@@ -195,12 +195,13 @@ class PinterestArchetypeTests(unittest.TestCase):
     def test_hardware_and_construction_attributes_are_exposed(self):
         archetypes = build_section_archetypes([{
             "section": "Bags Baby",
-            "title": "Black leather handbag with D-ring buckle chain hardware contrast stitching multi-pocket",
+            "title": "Black leather east-west baguette hobo handbag with D-ring buckle chain hardware contrast stitching multi-pocket",
         }])
         self.assertEqual(len(archetypes), 1)
         details = set(archetypes[0]["details"])
         self.assertTrue({"buckle", "chain hardware", "contrast stitching",
                          "multi-pocket", "d-ring"}.issubset(details))
+        self.assertTrue({"east-west", "hobo"}.issubset(set(archetypes[0]["bag_shapes"])))
 
     def test_section_archetype_labels_do_not_duplicate_vibe_words(self):
         archetypes = build_section_archetypes([
