@@ -1,0 +1,264 @@
+{
+  "source": "shopgoodwill",
+  "category": "skirts_boho_bottoms_lounge",
+  "aesthetics": [
+    "Bottom Bitches",
+    "Outfits"
+  ],
+  "requires_api_key": false,
+  "term_count": 42,
+  "terms": [
+    {
+      "term": "black cotton mini skirt",
+      "aesthetic": "Bottom Bitches",
+      "subcategory": "mini_skirts",
+      "url": "https://shopgoodwill.com/categories/listing?st=black+cotton+mini+skirt"
+    },
+    {
+      "term": "pleated grey skirt",
+      "aesthetic": "Bottom Bitches",
+      "subcategory": "pleated_skirts",
+      "url": "https://shopgoodwill.com/categories/listing?st=pleated+grey+skirt"
+    },
+    {
+      "term": "distressed denim mini skirt",
+      "aesthetic": "Bottom Bitches",
+      "subcategory": "denim_skirts",
+      "url": "https://shopgoodwill.com/categories/listing?st=distressed+denim+mini+skirt"
+    },
+    {
+      "term": "corduroy mini skirt vintage",
+      "aesthetic": "Bottom Bitches",
+      "subcategory": "mini_skirts",
+      "url": "https://shopgoodwill.com/categories/listing?st=corduroy+mini+skirt+vintage"
+    },
+    {
+      "term": "grunge tartan mini skirt",
+      "aesthetic": "Bottom Bitches",
+      "subcategory": "plaid_skirts",
+      "url": "https://shopgoodwill.com/categories/listing?st=grunge+tartan+mini+skirt"
+    },
+    {
+      "term": "low rise cargo mini skirt",
+      "aesthetic": "Bottom Bitches",
+      "subcategory": "mini_skirts",
+      "url": "https://shopgoodwill.com/categories/listing?st=low+rise+cargo+mini+skirt"
+    },
+    {
+      "term": "leather mini skirt vintage",
+      "aesthetic": "Bottom Bitches",
+      "subcategory": "mini_skirts",
+      "url": "https://shopgoodwill.com/categories/listing?st=leather+mini+skirt+vintage"
+    },
+    {
+      "term": "micro denim skirt y2k",
+      "aesthetic": "Bottom Bitches",
+      "subcategory": "denim_skirts",
+      "url": "https://shopgoodwill.com/categories/listing?st=micro+denim+skirt+y2k"
+    },
+    {
+      "term": "tiered ruffle maxi skirt",
+      "aesthetic": "Outfits",
+      "subcategory": "boho_skirts",
+      "url": "https://shopgoodwill.com/categories/listing?st=tiered+ruffle+maxi+skirt"
+    },
+    {
+      "term": "floral lace brown maxi skirt",
+      "aesthetic": "Outfits",
+      "subcategory": "boho_skirts",
+      "url": "https://shopgoodwill.com/categories/listing?st=floral+lace+brown+maxi+skirt"
+    },
+    {
+      "term": "patchwork maxi skirt",
+      "aesthetic": "Outfits",
+      "subcategory": "boho_skirts",
+      "url": "https://shopgoodwill.com/categories/listing?st=patchwork+maxi+skirt"
+    },
+    {
+      "term": "sheer ruffled skirt",
+      "aesthetic": "Outfits",
+      "subcategory": "boho_skirts",
+      "url": "https://shopgoodwill.com/categories/listing?st=sheer+ruffled+skirt"
+    },
+    {
+      "term": "plaid long skirt",
+      "aesthetic": "Outfits",
+      "subcategory": "plaid_skirts",
+      "url": "https://shopgoodwill.com/categories/listing?st=plaid+long+skirt"
+    },
+    {
+      "term": "prairie skirt vintage",
+      "aesthetic": "Outfits",
+      "subcategory": "boho_skirts",
+      "url": "https://shopgoodwill.com/categories/listing?st=prairie+skirt+vintage"
+    },
+    {
+      "term": "slip skirt vintage",
+      "aesthetic": "Outfits",
+      "subcategory": "midi_skirts",
+      "url": "https://shopgoodwill.com/categories/listing?st=slip+skirt+vintage"
+    },
+    {
+      "term": "tulle skirt vintage",
+      "aesthetic": "Outfits",
+      "subcategory": "midi_skirts",
+      "url": "https://shopgoodwill.com/categories/listing?st=tulle+skirt+vintage"
+    },
+    {
+      "term": "velvet skirt vintage",
+      "aesthetic": "Outfits",
+      "subcategory": "midi_skirts",
+      "url": "https://shopgoodwill.com/categories/listing?st=velvet+skirt+vintage"
+    },
+    {
+      "term": "bias cut silk slip skirt",
+      "aesthetic": "Outfits",
+      "subcategory": "midi_skirts",
+      "url": "https://shopgoodwill.com/categories/listing?st=bias+cut+silk+slip+skirt"
+    },
+    {
+      "term": "lace trim slip skirt",
+      "aesthetic": "Outfits",
+      "subcategory": "midi_skirts",
+      "url": "https://shopgoodwill.com/categories/listing?st=lace+trim+slip+skirt"
+    },
+    {
+      "term": "asymmetric handkerchief hem skirt",
+      "aesthetic": "Outfits",
+      "subcategory": "boho_skirts",
+      "url": "https://shopgoodwill.com/categories/listing?st=asymmetric+handkerchief+hem+skirt"
+    },
+    {
+      "term": "peasant maxi skirt boho",
+      "aesthetic": "Outfits",
+      "subcategory": "boho_skirts",
+      "url": "https://shopgoodwill.com/categories/listing?st=peasant+maxi+skirt+boho"
+    },
+    {
+      "term": "eyelet cotton midi skirt",
+      "aesthetic": "Outfits",
+      "subcategory": "boho_skirts",
+      "url": "https://shopgoodwill.com/categories/listing?st=eyelet+cotton+midi+skirt"
+    },
+    {
+      "term": "suede fringe skirt vintage",
+      "aesthetic": "Outfits",
+      "subcategory": "boho_skirts",
+      "url": "https://shopgoodwill.com/categories/listing?st=suede+fringe+skirt+vintage"
+    },
+    {
+      "term": "crochet maxi skirt boho",
+      "aesthetic": "Outfits",
+      "subcategory": "boho_skirts",
+      "url": "https://shopgoodwill.com/categories/listing?st=crochet+maxi+skirt+boho"
+    },
+    {
+      "term": "wrap sarong skirt vintage",
+      "aesthetic": "Outfits",
+      "subcategory": "boho_skirts",
+      "url": "https://shopgoodwill.com/categories/listing?st=wrap+sarong+skirt+vintage"
+    },
+    {
+      "term": "tiered gypsy skirt boho",
+      "aesthetic": "Outfits",
+      "subcategory": "boho_skirts",
+      "url": "https://shopgoodwill.com/categories/listing?st=tiered+gypsy+skirt+boho"
+    },
+    {
+      "term": "boho flowy tiered pants",
+      "aesthetic": "Outfits",
+      "subcategory": "boho_pants",
+      "url": "https://shopgoodwill.com/categories/listing?st=boho+flowy+tiered+pants"
+    },
+    {
+      "term": "linen tie-waist pants",
+      "aesthetic": "Outfits",
+      "subcategory": "boho_pants",
+      "url": "https://shopgoodwill.com/categories/listing?st=linen+tie-waist+pants"
+    },
+    {
+      "term": "wide leg linen pants vintage",
+      "aesthetic": "Outfits",
+      "subcategory": "boho_pants",
+      "url": "https://shopgoodwill.com/categories/listing?st=wide+leg+linen+pants+vintage"
+    },
+    {
+      "term": "paisley flared pants boho",
+      "aesthetic": "Outfits",
+      "subcategory": "boho_pants",
+      "url": "https://shopgoodwill.com/categories/listing?st=paisley+flared+pants+boho"
+    },
+    {
+      "term": "patchwork flared pants boho",
+      "aesthetic": "Outfits",
+      "subcategory": "boho_pants",
+      "url": "https://shopgoodwill.com/categories/listing?st=patchwork+flared+pants+boho"
+    },
+    {
+      "term": "velvet lounge pants y2k",
+      "aesthetic": "Outfits",
+      "subcategory": "lounge_pants",
+      "url": "https://shopgoodwill.com/categories/listing?st=velvet+lounge+pants+y2k"
+    },
+    {
+      "term": "gingham shorts",
+      "aesthetic": "Outfits",
+      "subcategory": "shorts",
+      "url": "https://shopgoodwill.com/categories/listing?st=gingham+shorts"
+    },
+    {
+      "term": "red white gingham shorts",
+      "aesthetic": "Outfits",
+      "subcategory": "shorts",
+      "url": "https://shopgoodwill.com/categories/listing?st=red+white+gingham+shorts"
+    },
+    {
+      "term": "leopard sweatpants",
+      "aesthetic": "Bottom Bitches",
+      "subcategory": "lounge_pants",
+      "url": "https://shopgoodwill.com/categories/listing?st=leopard+sweatpants"
+    },
+    {
+      "term": "oversized grey sweatpants",
+      "aesthetic": "Outfits",
+      "subcategory": "lounge_pants",
+      "url": "https://shopgoodwill.com/categories/listing?st=oversized+grey+sweatpants"
+    },
+    {
+      "term": "industrial D-ring mini shorts",
+      "aesthetic": "Bottom Bitches",
+      "subcategory": "shorts",
+      "url": "https://shopgoodwill.com/categories/listing?st=industrial+D-ring+mini+shorts"
+    },
+    {
+      "term": "blinged Y2K mini shorts",
+      "aesthetic": "Bottom Bitches",
+      "subcategory": "shorts",
+      "url": "https://shopgoodwill.com/categories/listing?st=blinged+Y2K+mini+shorts"
+    },
+    {
+      "term": "low rise velour sweatpants",
+      "aesthetic": "Bottom Bitches",
+      "subcategory": "lounge_pants",
+      "url": "https://shopgoodwill.com/categories/listing?st=low+rise+velour+sweatpants"
+    },
+    {
+      "term": "pointelle lounge shorts",
+      "aesthetic": "Outfits",
+      "subcategory": "shorts",
+      "url": "https://shopgoodwill.com/categories/listing?st=pointelle+lounge+shorts"
+    },
+    {
+      "term": "lace trim bloomer shorts",
+      "aesthetic": "Outfits",
+      "subcategory": "shorts",
+      "url": "https://shopgoodwill.com/categories/listing?st=lace+trim+bloomer+shorts"
+    },
+    {
+      "term": "vintage denim cutoff shorts",
+      "aesthetic": "Bottom Bitches",
+      "subcategory": "shorts",
+      "url": "https://shopgoodwill.com/categories/listing?st=vintage+denim+cutoff+shorts"
+    }
+  ]
+}
