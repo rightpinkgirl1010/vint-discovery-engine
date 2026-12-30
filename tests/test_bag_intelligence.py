@@ -23,6 +23,10 @@ class BagIntelligenceTests(unittest.TestCase):
                 {"brand": "Furla", "tier": "under-the-radar", "target_buy_usd": [40, 100],
                  "confidence": "low", "sources": [], "queries": ["Furla vintage bag"]}
             ],
+            "style_price_guides": [
+                {"id": "unbranded_leather", "label": "Unbranded vintage leather shoulder / hobo",
+                 "target_buy_usd": [25, 60], "confidence": "medium", "evidence_type": "sold examples"}
+            ],
         }
         self.manifest = {
             "items": [
@@ -135,6 +139,28 @@ class BagIntelligenceTests(unittest.TestCase):
         self.assertEqual(len(history3["items"]["bag-1"]), 2)
         self.assertEqual(payload3["tracked_listings"][0]["price_drop_percent"], 20.0)
 
+    def test_unbranded_leather_bag_gets_a_style_based_buy_range(self):
+        row = {
+            "id": "unbranded-1", "title": "Vintage unbranded brown leather hobo shoulder bag",
+            "price": "45", "price_currency": "USD", "image": "https://img.test/unbranded.jpg",
+            "url": "https://shop.test/unbranded", "active": True,
+        }
+        payload, _ = build_payload(
+            {**self.listings, "listings": [row]}, self.manifest, self.research, {"items": {}}, self.now
+        )
+        item = payload["tracked_listings"][0]
+        self.assertEqual(item["price_target_usd"], [25, 60])
+        self.assertEqual(item["price_guide_label"], "Unbranded vintage leather shoulder / hobo")
+        self.assertEqual(item["price_guide_confidence"], "medium")
+
+    def test_known_brand_price_guide_overrides_generic_material_guide(self):
+        payload, _ = build_payload(
+            self.listings, self.manifest, self.research, {"items": {}}, self.now
+        )
+        item = next(row for row in payload["tracked_listings"] if row["id"] == "bag-1")
+        self.assertEqual(item["price_target_usd"], [40, 100])
+        self.assertEqual(item["price_guide_label"], "Furla")
+
     def test_researched_buy_band_is_not_mislabeled_as_a_verified_bargain(self):
         payload, _ = build_payload(
             self.listings, self.manifest, self.research, {"items": {}}, self.now
@@ -183,7 +209,8 @@ class BagIntelligenceTests(unittest.TestCase):
                                 "FashioNica — Designer Bag Price Drops"}))
         guide_names = {guide["brand"] for guide in research["price_guides"]}
         for brand in ("Celine", "Marc Jacobs", "Chloe", "Alexander Wang",
-                      "Coach", "Dior", "Brighton"):
+                      "Coach", "Dior", "Brighton", "HOBO International", "Rosetti",
+                      "B. Makowsky"):
             self.assertIn(brand, guide_names)
 
     def test_price_history_does_not_mark_missing_listings_as_sold(self):
