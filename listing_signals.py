@@ -193,8 +193,9 @@ def _detect_bulk_lot(text: str) -> tuple[bool, int]:
 
     for pattern in _BULK_KEYWORD_PATTERNS:
         if pattern.search(text):
-            # Default conservative bulk estimate when no explicit count is stated.
-            return True, 3
+            # A lot is mentioned, but its item count is not documented.
+            # Never invent three items or divide the asking price by a guess.
+            return True, 0
 
     return False, 1
 
@@ -249,12 +250,14 @@ def _score_listing(
     """Compute a transparent 0-100 additive opportunity score and breakdown."""
     bulk_score = 0
     if is_bulk_lot:
-        bulk_score = 20
+        bulk_score = 5 if estimated_item_count < 2 else 20
         if estimated_item_count >= 5:
             bulk_score += 5
 
+    # A low sticker price is not proof of a bargain. Only score per-item price
+    # when the seller states a concrete quantity and the division is factual.
     price_score = 0
-    if price_per_item is not None:
+    if is_bulk_lot and estimated_item_count >= 2 and price_per_item is not None:
         if price_per_item <= 10.0:
             price_score = 20
         elif price_per_item <= 20.0:
@@ -265,13 +268,11 @@ def _score_listing(
             price_score = 5
 
     negotiation_score = min(len(negotiation_signals) * 10, 40)
-    shoe_size_score = 15 if shoe_sizes else 0
 
     breakdown: Dict[str, int] = {
         "bulk_lot": bulk_score,
         "price_per_item": price_score,
         "negotiation_signals": negotiation_score,
-        "shoe_sizes": shoe_size_score,
     }
     total = max(0, min(100, sum(breakdown.values())))
     return int(total), breakdown
@@ -329,6 +330,11 @@ def analyze_listing_signals(listing: dict) -> dict:
         "price_per_item": price_per_item,
         "negotiation_signals": negotiation_signals,
         "shoe_sizes": shoe_sizes,
+        # Backward-compatible name; this is a listing-signal score, not a
+        # market-value estimate or proof that an item is underpriced.
         "opportunity_score": opportunity_score,
+        "deal_signal_score": opportunity_score,
+        "deal_confidence": "signals_only_not_market_value",
+        "fit_score": 15 if shoe_sizes else 0,
         "score_breakdown": score_breakdown,
     }
