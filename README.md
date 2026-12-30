@@ -14,7 +14,7 @@ The original product requirements and completion criteria are in [docs/PRODUCT_V
 | **Shop all** | Searches and filters the collected inventory by text, category, brand, marketplace, condition, price range, and photo availability. Listings can be sorted by match, deal, date, price, or score. |
 | **Board matches** | Groups inventory by the five named style boards and the WrightCountryQue reference group. Preliminary style affinity is labeled separately from confirmed image-to-image matches. |
 | **Pinterest refs** | Shows the reference-image library available to the published build. |
-| **Saved finds** | One live public list backed by Cloud Firestore; heart clicks sync for everyone without visitor GitHub accounts. |
+| **Saved finds** | One live public list backed by the Cloudflare Worker + KV; heart clicks sync for everyone without visitor GitHub accounts. |
 | **Local sales** | Shows public sale events and local source directories, with a separate full map at `map.html`. |
 | **Collection control** | Shows source states, manual marketplace shortcuts, import/export tools, and collection diagnostics. The marketplace radar contains 529 curated search phrases and 4,494 direct live-search links across twelve resale destinations. |
 | **Vintage Bag Edit** | Pinterest-led daily handbag carousels, a separate browser-local likes shelf, researched designer buy bands, active RSS/API listing cross-references, and observed asking-price history. See [Bag Intelligence](docs/BAG-INTELLIGENCE.md). |
@@ -52,9 +52,9 @@ Only the full image-to-image lane creates qualified `pinMatches`. Preliminary ar
 
 ### Shared saved finds
 
-Saved Finds uses Firebase Anonymous Authentication and Cloud Firestore. A visitor clicks a heart once; the site silently authenticates the browser, writes the shared list, and receives live updates for every other visitor. Visitors do not need GitHub accounts, do not see an issue form, and are not asked to sign in.
+Saved Finds uses the free Cloudflare Worker `attic-radar-api` and its `ATTIC_KV` namespace. A visitor clicks a heart once; the browser calls the Worker and the shared list is available to everyone. Visitors do not need GitHub accounts, do not see an issue form, and are not asked to sign in. The existing Firebase shared-favorites document is read once by the browser adapter when the KV list is first initialized, then new saves use Cloudflare. Firebase is not used for ongoing writes. Browser-only manual listings remain local to that browser and cannot be saved to the public shared list.
 
-The public Firebase web-app configuration is in `firebase-config.js`. The one-time project setup is documented in [docs/shared-favorites-setup.md](docs/shared-favorites-setup.md). Browser-only manual listings remain local to that browser and cannot be saved to the public shared list.
+The Worker endpoints, KV binding, Cron Trigger, deployment steps, and smoke tests are documented in [CLOUDFLARE_DEPLOY.md](CLOUDFLARE_DEPLOY.md). KV is eventually consistent; simultaneous writes to the same key are not transactional.
 
 ### Local sale map
 
@@ -82,6 +82,7 @@ A source being listed in the dashboard does not mean it returned listings in the
 ## Setup
 
 1. In the repository, open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**.
+2. The Cloudflare Worker is deployed at `https://attic-radar-api.attic-radar-feedback.workers.dev`; its `ATTIC_KV` namespace is already created and bound. Do not create a duplicate namespace.
 2. Keep the repository public if using the public GitHub Pages site and the Git-backed shared favorites workflow.
 3. Open **Actions** to inspect the latest `tests`, `feature-tests`, `collect`, and `match-pinterest` runs.
 4. Add optional credentials only as repository Actions secrets. Never commit a key or paste it into a public file or log.
@@ -120,7 +121,7 @@ The browser tests use deterministic local fixtures. They exercise navigation, fi
 
 ## Important implementation limits
 
-- The site is static. It cannot provide anonymous, direct writes to the shared Git-backed favorites file.
+- The site is static. Shared saves and notification read state are written through the Cloudflare Worker; the static site itself does not contain Cloudflare credentials.
 - Search-area settings saved in the browser are local preferences/export data; they do not silently rewrite `sources.json` or change scheduled collector queries.
 - A local image folder that has not been committed to the repository is not available to GitHub Actions or the public Pages deployment.
 - Automatic collection is limited to currently configured and permitted sources. The map's direct directory links are manual destinations, not crawled event feeds.
