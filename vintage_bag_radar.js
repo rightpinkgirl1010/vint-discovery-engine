@@ -94,6 +94,20 @@
         }).join("") + '</div>'
       : '<div class="ar-bag-guide-live ar-bag-muted">No matching active listing in the current feed snapshot.</div>';
     var query = guide.queries && guide.queries[0] ? guide.queries[0] : "vintage " + guide.brand + " handbag";
+    var q = encodeURIComponent(query);
+    var destinations = [
+      ["eBay", "https://www.ebay.com/sch/i.html?_nkw=" + q],
+      ["Poshmark", "https://poshmark.com/search?query=" + q],
+      ["Depop", "https://www.depop.com/search/?q=" + q],
+      ["Mercari", "https://www.mercari.com/search/?keyword=" + q],
+      ["Etsy", "https://www.etsy.com/search?q=" + q],
+      ["The RealReal", "https://www.therealreal.com/products?keywords=" + q],
+      ["Vestiaire", "https://us.vestiairecollective.com/search/?q=" + q],
+      ["Grailed", "https://www.grailed.com/shop?query=" + q]
+    ];
+    var searchLinks = destinations.map(function (destination) {
+      return '<a href="' + esc(destination[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(destination[0]) + ' ↗</a>';
+    }).join("");
     return '<article class="ar-bag-guide">' +
       '<div class="ar-bag-guide-kicker">' + esc(guide.tier || "Designer discovery") + ' · ' + esc(guide.confidence || "directional") + ' confidence</div>' +
       '<h4>' + esc(guide.brand) + '</h4>' +
@@ -101,7 +115,7 @@
       '<p>' + esc(guide.evidence_summary || "") + '</p>' +
       liveHtml +
       '<div class="ar-bag-guide-sources">' + sources + '</div>' +
-      '<a class="ar-bag-search" href="https://www.ebay.com/sch/i.html?_nkw=' + encodeURIComponent(query) + '" target="_blank" rel="noopener noreferrer">Search this label ↗</a>' +
+      '<div class="ar-bag-guide-searches">' + searchLinks + '</div>' +
     '</article>';
   }
   function renderRefs() {
