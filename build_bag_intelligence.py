@@ -542,7 +542,7 @@ def build_payload(
             "daily_edit_count": len(daily),
             "price_drop_count": len(price_drops),
             "pinterest_bag_references": len(references),
-            "pinterest_style_references": len(style_references),
+            "pinterest_style_references": int(style_profile.get("style_reference_count") or len(style_references)),
             "price_history_items": sum(1 for trail in updated_history.values() if trail),
         },
         "pinterest_profile": pinterest_profile,
