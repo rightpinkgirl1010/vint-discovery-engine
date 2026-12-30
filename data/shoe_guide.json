@@ -1,0 +1,269 @@
+{
+  "updated": "2026-12-30",
+  "brands": [
+    {
+      "name": "Naturalizer",
+      "size": "Listed in size 11/12 and wide by a retailer",
+      "low": 12,
+      "high": 45,
+      "why": "Wide and extra wide; many styles to 12",
+      "q": "Naturalizer size 11 wide"
+    },
+    {
+      "name": "Aerosoles",
+      "size": "Listed in size 11/12 and wide by a retailer",
+      "low": 12,
+      "high": 40,
+      "why": "Cushioned boots and platforms",
+      "q": "Aerosoles size 11 wide"
+    },
+    {
+      "name": "Clarks",
+      "size": "Listed in size 11/12 and wide by a retailer",
+      "low": 18,
+      "high": 55,
+      "why": "Leather everyday boots and Mary Janes",
+      "q": "Clarks size 11 wide"
+    },
+    {
+      "name": "Franco Sarto",
+      "size": "Listed in size 11/12 and wide by a retailer",
+      "low": 18,
+      "high": 50,
+      "why": "Leather boots; limited 12 and wide",
+      "q": "Franco Sarto size 11 wide"
+    },
+    {
+      "name": "Easy Spirit",
+      "size": "Listed in size 11/12 and wide by a retailer",
+      "low": 10,
+      "high": 35,
+      "why": "Roomy fit",
+      "q": "Easy Spirit size 11 wide"
+    },
+    {
+      "name": "Bella Vita",
+      "size": "Listed in size 11/12 and wide by a retailer",
+      "low": 20,
+      "high": 50,
+      "why": "Wide-width specialist",
+      "q": "Bella Vita size 11 wide"
+    },
+    {
+      "name": "David Tate",
+      "size": "Listed in size 11/12 and wide by a retailer",
+      "low": 25,
+      "high": 70,
+      "why": "Wide-width dress shoes",
+      "q": "David Tate size 11 wide"
+    },
+    {
+      "name": "Propet",
+      "size": "Listed in size 11/12 and wide by a retailer",
+      "low": 15,
+      "high": 45,
+      "why": "Comfort specialist",
+      "q": "Propet size 11 wide"
+    },
+    {
+      "name": "LifeStride",
+      "size": "Listed in size 11/12 and wide by a retailer",
+      "low": 10,
+      "high": 30,
+      "why": "Cheap heels and boots",
+      "q": "LifeStride size 11 wide"
+    },
+    {
+      "name": "Easy Street",
+      "size": "Listed in size 11/12 and wide by a retailer",
+      "low": 10,
+      "high": 30,
+      "why": "Budget wide heels",
+      "q": "Easy Street size 11 wide"
+    },
+    {
+      "name": "Journee",
+      "size": "Listed in size 11/12 and wide by a retailer",
+      "low": 15,
+      "high": 40,
+      "why": "Trend styles in wide",
+      "q": "Journee size 11 wide"
+    },
+    {
+      "name": "Nine West",
+      "size": "Listed in size 12 by a retailer; check width",
+      "low": 12,
+      "high": 40,
+      "why": "Very common 2000s heels and boots",
+      "q": "Nine West size 11 vintage"
+    },
+    {
+      "name": "Steve Madden",
+      "size": "Listed in size 12 by a retailer; check width",
+      "low": 20,
+      "high": 90,
+      "why": "Y2K slinky platforms; runs narrow for some",
+      "q": "Steve Madden size 11 vintage"
+    },
+    {
+      "name": "Dansko",
+      "size": "Listed in size 11/12 and wide by a retailer",
+      "low": 30,
+      "high": 70,
+      "why": "Clogs",
+      "q": "Dansko size 11 wide"
+    },
+    {
+      "name": "Born",
+      "size": "Listed in size 12 by a retailer; check width",
+      "low": 20,
+      "high": 60,
+      "why": "Worn-in leather boots",
+      "q": "Born size 11 vintage"
+    },
+    {
+      "name": "Jessica Simpson",
+      "size": "Listed in size 12 by a retailer; check width",
+      "low": 15,
+      "high": 45,
+      "why": "2000s platforms",
+      "q": "Jessica Simpson size 11 vintage"
+    },
+    {
+      "name": "Rocket Dog",
+      "size": "Listed in size 12 by a retailer; check width",
+      "low": 12,
+      "high": 35,
+      "why": "Y2K skate and platform",
+      "q": "Rocket Dog size 11 vintage"
+    },
+    {
+      "name": "Sam Edelman",
+      "size": "Listed in size 12 by a retailer; check width",
+      "low": 25,
+      "high": 60,
+      "why": "Booties and loafers",
+      "q": "Sam Edelman size 11 vintage"
+    },
+    {
+      "name": "Demonia",
+      "size": "Extended sizes; check the style",
+      "low": 45,
+      "high": 130,
+      "why": "Chunky platforms to women's 12 and beyond; matches your pins",
+      "q": "Demonia size 11 vintage"
+    },
+    {
+      "name": "Dr. Martens",
+      "size": "Not verified for 11+ or wide",
+      "low": 50,
+      "high": 130,
+      "why": "Platform Mary Janes and boots; try UK 9–10",
+      "q": "Dr. Martens size 11 vintage"
+    },
+    {
+      "name": "Skechers",
+      "size": "Not verified for 11+ or wide",
+      "low": 20,
+      "high": 90,
+      "why": "Y2K chunky sneakers and sandals; 11s turn up",
+      "q": "Skechers size 11 vintage"
+    },
+    {
+      "name": "Frye",
+      "size": "Not verified for 11+ or wide",
+      "low": 45,
+      "high": 130,
+      "why": "Buckled leather boots",
+      "q": "Frye size 11 vintage"
+    },
+    {
+      "name": "Harley-Davidson",
+      "size": "Not verified for 11+ or wide",
+      "low": 30,
+      "high": 90,
+      "why": "Buckle moto boots",
+      "q": "Harley-Davidson size 11 vintage"
+    },
+    {
+      "name": "Torrid",
+      "size": "Extended sizes; check the style",
+      "low": 20,
+      "high": 55,
+      "why": "Wide-width line",
+      "q": "Torrid size 11 vintage"
+    },
+    {
+      "name": "Lane Bryant",
+      "size": "Extended sizes; check the style",
+      "low": 15,
+      "high": 40,
+      "why": "Wide-width line",
+      "q": "Lane Bryant size 11 vintage"
+    },
+    {
+      "name": "Fioni",
+      "size": "Not verified for 11+ or wide",
+      "low": 8,
+      "high": 25,
+      "why": "Payless wide heels",
+      "q": "Fioni size 11 vintage"
+    },
+    {
+      "name": "Predictions",
+      "size": "Not verified for 11+ or wide",
+      "low": 8,
+      "high": 25,
+      "why": "Payless basics",
+      "q": "Predictions size 11 vintage"
+    },
+    {
+      "name": "Candie's",
+      "size": "Not verified for 11+ or wide",
+      "low": 15,
+      "high": 50,
+      "why": "Y2K platform slides",
+      "q": "Candie's size 11 vintage"
+    },
+    {
+      "name": "Mudd",
+      "size": "Not verified for 11+ or wide",
+      "low": 15,
+      "high": 45,
+      "why": "2000s boots and clogs",
+      "q": "Mudd size 11 vintage"
+    },
+    {
+      "name": "bebe",
+      "size": "Not verified for 11+ or wide",
+      "low": 20,
+      "high": 60,
+      "why": "Rhinestone heels",
+      "q": "bebe size 11 vintage"
+    },
+    {
+      "name": "Baby Phat",
+      "size": "Not verified for 11+ or wide",
+      "low": 25,
+      "high": 70,
+      "why": "Y2K logo boots",
+      "q": "Baby Phat size 11 vintage"
+    },
+    {
+      "name": "YRU",
+      "size": "Not verified for 11+ or wide",
+      "low": 40,
+      "high": 120,
+      "why": "Alt platforms",
+      "q": "YRU size 11 vintage"
+    },
+    {
+      "name": "T.U.K.",
+      "size": "Not verified for 11+ or wide",
+      "low": 30,
+      "high": 90,
+      "why": "Creepers and Mary Janes",
+      "q": "T.U.K. size 11 vintage"
+    }
+  ]
+}
