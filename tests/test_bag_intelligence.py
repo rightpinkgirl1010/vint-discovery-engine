@@ -148,7 +148,11 @@ class BagIntelligenceTests(unittest.TestCase):
         root = pathlib.Path(__file__).resolve().parent.parent
         research = json.loads((root / "data" / "bag_research.json").read_text(encoding="utf-8"))
         sources = json.loads((root / "sources.json").read_text(encoding="utf-8"))
-        terms = [term.casefold() for term in sources["ebay"]["queries"]]
+        terms = [term.casefold() for term in sources["ebay"]["queries"] + sources["ebay"]["priority_queries"]]
+        self.assertEqual(sources["ebay"]["priority_searches_per_run"], 6)
+        self.assertEqual(sources["ebay"]["max_searches_per_run"], 2)
+        self.assertEqual(sources["ebay"]["max_total_searches_per_run"], 8)
+        self.assertGreater(len(sources["ebay"]["priority_queries"]), 100)
         for term in ("vintage furla leather shoulder bag", "vintage etro paisley bag",
                      "celine boogie bag vintage", "ysl muse bag vintage",
                      "vintage pierced leather shoulder bag",
