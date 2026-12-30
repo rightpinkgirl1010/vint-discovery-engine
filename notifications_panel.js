@@ -4,7 +4,7 @@
   const READ_STORAGE_KEY = 'attic-radar-notifications-read';
   const FREDERICK_MD = { lat: 39.4143, lon: -77.4105 };
   const MAX_RADIUS_MILES = 50;
-  const MIN_MATCH_SCORE = 0.70;
+  const PREFS_STORAGE_KEY = 'attic-radar-notifications-prefs'; const NOTIFIED_PREFIX = 'notified:'; const MIN_MATCH_SCORE = 0.70; const HIGH_MATCH_SCORE = 0.80;
   const MAX_MATCH_ITEMS = 20;
   const MAX_FIND_ITEMS = 20;
 
@@ -304,7 +304,7 @@
     }
   }
 
-  function buildNotifications(payload, nowDate = new Date()) {
+  function readPrefs() { const defaults = { browserAlertsEnabled: false }; try { const raw = window.localStorage.getItem(PREFS_STORAGE_KEY); if (!raw) return defaults; const parsed = JSON.parse(raw); if (!parsed || typeof parsed !== 'object') return defaults; return { browserAlertsEnabled: parsed.browserAlertsEnabled === true }; } catch { return defaults; } } function writePrefs(prefs) { try { const next = { browserAlertsEnabled: Boolean(prefs && prefs.browserAlertsEnabled === true) }; window.localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(next)); } catch {} } function buildBrowserAlertCandidates(data, seenIds) { const seen = seenIds instanceof Set ? seenIds : new Set(Array.isArray(seenIds) ? seenIds.map(String) : []); const isSeen = (id) => seen.has(id) || seen.has(`${NOTIFIED_PREFIX}${id}`); const out = []; const matches = data && Array.isArray(data.matches) ? data.matches : []; for (const m of matches) { if (!m || !m.id || isSeen(m.id)) continue; if (m.qualified_visual_match !== true || m.image_reuse_warning === true) continue; const sc = normalizeScore(m.score); if (sc < HIGH_MATCH_SCORE) continue; out.push({ id: m.id, category: 'matches', score: sc, title: m.title || 'High-confidence Pinterest match', detail: m.detail || `${Math.round(sc * 100)}% visual match`, url: safeUrl(m.url) }); } const sales = data && Array.isArray(data.sales) ? data.sales : []; for (const s of sales) { if (!s || !s.id || isSeen(s.id)) continue; const hasRelease = s.hasUpcomingRelease === true || Boolean(s.address_release_at || s.location_release_at); if (!hasRelease) continue; out.push({ id: s.id, category: 'sales', title: s.title || 'Upcoming local sale address release', detail: s.detail || 'Upcoming address release window', url: safeUrl(s.url) }); } return out; } function buildNotifications(payload, nowDate = new Date()) {
     const listingsData = payload.listings || null;
     const localSalesData = payload.localSales || null;
     const geocodedSalesData = payload.geocodedSales || null;
@@ -365,7 +365,7 @@
           score: bestScore,
           title,
           price: priceLabel,
-          badge: `${pct}% match`,
+          isHighMatch: bestScore >= HIGH_MATCH_SCORE, qualified_visual_match: true, image_reuse_warning: false, badge: bestScore >= HIGH_MATCH_SCORE ? `${pct}% · 80%+ match` : `${pct}% match`,
           detail: board ? `Pin: ${pinLabel} (${board})` : `Pin: ${pinLabel}`,
           url,
           searchHint: title,
@@ -484,7 +484,7 @@
         rawId: saleId,
         category: 'sales',
         isOngoing,
-        hasUpcomingRelease: Boolean(addressWithheld && releaseRaw && releaseNote && releaseNote.startsWith('Address releases ')), sortTime: startBound ? startBound.date.getTime() : Number.MAX_SAFE_INTEGER,
+        hasUpcomingRelease: Boolean(addressWithheld && releaseRaw && releaseNote && releaseNote.startsWith('Address releases ')), address_withheld: addressWithheld, address_release_at: (addressWithheld && releaseRaw && releaseNote && releaseNote.startsWith('Address releases ')) ? releaseRaw : null, sortTime: startBound ? startBound.date.getTime() : Number.MAX_SAFE_INTEGER,
         title,
         price: '',
         badge: isOngoing ? 'Live now' : (releaseNote && addressWithheld ? 'Address soon' : 'Upcoming'),
@@ -565,7 +565,7 @@
     }
 
     return {
-      matches: matches.slice(0, MAX_MATCH_ITEMS),
+      matches: matches.slice(0, MAX_MATCH_ITEMS), highMatches: matches.filter((m) => m.isHighMatch).slice(0, MAX_MATCH_ITEMS),
       finds: finds.slice(0, MAX_FIND_ITEMS),
       sales,
       pipeline,
@@ -585,7 +585,7 @@
       isDateOnlyString,
       haversineMiles,
       cleanPinName,
-      buildNotifications,
+      PREFS_STORAGE_KEY, HIGH_MATCH_SCORE, buildBrowserAlertCandidates, buildNotifications,
     };
     return;
   }
@@ -619,7 +619,7 @@
         font-weight: 700;
         line-height: 1;
       }
-      .ar-notif-badge[hidden] { display: none !important; } header.topbar .top-actions #arNotificationsBtn, header.topbar .top-actions #arNotificationsBtn.pill-btn, header.topbar .top-actions #arNotificationsBtn.pill-btn:last-child, .top-actions #arNotificationsBtn, .top-actions #arNotificationsBtn.pill-btn:last-child, #arNotificationsBtn.ar-notif-btn { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--line, #dfd8ca); background: var(--panel, #fffdf8); color: var(--ink, #29291f); font-family: 'DM Sans', system-ui, -apple-system, sans-serif; font-size: 13px; font-weight: 600; line-height: 1; cursor: pointer; white-space: nowrap; flex-shrink: 0; z-index: 2; box-shadow: 0 1px 2px rgba(46, 40, 28, 0.06); transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; } header.topbar .top-actions #arNotificationsBtn:hover, #arNotificationsBtn.ar-notif-btn:hover { background: var(--paper, #f4f0e7); border-color: var(--olive-dark, #4e573d); box-shadow: 0 3px 10px rgba(46, 40, 28, 0.12); } #arNotificationsBtn svg { width: 16px; height: 16px; flex-shrink: 0; } #arNotificationsBtn.is-floating { position: fixed !important; bottom: 18px !important; right: 18px !important; top: auto !important; left: auto !important; z-index: 9989 !important; box-shadow: 0 8px 24px rgba(41, 41, 31, 0.22) !important; } .ar-notif-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px 12px; background: #faf7f1; border-bottom: 1px solid var(--line, #dfd8ca); } .ar-notif-stat { background: #fffdf8; border: 1px solid var(--line, #dfd8ca); border-radius: 10px; padding: 6px 8px; display: flex; flex-direction: column; gap: 1px; min-width: 0; } .ar-notif-stat-label { font-size: 10px; font-weight: 600; color: var(--muted, #777568); text-transform: uppercase; letter-spacing: 0.03em; } .ar-notif-stat-value { font-size: 14px; font-weight: 700; color: var(--ink, #29291f); line-height: 1.2; } .ar-notif-stat-sub { font-size: 10px; color: var(--muted, #777568); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ar-notif-chip.is-status { background: #f3ede6; color: #6e4e2e; } .ar-notif-panel { top: 0; right: 0; bottom: 0; width: min(440px, 100vw); max-height: 100vh; border-radius: 16px 0 0 16px; border-right: none; } @media (max-width: 760px) { header.topbar .top-actions #arNotificationsBtn, .top-actions #arNotificationsBtn, #arNotificationsBtn.ar-notif-btn { position: fixed !important; bottom: 18px !important; right: 18px !important; top: auto !important; left: auto !important; z-index: 9989 !important; box-shadow: 0 8px 24px rgba(41, 41, 31, 0.22) !important; } .ar-notif-panel { top: auto; bottom: 0; left: 0; right: 0; width: 100vw; max-height: 85vh; border-radius: 16px 16px 0 0; border-bottom: none; } }
+      .ar-notif-badge[hidden] { display: none !important; } header.topbar .top-actions #arNotificationsBtn, header.topbar .top-actions #arNotificationsBtn.pill-btn, header.topbar .top-actions #arNotificationsBtn.pill-btn:last-child, .top-actions #arNotificationsBtn, .top-actions #arNotificationsBtn.pill-btn:last-child, #arNotificationsBtn.ar-notif-btn { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--line, #dfd8ca); background: var(--panel, #fffdf8); color: var(--ink, #29291f); font-family: 'DM Sans', system-ui, -apple-system, sans-serif; font-size: 13px; font-weight: 600; line-height: 1; cursor: pointer; white-space: nowrap; flex-shrink: 0; z-index: 2; box-shadow: 0 1px 2px rgba(46, 40, 28, 0.06); transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; } header.topbar .top-actions #arNotificationsBtn:hover, #arNotificationsBtn.ar-notif-btn:hover { background: var(--paper, #f4f0e7); border-color: var(--olive-dark, #4e573d); box-shadow: 0 3px 10px rgba(46, 40, 28, 0.12); } #arNotificationsBtn svg { width: 16px; height: 16px; flex-shrink: 0; } #arNotificationsBtn.is-floating { position: fixed !important; bottom: 18px !important; right: 18px !important; top: auto !important; left: auto !important; z-index: 9989 !important; box-shadow: 0 8px 24px rgba(41, 41, 31, 0.22) !important; } .ar-notif-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 8px 12px; background: #faf7f1; border-bottom: 1px solid var(--line, #dfd8ca); } .ar-notif-stat { background: #fffdf8; border: 1px solid var(--line, #dfd8ca); border-radius: 10px; padding: 6px 8px; display: flex; flex-direction: column; gap: 1px; min-width: 0; } .ar-notif-stat-label { font-size: 10px; font-weight: 600; color: var(--muted, #777568); text-transform: uppercase; letter-spacing: 0.03em; } .ar-notif-stat-value { font-size: 14px; font-weight: 700; color: var(--ink, #29291f); line-height: 1.2; } .ar-notif-stat-sub { font-size: 10px; color: var(--muted, #777568); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ar-notif-chip.is-status { background: #f3ede6; color: #6e4e2e; } .ar-notif-panel { top: 0; right: 0; bottom: 0; width: min(440px, 100vw); max-height: 100vh; border-radius: 16px 0 0 16px; border-right: none; } @media (max-width: 760px) { header.topbar .top-actions #arNotificationsBtn, .top-actions #arNotificationsBtn, #arNotificationsBtn.ar-notif-btn { position: fixed !important; bottom: 18px !important; right: 18px !important; top: auto !important; left: auto !important; z-index: 9989 !important; box-shadow: 0 8px 24px rgba(41, 41, 31, 0.22) !important; } .ar-notif-panel { top: auto; bottom: 0; left: 0; right: 0; width: 100vw; max-height: 85vh; border-radius: 16px 16px 0 0; border-bottom: none; } }
       .ar-notif-backdrop {
         position: fixed;
         inset: 0;
@@ -763,7 +763,7 @@
         color: var(--olive-dark, #4e573d);
         border: 1px solid var(--line, #dfd8ca);
       }
-      .ar-notif-chip.is-match { background: #eef2e7; color: #3d4a2f; }
+      .ar-notif-chip.is-match { background: #eef2e7; color: #3d4a2f; } .ar-notif-chip.is-high-match { background: #2f5b3a; color: #fffdf8; border-color: #264a2f; } .ar-notif-alerts-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 6px 12px; background: #f4f0e7; border-bottom: 1px solid var(--line, #dfd8ca); font-size: 11px; color: var(--muted, #777568); } .ar-notif-alerts-toggle { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink, #29291f); cursor: pointer; } .ar-notif-alerts-toggle input { accent-color: var(--olive-dark, #4e573d); cursor: pointer; } .ar-notif-alerts-note { font-size: 10.5px; color: var(--muted, #777568); }
       .ar-notif-chip.is-sale { background: #f8f1e6; color: #7a5c28; }
       .ar-notif-chip.is-live { background: #f6e7e4; color: #7c3f36; }
       .ar-notif-item-meta {
@@ -869,7 +869,7 @@
     injectStyles();
 
     const state = {
-      data: { matches: [], finds: [], sales: [], pipeline: [], updated: null },
+      data: { matches: [], highMatches: [], finds: [], sales: [], pipeline: [], updated: null, pinterestSync: null, addressSoonCount: 0 }, prefs: readPrefs(),
       tab: 'all',
       readIds: readDismissedSet(),
       loaded: false,
@@ -922,9 +922,9 @@
           <button type="button" class="ar-notif-close" id="arNotifClose" aria-label="Close notifications">&times;</button>
         </div>
       </div>
-      <div class="ar-notif-summary" id="arNotifSummary" aria-label="Live signal summary"></div><div class="ar-notif-tabs" role="tablist" aria-label="Notification categories">
+      <div class="ar-notif-alerts-bar" id="arNotifAlertsBar"><label class="ar-notif-alerts-toggle"><input type="checkbox" id="arNotifBrowserToggle" /><span>Enable Browser Alerts</span></label><span class="ar-notif-alerts-note" id="arNotifAlertsNote">Off by default · 80%+ matches &amp; address releases</span></div><div class="ar-notif-summary" id="arNotifSummary" aria-label="Live signal summary"></div><div class="ar-notif-tabs" role="tablist" aria-label="Notification categories">
         <button type="button" class="ar-notif-tab" role="tab" data-tab="all" aria-selected="true">All</button>
-        <button type="button" class="ar-notif-tab" role="tab" data-tab="matches" aria-selected="false">Matches</button>
+        <button type="button" class="ar-notif-tab" role="tab" data-tab="high_matches" aria-selected="false">80%+ Matches</button><button type="button" class="ar-notif-tab" role="tab" data-tab="matches" aria-selected="false">Matches</button>
         <button type="button" class="ar-notif-tab" role="tab" data-tab="finds" aria-selected="false">Finds</button>
         <button type="button" class="ar-notif-tab" role="tab" data-tab="sales" aria-selected="false">Local sales</button><button type="button" class="ar-notif-tab" role="tab" data-tab="status" aria-selected="false">Status</button>
       </div>
@@ -941,7 +941,7 @@
 
     const badgeEl = bellBtn.querySelector('#arNotifBadge');
     const bodyEl = panel.querySelector('#arNotifBody');
-    const subtitleEl = panel.querySelector('#arNotifSubtitle'); const summaryEl = panel.querySelector('#arNotifSummary');
+    const subtitleEl = panel.querySelector('#arNotifSubtitle'); const summaryEl = panel.querySelector('#arNotifSummary'); const alertsToggleEl = panel.querySelector('#arNotifBrowserToggle'); const alertsNoteEl = panel.querySelector('#arNotifAlertsNote');
     const pipelineEl = panel.querySelector('#arNotifPipeline');
     const resetEl = panel.querySelector('#arNotifReset');
     const markAllEl = panel.querySelector('#arNotifMarkAll');
@@ -952,7 +952,7 @@
     }
 
     function getItemsForTab(tab) {
-      if (tab === 'matches') return state.data.matches;
+      if (tab === 'high_matches') return state.data.highMatches || state.data.matches.filter((m) => m.isHighMatch); if (tab === 'matches') return state.data.matches;
       if (tab === 'finds') return state.data.finds;
       if (tab === 'sales') return state.data.sales; if (tab === 'status') return state.data.pipeline.map((p) => ({ id: p.id, category: 'status', title: p.title, badge: 'Status', detail: p.detail, price: '' }));
       return getAllPrimaryItems();
@@ -967,13 +967,13 @@
 
       const tabCounts = {
         all: state.data.matches.length + state.data.finds.length + state.data.sales.length,
-        matches: state.data.matches.length,
+        high_matches: (state.data.highMatches || state.data.matches.filter((m) => m.isHighMatch)).length, matches: state.data.matches.length,
         finds: state.data.finds.length,
         sales: state.data.sales.length, status: state.data.pipeline.length,
       };
       const tabLabels = {
         all: 'All',
-        matches: 'Matches',
+        high_matches: '80%+ Matches', matches: 'Matches',
         finds: 'Finds',
         sales: 'Local sales', status: 'Status',
       };
@@ -1020,7 +1020,7 @@
 
     function renderList() {
       updateBadgeAndTabs();
-      renderPipeline(); if (summaryEl) { if (!state.loaded) { summaryEl.innerHTML = ''; } else { const syncLabel = state.data.pinterestSync ? formatSyncTimestamp(state.data.pinterestSync) : 'Not reported'; const addrSoon = state.data.addressSoonCount || 0; const salesSub = addrSoon > 0 ? `${addrSoon} address soon` : 'Within ~50 mi'; const statusCount = state.data.pipeline.length; summaryEl.innerHTML = `<div class="ar-notif-stat"><span class="ar-notif-stat-label">Pin matches</span><span class="ar-notif-stat-value">${state.data.matches.length}</span><span class="ar-notif-stat-sub" title="${escapeHtml(syncLabel)}">Sync: ${escapeHtml(syncLabel)}</span></div><div class="ar-notif-stat"><span class="ar-notif-stat-label">Local sales</span><span class="ar-notif-stat-value">${state.data.sales.length}</span><span class="ar-notif-stat-sub">${escapeHtml(salesSub)}</span></div><div class="ar-notif-stat"><span class="ar-notif-stat-label">Status alerts</span><span class="ar-notif-stat-value">${statusCount}</span><span class="ar-notif-stat-sub">${statusCount > 0 ? 'See Status tab' : 'All feeds OK'}</span></div>`; } }
+      renderPipeline(); if (summaryEl) { if (!state.loaded) { summaryEl.innerHTML = ''; } else { const syncLabel = state.data.pinterestSync ? formatSyncTimestamp(state.data.pinterestSync) : 'Not reported'; const addrSoon = state.data.addressSoonCount || 0; const salesSub = addrSoon > 0 ? `${addrSoon} address soon` : 'Within ~50 mi'; const statusCount = state.data.pipeline.length; const highCount = (state.data.highMatches || state.data.matches.filter((m) => m.isHighMatch)).length; summaryEl.innerHTML = `<div class="ar-notif-stat"><span class="ar-notif-stat-label">80%+ Matches</span><span class="ar-notif-stat-value">${highCount}</span><span class="ar-notif-stat-sub" title="${escapeHtml(syncLabel)}">Sync: ${escapeHtml(syncLabel)}</span></div><div class="ar-notif-stat"><span class="ar-notif-stat-label">Finds</span><span class="ar-notif-stat-value">${state.data.finds.length}</span><span class="ar-notif-stat-sub">${state.data.matches.length} total ≥70% matches</span></div><div class="ar-notif-stat"><span class="ar-notif-stat-label">Local events</span><span class="ar-notif-stat-value">${state.data.sales.length}</span><span class="ar-notif-stat-sub">${escapeHtml(salesSub)}</span></div><div class="ar-notif-stat"><span class="ar-notif-stat-label">Collector status</span><span class="ar-notif-stat-value">${statusCount}</span><span class="ar-notif-stat-sub">${statusCount > 0 ? 'See Status tab' : 'All feeds OK'}</span></div>`; } }
 
       if (!state.loaded) {
         bodyEl.innerHTML = '<div class="ar-notif-empty">Checking listings, Pinterest matches, and local sales…</div>';
@@ -1029,14 +1029,14 @@
 
       const items = getItemsForTab(state.tab);
       if (!items.length) {
-        bodyEl.innerHTML = '<div class="ar-notif-empty">No matching alerts in this tab right now.</div>';
+        if (state.tab === 'high_matches') { const syncText = state.data.pinterestSync ? ` (latest Pinterest sync: ${escapeHtml(formatSyncTimestamp(state.data.pinterestSync))})` : ''; bodyEl.innerHTML = `<div class="ar-notif-empty">No qualified ≥80% Pinterest visual matches have synced yet${syncText}. Only verified matches with no image-reuse warnings appear here.</div>`; } else { bodyEl.innerHTML = '<div class="ar-notif-empty">No matching alerts in this tab right now.</div>'; }
         return;
       }
 
       bodyEl.innerHTML = items.map((item) => {
         const isRead = state.readIds.has(item.id);
         const chipClass = item.category === 'matches'
-          ? 'is-match'
+          ? (item.isHighMatch ? 'is-high-match' : 'is-match')
           : (item.category === 'status' ? 'is-status' : (item.isOngoing ? 'is-live' : (item.category === 'sales' ? 'is-sale' : '')));
         const titleLine = item.price
           ? `${escapeHtml(item.title)} — ${escapeHtml(item.price)}`
@@ -1111,7 +1111,7 @@
     });
 
     resetEl.addEventListener('click', () => {
-      state.readIds.clear();
+      for (const k of Array.from(state.readIds)) { if (!String(k).startsWith(NOTIFIED_PREFIX)) state.readIds.delete(k); }
       writeDismissedSet(state.readIds);
       renderList();
     });
@@ -1156,11 +1156,11 @@
         pinterestRssCache,
         fetchErrors,
       });
-      state.loaded = true;
+      state.loaded = true; maybeFireBrowserAlerts();
       renderList();
     }
 
-    const refreshBtn = document.getElementById('refreshBtn');
+    function syncAlertsUi() { if (!alertsToggleEl || !alertsNoteEl) return; const supported = typeof Notification !== 'undefined'; if (!supported) { alertsToggleEl.checked = false; alertsToggleEl.disabled = true; alertsNoteEl.textContent = 'Browser alerts not supported here.'; return; } const perm = Notification.permission; if (perm === 'denied') { alertsToggleEl.checked = false; state.prefs.browserAlertsEnabled = false; writePrefs(state.prefs); alertsNoteEl.textContent = 'Blocked by browser settings (denied).'; return; } alertsToggleEl.disabled = false; alertsToggleEl.checked = Boolean(state.prefs.browserAlertsEnabled && perm === 'granted'); alertsNoteEl.textContent = alertsToggleEl.checked ? 'On · 80%+ matches & address releases' : 'Off by default · 80%+ matches & address releases'; } function maybeFireBrowserAlerts() { if (!state.prefs || state.prefs.browserAlertsEnabled !== true) return; if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return; const candidates = buildBrowserAlertCandidates(state.data, state.readIds); if (!candidates.length) return; let changed = false; for (const c of candidates) { const key = `${NOTIFIED_PREFIX}${c.id}`; if (state.readIds.has(key)) continue; try { new Notification(c.title, { body: c.detail, tag: c.id }); state.readIds.add(key); changed = true; } catch {} } if (changed) writeDismissedSet(state.readIds); } if (alertsToggleEl) { alertsToggleEl.addEventListener('change', async () => { if (!alertsToggleEl.checked) { state.prefs = { browserAlertsEnabled: false }; writePrefs(state.prefs); syncAlertsUi(); return; } if (typeof Notification === 'undefined') { syncAlertsUi(); return; } let perm = Notification.permission; if (perm === 'default' && typeof Notification.requestPermission === 'function') { try { perm = await Notification.requestPermission(); } catch { perm = 'denied'; } } state.prefs = { browserAlertsEnabled: perm === 'granted' }; writePrefs(state.prefs); syncAlertsUi(); if (perm === 'granted' && state.loaded) maybeFireBrowserAlerts(); }); } syncAlertsUi(); const refreshBtn = document.getElementById('refreshBtn');
     if (refreshBtn) {
       refreshBtn.addEventListener('click', () => {
         setTimeout(() => { loadData(); }, 400);
