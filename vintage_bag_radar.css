@@ -109,3 +109,23 @@
 .ar-tabs button{flex:1;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
 .ar-tabs button[aria-pressed="true"]{background:var(--olive-dark);color:#fff}
 .ar-shoes-on>:not(.ar-tabs):not(#arShoeRadar){display:none!important}
+
+
+/* Shoes is a sibling discovery edit, not a simplified alternate widget. */
+.ar-tabs{display:flex;gap:8px;margin:0 0 15px}
+.ar-tabs button{flex:1;min-height:42px;padding:11px 14px;border:1px solid #d8d1c3;border-radius:9px;background:#f8f5ed;color:#5e6249;font:700 11px/1.2 inherit;cursor:pointer;transition:background .16s,border-color .16s}
+.ar-tabs button[aria-pressed="true"]{background:#50583f;border-color:#50583f;color:#fff}
+.ar-tabs button:focus-visible{outline:2px solid #8b936f;outline-offset:2px}
+.ar-shoes-on>:not(.ar-tabs):not(#arShoeRadar){display:none!important}
+#arShoeRadar[hidden]{display:none!important}
+#arShoeRadar .ar-bag-ref-strip,#arShoeRadar .ar-bag-carousel{scrollbar-width:thin;scrollbar-color:#c8c1b3 transparent}
+#arShoeRadar .ar-bag-guide-searches{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:9px}
+#arShoeRadar .ar-bag-guide-searches a{display:inline-flex;padding:6px 8px;border:1px solid #ddd5c7;border-radius:6px;background:#f7f4ed;color:#535943;font-size:8px;font-weight:800;text-decoration:none}
+#arShoeRadar .ar-bag-guide-searches a:hover{background:#e9eadf;border-color:#c8cbb7}
+#arShoeRadar .ar-bag-method{margin:17px 0 0;padding-top:12px;border-top:1px solid #e2dacd;color:#817a6d;font-size:9px;line-height:1.6}
+#arShoeRadar .ar-bag-guide{scroll-snap-align:start}
+@media(max-width:620px){.ar-tabs button{padding:10px 8px;font-size:10px}#arShoeRadar .ar-bag-carousel{grid-auto-columns:minmax(220px,78%)}#arShoeRadar .ar-bag-guides{grid-template-columns:1fr}}
+
+
+.ar-bag-style-ref span{display:block;min-height:28px;line-height:1.35}
+.ar-bag-style-ref span b{color:#656d4d;font-size:8px;letter-spacing:.04em;text-transform:uppercase}
