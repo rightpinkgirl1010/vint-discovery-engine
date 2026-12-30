@@ -142,10 +142,10 @@ header.topbar .top-actions #arNotificationsBtn[aria-expanded="true"],
   transition: opacity 220ms ease, visibility 220ms ease;
 }
 
-.ar-notif-backdrop.is-open,
+.ar-notif-backdrop.is-open, .ar-notif-backdrop:not([hidden]),
 .ar-notif-backdrop[aria-hidden="false"] {
   opacity: 1;
-  visibility: visible;
+  visibility: visible; pointer-events: auto;
 }
 
 .ar-notif-panel,
@@ -169,11 +169,11 @@ header.topbar .top-actions #arNotificationsBtn[aria-expanded="true"],
   overflow: hidden;
 }
 
-.ar-notif-panel.is-open,
+.ar-notif-panel.is-open, .ar-notif-panel:not([hidden]), #arNotificationsPanel:not([hidden]),
 #arNotificationsPanel.is-open,
 .ar-notif-panel[aria-hidden="false"],
 #arNotificationsPanel[aria-hidden="false"] {
-  transform: translateX(0);
+  transform: translateX(0); opacity: 1; visibility: visible;
 }
 
 /* Header */
