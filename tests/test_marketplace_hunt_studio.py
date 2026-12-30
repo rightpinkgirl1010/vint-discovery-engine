@@ -48,6 +48,11 @@ class MarketplaceHuntStudioTests(unittest.TestCase):
         self.assertIn("state.saved.slice(0,20)", self.js)
         self.assertIn("Browser storage is unavailable", self.js)
 
+    def test_blocked_terms_and_storage_failures_are_handled_honestly(self):
+        self.assertIn("That search contains a blocked brand or phrase", self.js)
+        self.assertIn("if(!writeSaved())return", self.js)
+        self.assertIn("Browser storage is unavailable; this hunt was not saved.", self.js)
+
     def test_no_scraping_claims_or_inflated_inventory(self):
         self.assertIn("does not pretend these links are collected inventory", self.js)
         self.assertNotIn("fetch(", self.js)
