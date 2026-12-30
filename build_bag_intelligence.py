@@ -197,7 +197,10 @@ def source_rows_for_bags(source_statuses: list[dict]) -> list[dict]:
             "last_success": row.get("last_success"),
         }
         for row in source_statuses
-        if any(k in str(row.get("name") or "").casefold() for k in keywords)
+        if (
+            any(k in str(row.get("name") or "").casefold() for k in keywords)
+            or str(row.get("name") or "").strip().casefold() == "ebay"
+        )
     ]
 
 
