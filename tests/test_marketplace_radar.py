@@ -12,15 +12,15 @@ class MarketplaceRadarTests(unittest.TestCase):
         cls.featured = json.loads((ROOT / "data" / "featured.json").read_text(encoding="utf-8"))
         cls.sources = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))
 
-    def test_search_directory_has_nine_marketplaces(self):
-        expected = {"eBay", "Mercari", "Depop", "Poshmark", "Grailed", "Etsy", "The RealReal", "ShopGoodwill", "GoodwillFinds"}
+    def test_search_directory_has_twelve_destinations(self):
+        expected = {"eBay", "Mercari", "Depop", "Poshmark", "Grailed", "Etsy", "The RealReal", "ShopGoodwill", "GoodwillFinds", "OfferUp", "Facebook Marketplace", "Craigslist DC/MD"}
         actual = {row["name"].split(" · ", 1)[0] for row in self.featured["searches"]}
         self.assertEqual(actual, expected)
 
     def test_search_directory_count_matches_payload(self):
         rows = self.featured["searches"]
         self.assertEqual(self.featured["searches_total"], len(rows))
-        self.assertGreaterEqual(len(rows), 3300)
+        self.assertGreaterEqual(len(rows), 3800)
         keys = [(row["name"], row["url"]) for row in rows]
         self.assertEqual(len(keys), len(set(keys)))
 
