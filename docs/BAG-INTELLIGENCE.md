@@ -14,7 +14,7 @@ The filenames and board references provide a more useful handbag search vocabula
 - Front pockets, multi-zip utility details, buckles, contrast stitching and substantial hardware.
 - Pierced/perforated leather, logo plaques and early-2000s proportions.
 
-The 276 eBay search phrases now include model-specific terms for Coach Soho/Ali/Legacy, Dooney Presley, Brighton Taylor Masterpiece, Etro Y2K/paisley/buckle, Dior shoulder bags, Prada satchels, Celine Boogie, Marc Jacobs Multi-Pocket, Chloé Bay and Alexander Wang Rocco. The collector rotates a bounded set of 12 searches per hourly run. The generated Bag Edit uses only qualified, non-reused image matches from the Bags Baby section for its Pinterest-fit signal. A similar-looking image is not proof of exact model, brand, authenticity or condition.
+The 313 eBay search phrases now include model-specific terms for Coach Soho/Ali/Legacy, Dooney Presley, Brighton Taylor Masterpiece, Etro Y2K/paisley/buckle, Dior shoulder bags, Prada satchels, Celine Boogie, Marc Jacobs Multi-Pocket, Chloé Bay and Alexander Wang Rocco. The collector rotates a bounded set of 12 searches per hourly run, covering the current phrase pool in roughly 26 hours. The generated Bag Edit uses only qualified, non-reused image matches from the Bags Baby section for its Pinterest-fit signal. Daily picks prioritize researched buy bands before visual similarity, so an expensive visual match does not automatically displace a more attainable bag. A similar-looking image is not proof of exact model, brand, authenticity or condition.
 
 ## Current feed audit
 
@@ -29,7 +29,7 @@ At the 2026-12-30 07:17 UTC inventory snapshot, 87 listings matched handbag-rela
 | Metro Retro Vintage — Bags & Purses | 17 discovered, 0 eligible | Feed parses; current records did not pass downstream eligibility |
 | Another Time Vintage — Handbags | Unavailable | Malformed XML; parser reported an invalid token |
 
-The three parsed-but-ineligible feeds should not be reported as live product inventory. The collector's currency, shipping, ambiguity and eligibility rules must remain in place. Three additional specialist storefront feeds (Lucille Golden Vintage, Foundry Vintage and FashioNica price drops) are added as trial sources; the collector checks robots.txt and reports their actual status on each run. A trial feed is not assumed to work.
+The three parsed-but-ineligible feeds should not be reported as live product inventory. The collector's currency, shipping, ambiguity and eligibility rules must remain in place. Four additional specialist storefront feeds (Lucille Golden Vintage, Foundry Vintage under $400, Foundry Vintage full handbags, and FashioNica price drops) are added as trial sources; the collector checks robots.txt and reports their actual status on each run. A trial feed is not assumed to work.
 
 ## Designer research and shopping bands
 
@@ -57,6 +57,7 @@ Additional under-the-radar leads are surfaced in a separate expandable shelf. Th
 Store-page sources:
 - Lucille Golden Vintage designer handbags: https://www.lucillegoldenvintage.com/collections/vintage-designer-handbags
 - Foundry Vintage designer bags under $400: https://foundryvintage.com/collections/designer-vintage-bags-under-400
+- Foundry Vintage full vintage handbag collection: https://foundryvintage.com/collections/buy-luxury-vintage-handbags
 - FashioNica current price drops (high-end reference inventory; not a budget source): https://fashionica.com/collections/preowned-handbag-deals
 
 Primary references:
