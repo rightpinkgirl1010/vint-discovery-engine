@@ -610,7 +610,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <section class="view" id="saved"><div class="section-head"><div><h2 class="section-title">Saved finds</h2><div class="section-sub" id="favoritesModeNote">Checking whether the public shared list is connected…</div></div></div><div class="grid" id="savedGrid"></div></section>
 <div class="modal-backdrop" id="detailModal" hidden><section class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle"><button class="detail-close" type="button" data-close-detail aria-label="Close details">×</button><div id="detailContent"></div></section></div><div class="modal-backdrop" id="compareModal" hidden><section class="detail-modal compare-modal" role="dialog" aria-modal="true" aria-labelledby="compareTitle"><button class="detail-close" type="button" data-close-compare aria-label="Close comparison">×</button><div id="compareContent"></div></section></div>
 <footer class="footer"><a href="privacy.html">Privacy policy</a><span>ATTIC RADAR · A PERSONAL DISCOVERY WORKSPACE</span><span id="dataStatus">Connecting to data/listings.json</span></footer></main></div>
-<script>(()=>{const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];let listings=[],sales=[],marketSearches=[],marketSearchesExpanded=false,localShops=[],manualListings=[],shopAll={},activeCategory='all',activeBoard='',saved=new Set();try{const m=JSON.parse(localStorage.getItem('attic-radar-manual')||'[]');if(Array.isArray(m))manualListings=m.filter(x=>x&&typeof x==='object').map(x=>({...x,price_currency:x.price_currency||x.currency||(x.price!=null&&x.price!==''?'USD':null)}))}catch(e){manualListings=[]}let favoriteWritePending=false,favoritesReady=false,favoritesMode='checking',favoritesSyncTimer=null;const txt=(v,d='')=>v==null||v===''?d:String(v),first=(o,ks,d='')=>{for(const k of ks){const v=o?.[k];if(v!=null&&v!=='')return v}return d},esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),title=x=>txt(first(x,['title','name','item_title','product_title']),'Untitled listing'),desc=x=>txt(first(x,['description','summary','subtitle'])),excludedDiscoveryText=value=>/\bsean\b|\bakademiks\b/i.test(String(value||'').replace(/\+/g,' ').replace(/%20/gi,' ')),isExcludedListing=x=>excludedDiscoveryText([title(x),desc(x),x?.brand,x?.maker,x?.manufacturer].join(' ')),isExcludedSearch=x=>excludedDiscoveryText([x?.name,x?.url,x?.query,x?.brand].join(' ')),isExcludedPinterestReference=x=>excludedDiscoveryText([x?.title,x?.section,x?.board,x?.src,x?.pin_url,x?.pinUrl,x?.feedUrl,x?.file].join(' '))||/baby[\s_-]*me|feed\.rss|rightpinkgirl1010/i.test([x?.title,x?.section,x?.board,x?.src,x?.pin_url,x?.pinUrl,x?.feedUrl,x?.file].join(' ')),imageCandidates=x=>{const out=[],seen=new Set(),pick=v=>{if(typeof v==='string'){const u=v.trim();if((/^https?:\/\//i.test(u)||/^Pins(?:\/|%2F)/i.test(u))&&!seen.has(u)){seen.add(u);out.push(u)}return}if(Array.isArray(v)){v.forEach(pick);return}if(v&&typeof v==='object'){for(const k of ['url','src','original','original_url','image_url','imageUrl','contentUrl','content_url','thumbnail','thumbnail_url','large','medium'])if(v[k])pick(v[k])}};for(const k of ['image','image_url','imageUrl','thumbnail','thumbnail_url','photo','photo_url','picture','picture_url','image_src','imageSource','image_urls','images','photos','media','gallery','image_list'])if(x?.[k])pick(x[k]);return out},img=x=>imageCandidates(x)[0]||'',href=x=>{const u=String(first(x,['url','listing_url','item_url','link','web_url'])||'');if(!/^https?:\/\//i.test(u))return'';if(/thrifted/i.test(String(first(x,['platform','source','marketplace','site'],'')))&&!/^https:\/\/(?:www\.)?thrifted\.com\/products\/[^/?#]+(?:[?#].*)?$/i.test(u))return'';return u},platform=x=>txt(first(x,['platform','source','marketplace','site']),'Connected source'),price=x=>{const p=first(x,['price','asking_price','current_price','display_price']);if(p==null)return'Price not listed';const n=Number(String(p).replace(/[^0-9.]/g,''));if(!Number.isFinite(n)||n<=0)return'Price not listed';const currency=String(first(x,['price_currency','currency'],'')).toUpperCase();if(!currency)return'Currency unverified';if(currency!=='USD')return'Not available in US';try{return new Intl.NumberFormat('en-US',{style:'currency',currency,maximumFractionDigits:2}).format(n)}catch{return'Price not listed'}},cat=x=>{const raw=String(x.category||'').toLowerCase().replace(/[_-]+/g,' ');if(/\b(handbags?|purses?|pocketbooks?|bags?|satchels?|totes?|clutches?|wallets?)\b/.test(raw))return'handbag';if(/\b(shoes?|footwear|boots?|heels?|sneakers?|loafers?|flats?|sandals?|mules?|pumps?|wedges?)\b/.test(raw))return'shoe';if(/jewel|accessor(y|ies)/.test(raw))return'jewelry';if(/clothing|clothes|apparel|fashion|wear|tops?|shirts?|blouses?|bottoms?|denim|jeans?|pants?|trousers?|skirts?|dresses?|outerwear|jackets?|coats?|sweaters?|hoodies?|petticoats?|sweatshirts?|robes?|ponchos?|vests?|coveralls?|rompers?|suits?|jumpsuits?|playsuits?|polos?|tanks?|pullovers?/.test(raw))return'clothing';const s=(title(x)+' '+desc(x)+' '+raw).toLowerCase();if(/\b(handbags?|purses?|pocketbooks?|satchels?|totes?|clutches?|wallets?|shoulder ?bags?|bags?)\b/.test(s))return'handbag';if(/\b(shoes?|footwear|boots?(?![ -]?cut)|heels?|sneakers?|loafers?|flats?|sandals?|mules?|pumps?|wedges?)\b/.test(s))return'shoe';if(/\b(jewel(le)?ry|jewels?|necklaces?|bracelets?|rings?(?![ -]spun)|earrings?|brooch(es)?)\b/.test(s.replace(/\bo[ -]ring/g,'')))return'jewelry';if(/\b(shirts?|dress(es)?|jackets?|coats?|jeans?|skirts?|clothing|clothes|sweaters?|tops?|hoodies?|sweatshirts?|tees?|denim|pants?|trousers?|blouses?|blazers?|cardigans?|shorts|petticoats?|robes?|ponchos?|vests?|coveralls?|rompers?|suits?|jumpsuits?|playsuits?|polos?|tanks?|pullovers?|button[- ]?downs?|button front|rugby shirts?)\b/.test(s))return'clothing';return'other'},score=x=>Number(first(x,['opportunity_score','score','match_score','visual_similarity'],0))||0,match=x=>txt(first(x,['match_type','pinterest_match','match_classification','visual_match_type'])),isSale=x=>Boolean(first(x,['sale_date','event_date','start_date']))||/estate sale|yard sale|garage sale|moving sale|auction/i.test(title(x)+' '+desc(x)),id=x=>txt(first(x,['id','listing_id','item_id','url','listing_url']),title(x)),isSold=x=>x?.sold===true||x?.is_sold===true||['sold','sold out','unavailable','out_of_stock','outofstock','ended','removed','discontinued','not available'].includes(String(first(x,['availability_status','listing_status','status'],'')).trim().toLowerCase()),listingVisible=x=>!isSold(x)||saved.has(id(x));
+<script src="firebase-config.js"></script><script src="attic_radar_shared_favorites.js"></script><script>(()=>{const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];let listings=[],sales=[],marketSearches=[],marketSearchesExpanded=false,localShops=[],manualListings=[],shopAll={},activeCategory='all',activeBoard='',saved=new Set();try{const m=JSON.parse(localStorage.getItem('attic-radar-manual')||'[]');if(Array.isArray(m))manualListings=m.filter(x=>x&&typeof x==='object').map(x=>({...x,price_currency:x.price_currency||x.currency||(x.price!=null&&x.price!==''?'USD':null)}))}catch(e){manualListings=[]}let favoriteWritePending=false,favoritesReady=false,favoritesMode='checking',favoriteBackend=null,favoritesErrorMessage='';const txt=(v,d='')=>v==null||v===''?d:String(v),first=(o,ks,d='')=>{for(const k of ks){const v=o?.[k];if(v!=null&&v!=='')return v}return d},esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),title=x=>txt(first(x,['title','name','item_title','product_title']),'Untitled listing'),desc=x=>txt(first(x,['description','summary','subtitle'])),excludedDiscoveryText=value=>/\bsean\b|\bakademiks\b/i.test(String(value||'').replace(/\+/g,' ').replace(/%20/gi,' ')),isExcludedListing=x=>excludedDiscoveryText([title(x),desc(x),x?.brand,x?.maker,x?.manufacturer].join(' ')),isExcludedSearch=x=>excludedDiscoveryText([x?.name,x?.url,x?.query,x?.brand].join(' ')),isExcludedPinterestReference=x=>excludedDiscoveryText([x?.title,x?.section,x?.board,x?.src,x?.pin_url,x?.pinUrl,x?.feedUrl,x?.file].join(' '))||/baby[\s_-]*me|feed\.rss|rightpinkgirl1010/i.test([x?.title,x?.section,x?.board,x?.src,x?.pin_url,x?.pinUrl,x?.feedUrl,x?.file].join(' ')),imageCandidates=x=>{const out=[],seen=new Set(),pick=v=>{if(typeof v==='string'){const u=v.trim();if((/^https?:\/\//i.test(u)||/^Pins(?:\/|%2F)/i.test(u))&&!seen.has(u)){seen.add(u);out.push(u)}return}if(Array.isArray(v)){v.forEach(pick);return}if(v&&typeof v==='object'){for(const k of ['url','src','original','original_url','image_url','imageUrl','contentUrl','content_url','thumbnail','thumbnail_url','large','medium'])if(v[k])pick(v[k])}};for(const k of ['image','image_url','imageUrl','thumbnail','thumbnail_url','photo','photo_url','picture','picture_url','image_src','imageSource','image_urls','images','photos','media','gallery','image_list'])if(x?.[k])pick(x[k]);return out},img=x=>imageCandidates(x)[0]||'',href=x=>{const u=String(first(x,['url','listing_url','item_url','link','web_url'])||'');if(!/^https?:\/\//i.test(u))return'';if(/thrifted/i.test(String(first(x,['platform','source','marketplace','site'],'')))&&!/^https:\/\/(?:www\.)?thrifted\.com\/products\/[^/?#]+(?:[?#].*)?$/i.test(u))return'';return u},platform=x=>txt(first(x,['platform','source','marketplace','site']),'Connected source'),price=x=>{const p=first(x,['price','asking_price','current_price','display_price']);if(p==null)return'Price not listed';const n=Number(String(p).replace(/[^0-9.]/g,''));if(!Number.isFinite(n)||n<=0)return'Price not listed';const currency=String(first(x,['price_currency','currency'],'')).toUpperCase();if(!currency)return'Currency unverified';if(currency!=='USD')return'Not available in US';try{return new Intl.NumberFormat('en-US',{style:'currency',currency,maximumFractionDigits:2}).format(n)}catch{return'Price not listed'}},cat=x=>{const raw=String(x.category||'').toLowerCase().replace(/[_-]+/g,' ');if(/\b(handbags?|purses?|pocketbooks?|bags?|satchels?|totes?|clutches?|wallets?)\b/.test(raw))return'handbag';if(/\b(shoes?|footwear|boots?|heels?|sneakers?|loafers?|flats?|sandals?|mules?|pumps?|wedges?)\b/.test(raw))return'shoe';if(/jewel|accessor(y|ies)/.test(raw))return'jewelry';if(/clothing|clothes|apparel|fashion|wear|tops?|shirts?|blouses?|bottoms?|denim|jeans?|pants?|trousers?|skirts?|dresses?|outerwear|jackets?|coats?|sweaters?|hoodies?|petticoats?|sweatshirts?|robes?|ponchos?|vests?|coveralls?|rompers?|suits?|jumpsuits?|playsuits?|polos?|tanks?|pullovers?/.test(raw))return'clothing';const s=(title(x)+' '+desc(x)+' '+raw).toLowerCase();if(/\b(handbags?|purses?|pocketbooks?|satchels?|totes?|clutches?|wallets?|shoulder ?bags?|bags?)\b/.test(s))return'handbag';if(/\b(shoes?|footwear|boots?(?![ -]?cut)|heels?|sneakers?|loafers?|flats?|sandals?|mules?|pumps?|wedges?)\b/.test(s))return'shoe';if(/\b(jewel(le)?ry|jewels?|necklaces?|bracelets?|rings?(?![ -]spun)|earrings?|brooch(es)?)\b/.test(s.replace(/\bo[ -]ring/g,'')))return'jewelry';if(/\b(shirts?|dress(es)?|jackets?|coats?|jeans?|skirts?|clothing|clothes|sweaters?|tops?|hoodies?|sweatshirts?|tees?|denim|pants?|trousers?|blouses?|blazers?|cardigans?|shorts|petticoats?|robes?|ponchos?|vests?|coveralls?|rompers?|suits?|jumpsuits?|playsuits?|polos?|tanks?|pullovers?|button[- ]?downs?|button front|rugby shirts?)\b/.test(s))return'clothing';return'other'},score=x=>Number(first(x,['opportunity_score','score','match_score','visual_similarity'],0))||0,match=x=>txt(first(x,['match_type','pinterest_match','match_classification','visual_match_type'])),isSale=x=>Boolean(first(x,['sale_date','event_date','start_date']))||/estate sale|yard sale|garage sale|moving sale|auction/i.test(title(x)+' '+desc(x)),id=x=>txt(first(x,['id','listing_id','item_id','url','listing_url']),title(x)),isSold=x=>x?.sold===true||x?.is_sold===true||['sold','sold out','unavailable','out_of_stock','outofstock','ended','removed','discontinued','not available'].includes(String(first(x,['availability_status','listing_status','status'],'')).trim().toLowerCase()),listingVisible=x=>!isSold(x)||saved.has(id(x));
 
 const SEARCH_CONFIG_KEY='attic-radar-search-config';
 const DEFAULT_SEARCH_CONFIG={version:1,location:{city:'Frederick',state:'MD',postalCodes:['21701','21702','21703','21704'],radiusMiles:25},keywords:{include:[],exclude:['Sean','Akademiks']},filters:{categories:[],minPrice:null,maxPrice:null,photoStatus:'all'}};
@@ -682,7 +682,7 @@ const isEmbed=new URLSearchParams(location.search).get('embed')==='1';if(isEmbed
  const brand=txt(first(x,['brand','maker']),'Vintage find'),size=txt(first(x,['size','size_label'])),condition=txt(first(x,['condition','item_condition']));
  const fallback='<div class="photo-placeholder"><strong>'+esc(brand)+'</strong><span>'+esc(cat(x))+' · photo not supplied by source</span></div>';
  const chips=[size,condition].filter(Boolean).map(v=>'<span class="card-chip">'+esc(v.slice(0,44))+'</span>').join('');const opp=opportunityInfo(x),oppUnscored=opp.source==='collector'&&Number(opp.score)<=0,oppLabel=oppUnscored?'Not scored':'Opportunity '+opp.score+'/100',oppTitle=oppUnscored?'No bulk lot, price-per-item (<= $60), negotiation, shoe-size, or comp signal yet':opp.reasons,oppMarkup='<div class="opp-row"><span class="opp-badge'+(oppUnscored?' is-unscored':'')+'" title="'+esc(oppTitle)+'">'+oppLabel+'</span>'+opp.tags.map(t=>'<span class="signal-tag">'+esc(t)+'</span>').join('')+'</div>';const isBelowThreshold=opp.source==='collector'&&Number(opp.score)<50&&qualifiedMatches.length===0;
- return '<article class="card'+(isBelowThreshold?' is-below-threshold':'')+'" data-below-threshold="'+(isBelowThreshold?'true':'false')+'"><div class="photo">'+(image?'<img loading="lazy" decoding="async" src="'+esc(image)+'" data-fallbacks="'+esc(JSON.stringify(imageFallbacks))+'" alt="'+esc(title(x))+'" onerror="const a=JSON.parse(this.dataset.fallbacks||\'[]\');if(a.length){this.src=a.shift();this.dataset.fallbacks=JSON.stringify(a)}else{this.replaceWith(Object.assign(document.createElement(\'div\'),{className:\'photo-placeholder\',innerHTML:\'<strong>Photo unavailable</strong><span>Open the original listing to view seller photos</span>\'}))}">':fallback)+'<span class="tag">'+esc(badge)+'</span><button class="save" data-save="'+esc(key)+'" aria-label="'+(x.manual?'Only public listings can be shared':(saved.has(key)?'Request removal from shared saved finds':'Request save to shared finds'))+'" aria-pressed="'+(saved.has(key)?'true':'false')+'" '+(x.manual?'disabled title="Manual entries stay in this browser and are not part of the public listing inventory"':'')+'>'+(saved.has(key)?UI_ICONS.heartFill:UI_ICONS.heart)+'</button></div><div class="card-body"><div class="card-kicker">'+esc(brand)+' · '+esc(cat(x))+'</div><h3>'+esc(title(x))+'</h3><div class="description">'+esc(desc(x).slice(0,180))+'</div>'+(chips?'<div class="card-meta">'+chips+'</div>':'')+'<div class="card-bottom"><div class="price">'+esc(price(x))+'</div><div class="source">'+esc(platform(x))+'</div></div>'+oppMarkup+(archetypeMarkup?'<div style="margin-top:10px;padding:9px 10px;border:1px solid #e7dfd2;border-radius:9px;background:#fbf8f2"><small style="font-size:10px;letter-spacing:.05em;font-weight:700">PRELIMINARY PINTEREST STYLE LANE · NOT A CONFIRMED MATCH</small>'+archetypeMarkup+'</div>':'')+(matchImages?'<div style="margin-top:10px"><small>'+(qualifiedMatches.length?'Pinterest visual matches':'Closest Pinterest references · unconfirmed')+'</small><div>'+matchImages+'</div></div>':'')+(href(x)?'<div class="card-actions"><a class="sale-link" href="'+esc(href(x))+'" target="_blank" rel="noopener">Open listing '+UI_ICONS.ext+'</a><button class="details-btn" type="button" data-details="'+esc(key)+'">More details</button>'+'<button class="details-btn" type="button" data-compare="'+esc(key)+'">Compare pin</button>'+'</div>':'<div class="card-actions"><button class="details-btn" type="button" data-details="'+esc(key)+'">More details</button>'+'<button class="details-btn" type="button" data-compare="'+esc(key)+'">Compare pin</button>'+'</div>')+(x.manual?'<button class="manual-delete" type="button" data-delete-manual="'+esc(key)+'">Remove manual entry</button>':'')+'</div></article>';
+ return '<article class="card'+(isBelowThreshold?' is-below-threshold':'')+'" data-below-threshold="'+(isBelowThreshold?'true':'false')+'"><div class="photo">'+(image?'<img loading="lazy" decoding="async" src="'+esc(image)+'" data-fallbacks="'+esc(JSON.stringify(imageFallbacks))+'" alt="'+esc(title(x))+'" onerror="const a=JSON.parse(this.dataset.fallbacks||\'[]\');if(a.length){this.src=a.shift();this.dataset.fallbacks=JSON.stringify(a)}else{this.replaceWith(Object.assign(document.createElement(\'div\'),{className:\'photo-placeholder\',innerHTML:\'<strong>Photo unavailable</strong><span>Open the original listing to view seller photos</span>\'}))}">':fallback)+'<span class="tag">'+esc(badge)+'</span><button class="save" data-save="'+esc(key)+'" aria-label="'+(x.manual?'Only public listings can be shared':(saved.has(key)?'Remove from shared saved finds':'Save to shared finds'))+'" aria-pressed="'+(saved.has(key)?'true':'false')+'" '+(x.manual?'disabled title="Manual entries stay in this browser and are not part of the public listing inventory"':'')+'>'+(saved.has(key)?UI_ICONS.heartFill:UI_ICONS.heart)+'</button></div><div class="card-body"><div class="card-kicker">'+esc(brand)+' · '+esc(cat(x))+'</div><h3>'+esc(title(x))+'</h3><div class="description">'+esc(desc(x).slice(0,180))+'</div>'+(chips?'<div class="card-meta">'+chips+'</div>':'')+'<div class="card-bottom"><div class="price">'+esc(price(x))+'</div><div class="source">'+esc(platform(x))+'</div></div>'+oppMarkup+(archetypeMarkup?'<div style="margin-top:10px;padding:9px 10px;border:1px solid #e7dfd2;border-radius:9px;background:#fbf8f2"><small style="font-size:10px;letter-spacing:.05em;font-weight:700">PRELIMINARY PINTEREST STYLE LANE · NOT A CONFIRMED MATCH</small>'+archetypeMarkup+'</div>':'')+(matchImages?'<div style="margin-top:10px"><small>'+(qualifiedMatches.length?'Pinterest visual matches':'Closest Pinterest references · unconfirmed')+'</small><div>'+matchImages+'</div></div>':'')+(href(x)?'<div class="card-actions"><a class="sale-link" href="'+esc(href(x))+'" target="_blank" rel="noopener">Open listing '+UI_ICONS.ext+'</a><button class="details-btn" type="button" data-details="'+esc(key)+'">More details</button>'+'<button class="details-btn" type="button" data-compare="'+esc(key)+'">Compare pin</button>'+'</div>':'<div class="card-actions"><button class="details-btn" type="button" data-details="'+esc(key)+'">More details</button>'+'<button class="details-btn" type="button" data-compare="'+esc(key)+'">Compare pin</button>'+'</div>')+(x.manual?'<button class="manual-delete" type="button" data-delete-manual="'+esc(key)+'">Remove manual entry</button>':'')+'</div></article>';
 }
 function eventDateValue(value){
  if(!value)return null;
@@ -727,105 +727,133 @@ function eventCard(x){
  const kind=txt(first(x,['sale_type','event_type']),'Public sale'),photo=img(x),description=desc(x);
  const media=photo?'<img loading="lazy" decoding="async" src="'+esc(photo)+'" alt="'+esc(name)+'">':'<div class="sale-event-art"><span>'+UI_ICONS.sparkle+'</span><small>Source photo unavailable</small></div>';
  const isSaved=saved.has(key);
- return '<article class="sale-event-card" data-sale-id="'+esc(key)+'"><div class="sale-event-media">'+media+'<span class="sale-event-kind">'+esc(kind)+'</span><button class="save" data-save="'+esc(key)+'" aria-label="'+(isSaved?'Request removal from shared saved finds':'Request save to shared saved finds')+'" aria-pressed="'+(isSaved?'true':'false')+'">'+(isSaved?UI_ICONS.heartFill:UI_ICONS.heart)+'</button></div><div class="sale-event-body"><div class="sale-event-date">'+esc(date+dateRange)+'</div><div class="sale-event-time">'+esc(timeLabel)+'</div><div class="card-kicker">'+esc(source)+'</div><h3>'+esc(name)+'</h3><p class="sale-event-description">'+esc(description)+'</p><div class="sale-event-location"><b>'+esc(city||'Location not supplied')+'</b><span>'+esc(address)+'</span>'+(releaseText?'<small>'+esc(releaseText)+'</small>':'')+'</div><div class="sale-event-actions">'+(url?'<a class="sale-event-primary" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Open original sale '+UI_ICONS.ext+'</a>':'')+'<a class="sale-event-secondary" href="./map.html">Sale map</a></div></div></article>';
+ return '<article class="sale-event-card" data-sale-id="'+esc(key)+'"><div class="sale-event-media">'+media+'<span class="sale-event-kind">'+esc(kind)+'</span><button class="save" data-save="'+esc(key)+'" aria-label="'+(isSaved?'Remove from shared saved finds':'Save to shared saved finds')+'" aria-pressed="'+(isSaved?'true':'false')+'">'+(isSaved?UI_ICONS.heartFill:UI_ICONS.heart)+'</button></div><div class="sale-event-body"><div class="sale-event-date">'+esc(date+dateRange)+'</div><div class="sale-event-time">'+esc(timeLabel)+'</div><div class="card-kicker">'+esc(source)+'</div><h3>'+esc(name)+'</h3><p class="sale-event-description">'+esc(description)+'</p><div class="sale-event-location"><b>'+esc(city||'Location not supplied')+'</b><span>'+esc(address)+'</span>'+(releaseText?'<small>'+esc(releaseText)+'</small>':'')+'</div><div class="sale-event-actions">'+(url?'<a class="sale-event-primary" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Open original sale '+UI_ICONS.ext+'</a>':'')+'<a class="sale-event-secondary" href="./map.html">Sale map</a></div></div></article>';
 }
 const viewInfo={overview:["Your personal vintage radar","Discover something worth finding."],finds:["Your collection","Shop all finds"],sales:["Frederick · 50-mile radius","Local sales"],matches:["Your visual inspiration","Board matches"],refs:["Matching reference library","Pinterest reference photos"],saved:["Your shortlist","Saved finds"],collection:["Behind the discoveries","Collection workspace"]};
-function showDetails(key){const item=[...listings.filter(x=>!x.manual),...manualListings,...sales].find(x=>!isExcludedListing(x)&&id(x)===key);if(!item)return;const image=img(item),facts=(isSale(item)?[['Event date',first(item,['event_date','start_date','sale_date'],'Not provided')],['Sale type',first(item,['sale_type','event_type'],'Not specified')],['Location',first(item,['address','location','city'],'Not provided')],['Status',first(item,['status'],'Not confirmed')],['Source',first(item,['source','platform'],'Not specified')],['Last checked',first(item,['checked','collected_at'],'Not recorded')]]:[['Brand',first(item,['brand','maker'],'Not listed')],['Model',first(item,['model','model_name','style'],'Not listed')],['Category',cat(item)],['Color',first(item,['color','colour'],'Not listed')],['Material',first(item,['material'],'Not listed')],['Marketplace',platform(item)],['Condition',first(item,['condition','item_condition'],'Not provided')],['Size',first(item,['size','size_label'],'Not listed')],['Item specifics',Object.entries(item.item_aspects||{}).map(([k,v])=>k.replace(/_/g,' ')+': '+v).join(' · ')||'Not supplied by source'],['Source',first(item,['source'],'Not specified')],['Last checked',first(item,['checked','collected_at','created_at'],'Not recorded')],['Currency',first(item,['price_currency','currency'],'Currency unverified')]]);$('#detailContent').innerHTML='<div class="detail-layout"><div>'+(image?'<img class="detail-image" loading="lazy" decoding="async" src="'+esc(image)+'" alt="'+esc(title(item))+'" onerror="this.replaceWith(Object.assign(document.createElement(\'div\'),{className:\'detail-placeholder\',textContent:\'Photo unavailable · open the original listing for photos.\'}))">':'<div class="detail-placeholder">Seller photo not supplied<br><small>Open the original listing for photos.</small></div>')+'</div><div><div class="detail-eyebrow">'+esc(platform(item))+' · '+esc(cat(item))+'</div><h2 class="detail-title" id="detailTitle">'+esc(title(item))+'</h2><div class="detail-price">'+esc(price(item))+'</div><p class="detail-description">'+esc(desc(item)||'No additional description was supplied.')+'</p><div class="detail-facts">'+facts.map(([k,v])=>'<div class="detail-fact"><small>'+esc(k)+'</small><b>'+esc(String(v))+'</b></div>').join('')+'</div><p class="detail-description">Prices and availability can change. Confirm current details on the seller page before making a decision.</p><div class="detail-actions">'+(href(item)?'<a class="primary" href="'+esc(href(item))+'" target="_blank" rel="noopener">Open original listing '+UI_ICONS.ext+'</a>':'')+'<button type="button" data-save="'+esc(id(item))+'" aria-pressed="'+(saved.has(id(item))?'true':'false')+'" '+(item.manual?'disabled title="Manual entries are local to this browser and cannot be shared"':'')+'>'+(saved.has(id(item))?UI_ICONS.heartFill+' Request remove':UI_ICONS.heart+' Request save')+'</button></div></div></div>';$('#detailModal').hidden=false;document.body.style.overflow='hidden';}
+function showDetails(key){const item=[...listings.filter(x=>!x.manual),...manualListings,...sales].find(x=>!isExcludedListing(x)&&id(x)===key);if(!item)return;const image=img(item),facts=(isSale(item)?[['Event date',first(item,['event_date','start_date','sale_date'],'Not provided')],['Sale type',first(item,['sale_type','event_type'],'Not specified')],['Location',first(item,['address','location','city'],'Not provided')],['Status',first(item,['status'],'Not confirmed')],['Source',first(item,['source','platform'],'Not specified')],['Last checked',first(item,['checked','collected_at'],'Not recorded')]]:[['Brand',first(item,['brand','maker'],'Not listed')],['Model',first(item,['model','model_name','style'],'Not listed')],['Category',cat(item)],['Color',first(item,['color','colour'],'Not listed')],['Material',first(item,['material'],'Not listed')],['Marketplace',platform(item)],['Condition',first(item,['condition','item_condition'],'Not provided')],['Size',first(item,['size','size_label'],'Not listed')],['Item specifics',Object.entries(item.item_aspects||{}).map(([k,v])=>k.replace(/_/g,' ')+': '+v).join(' · ')||'Not supplied by source'],['Source',first(item,['source'],'Not specified')],['Last checked',first(item,['checked','collected_at','created_at'],'Not recorded')],['Currency',first(item,['price_currency','currency'],'Currency unverified')]]);$('#detailContent').innerHTML='<div class="detail-layout"><div>'+(image?'<img class="detail-image" loading="lazy" decoding="async" src="'+esc(image)+'" alt="'+esc(title(item))+'" onerror="this.replaceWith(Object.assign(document.createElement(\'div\'),{className:\'detail-placeholder\',textContent:\'Photo unavailable · open the original listing for photos.\'}))">':'<div class="detail-placeholder">Seller photo not supplied<br><small>Open the original listing for photos.</small></div>')+'</div><div><div class="detail-eyebrow">'+esc(platform(item))+' · '+esc(cat(item))+'</div><h2 class="detail-title" id="detailTitle">'+esc(title(item))+'</h2><div class="detail-price">'+esc(price(item))+'</div><p class="detail-description">'+esc(desc(item)||'No additional description was supplied.')+'</p><div class="detail-facts">'+facts.map(([k,v])=>'<div class="detail-fact"><small>'+esc(k)+'</small><b>'+esc(String(v))+'</b></div>').join('')+'</div><p class="detail-description">Prices and availability can change. Confirm current details on the seller page before making a decision.</p><div class="detail-actions">'+(href(item)?'<a class="primary" href="'+esc(href(item))+'" target="_blank" rel="noopener">Open original listing '+UI_ICONS.ext+'</a>':'')+'<button type="button" data-save="'+esc(id(item))+'" aria-pressed="'+(saved.has(id(item))?'true':'false')+'" '+(item.manual?'disabled title="Manual entries are local to this browser and cannot be shared"':'')+'>'+(saved.has(id(item))?UI_ICONS.heartFill+' Remove':UI_ICONS.heart+' Save')+'</button></div></div></div>';$('#detailModal').hidden=false;document.body.style.overflow='hidden';}
 function closeDetails(){$('#detailModal').hidden=true;document.body.style.overflow='';}
-function updateFavoritesNote(message=''){
+function updateFavoritesNote(){
  const note=$('#favoritesModeNote'),stat=$('#favoritesStatNote');
- const savedText=message||(
-  favoritesMode==='git'?'Git-backed public list · shared with every visitor':
-  favoritesMode==='git-unavailable'?'Shared list file unavailable · saves paused':
-  'Loading the shared saved-finds file…'
- );
- if(note)note.textContent=message||(
-  favoritesMode==='git'
-   ?'Shared list stored in Git. Saving requires a GitHub account: confirm the pre-filled request there. Everyone sees changes after the site republishes.'
-   :'The public saved-finds file could not be loaded. Saving is paused until it can be read.'
- );
- if(stat)stat.textContent=savedText;
+ const message=favoritesMode==='firebase'
+  ?'Live shared list. Saves update for everyone automatically.'
+  :favoritesMode==='firebase-unavailable'
+   ?('Shared saves are not connected. '+(favoritesErrorMessage||'The site owner needs to finish the one-time Firebase setup.'))
+   :'Connecting to the live shared saved-finds list…';
+ if(note)note.textContent=message;
+ if(stat)stat.textContent=favoritesMode==='firebase'
+  ?'Live shared list · synced for everyone'
+  :favoritesMode==='firebase-unavailable'
+   ?'Shared saves unavailable'
+   :'Connecting to shared saves…';
 }
 function persistLocalFavorites(){
  try{localStorage.setItem('attic-radar-favorites',JSON.stringify([...saved]));return true;}
  catch(error){return false;}
 }
-const FAVORITES_REQUEST_MARKER='<!-- attic-radar-favorite-request:v1 -->';
-function openGitFavoriteRequest(action,values){
- const ids=[...new Set((Array.isArray(values)?values:[]).map(value=>String(value)).filter(value=>value&&value.length<=1024))].slice(0,100);
- if(!ids.length){$('#statusText').textContent='There are no valid saved-find IDs to submit.';return false;}
- if(action!=='save'&&action!=='remove'){ $('#statusText').textContent='That saved-find action is not supported.';return false; }
- const request={version:1,action,ids};
- const body=FAVORITES_REQUEST_MARKER+'\n'+JSON.stringify(request)+'\n\nSubmitted from Attic Radar. Create this issue to apply the change to the public saved-finds list.';
- const url='https://github.com/rightpinkgirl1010/vint-discovery-engine/issues/new?title='+
-  encodeURIComponent('Attic Radar shared favorites request')+'&body='+encodeURIComponent(body);
- try{
-  const popup=window.open(url,'_blank');
-  if(popup)popup.opener=null;
-  else window.location.assign(url);
- }catch(error){
-  window.location.assign(url);
- }
- $('#statusText').textContent=(action==='save'?'Save':'Remove')+' request prepared. In the GitHub tab, press Create issue. The public list updates after GitHub processes it and republishes the site.';
- return true;
-}
-async function refreshGitFavorites(){
+async function initializeFavorites(){
+ let seedIds=[];
  try{
   const response=await fetch('./data/favorites.json?ts='+Date.now(),{cache:'no-store',headers:{Accept:'application/json'}});
   if(!response.ok)throw new Error('HTTP '+response.status);
   const payload=await response.json();
-  if(!payload||!Array.isArray(payload.ids))throw new Error('The shared favorites file has an invalid format.');
-  saved=new Set(payload.ids.map(value=>String(value)).filter(Boolean));
-  favoritesReady=true;favoritesMode='git';
-  persistLocalFavorites(); // Local copy is a backup/export cache, never the source of truth.
-  updateFavoritesNote();render();
-  return true;
+  if(payload&&Array.isArray(payload.ids))seedIds=payload.ids.map(value=>String(value)).filter(Boolean).slice(0,1000);
  }catch(error){
-  favoritesReady=false;favoritesMode='git-unavailable';
-  updateFavoritesNote('Could not read the shared Git file: '+String(error.message||error)+' Saving is paused.');
-  render();
+  console.warn('Could not load the initial shared-saves seed:',error);
+ }
+ saved=new Set(seedIds);
+ favoritesReady=false;
+ favoritesMode='checking';
+ updateFavoritesNote();
+ render();
+ try{
+  if(!window.AtticRadarSharedFavorites||typeof window.AtticRadarSharedFavorites.connect!=='function'){
+   throw new Error('The shared-saves client did not load.');
+  }
+  favoriteBackend=await window.AtticRadarSharedFavorites.connect({seedIds});
+  favoriteBackend.subscribe((ids,error)=>{
+   if(error){
+    favoritesReady=false;favoritesMode='firebase-unavailable';
+    favoritesErrorMessage='The live shared list could not be read: '+String(error.message||error);
+    updateFavoritesNote();render();
+    return;
+   }
+   if(!Array.isArray(ids))return;
+   saved=new Set(ids.map(String).filter(Boolean));
+   favoritesReady=true;favoritesMode='firebase';favoritesErrorMessage='';
+   persistLocalFavorites();
+   updateFavoritesNote();render();
+  });
+ }catch(error){
+  favoriteBackend=null;
+  favoritesReady=false;favoritesMode='firebase-unavailable';
+  favoritesErrorMessage=String(error.message||error);
+  updateFavoritesNote();render();
+ }
+}
+async function toggleFavorite(key){
+ const itemKey=String(key||'');
+ if(favoriteWritePending)return false;
+ if(!favoritesReady||!favoriteBackend){
+  $('#statusText').textContent='Shared saves are not connected yet. The heart will work as soon as the shared-save service is configured.';
   return false;
  }
-}
-async function initializeFavorites(){
- await refreshGitFavorites();
- if(favoritesSyncTimer)clearInterval(favoritesSyncTimer);
- favoritesSyncTimer=setInterval(()=>refreshGitFavorites(),20000);
- window.addEventListener('focus',()=>refreshGitFavorites());
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshGitFavorites();});
-}
-function toggleFavorite(key){
- const itemKey=String(key);
- if(favoriteWritePending)return;
- if(!favoritesReady){
-  $('#statusText').textContent='The shared saved-finds file has not loaded. Try again after it reconnects.';
-  return;
+ if(!itemKey||itemKey.length>1024){
+  $('#statusText').textContent='That saved-find ID is not valid.';
+  return false;
  }
- const shouldSave=!saved.has(itemKey);
+ const publicItem=listings.find(item=>id(item)===itemKey);
+ if(!publicItem||publicItem.manual||isExcludedListing(publicItem)){
+  $('#statusText').textContent='Only eligible public marketplace listings can be added to shared Saved Finds.';
+  return false;
+ }
+ const wasSaved=saved.has(itemKey),shouldSave=!wasSaved;
  favoriteWritePending=true;
+ if(shouldSave)saved.add(itemKey);else saved.delete(itemKey);
+ render();
+ $('#statusText').textContent=shouldSave?'Saving to the shared list…':'Removing from the shared list…';
  try{
-  openGitFavoriteRequest(shouldSave?'save':'remove',[itemKey]);
+  await favoriteBackend.setSaved(itemKey,shouldSave);
+  $('#statusText').textContent=shouldSave?'Saved. Everyone can now see this find.':'Removed from the shared list for everyone.';
+  return true;
+ }catch(error){
+  const latest=typeof favoriteBackend.getIds==='function'?favoriteBackend.getIds():null;
+  if(Array.isArray(latest))saved=new Set(latest);
+  else if(wasSaved)saved.add(itemKey);else saved.delete(itemKey);
+  $('#statusText').textContent='The shared save did not complete: '+String(error.message||error);
+  return false;
  }finally{
   favoriteWritePending=false;
+  updateFavoritesNote();render();
  }
 }
-function importFavoritesIntoSharedList(values){
- const ids=[...new Set((Array.isArray(values)?values:[]).map(String).filter(Boolean))];
- const pending=ids.filter(value=>!saved.has(value));
- if(!pending.length){$('#statusText').textContent='Those finds are already in the public saved list.';return;}
- openGitFavoriteRequest('save',pending);
+async function importFavoritesIntoSharedList(values){
+ const requested=[...new Set((Array.isArray(values)?values:[]).map(value=>String(value)).filter(Boolean))].slice(0,100);
+ const eligibleIds=new Set(listings.filter(item=>item&&!item.manual&&!isExcludedListing(item)).map(id).filter(Boolean));
+ const ids=requested.filter(itemId=>eligibleIds.has(itemId));
+ const rejected=requested.length-ids.length;
+ if(!favoritesReady||!favoriteBackend){
+  $('#statusText').textContent='Shared saves are not connected yet. This import has not changed the public list.';
+  return;
+ }
+ let added=0;
+ for(const itemId of ids){
+  if(saved.has(itemId))continue;
+  try{
+   await favoriteBackend.setSaved(itemId,true);
+   added++;
+  }catch(error){
+   $('#statusText').textContent='Imported '+added+' item(s). The next item could not be saved: '+String(error.message||error);
+   return;
+  }
+ }
+ $('#statusText').textContent=(added
+  ?'Added '+added+' find(s) to the live shared list.'
+  :'Those eligible finds are already in the live shared list.')
+  +(rejected?' Skipped '+rejected+' item(s) that are not in the public marketplace inventory.':'');
 }
 window.addEventListener('attic-radar:import-favorites',event=>{
  const values=Array.isArray(event.detail)?event.detail:[];
  importFavoritesIntoSharedList(values);
-});
-window.addEventListener('storage',event=>{
- if(favoritesApiUrl||event.key!=='attic-radar-favorites')return;
- try{
-  const values=JSON.parse(event.newValue||'[]');
-  saved=new Set(Array.isArray(values)?values.map(String):[]);
- }catch(error){saved=new Set();}
- render();
 });
 function setView(name){const target=document.getElementById(name);if(!target||!target.classList.contains('view'))return;$$('.view').forEach(v=>v.classList.toggle('active',v===target));document.body.dataset.activeView=name;$$('[data-view]').forEach(b=>{const active=b.dataset.view===name;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});const meta=viewInfo[name]||["Attic Radar","Discover"];$('#pageEyebrow').textContent=meta[0];$('#pageTitle').textContent=meta[1];if(name==='refs')loadPinterestRefs();window.scrollTo({top:0,behavior:'smooth'});}
 manualListings=manualListings.filter(x=>!isExcludedListing(x));try{localStorage.setItem('attic-radar-manual',JSON.stringify(manualListings));}catch(e){};
