@@ -26,6 +26,10 @@ on:
       - "map.html"
       - "index.html"
       - "attic_radar_shared_favorites.js"
+      - "attic_radar_cloudflare_client.js"
+      - "notifications_panel.js"
+      - "worker.js"
+      - "wrangler.toml"
       - "firebase-config.js"
       - "firestore.rules"
       - ".github/workflows/feature-tests.yml"
@@ -66,6 +70,9 @@ jobs:
           PY
           node --check /tmp/attic-radar.js
           node --check attic_radar_shared_favorites.js
+          node --check attic_radar_cloudflare_client.js
+          node --check notifications_panel.js
+          node --input-type=module --check < worker.js
           node --check firebase-config.js
           node --check /tmp/attic-radar-map.js
           node --check attic_radar_ui_v2.js
