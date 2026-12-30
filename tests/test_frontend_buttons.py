@@ -383,6 +383,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
 
     def test_marketplace_search_and_exclusions(self):
         self.click_view("collection")
+        self.page.locator("#arHuntStudio .ar-hunt-library summary").click()
         self.page.locator("#marketSearchFilter").fill("Coach")
         self.page.locator("#marketPlatform").select_option("Depop")
         self.assertEqual(self.page.locator("#marketplaceLinks .market-link").count(), 1)
@@ -408,6 +409,32 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.assertTrue(any("mercari.com" in href for href in quick_hrefs))
         self.assertTrue(any("depop.com" in href for href in quick_hrefs))
         self.assertTrue(all("vintage%20Coach%20bag" in href for href in quick_hrefs))
+
+    def test_listing_card_can_start_a_prefilled_marketplace_hunt(self):
+        button = self.page.locator("#recentGrid [data-marketplace-hunt]").first
+        title = button.get_attribute("data-marketplace-hunt")
+        brand = button.get_attribute("data-hunt-brand") or ""
+        size = button.get_attribute("data-hunt-size") or ""
+        button.click()
+        self.assertTrue(self.page.locator("#collection").evaluate("(node) => node.classList.contains('active')"))
+        self.assertEqual(self.page.locator("#arHuntBrand").input_value(), brand)
+        self.assertEqual(self.page.locator("#arHuntSize").input_value(), size)
+        self.assertTrue(self.page.locator("#arHuntResults").is_visible())
+        self.assertEqual(self.page.locator("#arHuntPlatforms .ar-hunt-platform").count(), 12)
+        query = self.page.locator("#arHuntResultsTitle").inner_text()
+        for token in title.split():
+            self.assertIn(token.lower(), query.lower())
+        if brand:
+            self.assertEqual(query.lower().count(brand.lower()), 1)
+
+    def test_saved_hunts_can_be_removed(self):
+        self.click_view("collection")
+        self.page.locator('[data-ar-kit="bags"]').click()
+        self.page.locator("#arHuntSave").click()
+        self.assertEqual(self.page.locator("#arHuntSaved [data-ar-saved]").count(), 1)
+        self.page.locator("#arHuntSaved [data-ar-remove='0']").click()
+        self.assertEqual(self.page.locator("#arHuntSaved [data-ar-saved]").count(), 0)
+        self.assertIn("Removed saved hunt", self.page.locator("#arHuntStatus").inner_text())
 
     def test_marketplace_radar_pagination_filter_and_twelve_site_search(self):
         original = self.payloads["featured.json"]
@@ -442,6 +469,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
                 "Marketplace radar",
                 self.page.locator('button[data-view="collection"]').inner_text(),
             )
+            self.page.locator("#arHuntStudio .ar-hunt-library summary").click()
 
             links = self.page.locator("#marketplaceLinks .market-link")
             self.assertEqual(links.count(), 48)

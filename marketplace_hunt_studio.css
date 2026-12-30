@@ -35,7 +35,10 @@
 .ar-hunt-note{margin:10px 0 0;color:#817b6f;font-size:9px;line-height:1.6}
 .ar-hunt-saved{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid #e2dacb}
 .ar-hunt-saved-label{color:#6f6b5f;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
-.ar-hunt-saved button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 9px;border:1px solid #ddd5c6;border-radius:99px;background:#fffefa;color:#555846;font-size:9px;cursor:pointer}
+.ar-hunt-saved-item{display:inline-flex;align-items:center;max-width:100%;border:1px solid #ddd5c6;border-radius:99px;background:#fffefa;overflow:hidden}
+.ar-hunt-saved-item [data-ar-saved]{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 9px;border:0;background:transparent;color:#555846;font-size:9px;cursor:pointer}
+.ar-hunt-saved .ar-hunt-remove{width:28px;height:28px;padding:0;border:0;border-left:1px solid #e8e1d5;border-radius:0;background:transparent;color:#777267;font-size:14px;line-height:1;cursor:pointer}
+.ar-hunt-saved .ar-hunt-remove:hover{background:#f0e9dc;color:#6d4741}
 .ar-hunt-library{margin-top:18px;border-top:1px solid #e3dccf;padding-top:14px}
 .ar-hunt-library summary{color:#565b43;font-size:10px;font-weight:800;cursor:pointer}
 .ar-hunt-library-copy{margin:6px 0 0;color:#837d70;font-size:9px;line-height:1.5}
