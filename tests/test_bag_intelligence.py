@@ -267,9 +267,9 @@ class BagIntelligenceTests(unittest.TestCase):
                      "brighton taylor masterpiece handbag",
                      "hobo international vintage leather shoulder bag",
                      "unbranded vintage brown leather shoulder bag",
-                     "Mandarina Duck vintage Y2K multipocket crossbody",
-                     "Francesco Biasia vintage leather hobo",
-                     "Botkier Trigger vintage leather satchel"):
+                     "mandarina duck vintage y2k multipocket crossbody",
+                     "francesco biasia vintage leather hobo",
+                     "botkier trigger vintage leather satchel"):
             self.assertIn(term, terms)
         feed_names = {feed["name"] for feed in sources["feeds"]}
         self.assertIn("Lucille Golden Vintage — Designer Handbags", feed_names)
