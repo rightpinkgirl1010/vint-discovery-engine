@@ -50,6 +50,15 @@ DETAIL_PATTERNS = {
     "sequin": r"\b(sequin|sequins|sequinned)\b",
     "metallic": r"\b(metallic|chrome|silver tone|gold tone)\b",
     "lace trim": r"\b(lace trim)\b",
+    "buckle": r"\b(buckle|buckles)\b",
+    "chain hardware": r"\b(chain strap|chain hardware|chain link)\b",
+    "contrast stitching": r"\b(contrast stitch|contrast stitching|contraststitch)\b",
+    "multi-pocket": r"\b(multi pocket|multi-pocket|multiple pockets|utility pocket|cargo pocket)\b",
+    "d-ring": r"\b(d.?ring|d ring hardware)\b",
+    "grommet": r"\b(grommet|eyelet)\b",
+    "zipper": r"\b(zipper|zippered|zip closure)\b",
+    "patchwork": r"\b(patchwork)\b",
+    "embroidery": r"\b(embroidered|embroidery)\b",
 }
 
 EXTRA_MATERIAL_PATTERNS = {
@@ -100,7 +109,8 @@ def _features(pin):
     ) - {"vintage", "retro"}
     details = _extract(normalized, DETAIL_PATTERNS)
     if category == "unknown" and not (colors or materials or silhouettes or explicit_styles or details):
-        return None
+        if not pin.get("_visual_only"):
+            return None
     vibe = _infer_vibe(colors, materials, silhouettes, explicit_styles, details)
     return {
         "category": category,
@@ -273,6 +283,11 @@ def build_visual_archetypes(pins, embeddings, max_archetypes=3):
                 "vibe": vibe,
                 "descriptor": descriptor,
                 "reference_count": len(members),
+                "colors": aggregate["colors"],
+                "materials": aggregate["materials"],
+                "silhouettes": aggregate["silhouettes"],
+                "details": aggregate["details"],
+                "styles": sorted(styles, key=str.casefold)[:6],
                 "pin_ids": pin_ids,
                 "centroid_fingerprint": centroid_fingerprint,
             })
