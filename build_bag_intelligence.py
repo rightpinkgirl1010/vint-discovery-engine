@@ -566,7 +566,8 @@ def build_payload(
         "price_method_note": (
             "Price history begins when Attic Radar first observes a listing. A missing listing is not assumed sold. "
             "Estimated buy bands are directional research guides, not appraisals or proof of a bargain. "
-            "Only active listings with a USD or unspecified feed price are shown."
+            "Sold-listing display prices can overstate the accepted amount when Best Offer was used; sample size, model and condition matter. "
+            "Current asking prices are tracked separately from sold examples. Only active listings with a USD or unspecified feed price are shown."
         ),
     }
     history_payload = {"schema_version": 1, "updated": stamp, "items": updated_history}
