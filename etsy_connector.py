@@ -550,6 +550,8 @@ class EtsyConnector:
         offset: int = 0,
         sort_on: str = "score",
         includes: str = "Images,Shop",
+        max_price: Optional[float] = None,
+        shop_location: str = "",
     ) -> ConnectorResult:
         """Search public active Etsy listings via Open API v3."""
         params: Dict[str, Any] = {
@@ -560,6 +562,10 @@ class EtsyConnector:
         }
         if keywords and keywords.strip():
             params["keywords"] = keywords.strip()
+        if max_price not in (None, ""):
+            params["max_price"] = max_price
+        if shop_location and shop_location.strip():
+            params["shop_location"] = shop_location.strip()
 
         payload, error_result = self._request_json(
             ETSY_LISTINGS_ACTIVE_PATH,
