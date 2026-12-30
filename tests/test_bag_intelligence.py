@@ -19,6 +19,10 @@ class BagIntelligenceTests(unittest.TestCase):
                  "confidence": "medium", "sources": []}
             ],
             "accessible_labels": [],
+            "discovery_labels": [
+                {"brand": "Furla", "tier": "under-the-radar", "target_buy_usd": [40, 100],
+                 "confidence": "low", "sources": [], "queries": ["Furla vintage bag"]}
+            ],
         }
         self.manifest = {
             "items": [
@@ -76,6 +80,8 @@ class BagIntelligenceTests(unittest.TestCase):
         self.assertEqual(ids, {"bag-1"})
         self.assertEqual(payload["summary"]["active_bag_listings"], 1)
         self.assertEqual(payload["featured_today"]["id"], payload["daily_picks"][0]["id"])
+        self.assertEqual(payload["discovery_labels"][0]["active_listing_count"], 1)
+        self.assertEqual(payload["discovery_labels"][0]["current_listings"][0]["id"], "bag-1")
 
     def test_pinterest_fit_uses_only_qualified_non_reused_bags_baby_matches(self):
         payload, _ = build_payload(
