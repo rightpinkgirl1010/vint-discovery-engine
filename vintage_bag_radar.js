@@ -204,7 +204,7 @@
     }).join("");
     var coverage = document.getElementById("arBagCoverage");
     if (coverage) coverage.innerHTML = (payload.source_coverage || []).map(function (source) {
-      var cls = source.status === "ok" ? "is-ok" : source.status === "blocked" ? "is-blocked" : "is-trial";
+      var cls = source.status === "ok" ? "is-ok" : source.status === "blocked" ? "is-blocked" : source.status === "trial" ? "is-trial" : "is-unavailable";
       return '<div class="ar-bag-source"><span class="' + cls + '"></span><b>' + esc(source.name) + '</b><small>' +
         esc(source.status || "unknown") + ' · ' + esc(source.active_count || 0) + ' active · ' + esc(source.message || "") + '</small></div>';
     }).join("") || '<p class="ar-bag-muted">No dedicated bag-feed status was reported in this snapshot.</p>';
