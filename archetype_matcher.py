@@ -158,7 +158,7 @@ def _open_image(source):
 
 def _archetype_key(archetypes):
     payload = json.dumps(archetypes, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(("pinterest-archetypes-v5|" + payload).encode("utf-8")).hexdigest()[:16]
+    return hashlib.sha256(("pinterest-archetypes-v6|" + payload).encode("utf-8")).hexdigest()[:16]
 
 
 def run():
@@ -221,7 +221,7 @@ def run():
         shop_all["pinterest_archetypes"] = []
         shop_all["archetype_matching"] = {
             "status": "waiting_for_references",
-            "version": 5,
+            "version": 6,
             "reference_count": reference_count,
             "photo_listings": len(photo_rows),
             "processed": 0,
@@ -239,7 +239,7 @@ def run():
     for row in photo_rows:
         old = old_by_id.get(str(row.get("id")))
         current_image_key = pin_image_key(row.get("image"))
-        if (old and old.get("pinArchetypeVersion") == 5
+        if (old and old.get("pinArchetypeVersion") == 6
                 and old.get("pinArchetypeKey") == reference_key
                 and old.get("pinArchetypeImageKey") == current_image_key
                 and isinstance(old.get("pinArchetypeMatches"), list)):
@@ -293,7 +293,7 @@ def run():
                     for index in order
                 ]
                 row["pinArchetypeKey"] = reference_key
-                row["pinArchetypeVersion"] = 5
+                row["pinArchetypeVersion"] = 6
                 row["pinArchetypeImageKey"] = pin_image_key(row.get("image"))
                 completed += 1
             print(
@@ -304,7 +304,7 @@ def run():
 
     processed = sum(
         1 for row in photo_rows
-        if row.get("pinArchetypeVersion") == 5
+        if row.get("pinArchetypeVersion") == 6
         and row.get("pinArchetypeKey") == reference_key
         and row.get("pinArchetypeImageKey") == pin_image_key(row.get("image"))
         and isinstance(row.get("pinArchetypeMatches"), list)
@@ -321,7 +321,7 @@ def run():
     ]
     shop_all["archetype_matching"] = {
         "status": "complete" if pending == 0 else "pending",
-        "version": 5,
+        "version": 6,
         "reference_key": reference_key,
         "reference_count": reference_count,
         "local_reference_count": sum(1 for pin in valid_pins if pin.get("source") == "pinterest-local"),
