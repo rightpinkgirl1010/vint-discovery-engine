@@ -347,6 +347,7 @@ def build_payload(
         },
         "pinterest_profile": research.get("pinterest_profile") or {},
         "pinterest_references": references,
+        "featured_today": daily[0] if daily else None,
         "daily_picks": daily,
         "price_drops": price_drops,
         "tracked_listings": sorted(current, key=rank, reverse=True),
