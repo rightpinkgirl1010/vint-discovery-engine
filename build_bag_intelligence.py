@@ -292,6 +292,7 @@ def build_payload(
             "title": str(row.get("title") or "Untitled handbag"),
             "brand": brand,
             "brand_tier": guide.get("tier") if guide else None,
+            "brand_priority": 2 if guide and guide.get("priority_class") == "designer" else 1 if guide else 0,
             "price_guide_label": guide.get("brand") if guide else style_guide.get("label") if style_guide else None,
             "price_guide_confidence": price_guide.get("confidence") if price_guide else None,
             "price_guide_evidence_type": price_guide.get("evidence_type") if price_guide else None,
@@ -337,6 +338,7 @@ def build_payload(
         value_fit = within or affordable_unpriced_brand
         return (
             1 if value_fit else 0,
+            int(item.get("brand_priority") or 0),
             1 if item.get("pinterest_fit_score") is not None else 0,
             item.get("pinterest_fit_score") or 0,
             1 if price is not None else 0,
