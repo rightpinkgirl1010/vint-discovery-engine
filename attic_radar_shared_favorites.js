@@ -1,182 +1,64 @@
-/*
- * Attic Radar one-click shared Saved Finds.
- *
- * Uses Firebase Anonymous Auth + Cloud Firestore. Visitors are silently signed
- * in with temporary anonymous identities; there is no sign-in screen and no
- * GitHub issue flow. Firestore onSnapshot keeps all visitors' lists in sync.
+/* Attic Radar shared favorites + notifications on Cloudflare KV.
+ * Firebase is read once, only to migrate the existing public saved list.
  */
-(function (root) {
-  "use strict";
-
-  const SDK_VERSION = "13.5.1";
-  const SDK_BASE = "https://www.gstatic.com/firebasejs/" + SDK_VERSION;
-  const APP_NAME = "attic-radar-shared-favorites";
-  const DOCUMENT_PATH = ["publicData", "sharedFavorites"];
-  const MAX_IDS = 1000;
-  const MAX_ID_LENGTH = 1024;
-
-  function normalizeIds(values) {
-    if (!Array.isArray(values)) return [];
-    const ids = [];
-    const seen = new Set();
-    for (const value of values) {
-      if (typeof value !== "string") continue;
-      const id = value.trim();
-      if (!id || id.length > MAX_ID_LENGTH || /[\u0000-\u001f\u007f]/.test(id)) continue;
-      if (seen.has(id)) continue;
-      seen.add(id);
-      ids.push(id);
-      if (ids.length >= MAX_IDS) break;
-    }
-    return ids;
+(function(root){
+ "use strict";
+ const API=String(root.ATTIC_RADAR_API_URL||"").replace(/\/+$/,"");
+ const FAV="attic-radar-favorites",READ="attic-radar-notifications-read";
+ const normalizeIds=(values,max=1000)=>{if(!Array.isArray(values))return[];const out=[],seen=new Set();for(const x of values){if(typeof x!=="string")continue;const id=x.trim();if(!id||id.length>200||/[\u0000-\u001f\u007f]/.test(id)||seen.has(id))continue;seen.add(id);out.push(id);if(out.length>=max)break}return out};
+ const localIds=()=>{try{const x=JSON.parse(localStorage.getItem(FAV)||"[]");return Array.isArray(x)?normalizeIds(x):Object.keys(x||{}).filter(k=>x[k]).slice(0,1000)}catch{return[]}};
+ const writeLocal=(key,ids)=>{try{localStorage.setItem(key,JSON.stringify(ids))}catch{}};
+ async function request(path,options){
+  if(!API)throw Error("Cloudflare Worker URL is not configured.");
+  const r=await fetch(API+path,{...options,headers:{"Content-Type":"application/json",...(options&&options.headers||{})},cache:"no-store"});
+  const ct=r.headers.get("content-type")||"";
+  if(!/application\/json/i.test(ct))throw Error("Worker returned non-JSON HTTP "+r.status+".");
+  const data=await r.json();if(!r.ok)throw Error(data.error||"Worker HTTP "+r.status);return data;
+ }
+ async function legacyFirebaseIds(){
+  const c=root.ATTIC_RADAR_FIREBASE_CONFIG;
+  if(!c||!c.apiKey||!c.projectId)return{ids:[],read:false};
+  try{
+   const base="https://www.gstatic.com/firebasejs/13.5.1/";
+   const [appSdk,authSdk,fs]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-firestore.js")]);
+   let app;try{app=appSdk.getApp("attic-radar-shared-favorites")}catch{app=appSdk.initializeApp(c,"attic-radar-shared-favorites")}
+   const auth=authSdk.getAuth(app);if(!auth.currentUser)await authSdk.signInAnonymously(auth);
+   const db=fs.getFirestore(app),snap=await fs.getDoc(fs.doc(db,"publicData","sharedFavorites"));
+   return{ids:snap.exists()?normalizeIds(snap.data()?.ids):[],read:true};
+  }catch(e){console.warn("Legacy Firebase favorites migration was unavailable:",e);return{ids:[],read:false}}
+ }
+ async function connect(options){
+  const settings=options||{},subscribers=new Set();let ids=[],available=false,stopped=false,poll=null;
+  const emit=(error)=>subscribers.forEach(fn=>{try{fn(error?null:ids.slice(),error||null)}catch(e){console.error(e)}});
+  const refresh=async()=>{const data=await request("/api/favorites");const next=normalizeIds(data.ids);if(JSON.stringify(next)!==JSON.stringify(ids)){ids=next;writeLocal(FAV,ids);emit()}available=true;return ids.slice()};
+  let current=await request("/api/favorites");
+  ids=normalizeIds(current.ids);
+  if(current.updatedAt==null){
+   const legacy=await legacyFirebaseIds();
+   const initial=normalizeIds([...legacy.ids,...(settings.seedIds||[]),...localIds()]);
+   if(legacy.read||initial.length){
+    try{await request("/api/favorites/initialize",{method:"POST",body:JSON.stringify({ids:initial})});current={ids:initial,updatedAt:new Date().toISOString()};ids=initial}
+    catch(e){if(!/already initialized|409/i.test(e.message))console.warn("Could not initialize the Worker favorites list:",e);current=await request("/api/favorites");ids=normalizeIds(current.ids)}
+   }
   }
-
-  function hasFirebaseConfig(config) {
-    return Boolean(
-      config &&
-      typeof config === "object" &&
-      typeof config.apiKey === "string" && config.apiKey.trim() &&
-      typeof config.authDomain === "string" && config.authDomain.trim() &&
-      typeof config.projectId === "string" && config.projectId.trim() &&
-      typeof config.appId === "string" && config.appId.trim()
-    );
-  }
-
-  async function loadSdk() {
-    const [appSdk, authSdk, firestoreSdk] = await Promise.all([
-      import(SDK_BASE + "/firebase-app.js"),
-      import(SDK_BASE + "/firebase-auth.js"),
-      import(SDK_BASE + "/firebase-firestore.js")
-    ]);
-    return { appSdk, authSdk, firestoreSdk };
-  }
-
-  async function connect(options) {
-    const settings = options && typeof options === "object" ? options : {};
-    const config = settings.config || root.ATTIC_RADAR_FIREBASE_CONFIG;
-    if (!hasFirebaseConfig(config)) {
-      throw new Error("The shared-save service needs its one-time Firebase project setup.");
-    }
-
-    const sdk = settings.sdk || await loadSdk();
-    const { appSdk, authSdk, firestoreSdk } = sdk;
-    let app;
-    try {
-      app = appSdk.getApp(APP_NAME);
-    } catch (_) {
-      app = appSdk.initializeApp(config, APP_NAME);
-    }
-
-    const auth = authSdk.getAuth(app);
-    if (!auth.currentUser) {
-      await authSdk.signInAnonymously(auth);
-    }
-
-    const db = firestoreSdk.getFirestore(app);
-    const sharedRef = firestoreSdk.doc(db, DOCUMENT_PATH[0], DOCUMENT_PATH[1]);
-    const seedIds = normalizeIds(settings.seedIds || []);
-
-    // The seed is imported only when the shared Firestore document is first
-    // created. Existing shared saves and removals are never overwritten by
-    // a stale copy of data/favorites.json on a later page load.
-    await firestoreSdk.runTransaction(db, async (transaction) => {
-      const snapshot = await transaction.get(sharedRef);
-      if (!snapshot.exists()) {
-        transaction.set(sharedRef, {
-          ids: seedIds,
-          updatedAt: firestoreSdk.serverTimestamp()
-        });
-      }
-    });
-
-    let currentIds = [];
-    let hasSnapshot = false;
-    const subscribers = new Set();
-
-    const unsubscribeSnapshot = firestoreSdk.onSnapshot(
-      sharedRef,
-      (snapshot) => {
-        if (!snapshot.exists()) {
-          currentIds = [];
-        } else {
-          currentIds = normalizeIds(snapshot.data()?.ids);
-        }
-        hasSnapshot = true;
-        for (const listener of subscribers) {
-          try {
-            listener(currentIds.slice());
-          } catch (error) {
-            console.error("Attic Radar favorites listener failed:", error);
-          }
-        }
-      },
-      (error) => {
-        for (const listener of subscribers) {
-          try {
-            listener(null, error);
-          } catch (_) {
-            // A failed UI subscriber must not interrupt the other listeners.
-          }
-        }
-      }
-    );
-
-    return {
-      subscribe(onChange) {
-        if (typeof onChange !== "function") {
-          throw new TypeError("A favorites change listener is required.");
-        }
-        subscribers.add(onChange);
-        if (hasSnapshot) onChange(currentIds.slice());
-        return () => subscribers.delete(onChange);
-      },
-
-      async setSaved(rawId, shouldSave) {
-        const id = String(rawId || "").trim();
-        if (!id || id.length > MAX_ID_LENGTH || /[\u0000-\u001f\u007f]/.test(id)) {
-          throw new Error("That saved-find ID is invalid.");
-        }
-        if (typeof shouldSave !== "boolean") {
-          throw new TypeError("The saved state must be true or false.");
-        }
-
-        // A transaction makes rapid clicks from different visitors safe.
-        // It avoids writes when another visitor has already made the same change.
-        return firestoreSdk.runTransaction(db, async (transaction) => {
-          const snapshot = await transaction.get(sharedRef);
-          if (!snapshot.exists()) {
-            throw new Error("The shared saved-finds document is missing.");
-          }
-          const ids = normalizeIds(snapshot.data()?.ids);
-          const alreadySaved = ids.includes(id);
-          if (alreadySaved === shouldSave) return false;
-          if (shouldSave && ids.length >= MAX_IDS) {
-            throw new Error("The shared saved-finds list has reached its limit.");
-          }
-          transaction.update(sharedRef, {
-            ids: shouldSave
-              ? firestoreSdk.arrayUnion(id)
-              : firestoreSdk.arrayRemove(id),
-            updatedAt: firestoreSdk.serverTimestamp()
-          });
-          return true;
-        });
-      },
-
-      getIds() {
-        return currentIds.slice();
-      },
-
-      disconnect() {
-        subscribers.clear();
-        unsubscribeSnapshot();
-      }
-    };
-  }
-
-  root.AtticRadarSharedFavorites = Object.freeze({
-    connect,
-    normalizeIds,
-    sdkVersion: SDK_VERSION
-  });
-})(typeof window !== "undefined" ? window : globalThis);
+  available=true;writeLocal(FAV,ids);
+  const backend={
+   mode:"cloudflare",
+   subscribe(fn){if(typeof fn!=="function")throw TypeError("Listener required.");subscribers.add(fn);fn(ids.slice());if(!poll)poll=setInterval(()=>{if(!stopped)refresh().catch(e=>{available=false;emit(e)})},10000);return()=>subscribers.delete(fn)},
+   async setSaved(rawId,shouldSave){
+    const id=String(rawId||"").trim();if(!id||id.length>200)throw Error("Saved-find ID must be 1–200 characters.");
+    if(typeof shouldSave!=="boolean")throw TypeError("Saved state must be true or false.");
+    await refresh();const has=ids.includes(id);if(has===shouldSave)return false;
+    const result=await request("/api/favorites/toggle",{method:"POST",body:JSON.stringify({id})});
+    ids=normalizeIds(result.ids);writeLocal(FAV,ids);emit();return result.saved===shouldSave;
+   },
+   getIds(){return ids.slice()},
+   async loadReadState(){const data=await request("/api/notifications/read");const readIds=normalizeIds(data.readIds,5000);writeLocal(READ,readIds);root.dispatchEvent(new CustomEvent("attic-radar:shared-read-state",{detail:readIds}));return readIds},
+   async syncReadIds(values){const readIds=normalizeIds(values,5000);const result=await request("/api/notifications/read",{method:"POST",body:JSON.stringify({ids:readIds})});writeLocal(READ,result.readIds||readIds);return result.readIds||readIds},
+   disconnect(){stopped=true;if(poll)clearInterval(poll);subscribers.clear()}
+  };
+  backend.loadReadState().catch(e=>console.warn("Shared notification state unavailable:",e));
+  return backend;
+ }
+ root.AtticRadarSharedFavorites=Object.freeze({connect,normalizeIds,request,apiUrl:API});
+})(typeof window!=="undefined"?window:globalThis);
