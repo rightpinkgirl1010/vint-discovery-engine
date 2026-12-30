@@ -315,8 +315,7 @@
   "use strict";
   var ROOT_ID = "arVintageBagRadar";
   var LIKES_KEY = "attic-radar-shoe-likes-v2";
-  var HISTORY_KEY = "attic-radar-shoe-price-history-v2";
-  var guide = null, items = [], manifest = null, likes = read(LIKES_KEY), history = read(HISTORY_KEY);
+  var guide = null, items = [], payload = null, likes = read(LIKES_KEY);
   function read(key) { try { return JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (_) { return {}; } }
   function write(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (_) { return false; } }
   function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
@@ -332,6 +331,7 @@
   function brandFor(item) {
     var text = (item.title + " " + (item.description || "")).toLowerCase();
     var brands = (guide && guide.brands) || [];
+    if (item.brand) { for (var j=0;j<brands.length;j++) if (brands[j].name.toLowerCase() === String(item.brand).toLowerCase()) return brands[j]; }
     for (var i=0;i<brands.length;i++) if (text.indexOf(brands[i].name.toLowerCase()) >= 0) return brands[i];
     return null;
   }
@@ -340,23 +340,16 @@
     [["Y2K",/y2k|2000s|00s/],["Platform",/platform|chunky|stacked/],["Goth / alt",/goth|gothic|punk|grunge|emo|rivet|stud/],["Moto",/moto|biker|harness|motorcycle/],["Western",/cowboy|western|cowgirl/],["Leather",/leather/],["Suede",/suede/],["Mary Jane",/mary jane/],["Designer",/designer|vintage gucci|prada|miu miu|fluevog|stuart weitzman/]].forEach(function (p){if(p[1].test(t))out.push(p[0]);});
     return out.slice(0,4);
   }
-  function observe(item) {
-    var id=String(item.id), now=price(item.price), rec=history[id] || {first:now,last:now,points:[]};
-    if (now>0 && (!rec.points.length || rec.points[rec.points.length-1].day !== new Date().toISOString().slice(0,10))) {
-      rec.points.push({day:new Date().toISOString().slice(0,10),price:now});
-      rec.points=rec.points.slice(-12);
-    }
-    rec.last=now; history[id]=rec; return rec;
-  }
   function historyMarkup(item) {
-    var h=history[String(item.id)], pts=(h&&h.points)||[];
-    if(!pts.length)return '<div class="ar-bag-history"><span>Price watch begins with this observation</span></div>';
-    var vals=pts.map(function(p){return price(p.price);}), low=Math.min.apply(null,vals), high=Math.max.apply(null,vals), spread=high-low||1;
-    return '<div class="ar-bag-history"><span>Observed asking-price history · '+pts.length+' snapshots</span><div class="ar-bag-sparkline" role="img" aria-label="Observed asking prices from '+money(vals[0])+' to '+money(vals[vals.length-1])+'">'+vals.map(function(v){return '<i style="height:'+Math.max(12,Math.round(18+(v-low)/spread*82))+'%"></i>';}).join("")+'</div><small>'+money(vals[0])+' → '+money(vals[vals.length-1])+'</small></div>';
+    var pts = Array.isArray(item.price_history) ? item.price_history.slice(-8) : [];
+    var vals = pts.map(function(p){return price(p.price);}).filter(function(v){return v>0;});
+    if (!vals.length) return '<div class="ar-bag-history"><span>Price watch begins with this collection snapshot</span></div>';
+    var low=Math.min.apply(null,vals),high=Math.max.apply(null,vals),spread=high-low||1;
+    return '<div class="ar-bag-history"><span>Observed asking-price history · '+vals.length+' snapshots</span><div class="ar-bag-sparkline" role="img" aria-label="Observed asking prices from '+money(vals[0])+' to '+money(vals[vals.length-1])+'">'+vals.map(function(v){return '<i style="height:'+Math.max(12,Math.round(18+(v-low)/spread*82))+'%"></i>';}).join("")+'</div><small>'+money(vals[0])+' → '+money(vals[vals.length-1])+'</small></div>';
   }
   function card(item, compact) {
-    var img=safeImage(item.image), brand=brandFor(item), liked=isLiked(item.id), rec=history[String(item.id)]||{}, pts=rec.points||[], previous=pts.length>1?price(pts[pts.length-2].price):0, drop=previous>price(item.price)?previous-price(item.price):0;
-    var size=SIZE_11_12.test(item.title+" "+(item.description||""))?"Size 11/12 or wide mentioned":"Size not stated — verify before buying";
+    var img=safeImage(item.image), brand=brandFor(item), liked=isLiked(item.id), drop=Number(item.price_drop_percent)||0;
+    var size=item.size_status==="size_11_12_or_wide"?"Size 11/12 or wide mentioned":"Size not stated — verify before buying";
     var tags=styleTags(item);
     return '<article class="ar-bag-card'+(compact?' ar-bag-card--compact':'')+'" data-shoe-id="'+esc(item.id)+'">'+
       '<a class="ar-bag-photo" href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer" aria-label="Open '+esc(item.title)+'">'+
@@ -365,7 +358,7 @@
       '<div class="ar-bag-card-body"><div class="ar-bag-card-kicker">'+esc(brand?brand.name:"Unidentified label")+' · '+esc(item.source||"Marketplace")+'</div>'+
       '<h4><a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">'+esc(item.title)+'</a></h4>'+
       '<div class="ar-bag-price-line"><strong>'+money(item.price)+'</strong><span>'+esc(size)+'</span></div>'+
-      (brand?'<div class="ar-bag-target">Good-buy target: '+money(brand.low)+'–'+money(brand.high)+' · '+esc(brand.price_note||"Directional secondhand target; condition and model matter")+'</div>':'')+
+      (item.price_target_usd?'<div class="ar-bag-target">Good-buy target: '+money(item.price_target_usd[0])+'–'+money(item.price_target_usd[1])+' · '+esc(brand&&brand.price_note||"Directional secondhand target; condition and model matter")+'</div>':(brand?'<div class="ar-bag-target">Good-buy target: '+money(brand.low)+'–'+money(brand.high)+' · '+esc(brand.price_note||"Directional secondhand target; condition and model matter")+'</div>':''))+
       historyMarkup(item)+(tags.length?'<div class="ar-bag-tags">'+tags.map(esc).join(" · ")+'</div>':'')+
       '<div class="ar-bag-card-actions"><a class="ar-bag-open" href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">View listing ↗</a><button type="button" class="ar-bag-like'+(liked?' is-liked':'')+'" data-shoe-like="'+esc(item.id)+'" aria-pressed="'+(liked?'true':'false')+'">'+(liked?'♥ Liked':'♡ Like')+'</button></div></div></article>';
   }
@@ -384,7 +377,7 @@
     return '<section class="ar-bag-subsection"><div class="ar-bag-subhead"><div><h4>'+title+'</h4><p>'+note+'</p></div>'+(controls?'<div class="ar-bag-subhead-tools"><span>Browse</span><div class="ar-bag-nav"><button type="button" data-shoe-scroll="'+id+'" data-shoe-dir="-1" aria-label="Scroll left">‹</button><button type="button" data-shoe-scroll="'+id+'" data-shoe-dir="1" aria-label="Scroll right">›</button></div></div>':'')+'</div><div id="'+id+'" class="'+(id==='arShoeRefs'?'ar-bag-ref-strip':'ar-bag-carousel')+'">'+(html||'<div class="ar-bag-empty">Nothing here yet.</div>')+'</div></section>';
   }
   function render(box) {
-    if(!guide||!manifest)return;
+    if(!guide||!payload)return;
     var day=new Date().toISOString().slice(0,10);
     function hash(s){var h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h;}
     var live=items.filter(function(x){return !x.excluded;}).sort(function(a,b){
@@ -392,10 +385,10 @@
       var bb=(SIZE_11_12.test(b.title+" "+(b.description||""))?100:0)+(brandFor(b)?20:0)+(styleTags(b).length*3);
       return bb-aa || hash(day+a.id)-hash(day+b.id);
     });
-    var featured=live[0], daily=live.slice(1,17);
+    var featured=payload.featured_today||live[0], daily=(payload.daily_picks||live.slice(1,17)).filter(function(x){return !featured||String(x.id)!==String(featured.id);});
     var liked=Object.keys(likes).map(function(id){var found=items.find(function(x){return String(x.id)===id;});return found||Object.assign({},likes[id],{stale:true});});
-    var drops=live.filter(function(x){var h=history[String(x.id)];return h&&h.points&&h.points.length>1&&h.points[h.points.length-1].price<h.points[h.points.length-2].price;});
-    var refs=(manifest.items||[]).filter(function(x){return x.category==="Twinkle Toes"&&x.file;}).slice(0,30);
+    var drops=payload.price_drops||[];
+    var refs=payload.pinterest_references||[];
     var refHtml=refs.map(function(x){return '<a class="ar-bag-ref" href="'+esc(localPin(x.file))+'" target="_blank" rel="noopener noreferrer"><img src="'+esc(localPin(x.file))+'" alt="'+esc(x.filename||x.file)+'" loading="lazy"><span>'+esc((x.filename||x.file).replace(/\.[^.]+$/,"").replace(/[-_]/g," "))+'</span></a>';}).join("");
     var designers=guide.brands.filter(function(b){return /designer|heritage/i.test(b.tier||"");});
     var niche=guide.brands.filter(function(b){return !/designer|heritage/i.test(b.tier||"");});
@@ -411,7 +404,7 @@
       shelf("Niche, Y2K & accessible labels","Look beyond the obvious brands for distinctive older styles and better prices.","arShoeNiche",niche.map(guideCard).join(""),true)+
       shelf("Search terms to keep hunting","These searches can surface listings that do not use the obvious designer name.","arShoeTerms",(guide.search_terms||[]).map(function(q){return '<a class="ar-bag-term" href="https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(q)+'" target="_blank" rel="noopener noreferrer">'+esc(q)+'</a>';}).join(""),true)+
       '<p class="ar-bag-method">'+esc(guide.method_note||"Good-buy targets are directional estimates; verify exact size, measurements, condition, authenticity and sold comparables before purchase. Price history is browser-local.")+'</p>';
-    write(HISTORY_KEY,history);
+
   }
   function mount(root) {
     if(root.dataset.shoeRadarMounted==="1")return;
@@ -427,17 +420,8 @@
       if(scroll){var el=document.getElementById(scroll.getAttribute("data-shoe-scroll"));if(el)el.scrollBy({left:Number(scroll.getAttribute("data-shoe-dir"))*Math.max(260,el.clientWidth*.8),behavior:"smooth"});}
     });
     function get(url){return fetch(url,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(url);return r.json();});}
-    Promise.all([get("data/shoe_guide.json"),get("data/listings.json"),get("data/pinterest_manifest.json")]).then(function(data){
-      guide=data[0];manifest=data[2];
-      var rows=data[1].listings||[];
-      items=rows.filter(function(x){
-        var text=(x.title||"")+" "+(x.description||"");
-        return x.active!==false&&["sold","removed","unavailable","ended"].indexOf(x.availability_status)<0&&price(x.price)>0&&SHOE.test(text)&&!SMALL_SIZE.test(text);
-      }).map(function(x){
-        var item={id:String(x.id),title:x.title||"Untitled shoe listing",description:x.description||"",url:x.url||"",image:x.image||"",price:x.price,source:x.source||"",active:true};
-        observe(item);return item;
-      }).filter(function(x){return /^https:\/\//i.test(x.url);});
-      render(box);
+    Promise.all([get("data/shoe_guide.json"),get("data/shoe_intelligence.json")]).then(function(data){
+      guide=data[0];payload=data[1];items=payload.tracked_listings||[];render(box);
     }).catch(function(){box.innerHTML='<div class="ar-bag-empty">Shoe intelligence could not load. The Bags radar remains available.</div>';});
   }
   var tries=0,timer=setInterval(function(){var root=document.getElementById(ROOT_ID);if(root){mount(root);clearInterval(timer);}else if(++tries>100)clearInterval(timer);},100);
