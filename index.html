@@ -813,6 +813,8 @@ async function initializeFavorites(){
   });
  }catch(error){
   favoriteBackend=null;
+  try{const local=JSON.parse(localStorage.getItem('attic-radar-favorites')||'[]');if(Array.isArray(local))seedIds=[...new Set([...seedIds,...local.map(String)])].slice(0,1000);}catch{}
+  saved=new Set(seedIds);
   favoritesReady=false;favoritesMode='cloudflare-unavailable';
   favoritesErrorMessage=String(error.message||error);
   updateFavoritesNote();render();
