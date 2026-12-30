@@ -1871,6 +1871,75 @@
         "designer"
       ],
       "trial": true
+    },
+    {
+      "name": "Boardwalk Vintage — Bags",
+      "url": "https://shopboardwalkvintage.com/product-category/accessories/bags/feed/",
+      "include": [
+        "bag",
+        "purse",
+        "handbag",
+        "shoulder",
+        "hobo",
+        "satchel",
+        "clutch",
+        "crossbody",
+        "tote",
+        "patchwork",
+        "embroidered"
+      ],
+      "trial": true
+    },
+    {
+      "name": "Madge's Hatbox — Vintage Handbag Arrivals",
+      "url": "https://madgeshatbox.com/product-category/vintage-handbags/vintage-handbag-arrivals/feed/",
+      "include": [
+        "handbag",
+        "bag",
+        "purse",
+        "clutch",
+        "crossbody",
+        "shoulder",
+        "satchel",
+        "Sharif",
+        "Mondaine"
+      ],
+      "trial": true
+    },
+    {
+      "name": "The Lovely Boutique Market — Handbags",
+      "url": "https://thelovelyboutiquemarket.com/collections/handbags.atom",
+      "include": [
+        "bag",
+        "purse",
+        "handbag",
+        "shoulder",
+        "hobo",
+        "satchel",
+        "clutch",
+        "crossbody",
+        "tote",
+        "Besso",
+        "Celine"
+      ],
+      "trial": true
+    },
+    {
+      "name": "Harlequin Market — Vintage Designer Bags",
+      "url": "https://harlequinmarket.com/collections/vintage-designer-bags.atom",
+      "include": [
+        "bag",
+        "purse",
+        "handbag",
+        "shoulder",
+        "clutch",
+        "crossbody",
+        "tote",
+        "unsigned",
+        "Pucci",
+        "Miu Miu"
+      ],
+      "trial": true
     }
   ],
   "discovery_labels": [
