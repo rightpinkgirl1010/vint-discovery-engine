@@ -285,12 +285,20 @@ class BagIntelligenceTests(unittest.TestCase):
         self.assertIn("Foundry Vintage — Designer Bags Under $400", feed_names)
         self.assertIn("FashioNica — Designer Bag Price Drops", feed_names)
         self.assertIn("Foundry Vintage — Vintage Handbags", feed_names)
+        self.assertIn("Boardwalk Vintage — Bags", feed_names)
+        self.assertIn("Madge's Hatbox — Vintage Handbag Arrivals", feed_names)
+        self.assertIn("The Lovely Boutique Market — Handbags", feed_names)
+        self.assertIn("Harlequin Market — Vintage Designer Bags", feed_names)
         self.assertTrue(all(feed.get("trial") for feed in sources["feeds"]
                             if feed["name"] in {
                                 "Lucille Golden Vintage — Designer Handbags",
                                 "Foundry Vintage — Designer Bags Under $400",
                                 "Foundry Vintage — Vintage Handbags",
-                                "FashioNica — Designer Bag Price Drops"}))
+                                "FashioNica — Designer Bag Price Drops",
+                                "Boardwalk Vintage — Bags",
+                                "Madge's Hatbox — Vintage Handbag Arrivals",
+                                "The Lovely Boutique Market — Handbags",
+                                "Harlequin Market — Vintage Designer Bags"}))
         guide_names = {guide["brand"] for guide in research["price_guides"]}
         for brand in ("Celine", "Marc Jacobs", "Chloe", "Alexander Wang",
                       "Coach", "Dior", "Brighton", "HOBO International", "Rosetti",
