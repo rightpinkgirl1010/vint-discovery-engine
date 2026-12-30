@@ -329,7 +329,7 @@ class BagIntelligenceTests(unittest.TestCase):
             "id": "style-1", "section": "Outfits", "label": "whimsigoth black leather",
             "vibe": "whimsigoth", "reference_count": 240,
             "colors": ["black"], "materials": ["leather"],
-            "silhouettes": ["slouchy"], "details": ["buckle"], "styles": ["y2k"],
+            "silhouettes": ["slouchy"], "details": ["buckle"], "bag_shapes": ["east-west"], "styles": ["y2k"],
         }]
         refs, profile, terms = pinterest_style_context(manifest, archetypes)
         self.assertEqual(profile["style_reference_count"], 3)
@@ -337,6 +337,7 @@ class BagIntelligenceTests(unittest.TestCase):
         self.assertIn("vintage whimsigoth leather shoulder bag", terms)
         self.assertIn("vintage black leather shoulder bag", terms)
         self.assertIn("vintage slouchy leather hobo bag", terms)
+        self.assertIn("vintage east-west leather handbag", terms)
         self.assertEqual(profile["style_archetypes"][0]["reference_count"], 240)
 
     def test_bag_payload_exposes_separate_pinterest_style_references(self):
@@ -346,7 +347,7 @@ class BagIntelligenceTests(unittest.TestCase):
         ]}
         listings = {**self.listings, "shop_all": {"pinterest_archetypes": [{
             "vibe": "dark romantic", "reference_count": 200, "colors": ["burgundy"],
-            "materials": ["suede"], "silhouettes": ["slouchy"], "details": ["chain hardware"],
+            "materials": ["suede"], "silhouettes": ["slouchy"], "details": ["chain hardware"], "bag_shapes": ["crescent"],
             "styles": ["goth"],
         }]}}
         payload, _ = build_payload(listings, manifest, self.research, {"items": {}}, self.now)
@@ -354,6 +355,7 @@ class BagIntelligenceTests(unittest.TestCase):
         self.assertEqual(payload["pinterest_style_references"][0]["category"], "Outfits")
         self.assertIn("vintage dark romantic leather shoulder bag", payload["search_terms"])
         self.assertIn("vintage burgundy suede shoulder bag", payload["search_terms"])
+        self.assertIn("vintage crescent suede handbag", payload["search_terms"])
 
     def test_source_coverage_exposes_ebay_api_readiness(self):
         payload, _ = build_payload(self.listings, self.manifest, self.research, {"items": {}}, self.now)
