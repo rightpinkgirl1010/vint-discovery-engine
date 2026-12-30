@@ -20,7 +20,9 @@
       "Dooney & Bourke Presley, pebble-grain, croc leather and logo-lock details",
       "Etro large vintage and brown Y2K shoulder bags with buckle details",
       "Black Dior shoulder bags with contrast stitching",
-      "Dark-green Prada satchel and pierced black leather shoulder bags"
+      "Dark-green Prada satchel and pierced black leather shoulder bags",
+      "Visual references across outfit, top, bottom and shoe boards are used to infer colors, materials, silhouettes and hardware details for bag searches.",
+      "Prioritize dark brown/chocolate, oxblood, black, suede, pebbled leather, slouchy shapes, contrast stitching and industrial/multi-pocket hardware."
     ],
     "search_terms": [
       "vintage chocolate brown leather shoulder bag",
@@ -105,7 +107,26 @@
       "Linea Pelle distressed leather hobo",
       "Radley London vintage leather crossbody",
       "Le Tanneur vintage French leather shoulder bag",
-      "Tignanello older vintage leather hobo"
+      "Tignanello older vintage leather hobo",
+      "Etienne Aigner vintage leather shoulder bag",
+      "Etienne Aigner handmade oxblood leather handbag",
+      "Etienne Aigner 1990s soft leather hobo",
+      "Etienne Aigner woven leather satchel vintage",
+      "Bally vintage leather shoulder bag 1990s",
+      "Bally vintage quilted leather handbag",
+      "Bally old leather purse logo plaque",
+      "Coccinelle vintage Italian leather shoulder bag under 100",
+      "Francesco Biasia 2000s leather hobo bag",
+      "Lancel vintage dark brown leather baguette",
+      "Furla 1990s leather shoulder bag under 100",
+      "Le Tanneur vintage leather crossbody",
+      "vintage designer shoulder bag under 75 leather",
+      "under the radar Italian leather handbag vintage",
+      "vintage chocolate brown slouchy leather hobo",
+      "vintage black leather grommet shoulder bag",
+      "Y2K front pocket multi zip leather shoulder bag",
+      "vintage dark brown suede fringe shoulder bag",
+      "90s oxblood leather east west handbag"
     ]
   },
   "price_guides": [
@@ -1163,6 +1184,101 @@
         "Botkier Bianca 2000s bag",
         "Botkier multi zip leather shoulder bag"
       ]
+    },
+    {
+      "brand": "Etienne Aigner",
+      "tier": "heritage American leather label · vintage 1960s–2000s",
+      "models": [
+        "handmade oxblood leather satchels",
+        "1990s soft leather shoulder bags",
+        "vintage structured leather top handles"
+      ],
+      "target_buy_usd": [
+        25,
+        75
+      ],
+      "typical_reference_usd": [
+        15,
+        160
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Observed sold examples range from about $15–$35 for ordinary small shoulder/crossbody bags to roughly $95–$160 for more distinctive leather satchels and handmade pieces. Rare 1960s–70s examples can exceed this range; do not apply that premium to ordinary models. Check leather quality, hardware, stitching and condition.",
+      "sources": [
+        {
+          "label": "eBay sold Etienne Aigner black woven leather satchel · $95",
+          "url": "https://www.ebay.com/itm/366430784615",
+          "observed_price": 95,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Etienne Aigner 1970s handmade leather satchel · $159.95",
+          "url": "https://www.ebay.com/itm/198538339708",
+          "observed_price": 159.95,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold Etienne Aigner navy vintage shoulder bag · $34.95",
+          "url": "https://www.ebay.com/itm/117244259296",
+          "observed_price": 34.95,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "Etienne Aigner vintage leather shoulder bag",
+        "Etienne Aigner handmade oxblood leather handbag",
+        "Etienne Aigner 1990s soft leather hobo",
+        "Etienne Aigner woven leather satchel vintage",
+        "Etienne Aigner vintage bag under 75"
+      ],
+      "priority_class": "designer"
+    },
+    {
+      "brand": "Bally",
+      "tier": "Swiss heritage leather house",
+      "models": [
+        "1990s quilted leather shoulder bags",
+        "older logo-plaque leather clutches",
+        "soft leather everyday shoulder bags"
+      ],
+      "target_buy_usd": [
+        30,
+        90
+      ],
+      "typical_reference_usd": [
+        25,
+        100
+      ],
+      "confidence": "low-medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Ordinary vintage Bally purses and shoulder bags have sold around $25–$52 in the observed US sample. A more distinctive quilted leather example sold for about $236 equivalent in the UK, so treat that as an upper-end model-specific signal rather than a normal target. Look for strong leather, unusual quilting, clean hardware and intact straps.",
+      "sources": [
+        {
+          "label": "eBay sold vintage Bally logo clutch · $24.99",
+          "url": "https://www.ebay.com/itm/136182664240",
+          "observed_price": 24.99,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold vintage Bally handbag · $25",
+          "url": "https://www.ebay.com/itm/177667897946",
+          "observed_price": 25,
+          "status": "sold"
+        },
+        {
+          "label": "eBay sold vintage Bally beige leather handbag · $51.99",
+          "url": "https://www.ebay.com/itm/287332093008",
+          "observed_price": 51.99,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "Bally vintage leather shoulder bag 1990s",
+        "Bally vintage quilted leather handbag",
+        "Bally old leather purse logo plaque",
+        "Bally vintage handbag under 100"
+      ],
+      "priority_class": "designer"
     }
   ],
   "accessible_labels": [
