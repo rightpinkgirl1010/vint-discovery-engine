@@ -55,7 +55,7 @@ jobs:
       - name: Assemble the published site
         run: |
           mkdir -p _site
-          cp -r index.html map.html privacy.html data _site/
+          cp -r index.html map.html privacy.html firebase-config.js attic_radar_shared_favorites.js data _site/
           for f in attic_radar_ui_v2.css attic_radar_ui_v2.js map_ui_v2.css map_ui_v2.js notifications_hub.css notifications_panel.js quick_ux.js shopgoodwill_panel.js vintage_bag_radar.css vintage_bag_radar.js; do [ -f "$f" ] && cp "$f" _site/; done
           rm -f _site/data/geocode_cache.json
           for d in pins Pins; do
