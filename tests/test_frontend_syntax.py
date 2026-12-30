@@ -131,6 +131,12 @@ console.log(JSON.stringify(rows.filter(listingVisible).map(x=>x.id)));
         document = html_path.read_text(encoding="utf-8")
         for token in ("opportunityInfo", "Not scored", "'attic-radar-feedback'", "Exact match", "Original identified", "Strong match", "Not interested", "exportFeedbackJson", "compareModal", "URLSearchParams(location.search).get('embed')==='1'", "'attic-radar-favorites'"):
             self.assertIn(token, document)
+
+    def test_global_search_and_filter_chip_controls_are_present(self):
+        html_path = pathlib.Path(__file__).resolve().parent.parent / "index.html"
+        document = html_path.read_text(encoding="utf-8")
+        for token in ("id=\"clearSearch\"", "active-filter-chips", "data-clear-filter", "e.key==='/'", "e.key==='Enter'", "updateActiveFilterChips"):
+            self.assertIn(token, document)
             
 
 if __name__ == "__main__":
