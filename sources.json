@@ -751,6 +751,12 @@
       "url": "https://fashionica.com/collections/preowned-handbag-deals.atom",
       "trial": true,
       "include": ["bag", "handbag", "purse", "vintage", "1990s", "2000s", "Fendi", "Prada", "Celine", "Chloe", "Gucci", "Dior", "Bottega"]
+    },
+    {
+      "name": "Foundry Vintage — Vintage Handbags",
+      "url": "https://foundryvintage.com/collections/buy-luxury-vintage-handbags.atom",
+      "trial": true,
+      "include": ["bag", "handbag", "purse", "shoulder", "satchel", "hobo", "vintage", "leather", "crossbody", "clutch", "designer"]
     }  ],
   "depop": {
     "enabled": false,
