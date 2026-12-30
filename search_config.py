@@ -42,7 +42,7 @@ DEFAULT_SEARCH_CONFIG: dict[str, Any] = {
         "city": "Frederick",
         "state": "MD",
         "postalCodes": ["21701", "21702", "21703", "21704"],
-        "radiusMiles": 25,
+        "radiusMiles": DEFAULT_RADIUS_MILES,
     },
     "keywords": {
         "include": [],
