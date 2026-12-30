@@ -311,6 +311,22 @@ def build_payload(
             "source": ref.get("source") or "pinterest-local",
         })
 
+    guides_with_inventory = []
+    for guide in guides:
+        guide_copy = dict(guide)
+        brand_name = str(guide.get("brand") or "").casefold()
+        live_rows = [item for item in ranked if str(item.get("brand") or "").casefold() == brand_name]
+        guide_copy["active_listing_count"] = len(live_rows)
+        guide_copy["current_listings"] = [
+            {
+                "id": item["id"], "title": item["title"], "price": item["price"],
+                "image": item["image"], "url": item["url"], "source": item["source"],
+                "checked": item["checked"],
+            }
+            for item in live_rows[:4]
+        ]
+        guides_with_inventory.append(guide_copy)
+
     payload = {
         "schema_version": 1,
         "updated": stamp,
@@ -328,7 +344,7 @@ def build_payload(
         "daily_picks": daily,
         "price_drops": price_drops,
         "tracked_listings": sorted(current, key=rank, reverse=True),
-        "price_guides": guides,
+        "price_guides": guides_with_inventory,
         "accessible_labels": research.get("accessible_labels") or [],
         "search_terms": research.get("pinterest_profile", {}).get("search_terms") or [],
         "source_coverage": source_rows_for_bags(listings_payload.get("sources") or []),
