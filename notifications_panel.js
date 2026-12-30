@@ -274,10 +274,14 @@
   }
 
   function getOpportunityScore(item) {
-    const raw = item && item.signals && item.signals.opportunity_score;
+    const signals = item && item.signals && typeof item.signals === 'object' ? item.signals : {};
+    // Seller/lot signals are useful negotiation context, not evidence that a
+    // listing is underpriced. Only verified sold-comparable output can create
+    // a high-opportunity alert.
+    if (signals.deal_confidence !== 'verified_sold_comps') return 0;
+    const raw = signals.verified_deal_score;
     const n = Number(raw);
     if (!Number.isFinite(n) || n <= 0) return 0;
-    // Normalize 0–10 scale to 0–100 if needed
     return n <= 10 ? Math.round(n * 10) : Math.round(n);
   }
 
@@ -335,14 +339,14 @@
       let bestScore = 0;
 
       for (const pm of pinMatches) {
-        if (!pm || pm.qualified_visual_match === false) continue;
+        if (!pm || pm.qualified_visual_match !== true || pm.image_reuse_warning === true) continue;
         const sc = normalizeScore(pm.sim !== undefined ? pm.sim : pm.raw_sim);
         if (sc > bestScore) {
           bestScore = sc;
           bestPin = pm;
         }
       }
-      if (!bestPin && (item.sim !== undefined || item.visual_similarity !== undefined)) {
+      if (!bestPin && item.qualified_visual_match === true && item.image_reuse_warning !== true && (item.sim !== undefined || item.visual_similarity !== undefined)) {
         const sc = normalizeScore(item.sim !== undefined ? item.sim : item.visual_similarity);
         if (sc >= MIN_MATCH_SCORE && item.pin) {
           bestScore = sc;
