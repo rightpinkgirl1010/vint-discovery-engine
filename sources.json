@@ -642,6 +642,96 @@
         "accessory",
         "jeans"
       ]
+    },
+    {
+      "name": "Lost Girls Vintage — Vintage Bags",
+      "url": "https://lostgirlschicago.com/collections/vintage-bags.atom",
+      "trial": true,
+      "include": [
+        "vintage",
+        "bag",
+        "purse",
+        "handbag",
+        "coach",
+        "leather",
+        "shoulder",
+        "satchel",
+        "clutch"
+      ]
+    },
+    {
+      "name": "Another Time Vintage — Handbags",
+      "url": "https://www.anothertimevintageapparel.com/collections/vintage-handbags.atom",
+      "trial": true,
+      "include": [
+        "vintage",
+        "handbag",
+        "purse",
+        "pocketbook",
+        "leather",
+        "beaded",
+        "clutch",
+        "reticule"
+      ]
+    },
+    {
+      "name": "Quirky Finds — Vintage Leather Purses",
+      "url": "https://quirkyfinds.com/collections/vintage-leather-purses.atom",
+      "trial": true,
+      "include": [
+        "vintage",
+        "leather",
+        "purse",
+        "handbag",
+        "suede",
+        "clutch",
+        "shoulder bag"
+      ]
+    },
+    {
+      "name": "The Bricolage — Preloved Purses",
+      "url": "https://shopthebricolage.com/collections/preloved-purses.atom",
+      "trial": true,
+      "include": [
+        "pre loved",
+        "vintage",
+        "coach",
+        "dooney",
+        "purse",
+        "handbag",
+        "crossbody",
+        "leather"
+      ]
+    },
+    {
+      "name": "Metro Retro Vintage — Bags & Purses",
+      "url": "https://www.metroretrovintage.com/collections/bags-purses.atom",
+      "trial": true,
+      "include": [
+        "vintage",
+        "bag",
+        "purse",
+        "tote",
+        "handbag",
+        "beaded",
+        "leather",
+        "dooney",
+        "clutch"
+      ]
+    },
+    {
+      "name": "Ethel Lee Vintage — Handbags",
+      "url": "https://www.ethelleevintage.com/collections/handbags.atom",
+      "trial": true,
+      "include": [
+        "vintage",
+        "handbag",
+        "purse",
+        "leather",
+        "clutch",
+        "satchel",
+        "tapestry"
+      ]
     }
   ],
   "depop": {
