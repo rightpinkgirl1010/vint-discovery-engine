@@ -1,0 +1,46 @@
+"""Static integration checks for the vintage handbag radar UI."""
+import pathlib
+import unittest
+
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+
+class VintageBagRadarUiTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.loader = (ROOT / "attic_radar_ui_v2.js").read_text(encoding="utf-8")
+        cls.ui = (ROOT / "vintage_bag_radar.js").read_text(encoding="utf-8")
+        cls.css = (ROOT / "vintage_bag_radar.css").read_text(encoding="utf-8")
+        cls.workflow = (ROOT / ".github" / "workflows" / "collect.yml").read_text(encoding="utf-8")
+
+    def test_radar_module_is_loaded_by_existing_ui_layer(self):
+        self.assertIn("ensureVintageBagRadar", self.loader)
+        self.assertIn('script.src = "vintage_bag_radar.js"', self.loader)
+        self.assertIn('style.href = "vintage_bag_radar.css"', self.loader)
+
+    def test_daily_edit_likes_price_watch_and_designer_guides_are_separate_sections(self):
+        for element in ("arBagDaily", "arBagLikes", "arBagDrops", "arBagGuides", "arBagRefs"):
+            self.assertIn('id="' + element + '"', self.ui)
+
+    def test_bag_likes_are_separate_browser_local_storage(self):
+        self.assertIn("attic-radar-bag-likes-v1", self.ui)
+        self.assertIn("not mixed with shared Saved Finds", self.ui)
+
+    def test_listing_photos_and_prices_are_loaded_from_generated_data(self):
+        self.assertIn('fetch("data/bag_intelligence.json"', self.ui)
+        self.assertIn("item.image", self.ui)
+        self.assertIn("price_drop_percent", self.ui)
+
+    def test_hourly_collector_builds_and_persists_price_history(self):
+        self.assertIn("build_bag_intelligence.py", self.workflow)
+        self.assertIn("data/bag_price_history.json", self.workflow)
+        self.assertIn("data/bag_intelligence.json", self.workflow)
+
+    def test_mobile_carousels_and_guides_are_responsive(self):
+        self.assertIn("@media(max-width:620px)", self.css)
+        self.assertIn("scroll-snap-type:x mandatory", self.css)
+
+
+if __name__ == "__main__":
+    unittest.main()
