@@ -129,6 +129,9 @@
       : '<div class="ar-bag-guide-live ar-bag-muted">No matching active listing in the current feed snapshot.</div>';
     var query = guide.queries && guide.queries[0] ? guide.queries[0] : "vintage " + guide.brand + " handbag";
     var q = encodeURIComponent(query);
+    var queryTerms = (guide.queries || []).slice(0, 4).map(function (term) {
+      return '<button type="button" class="ar-bag-guide-query" data-bag-term="' + esc(term) + '">' + esc(term) + '</button>';
+    }).join("");
     var destinations = [
       ["eBay", "https://www.ebay.com/sch/i.html?_nkw=" + q],
       ["Poshmark", "https://poshmark.com/search?query=" + q],
@@ -155,6 +158,7 @@
       '<p>' + esc(guide.evidence_summary || "") + '</p>' +
       liveHtml +
       '<div class="ar-bag-guide-sources">' + sources + '</div>' +
+      (queryTerms ? '<div class="ar-bag-guide-query-terms">' + queryTerms + '</div>' : '') +
       '<div class="ar-bag-guide-searches">' + searchLinks + '</div>' +
     '</article>';
   }
