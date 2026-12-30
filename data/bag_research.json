@@ -94,7 +94,18 @@
       "Classiques Entier crocodile print shoulder bag",
       "Triangle New York black lizard handbag",
       "Miss Selfridge black metallic sequin mini bag",
-      "vintage unbranded grey ruched hobo shoulder bag"
+      "vintage unbranded grey ruched hobo shoulder bag",
+      "Francesco Biasia slouchy brown leather hobo silver hardware",
+      "Mandarina Duck Y2K multipocket nylon messenger",
+      "Mandarina Duck burgundy red front pocket crossbody",
+      "Lancel dark brown leather baguette shoulder bag",
+      "Coccinelle Y2K velvet floral shoulder bag",
+      "Botkier Trigger studded multi zip satchel",
+      "Treesje 2000s hardware shoulder bag",
+      "Linea Pelle distressed leather hobo",
+      "Radley London vintage leather crossbody",
+      "Le Tanneur vintage French leather shoulder bag",
+      "Tignanello older vintage leather hobo"
     ]
   },
   "price_guides": [
@@ -935,6 +946,223 @@
         "B Makowsky multi pocket leather purse"
       ],
       "priority_class": "accessible"
+    },
+    {
+      "brand": "Francesco Biasia",
+      "tier": "Italian designer leather label",
+      "priority_class": "designer",
+      "target_buy_usd": [
+        30,
+        80
+      ],
+      "typical_reference_usd": [
+        25.5,
+        112
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Recent sold examples cluster around $30–$78, with a few more distinctive pieces above $100. Strong match for slouchy leather hobos, croc texture, front pockets and Y2K hardware.",
+      "sources": [
+        {
+          "label": "Vintage Francesco Biasia black leather hobo · $29.99",
+          "url": "https://www.ebay.com/itm/267788094658",
+          "observed_price": 29.99,
+          "status": "sold"
+        },
+        {
+          "label": "Francesco Biasia suede shoulder tote · $25.50",
+          "url": "https://www.ebay.com/itm/318617662267",
+          "observed_price": 25.5,
+          "status": "sold"
+        },
+        {
+          "label": "Francesco Biasia brown leather satchel · $39.99",
+          "url": "https://www.ebay.com/itm/267788064536",
+          "observed_price": 39.99,
+          "status": "sold"
+        },
+        {
+          "label": "Francesco Biasia brown suede bag · $49.99",
+          "url": "https://www.ebay.com/itm/317864742350",
+          "observed_price": 49.99,
+          "status": "sold"
+        },
+        {
+          "label": "Francesco Biasia croc leather crossbody · $50",
+          "url": "https://www.ebay.com/itm/156882655724",
+          "observed_price": 50,
+          "status": "sold"
+        },
+        {
+          "label": "Francesco Biasia black leather bag · $60",
+          "url": "https://www.ebay.com/itm/206087967400",
+          "observed_price": 60,
+          "status": "sold"
+        },
+        {
+          "label": "Francesco Biasia Y2K brown hobo · $78",
+          "url": "https://www.ebay.com/itm/198649009002",
+          "observed_price": 78,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "Francesco Biasia vintage leather hobo",
+        "Francesco Biasia Y2K croc crossbody",
+        "Francesco Biasia brown leather shoulder bag"
+      ]
+    },
+    {
+      "brand": "Mandarina Duck",
+      "tier": "Italian design house · technical Y2K bags",
+      "priority_class": "designer",
+      "target_buy_usd": [
+        35,
+        75
+      ],
+      "typical_reference_usd": [
+        49,
+        60
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Two recent Y2K crossbody/multipocket examples sold around $49–$60. Especially relevant for nylon, front-pocket, messenger and technical silhouettes.",
+      "sources": [
+        {
+          "label": "Y2K Mandarina Duck multipocket messenger · $59.99",
+          "url": "https://www.ebay.com/itm/168721560545",
+          "observed_price": 59.99,
+          "status": "sold"
+        },
+        {
+          "label": "Mandarina Duck vintage brown crossbody · $48.99",
+          "url": "https://www.ebay.com/itm/298540445371",
+          "observed_price": 48.99,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "Mandarina Duck vintage Y2K multipocket crossbody",
+        "Mandarina Duck brown leather crossbody bag",
+        "Mandarina Duck front pocket messenger bag vintage"
+      ]
+    },
+    {
+      "brand": "Lancel",
+      "tier": "French heritage leather house",
+      "priority_class": "designer",
+      "target_buy_usd": [
+        35,
+        70
+      ],
+      "typical_reference_usd": [
+        40,
+        55
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Vintage leather shoulder and baguette styles sold around $40–$55 in the observed sample. A strong low-logo alternative to more heavily marketed French labels.",
+      "sources": [
+        {
+          "label": "Lancel vintage dark brown leather baguette · $40",
+          "url": "https://www.ebay.com/itm/398024007443",
+          "observed_price": 40,
+          "status": "sold"
+        },
+        {
+          "label": "Lancel vintage leather shoulder bag · $55",
+          "url": "https://www.ebay.com/itm/205758758361",
+          "observed_price": 55,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "Lancel vintage dark brown leather baguette",
+        "Lancel vintage leather shoulder bag",
+        "Lancel 1990s 2000s front pocket handbag"
+      ]
+    },
+    {
+      "brand": "Coccinelle",
+      "tier": "Italian leather designer",
+      "priority_class": "designer",
+      "target_buy_usd": [
+        40,
+        100
+      ],
+      "typical_reference_usd": [
+        40,
+        150
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "Observed sold examples range from about $40 for a Y2K velvet floral shoulder bag to $150 for a leather bag. Prioritize leather and distinctive textile/hardware designs; condition changes the target substantially.",
+      "sources": [
+        {
+          "label": "Coccinelle Y2K velvet floral shoulder bag · $40.49",
+          "url": "https://www.ebay.com/itm/137133703655",
+          "observed_price": 40.49,
+          "status": "sold"
+        },
+        {
+          "label": "Coccinelle vintage patent leather shoulder bag · $74",
+          "url": "https://www.ebay.com/itm/267454458454",
+          "observed_price": 74,
+          "status": "sold"
+        },
+        {
+          "label": "Coccinelle 2000s black leather shoulder bag · $75",
+          "url": "https://www.ebay.com/itm/277427629333",
+          "observed_price": 75,
+          "status": "sold"
+        },
+        {
+          "label": "Coccinelle Italian leather bag · $150",
+          "url": "https://www.ebay.com/itm/396917519987",
+          "observed_price": 150,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "Coccinelle vintage Y2K velvet floral shoulder bag",
+        "Coccinelle 2000s leather shoulder bag",
+        "Coccinelle vintage front pocket handbag"
+      ]
+    },
+    {
+      "brand": "Botkier",
+      "tier": "New York designer · 2000s hardware bags",
+      "priority_class": "designer",
+      "target_buy_usd": [
+        50,
+        100
+      ],
+      "typical_reference_usd": [
+        74,
+        85
+      ],
+      "confidence": "medium",
+      "evidence_type": "sold examples",
+      "evidence_summary": "The Trigger satchel's studded, multi-zip construction fits the 2000s hardware-heavy direction. Recent sold examples were $74–$85; inspect corners, strap edges and zipper function.",
+      "sources": [
+        {
+          "label": "Botkier Trigger dark green studded satchel · $74",
+          "url": "https://www.ebay.com/itm/278403326657",
+          "observed_price": 74,
+          "status": "sold"
+        },
+        {
+          "label": "Botkier Trigger brown leather bag · $85",
+          "url": "https://www.ebay.com/itm/206601064730",
+          "observed_price": 85,
+          "status": "sold"
+        }
+      ],
+      "queries": [
+        "Botkier Trigger vintage leather satchel",
+        "Botkier Bianca 2000s bag",
+        "Botkier multi zip leather shoulder bag"
+      ]
     }
   ],
   "accessible_labels": [
@@ -1631,6 +1859,71 @@
         "Miss Selfridge Y2K shoulder bag"
       ],
       "priority_class": "accessible"
+    },
+    {
+      "brand": "Treesje",
+      "tier": "2000s contemporary designer",
+      "priority_class": "designer",
+      "confidence": "low",
+      "evidence_type": "community discovery lead",
+      "evidence_summary": "Collectors specifically call out Treesje for its mid-to-late-2000s aesthetic. Search the brand name plus distinctive model/material terms; sold-price guidance is not yet calibrated.",
+      "queries": [
+        "Treesje vintage Y2K leather handbag",
+        "Treesje 2000s multi pocket shoulder bag",
+        "Treesje slouchy hobo bag"
+      ]
+    },
+    {
+      "brand": "Linea Pelle",
+      "tier": "leather accessories designer label",
+      "priority_class": "designer",
+      "confidence": "low",
+      "evidence_type": "community discovery lead",
+      "evidence_summary": "Frequently mentioned alongside Kooba and other 2000s leather labels. Worth broad searches for distressed leather, slouchy hobos and hardware-heavy silhouettes.",
+      "queries": [
+        "Linea Pelle vintage leather hobo",
+        "Linea Pelle Y2K shoulder bag",
+        "Linea Pelle distressed leather crossbody"
+      ]
+    },
+    {
+      "brand": "Radley London",
+      "tier": "accessible British leather label",
+      "priority_class": "accessible",
+      "confidence": "low",
+      "evidence_type": "community discovery lead",
+      "evidence_summary": "A lower-priced secondhand route to well-made leather bags. Look for older Duke's Place and other structured/slouchy leather styles; target ranges need more sold samples.",
+      "queries": [
+        "Radley London vintage leather shoulder bag",
+        "Radley London Duke's Place vintage handbag",
+        "Radley London older leather crossbody"
+      ]
+    },
+    {
+      "brand": "Le Tanneur",
+      "tier": "French leather house",
+      "priority_class": "designer",
+      "confidence": "low",
+      "evidence_type": "community discovery lead",
+      "evidence_summary": "A French leather house mentioned by resale shoppers looking for quality outside the most hyped luxury labels. Search older leather shoulder and top-handle designs.",
+      "queries": [
+        "Le Tanneur vintage leather shoulder bag",
+        "Le Tanneur 1990s 2000s handbag",
+        "Le Tanneur vintage front pocket purse"
+      ]
+    },
+    {
+      "brand": "Tignanello",
+      "tier": "accessible leather label",
+      "priority_class": "accessible",
+      "confidence": "low",
+      "evidence_type": "community discovery lead",
+      "evidence_summary": "Collectors report older Tignanello bags as better quality than newer examples. Search older leather hobos, front-pocket styles and Y2K shoulder bags.",
+      "queries": [
+        "Tignanello vintage leather hobo",
+        "Tignanello 2000s shoulder bag",
+        "Tignanello front pocket leather handbag"
+      ]
     }
   ],
   "style_price_guides": [
