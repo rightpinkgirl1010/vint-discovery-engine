@@ -8,6 +8,7 @@ contributes to the 50% Pinterest target.
 import concurrent.futures
 import datetime
 import hashlib
+import html
 import io
 import json
 import pathlib
@@ -20,13 +21,14 @@ from PIL import Image, ImageOps
 from sentence_transformers import SentenceTransformer
 
 from pinterest.api import access_token, load_board_pins
-from pinterest.archetypes import build_section_archetypes, build_visual_archetypes
+from pinterest.archetypes import (VISUAL_TAG_PROMPTS, apply_visual_tag_scores, build_section_archetypes, build_visual_archetypes)
 from shop_all import balanced_match_batch, pin_image_key
 from listing_filters import is_excluded_reference
 
 ROOT = pathlib.Path(__file__).resolve().parent
 SNAPSHOT = ROOT / "data" / "listings.json"
-MAX_REFERENCES = 500
+MAX_REFERENCES = 1800
+MAX_API_REFERENCES = 500
 MAX_PHOTOS_PER_RUN = 480
 FEEDS = ["https://www.pinterest.com/rightpinkgirl10/outfits.rss"]
 USER_AGENT = "AtticRadar/1.0 (personal vintage discovery; public images only)"
@@ -34,58 +36,99 @@ USER_AGENT = "AtticRadar/1.0 (personal vintage discovery; public images only)"
 
 def _load_reference_metadata():
     pins = []
-    for folder in sorted((p for p in ROOT.iterdir() if p.is_dir() and p.name.lower() == "pins")):
-        for path in sorted(folder.rglob("*")):
-            if path.suffix.lower() not in {".jpg", ".jpeg", ".png", ".webp"}:
-                continue
-            pins.append({
-                "src": path.relative_to(ROOT).as_posix(),
-                "board": "Outfits",
-                "section": path.parent.name if path.parent != folder else "",
-                "title": re.sub(r"[_-]+", " ", path.stem),
-                "description": "",
-            })
+    manifest_path = ROOT / "data" / "pinterest_manifest.json"
+    if manifest_path.exists():
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
+            for item in manifest.get("items") or []:
+                if not isinstance(item, dict):
+                    continue
+                file = str(item.get("file") or "").strip()
+                image_url = str(item.get("image_url") or "").strip()
+                source = "Pins/" + file if file else image_url
+                if not source:
+                    continue
+                category = str(item.get("category") or "Pinterest").strip()
+                title = str(item.get("title") or item.get("filename") or "").strip()
+                if title and re.fullmatch(r"pinterest_(?:e1_)?[A-Za-z0-9_-]{8,}", pathlib.PurePosixPath(title).stem, re.I):
+                    title = ""
+                if not title and file:
+                    stem = pathlib.PurePosixPath(file).stem
+                    if not re.fullmatch(r"pinterest_(?:e1_)?[A-Za-z0-9_-]{8,}", stem, re.I):
+                        title = re.sub(r"[_-]+", " ", stem).strip()
+                description = html.unescape(re.sub(r"<[^>]+>", " ", str(item.get("description") or ""))).strip()
+                pin_id = str(item.get("pin_id") or item.get("id") or "").strip()
+                pins.append({
+                    "id": pin_id or source,
+                    "pin_id": pin_id,
+                    "src": source,
+                    "board": category,
+                    "section": category,
+                    "category": category,
+                    "title": title,
+                    "description": description,
+                    "url": item.get("url"),
+                    "source": item.get("source") or ("pinterest-local" if file else "pinterest-rss"),
+                    "_visual_only": not bool(title or description),
+                })
+        except (OSError, ValueError, TypeError) as exc:
+            print("Pinterest manifest unavailable; falling back to local folder scan:", str(exc)[:140], flush=True)
+
+    if not pins:
+        try:
+            from pinterest_pin_sync import scan_local_images
+            for item in scan_local_images(ROOT / "Pins"):
+                file = str(item.get("file") or "")
+                pins.append({
+                    "id": item.get("id"),
+                    "pin_id": item.get("pin_id"),
+                    "src": "Pins/" + file,
+                    "board": item.get("category") or "Pinterest",
+                    "section": item.get("category") or "Pinterest",
+                    "category": item.get("category") or "Pinterest",
+                    "title": "",
+                    "description": "",
+                    "source": "pinterest-local",
+                    "_visual_only": True,
+                })
+        except Exception as exc:
+            print("Local Pinterest image scan unavailable:", str(exc)[:140], flush=True)
 
     try:
-        pins.extend(load_board_pins(
+        api_pins = load_board_pins(
             max_boards=100,
-            max_pins_per_board=MAX_REFERENCES,
-            max_total_pins=MAX_REFERENCES,
-        ))
+            max_pins_per_board=MAX_API_REFERENCES,
+            max_total_pins=MAX_API_REFERENCES,
+        )
+        by_id = {str(pin.get("pin_id") or pin.get("id")): index for index, pin in enumerate(pins)
+                 if pin.get("pin_id") or pin.get("id")}
+        for api_pin in api_pins:
+            pin = dict(api_pin)
+            pid = str(pin.get("pin_id") or pin.get("id") or "").strip()
+            if pid and pid in by_id:
+                prior = pins[by_id[pid]]
+                for field in ("title", "description", "url"):
+                    if not prior.get(field) and pin.get(field):
+                        prior[field] = pin[field]
+                if prior.get("_visual_only") and (pin.get("title") or pin.get("description")):
+                    prior["_visual_only"] = False
+                continue
+            pin["_visual_only"] = not bool(pin.get("title") or pin.get("description"))
+            pins.append(pin)
+            if pid:
+                by_id[pid] = len(pins) - 1
     except Exception as exc:
         print("Pinterest API metadata unavailable:", str(exc)[:180], flush=True)
         if access_token():
             print(
-                "Continuing the preliminary Pinterest pass with local/RSS references; "
+                "Continuing the Pinterest style pass with local/RSS references; "
                 "replace the repository's Pinterest OAuth access-token secret to restore account imports.",
                 flush=True,
             )
 
-    for feed in FEEDS:
-        if feed.rstrip("/").lower().endswith("/feed.rss"): continue
-        try:
-            response = requests.get(feed, timeout=15, headers={"User-Agent": USER_AGENT})
-            response.raise_for_status()
-            root = ET.fromstring(response.content)
-            for item in root.iter("item"):
-                description = item.findtext("description") or ""
-                image = re.search(r"""src=["']([^"']+)["']""", description)
-                if not image:
-                    continue
-                pins.append({
-                    "src": image.group(1),
-                    "url": item.findtext("link") or "",
-                    "board": "Pinterest feed",
-                    "section": "",
-                    "title": item.findtext("title") or "",
-                    "description": re.sub(r"<[^>]+>", " ", description),
-                })
-        except Exception as exc:
-            print("Pinterest RSS metadata unavailable:", str(exc)[:140], flush=True)
-
     unique, seen = [], set()
     for pin in pins:
-        key = str(pin.get("pin_id") or pin.get("src") or "")
+        key = str(pin.get("pin_id") or pin.get("id") or pin.get("src") or "")
         if not key or key in seen or is_excluded_reference(pin):
             continue
         seen.add(key)
@@ -115,7 +158,7 @@ def _open_image(source):
 
 def _archetype_key(archetypes):
     payload = json.dumps(archetypes, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(("pinterest-archetypes-v4|" + payload).encode("utf-8")).hexdigest()[:16]
+    return hashlib.sha256(("pinterest-archetypes-v5|" + payload).encode("utf-8")).hexdigest()[:16]
 
 
 def run():
@@ -150,8 +193,14 @@ def run():
         reference_vectors = model.encode(
             reference_images, normalize_embeddings=True, batch_size=24, show_progress_bar=False,
         )
+        text_vectors = model.encode(
+            [entry[2] for entry in VISUAL_TAG_PROMPTS],
+            normalize_embeddings=True, batch_size=64, show_progress_bar=False,
+        )
+        similarities = reference_vectors @ text_vectors.T
+        valid_pins = apply_visual_tag_scores(valid_pins, similarities)
         archetypes, archetype_vectors = build_visual_archetypes(
-            valid_pins, reference_vectors, max_archetypes=3,
+            valid_pins, reference_vectors, max_archetypes=5,
         )
         reference_count = len(valid_pins)
         clustering_method = "clip-image-centroid"
@@ -169,9 +218,10 @@ def run():
     if not archetypes:
         print("No usable Pinterest section archetypes; full matching queue remains unchanged.", flush=True)
         shop_all = data.setdefault("shop_all", {})
+        shop_all["pinterest_archetypes"] = []
         shop_all["archetype_matching"] = {
             "status": "waiting_for_references",
-            "version": 4,
+            "version": 5,
             "reference_count": reference_count,
             "photo_listings": len(photo_rows),
             "processed": 0,
@@ -189,7 +239,7 @@ def run():
     for row in photo_rows:
         old = old_by_id.get(str(row.get("id")))
         current_image_key = pin_image_key(row.get("image"))
-        if (old and old.get("pinArchetypeVersion") == 4
+        if (old and old.get("pinArchetypeVersion") == 5
                 and old.get("pinArchetypeKey") == reference_key
                 and old.get("pinArchetypeImageKey") == current_image_key
                 and isinstance(old.get("pinArchetypeMatches"), list)):
@@ -243,7 +293,7 @@ def run():
                     for index in order
                 ]
                 row["pinArchetypeKey"] = reference_key
-                row["pinArchetypeVersion"] = 4
+                row["pinArchetypeVersion"] = 5
                 row["pinArchetypeImageKey"] = pin_image_key(row.get("image"))
                 completed += 1
             print(
@@ -254,7 +304,7 @@ def run():
 
     processed = sum(
         1 for row in photo_rows
-        if row.get("pinArchetypeVersion") == 4
+        if row.get("pinArchetypeVersion") == 5
         and row.get("pinArchetypeKey") == reference_key
         and row.get("pinArchetypeImageKey") == pin_image_key(row.get("image"))
         and isinstance(row.get("pinArchetypeMatches"), list)
@@ -262,11 +312,21 @@ def run():
     pending = max(0, len(photo_rows) - processed)
     checked = datetime.datetime.now(datetime.timezone.utc).isoformat()
     shop_all = data.setdefault("shop_all", {})
+    shop_all["pinterest_archetypes"] = [
+        {key: item.get(key) for key in (
+            "id", "section", "label", "vibe", "descriptor", "reference_count",
+            "colors", "materials", "silhouettes", "details", "styles",
+        )}
+        for item in archetypes
+    ]
     shop_all["archetype_matching"] = {
         "status": "complete" if pending == 0 else "pending",
         "version": 4,
         "reference_key": reference_key,
         "reference_count": reference_count,
+        "local_reference_count": sum(1 for pin in valid_pins if pin.get("source") == "pinterest-local"),
+        "rss_reference_count": sum(1 for pin in valid_pins if pin.get("source") == "pinterest-rss"),
+        "visual_tagged_reference_count": sum(1 for pin in valid_pins if pin.get("visual_tags")),
         "clustering_method": clustering_method,
         "archetype_count": len(archetypes),
         "photo_listings": len(photo_rows),
