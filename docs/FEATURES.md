@@ -33,8 +33,8 @@ For the intended product and the acceptance standard, see [PRODUCT_VISION.md](PR
 
 ### Saved finds
 - One public shared favorites list stored in Cloudflare Workers KV through the `attic-radar-api` Worker.
-- A heart click silently signs the browser in anonymously and saves or removes the listing in the shared document.
-- Cloudflare KV stores shared saves and notification read state. The browser polls for changes; KV is eventually consistent, not transactional. The existing Firebase document is read once only when migrating the initial shared list. `data/favorites.json` can seed a new KV list.
+- A heart click calls the Cloudflare Worker to save or remove a listing for everyone; visitors do not need to sign in.
+- Cloudflare KV stores shared saves and notification read state. The browser polls for changes; KV is eventually consistent, not transactional. The old Firebase document is read only as a one-time migration source when the KV list is first initialized. `data/favorites.json` can seed a new KV list.
 - Manual browser-only entries cannot be added to the public list unless they become part of the public inventory.
 
 ### Sales map and public context
