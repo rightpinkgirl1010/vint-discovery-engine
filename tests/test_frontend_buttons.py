@@ -642,7 +642,7 @@ export async function runTransaction(_db, callback) {
         self.page.wait_for_function(
             "() => document.querySelector('#statSaved')?.textContent.trim() === '1'"
         )
-        self.assertEqual(self.page.evaluate("() => window.__atticRadarMockFirestore.ids"), ["fixture-0"])
+        self.assertEqual(self.worker_state["favorites"], ["fixture-0"])
         self.assertEqual(button.get_attribute("aria-pressed"), "true")
         self.click_view("saved")
         self.assertEqual(self.page.locator("#savedGrid .card").count(), 1)
@@ -652,7 +652,7 @@ export async function runTransaction(_db, callback) {
         self.page.wait_for_function(
             "() => document.querySelector('#statSaved')?.textContent.trim() === '0'"
         )
-        self.assertEqual(self.page.evaluate("() => window.__atticRadarMockFirestore.ids"), [])
+        self.assertEqual(self.worker_state["favorites"], [])
         self.assertEqual(self.page.locator("#favoritesModeNote").inner_text(), "Live shared list. Saves update for everyone automatically.")
 
     def test_saved_finds_import_writes_directly_to_shared_list(self):
@@ -665,7 +665,7 @@ export async function runTransaction(_db, callback) {
             "() => document.querySelector('#statSaved')?.textContent.trim() === '2'"
         )
         self.assertEqual(
-            set(self.page.evaluate("() => window.__atticRadarMockFirestore.ids")),
+            set(self.worker_state["favorites"]),
             {"fixture-0", "fixture-1"},
         )
         self.assertIn("Added 2 find(s)", self.page.locator("#statusText").inner_text())
