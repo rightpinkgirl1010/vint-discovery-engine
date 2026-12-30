@@ -354,7 +354,7 @@
     return '<article class="ar-bag-card'+(compact?' ar-bag-card--compact':'')+'" data-shoe-id="'+esc(item.id)+'">'+
       '<a class="ar-bag-photo" href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer" aria-label="Open '+esc(item.title)+'">'+
       (img?'<img src="'+esc(img)+'" alt="'+esc(item.title)+'" loading="lazy" decoding="async">':'<span class="ar-bag-no-photo">No listing photo</span>')+
-      '<span class="ar-bag-photo-tags">'+(brand?'<span class="ar-bag-chip ar-bag-chip--match">'+esc(brand.tier||"Niche label")+'</span>':'')+(drop?'<span class="ar-bag-chip ar-bag-chip--drop">Down '+money(drop)+'</span>':'')+'</span></a>'+
+      '<span class="ar-bag-photo-tags">'+(brand?'<span class="ar-bag-chip ar-bag-chip--match">'+esc(brand.tier||"Niche label")+'</span>':'')+(drop?'<span class="ar-bag-chip ar-bag-chip--drop">Down '+Number(drop).toFixed(1)+'%</span>':'')+'</span></a>'+
       '<div class="ar-bag-card-body"><div class="ar-bag-card-kicker">'+esc(brand?brand.name:"Unidentified label")+' · '+esc(item.source||"Marketplace")+'</div>'+
       '<h4><a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">'+esc(item.title)+'</a></h4>'+
       '<div class="ar-bag-price-line"><strong>'+money(item.price)+'</strong><span>'+esc(size)+'</span></div>'+
