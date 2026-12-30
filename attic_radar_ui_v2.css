@@ -856,7 +856,6 @@ main {
   -webkit-backdrop-filter: blur(7px) saturate(115%);
 }
 .pill-btn { padding: 10px 15px; border-radius: 999px; }
-#overview > .stats { display: none !important; }
 .pinterest-progress-panel {
   margin: 0 0 18px;
   padding: 17px 19px;
