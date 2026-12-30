@@ -89,9 +89,9 @@ def as_price(row: dict) -> tuple[float | None, str | None]:
         price = float(str(raw).replace(",", "").replace("$", "").strip())
     except (TypeError, ValueError):
         return None, currency
-    if price < 0 or currency not in (None, "USD"):
+    if price < 0 or currency != "USD":
         return None, currency
-    return round(price, 2), currency or "USD"
+    return round(price, 2), currency
 
 
 def is_bag_listing(row: dict) -> bool:
@@ -288,8 +288,10 @@ def build_payload(
 
     ranked = sorted(current, key=rank, reverse=True)
     if ranked:
-        offset = (day.timetuple().tm_yday * 8) % len(ranked)
-        rotated = ranked[offset:] + ranked[:offset]
+        # Rotate within the strongest style/value candidates, not the entire inventory.
+        curation_pool = ranked[:min(32, len(ranked))]
+        offset = (day.timetuple().tm_yday * 8) % len(curation_pool)
+        rotated = curation_pool[offset:] + curation_pool[:offset]
         daily = rotated[:8]
     else:
         daily = []
