@@ -19,6 +19,85 @@ from matching import (
 )
 
 
+VISUAL_TAG_PROMPTS = [
+    ("colors", "black", "a predominantly black fashion outfit", 0.21),
+    ("colors", "chocolate brown", "a chocolate brown fashion outfit", 0.21),
+    ("colors", "burgundy", "a burgundy fashion outfit", 0.21),
+    ("colors", "cream", "a cream or ivory fashion outfit", 0.21),
+    ("colors", "olive", "an olive green fashion outfit", 0.21),
+    ("colors", "tan", "a tan or camel fashion outfit", 0.21),
+    ("colors", "charcoal", "a charcoal grey fashion outfit", 0.21),
+    ("colors", "red", "a red fashion outfit", 0.21),
+    ("materials", "leather", "a fashion outfit featuring leather", 0.22),
+    ("materials", "suede", "a fashion outfit featuring suede", 0.22),
+    ("materials", "denim", "a denim fashion outfit", 0.22),
+    ("materials", "velvet", "a velvet fashion outfit", 0.22),
+    ("materials", "lace", "a lace fashion outfit", 0.22),
+    ("materials", "satin", "a satin fashion outfit", 0.22),
+    ("materials", "faux fur", "a fashion outfit featuring faux fur", 0.22),
+    ("materials", "tweed", "a tweed fashion outfit", 0.22),
+    ("materials", "canvas", "a canvas utilitarian fashion outfit", 0.22),
+    ("materials", "knit", "a knitwear fashion outfit", 0.22),
+    ("silhouettes", "oversized", "an oversized loose fashion silhouette", 0.22),
+    ("silhouettes", "slouchy", "a relaxed slouchy fashion silhouette", 0.22),
+    ("silhouettes", "fitted", "a fitted close to body fashion silhouette", 0.22),
+    ("silhouettes", "mini", "a mini length fashion silhouette", 0.22),
+    ("silhouettes", "maxi", "a maxi length fashion silhouette", 0.22),
+    ("silhouettes", "baggy", "a baggy loose fit fashion silhouette", 0.22),
+    ("styles", "goth", "a gothic fashion outfit", 0.22),
+    ("styles", "grunge", "a grunge fashion outfit", 0.22),
+    ("styles", "boho", "a bohemian fashion outfit", 0.22),
+    ("styles", "western", "a western fashion outfit", 0.22),
+    ("styles", "y2k", "an early 2000s Y2K fashion outfit", 0.22),
+    ("styles", "coquette", "a coquette fashion outfit", 0.22),
+    ("styles", "punk", "a punk fashion outfit", 0.22),
+    ("styles", "whimsigoth", "a whimsigoth fashion outfit", 0.22),
+    ("styles", "dark academia", "a dark academia fashion outfit", 0.22),
+    ("styles", "romantic", "a romantic fashion outfit", 0.22),
+    ("styles", "maximalist", "a maximalist fashion outfit", 0.22),
+    ("details", "buckle", "a fashion outfit with prominent buckle hardware", 0.23),
+    ("details", "studs", "a studded fashion outfit", 0.23),
+    ("details", "fringe", "a fashion outfit with fringe details", 0.23),
+    ("details", "contrast stitching", "a garment with visible contrast stitching", 0.23),
+    ("details", "multi-pocket", "a utilitarian multi pocket fashion outfit", 0.23),
+    ("details", "chain hardware", "a fashion outfit with chain hardware", 0.23),
+    ("details", "patchwork", "a patchwork fashion outfit", 0.23),
+    ("details", "embroidery", "an embroidered fashion outfit", 0.23),
+    ("details", "ruffle", "a fashion outfit with ruffle details", 0.23),
+    ("details", "bow", "a fashion outfit with bow details", 0.23),
+    ("details", "metallic", "a metallic fashion outfit", 0.23),
+    ("details", "sequin", "a sequin fashion outfit", 0.23),
+    ("details", "d-ring", "a fashion outfit with D ring hardware", 0.23),
+    ("details", "lace trim", "a fashion outfit with lace trim", 0.23),
+]
+
+
+def apply_visual_tag_scores(pins, similarities):
+    """Attach conservative CLIP text-prompt tags to each Pinterest reference."""
+    scores = np.asarray(similarities, dtype=np.float32)
+    if scores.ndim != 2 or scores.shape[0] != len(pins) or scores.shape[1] != len(VISUAL_TAG_PROMPTS):
+        raise ValueError("Visual tag score matrix does not match the reference/prompt dimensions")
+    groups = {}
+    for index, (group, label, _prompt, threshold) in enumerate(VISUAL_TAG_PROMPTS):
+        groups.setdefault(group, []).append((index, label, threshold))
+    for row_index, pin in enumerate(pins):
+        tags = []
+        for choices in groups.values():
+            best_index, best_label, threshold = max(
+                choices, key=lambda choice: float(scores[row_index, choice[0]])
+            )
+            if float(scores[row_index, best_index]) >= threshold:
+                tags.append(best_label)
+        pin["visual_tags"] = tags
+        if tags:
+            existing = str(pin.get("description") or "").strip()
+            pin["description"] = (existing + " Visual image analysis tags: " + ", ".join(tags)).strip()
+            pin["_visual_only"] = False
+        elif pin.get("_visual_only"):
+            pin["description"] = "Visual-only Pinterest reference image"
+    return pins
+
+
 VIBE_PATTERNS = {
     "whimsigoth": r"\b(whimsigoth|whimsy goth)\b",
     "fairy": r"\b(fairy|fairycore|fairy core)\b",
