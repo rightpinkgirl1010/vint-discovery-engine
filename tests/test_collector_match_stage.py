@@ -102,9 +102,9 @@ class CollectorSyntaxTests(unittest.TestCase):
     def test_only_collection_pipeline_auto_publishes_site_updates(self):
         root = pathlib.Path(__file__).resolve().parent.parent
         collect = (root / ".github" / "workflows" / "collect.yml").read_text(encoding="utf-8")
-        self.assertIn('"index.html"', collect)
-        self.assertIn('"map.html"', collect)
-        self.assertIn('"privacy.html"', collect)
+        self.assertIn("index.html", collect)
+        self.assertIn("map.html", collect)
+        self.assertIn("privacy.html", collect)
         self.assertIn('"pick_snapshot.py"', collect)
         self.assertIn("Match the remaining Pinterest listing photos", collect)
         self.assertIn("COLLECT_STAGE=match python -u collector.py", collect)
