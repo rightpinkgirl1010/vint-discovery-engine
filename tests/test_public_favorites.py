@@ -52,10 +52,8 @@ class PublicFavoritesTests(unittest.TestCase):
         collect = (ROOT / ".github/workflows/collect.yml").read_text(encoding="utf-8")
         self.assertIn("firebase-config.js", collect)
         self.assertIn("attic_radar_shared_favorites.js", collect)
-        self.assertIn("firebase-config.js", deploy)
-        self.assertIn("attic_radar_shared_favorites.js", deploy)
         self.assertNotIn("cp firestore.rules", collect)
-        self.assertNotIn("cp firestore.rules", deploy)
+        self.assertFalse((ROOT / ".github/workflows/deploy-pages.yml").exists())
 
     def test_public_docs_no_longer_require_visitor_github_login(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
