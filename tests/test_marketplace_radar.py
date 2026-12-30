@@ -20,7 +20,7 @@ class MarketplaceRadarTests(unittest.TestCase):
     def test_search_directory_count_matches_payload(self):
         rows = self.featured["searches"]
         self.assertEqual(self.featured["searches_total"], len(rows))
-        self.assertGreaterEqual(len(rows), 2400)
+        self.assertGreaterEqual(len(rows), 3300)
         keys = [(row["name"], row["url"]) for row in rows]
         self.assertEqual(len(keys), len(set(keys)))
 
