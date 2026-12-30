@@ -57,6 +57,19 @@
     if (item.price_position === "above_researched_buy_band") return "Above researched buy target";
     return "";
   }
+  function historyMarkup(item) {
+    var points = (item.price_history || []).slice(-8);
+    if (points.length < 2) return "";
+    var values = points.map(function (point) { return Number(point.price); }).filter(Number.isFinite);
+    if (values.length < 2) return "";
+    var low = Math.min.apply(null, values), high = Math.max.apply(null, values);
+    var spread = high - low || 1;
+    var bars = values.map(function (value) {
+      var height = Math.max(12, Math.round(18 + ((value - low) / spread) * 82));
+      return '<i style="height:' + height + '%"></i>';
+    }).join("");
+    return '<div class="ar-bag-history"><span>Observed asking-price history · ' + points.length + ' snapshots</span><div class="ar-bag-sparkline" role="img" aria-label="Observed prices from ' + money(values[0]) + ' to ' + money(values[values.length - 1]) + '">' + bars + '</div><small>' + money(values[0]) + ' → ' + money(values[values.length - 1]) + '</small></div>';
+  }
   function listingCard(item, compact) {
     var liked = isLiked(item.id);
     var img = safeImage(item.image);
@@ -79,6 +92,7 @@
         '<div class="ar-bag-price-line"><strong>' + money(item.price) + '</strong><span>' + esc(item.source || "") + '</span></div>' +
         (priceStatus ? '<div class="ar-bag-price-status">' + esc(priceStatus) + '</div>' : '') +
         priceRange +
+        historyMarkup(item) +
         (item.style_tags && item.style_tags.length ? '<div class="ar-bag-tags">' + tagLine(item.style_tags) + '</div>' : '') +
         '<div class="ar-bag-card-actions">' +
           '<a class="ar-bag-open" href="' + esc(item.url) + '" target="_blank" rel="noopener noreferrer">View listing ↗</a>' +
@@ -189,16 +203,22 @@
     root.innerHTML =
       '<div class="ar-bag-header"><div><div class="ar-bag-eyebrow">Pinterest-led handbag intelligence</div><h3>The Bag Edit</h3><p>Designer finds, overlooked leather labels and bags that echo your Bags Baby references — with actual listing photos and observed asking prices.</p></div><span class="ar-bag-live-mark">Hourly collection · price watch</span></div>' +
       '<div id="arBagStats" class="ar-bag-stats">Loading bag listings and Pinterest references…</div>' +
-      '<section class="ar-bag-subsection"><div class="ar-bag-subhead"><div><h4>Your reference DNA</h4><p>Actual local Pinterest images from Bags Baby, not generated style guesses.</p></div><span>' + 'Bags Baby' + '</span></div><div id="arBagRefs" class="ar-bag-ref-strip"></div></section>' +
-      '<section class="ar-bag-subsection"><div class="ar-bag-subhead"><div><h4>Today’s bag edit</h4><p>A rotating selection of active listings, ranked by visual fit and researched buy targets.</p></div><span>Daily rotation</span></div><div id="arBagDaily" class="ar-bag-carousel"></div></section>' +
-      '<section class="ar-bag-subsection"><div class="ar-bag-subhead"><div><h4>Your bag likes</h4><p>A separate personal shortlist, saved only in this browser — not mixed with shared Saved Finds.</p></div><span id="arBagLikesCount">0 saved</span></div><div id="arBagLikes" class="ar-bag-carousel"></div></section>' +
-      '<section class="ar-bag-subsection"><div class="ar-bag-subhead"><div><h4>Price watch</h4><p>Only confirmed asking-price changes from repeated collector snapshots appear here. Missing listings are not assumed sold.</p></div><span>Observed changes</span></div><div id="arBagDrops" class="ar-bag-carousel"></div></section>' +
+      '<section class="ar-bag-subsection"><div class="ar-bag-subhead"><div><h4>Your reference DNA</h4><p>Actual local Pinterest images from Bags Baby, not generated style guesses.</p></div><div class="ar-bag-subhead-tools"><span>Bags Baby</span><div class="ar-bag-nav"><button type="button" data-bag-scroll="arBagRefs" data-bag-dir="-1" aria-label="Scroll Pinterest references left">‹</button><button type="button" data-bag-scroll="arBagRefs" data-bag-dir="1" aria-label="Scroll Pinterest references right">›</button></div></div></div><div id="arBagRefs" class="ar-bag-ref-strip"></div></section>' +
+      '<section class="ar-bag-subsection"><div class="ar-bag-subhead"><div><h4>Today’s bag edit</h4><p>A rotating selection of active listings, ranked by visual fit and researched buy targets.</p></div><div class="ar-bag-subhead-tools"><span>Daily rotation</span><div class="ar-bag-nav"><button type="button" data-bag-scroll="arBagDaily" data-bag-dir="-1" aria-label="Scroll today’s bag edit left">‹</button><button type="button" data-bag-scroll="arBagDaily" data-bag-dir="1" aria-label="Scroll today’s bag edit right">›</button></div></div></div><div id="arBagDaily" class="ar-bag-carousel"></div></section>' +
+      '<section class="ar-bag-subsection"><div class="ar-bag-subhead"><div><h4>Your bag likes</h4><p>A separate personal shortlist, saved only in this browser — not mixed with shared Saved Finds.</p></div><div class="ar-bag-subhead-tools"><span id="arBagLikesCount">0 saved</span><div class="ar-bag-nav"><button type="button" data-bag-scroll="arBagLikes" data-bag-dir="-1" aria-label="Scroll bag likes left">‹</button><button type="button" data-bag-scroll="arBagLikes" data-bag-dir="1" aria-label="Scroll bag likes right">›</button></div></div></div><div id="arBagLikes" class="ar-bag-carousel"></div></section>' +
+      '<section class="ar-bag-subsection"><div class="ar-bag-subhead"><div><h4>Price watch</h4><p>Only confirmed asking-price changes from repeated collector snapshots appear here. Missing listings are not assumed sold.</p></div><div class="ar-bag-subhead-tools"><span>Observed changes</span><div class="ar-bag-nav"><button type="button" data-bag-scroll="arBagDrops" data-bag-dir="-1" aria-label="Scroll price watch left">‹</button><button type="button" data-bag-scroll="arBagDrops" data-bag-dir="1" aria-label="Scroll price watch right">›</button></div></div></div><div id="arBagDrops" class="ar-bag-carousel"></div></section>' +
       '<section class="ar-bag-subsection"><div class="ar-bag-subhead"><div><h4>Designer discoveries</h4><p>Brands and models worth searching before they become obvious trend purchases. Target bands are shopping guides, not appraisals.</p></div><span>Research-backed</span></div><div id="arBagGuides" class="ar-bag-guides"></div></section>' +
       '<details class="ar-bag-details"><summary>Search the visual vocabulary and inspect feed coverage</summary><div class="ar-bag-detail-block"><h4>More search angles</h4><div id="arBagSearchTerms" class="ar-bag-terms"></div></div><div class="ar-bag-detail-block"><h4>Dedicated handbag feed status</h4><div id="arBagCoverage" class="ar-bag-coverage"></div></div><p id="arBagMethod" class="ar-bag-method"></p></details>' +
       '<div id="arBagStatus" class="ar-bag-status" role="status" aria-live="polite">Likes are stored locally in this browser. Listing prices refresh with the scheduled collection.</div>';
     var tools = panel.querySelector(".market-tools");
     panel.insertBefore(root, tools || panel.firstChild.nextSibling);
     root.addEventListener("click", function (event) {
+      var scrollButton = event.target.closest("[data-bag-scroll]");
+      if (scrollButton) {
+        var scroller = document.getElementById(scrollButton.getAttribute("data-bag-scroll"));
+        if (scroller) scroller.scrollBy({left:Number(scrollButton.getAttribute("data-bag-dir") || 1) * Math.max(220, scroller.clientWidth * 0.8), behavior:"smooth"});
+        return;
+      }
       var like = event.target.closest("[data-bag-like]");
       if (like) {
         var id = String(like.getAttribute("data-bag-like"));
