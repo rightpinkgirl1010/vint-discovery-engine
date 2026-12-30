@@ -103,3 +103,7 @@
 .ar-bag-source .is-unavailable{background:#b6ad9b}
 
 .ar-bag-priority-tag{display:inline-flex;align-items:center;width:max-content;max-width:100%;margin:0 0 7px;padding:4px 7px;border:1px solid #d9d0c2;border-radius:99px;background:#f5f1e8;color:#625c4f;font-size:8px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+
+.ar-bag-style-ref{position:relative}
+.ar-bag-style-ref small{display:block;padding:0 9px;color:#8b806f;font-size:8px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+.ar-bag-style-ref span{padding-top:3px}
