@@ -1,31 +1,39 @@
 /* Attic Radar vintage handbag discovery panel.
-   Listing cards come only from data/bag_intelligence.json. Likes are private to this browser.
+   Listing cards come only from the public shared Saved Finds list.
 */
 (function () {
   "use strict";
   var ROOT_ID = "arVintageBagRadar";
-  var LIKES_KEY = "attic-radar-bag-likes-v1";
   var payload = null;
-  var likes = readLikes();
+  var sharedIds = new Set();
+  var sharedBackend = null;
+  var sharedReady = false;
   var activeFilter = "all";
 
-  function readLikes() {
-    try {
-      var value = JSON.parse(localStorage.getItem(LIKES_KEY) || "[]");
-      return Array.isArray(value) ? value.map(function (item) {
-        return typeof item === "string" ? {id:item} : item;
-      }).filter(function (item) { return item && item.id != null; }) : [];
-    } catch (_) { return []; }
+  function attachSharedBackend(backend) {
+    if (!backend || sharedBackend === backend) return;
+    sharedBackend = backend;
+    sharedBackend.subscribe(function (ids, error) {
+      if (error) {
+        sharedReady = false;
+        announce("Shared Saved Finds is temporarily unavailable: " + String(error.message || error));
+        return;
+      }
+      if (!Array.isArray(ids)) return;
+      sharedIds = new Set(ids.map(String));
+      sharedReady = true;
+      render();
+      announce("Bag likes are shared with everyone visiting Attic Radar.");
+    });
   }
-  function writeLikes() {
-    try {
-      localStorage.setItem(LIKES_KEY, JSON.stringify(likes.slice(0, 500)));
-      return true;
-    } catch (_) {
-      announce("Browser storage is unavailable. Your like was not saved.");
-      return false;
-    }
-  }
+  window.addEventListener("attic-radar:favorites-backend-ready", function (event) {
+    attachSharedBackend(event.detail && event.detail.backend);
+  });
+  window.addEventListener("attic-radar:favorites-backend-unavailable", function (event) {
+    sharedReady = false;
+    announce("Shared Saved Finds is unavailable: " + String(event.detail && event.detail.message || "connection failed"));
+  });
+  if (window.AtticRadarFavoritesBackend) attachSharedBackend(window.AtticRadarFavoritesBackend);
   function esc(value) {
     return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
       return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
@@ -46,7 +54,7 @@
     return "Pins/" + String(file || "").split("/").map(encodeURIComponent).join("/");
   }
   function isLiked(id) {
-    return likes.some(function (item) { return String(item.id) === String(id); });
+    return sharedIds.has(String(id));
   }
   function tagLine(tags) {
     return (tags || []).slice(0, 4).map(esc).join(" · ");
@@ -187,14 +195,11 @@
     var count = document.getElementById("arBagLikesCount");
     if (!host) return;
     var all = payload.tracked_listings || [];
-    var liked = likes.map(function (saved) {
-      var latest = all.find(function (item) { return String(item.id) === String(saved.id); });
-      return latest ? Object.assign({}, saved, latest, {stale:false}) : Object.assign({}, saved, {stale:true});
-    });
-    if (count) count.textContent = liked.length + " saved on this browser";
+    var liked = all.filter(function (item) { return sharedIds.has(String(item.id)); });
+    if (count) count.textContent = liked.length + " shared saves";
     host.innerHTML = liked.length
       ? liked.map(function (item) { return listingCard(item, true); }).join("")
-      : '<div class="ar-bag-empty">Your bag likes will collect here. Like any listing in today’s edit or the price watch to build a personal shortlist.</div>';
+      : '<div class="ar-bag-empty">No shared bag finds saved yet. Hearts here also appear in Saved Finds for everyone.</div>';
   }
   function render() {
     var root = document.getElementById(ROOT_ID);
@@ -250,12 +255,12 @@
       '<section class="ar-bag-subsection"><div class="ar-bag-subhead"><div><h4>Your wider Pinterest style map</h4><p>Outfits, shoes, tops and other saved boards help shape the bag searches. These are sampled photos from the archived reference collection.</p></div><div class="ar-bag-subhead-tools"><span>' + esc(((payload && payload.pinterest_style_profile) || {}).style_reference_count || 0) + ' style references</span><div class="ar-bag-nav"><button type="button" data-bag-scroll="arBagStyleRefs" data-bag-dir="-1" aria-label="Scroll wider Pinterest style references left">‹</button><button type="button" data-bag-scroll="arBagStyleRefs" data-bag-dir="1" aria-label="Scroll wider Pinterest style references right">›</button></div></div></div><div id="arBagStyleRefs" class="ar-bag-ref-strip"></div></section>' +
       '<section class="ar-bag-subsection"><div class="ar-bag-subhead"><div><h4>Featured today</h4><p>One standout from the daily rotation, chosen from the strongest current style and value candidates.</p></div><span>Bag of the day</span></div><div id="arBagFeatured" class="ar-bag-featured"></div></section>' +
       '<section class="ar-bag-subsection"><div class="ar-bag-subhead"><div><h4>More from today’s edit</h4><p>Additional active listings ranked by visual fit and researched buy targets.</p></div><div class="ar-bag-subhead-tools"><span>Daily rotation</span><div class="ar-bag-nav"><button type="button" data-bag-scroll="arBagDaily" data-bag-dir="-1" aria-label="Scroll today’s bag edit left">‹</button><button type="button" data-bag-scroll="arBagDaily" data-bag-dir="1" aria-label="Scroll today’s bag edit right">›</button></div></div></div><div id="arBagDaily" class="ar-bag-carousel"></div></section>' +
-      '<section class="ar-bag-subsection"><div class="ar-bag-subhead"><div><h4>Your bag likes</h4><p>A separate personal shortlist, saved only in this browser — not mixed with shared Saved Finds.</p></div><div class="ar-bag-subhead-tools"><span id="arBagLikesCount">0 saved</span><div class="ar-bag-nav"><button type="button" data-bag-scroll="arBagLikes" data-bag-dir="-1" aria-label="Scroll bag likes left">‹</button><button type="button" data-bag-scroll="arBagLikes" data-bag-dir="1" aria-label="Scroll bag likes right">›</button></div></div></div><div id="arBagLikes" class="ar-bag-carousel"></div></section>' +
+      '<section class="ar-bag-subsection"><div class="ar-bag-subhead"><div><h4>Shared bag saves</h4><p>Hearts here are part of the public Saved Finds list and appear for everyone visiting Attic Radar.</p></div><div class="ar-bag-subhead-tools"><span id="arBagLikesCount">0 saved</span><div class="ar-bag-nav"><button type="button" data-bag-scroll="arBagLikes" data-bag-dir="-1" aria-label="Scroll bag likes left">‹</button><button type="button" data-bag-scroll="arBagLikes" data-bag-dir="1" aria-label="Scroll bag likes right">›</button></div></div></div><div id="arBagLikes" class="ar-bag-carousel"></div></section>' +
       '<section class="ar-bag-subsection"><div class="ar-bag-subhead"><div><h4>Price watch</h4><p>Only confirmed asking-price changes from repeated collector snapshots appear here. Missing listings are not assumed sold.</p></div><div class="ar-bag-subhead-tools"><span>Observed changes</span><div class="ar-bag-nav"><button type="button" data-bag-scroll="arBagDrops" data-bag-dir="-1" aria-label="Scroll price watch left">‹</button><button type="button" data-bag-scroll="arBagDrops" data-bag-dir="1" aria-label="Scroll price watch right">›</button></div></div></div><div id="arBagDrops" class="ar-bag-carousel"></div></section>' +
       '<section class="ar-bag-subsection"><div class="ar-bag-subhead"><div><h4>Designer discoveries</h4><p>Brands and models worth searching before they become obvious trend purchases. Target bands are shopping guides, not appraisals or authentication checks; verify materials, hardware, stitching, style codes and seller provenance.</p></div><span>Research-backed</span></div><div id="arBagGuides" class="ar-bag-guides"></div></section>' +
       '<section class="ar-bag-subsection"><details class="ar-bag-details"><summary>More under-the-radar labels worth searching</summary><p class="ar-bag-muted">These leads came from specialist vintage stores. Their price bands are estimated from current asking-price examples, not sold comps, so confidence is lower.</p><div id="arBagDiscoveryLabels" class="ar-bag-guides"></div></details></section>' +
       '<details class="ar-bag-details"><summary>Search the visual vocabulary and inspect feed coverage</summary><div class="ar-bag-detail-block"><h4>More search angles</h4><div id="arBagSearchTerms" class="ar-bag-terms"></div></div><div class="ar-bag-detail-block"><h4>Dedicated handbag feed status</h4><div id="arBagCoverage" class="ar-bag-coverage"></div></div><p id="arBagMethod" class="ar-bag-method"></p></details>' +
-      '<div id="arBagStatus" class="ar-bag-status" role="status" aria-live="polite">Likes are stored locally in this browser. Listing prices refresh with the scheduled collection.</div>';
+      '<div id="arBagStatus" class="ar-bag-status" role="status" aria-live="polite">Connecting to the public shared Saved Finds list. Likes are visible to everyone.</div>';
     var tools = panel.querySelector(".market-tools");
     panel.insertBefore(root, tools || panel.firstChild.nextSibling);
     root.addEventListener("click", function (event) {
@@ -268,15 +273,17 @@
       var like = event.target.closest("[data-bag-like]");
       if (like) {
         var id = String(like.getAttribute("data-bag-like"));
-        if (isLiked(id)) {
-          likes = likes.filter(function (value) { return String(value.id) !== id; });
-        } else {
-          var current = (payload.tracked_listings || []).find(function (item) { return String(item.id) === id; });
-          if (current) likes.unshift(Object.assign({}, current, {liked_at:new Date().toISOString()}));
+        if (!sharedBackend || !sharedReady) {
+          announce("Shared Saved Finds is still connecting. Try that heart again in a moment.");
+          return;
         }
-        if (!writeLikes()) return;
-        render();
-        announce(isLiked(id) ? "Added to your bag likes on this browser." : "Removed from your bag likes.");
+        var shouldSave = !isLiked(id);
+        announce(shouldSave ? "Saving this bag find for everyone…" : "Removing this bag find for everyone…");
+        sharedBackend.setSaved(id, shouldSave).then(function () {
+          announce(shouldSave ? "Saved for everyone visiting Attic Radar." : "Removed from the shared list for everyone.");
+        }).catch(function (error) {
+          announce("The shared save did not complete: " + String(error.message || error));
+        });
         return;
       }
       var term = event.target.closest("[data-bag-term]");
@@ -314,16 +321,40 @@
 (function () {
   "use strict";
   var ROOT_ID = "arVintageBagRadar";
-  var LIKES_KEY = "attic-radar-shoe-likes-v2";
-  var guide = null, items = [], payload = null, likes = read(LIKES_KEY);
-  function read(key) { try { return JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (_) { return {}; } }
-  function write(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (_) { return false; } }
+  var guide = null, items = [], payload = null, box = null;
+  var sharedIds = new Set(), sharedBackend = null, sharedReady = false;
+  function announceShared(message) {
+    var status = document.getElementById("arBagStatus");
+    if (status) status.textContent = message;
+  }
+  function attachSharedBackend(backend) {
+    if (!backend || sharedBackend === backend) return;
+    sharedBackend = backend;
+    sharedBackend.subscribe(function (ids, error) {
+      if (error) {
+        sharedReady = false;
+        announceShared("Shared Saved Finds is temporarily unavailable: " + String(error.message || error));
+        return;
+      }
+      if (!Array.isArray(ids)) return;
+      sharedIds = new Set(ids.map(String));
+      sharedReady = true;
+      if (guide && payload) render(box);
+    });
+  }
+  window.addEventListener("attic-radar:favorites-backend-ready", function (event) {
+    attachSharedBackend(event.detail && event.detail.backend);
+  });
+  window.addEventListener("attic-radar:favorites-backend-unavailable", function (event) {
+    sharedReady = false;
+    announceShared("Shared Saved Finds is unavailable: " + String(event.detail && event.detail.message || "connection failed"));
+  });
+  if (window.AtticRadarFavoritesBackend) attachSharedBackend(window.AtticRadarFavoritesBackend);
   function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
   function money(v) { var n = Number(String(v == null ? "" : v).replace(/[^0-9.]/g, "")); return Number.isFinite(n) && n > 0 ? "$" + n.toLocaleString("en-US", {maximumFractionDigits:0}) : "Price not supplied"; }
   function price(v) { return Number(String(v == null ? "" : v).replace(/[^0-9.]/g, "")) || 0; }
   function localPin(file) { return "Pins/" + String(file || "").split("/").map(encodeURIComponent).join("/"); }
-  function isLiked(id) { return !!likes[String(id)]; }
-  function toggleLike(item) { var id=String(item.id); if (likes[id]) delete likes[id]; else likes[id]=item; write(LIKES_KEY, likes); }
+  function isLiked(id) { return sharedIds.has(String(id)); }
   function safeImage(url) { return /^https?:\/\//i.test(String(url || "")) ? url : ""; }
   var SHOE = /\b(shoes?|boots?|booties?|heels?|sneakers?|loafers?|sandals?|mules?|pumps?|mary ?janes?|slingbacks?|oxfords?|clogs?|wedges?|creepers?|platforms?)\b/i;
   var SMALL_SIZE = /\b(?:size|sz|us|women'?s?)\s*(?:[5-9]|10)(?:\.5)?\b/i;
@@ -386,7 +417,7 @@
       return bb-aa || hash(day+a.id)-hash(day+b.id);
     });
     var featured=payload.featured_today||live[0], daily=(payload.daily_picks||live.slice(1,17)).filter(function(x){return !featured||String(x.id)!==String(featured.id);});
-    var liked=Object.keys(likes).map(function(id){var found=items.find(function(x){return String(x.id)===id;});return found||Object.assign({},likes[id],{stale:true});});
+    var liked=items.filter(function(item){return sharedIds.has(String(item.id));});
     var drops=payload.price_drops||[];
     var refs=payload.pinterest_references||[];
     var refHtml=refs.map(function(x){return '<a class="ar-bag-ref" href="'+esc(localPin(x.file))+'" target="_blank" rel="noopener noreferrer"><img src="'+esc(localPin(x.file))+'" alt="'+esc(x.filename||x.file)+'" loading="lazy"><span>'+esc((x.filename||x.file).replace(/\.[^.]+$/,"").replace(/[-_]/g," "))+'</span></a>';}).join("");
@@ -411,12 +442,21 @@
     root.dataset.shoeRadarMounted="1";
     var tabs=root.querySelector(".ar-tabs");
     if(!tabs){tabs=document.createElement("div");tabs.className="ar-tabs";tabs.innerHTML='<button type="button" data-radar-tab="bags" aria-pressed="true">👜 Bags</button><button type="button" data-radar-tab="shoes" aria-pressed="false">👠 Shoes</button>';root.insertBefore(tabs,root.firstChild);}
-    var box=root.querySelector("#arShoeRadar");
+    box=root.querySelector("#arShoeRadar");
     if(!box){box=document.createElement("div");box.id="arShoeRadar";box.hidden=true;root.appendChild(box);}
     root.addEventListener("click",function(event){
       var tab=event.target.closest("[data-radar-tab]"),like=event.target.closest("[data-shoe-like]"),scroll=event.target.closest("[data-shoe-scroll]");
       if(tab){var shoes=tab.getAttribute("data-radar-tab")==="shoes";root.classList.toggle("ar-shoes-on",shoes);box.hidden=!shoes;tabs.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",String(b===tab));});}
-      if(like){var id=like.getAttribute("data-shoe-like"),item=items.find(function(x){return String(x.id)===id;});if(item)toggleLike(item);render(box);}
+      if(like){
+        var id=like.getAttribute("data-shoe-like"),item=items.find(function(x){return String(x.id)===id;});
+        if(!item)return;
+        if(!sharedBackend||!sharedReady){announceShared("Shared Saved Finds is still connecting. Try that heart again in a moment.");return;}
+        var shouldSave=!isLiked(id);
+        announceShared(shouldSave?"Saving this shoe find for everyone…":"Removing this shoe find for everyone…");
+        sharedBackend.setSaved(id,shouldSave).then(function(){
+          announceShared(shouldSave?"Saved for everyone visiting Attic Radar.":"Removed from the shared list for everyone.");
+        }).catch(function(error){announceShared("The shared save did not complete: "+String(error.message||error));});
+      }
       if(scroll){var el=document.getElementById(scroll.getAttribute("data-shoe-scroll"));if(el)el.scrollBy({left:Number(scroll.getAttribute("data-shoe-dir"))*Math.max(260,el.clientWidth*.8),behavior:"smooth"});}
     });
     function get(url){return fetch(url,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(url);return r.json();});}
