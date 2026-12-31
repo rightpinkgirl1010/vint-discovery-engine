@@ -19,9 +19,9 @@ class VerifiedLocalSaleSeedTests(unittest.TestCase):
         for row in self.events:
             with self.subTest(event=row["id"]):
                 self.assertEqual(row["event_type"], "public_sale")
-                self.assertRegex(row["event_date"], r"^\\d{4}-\\d{2}-\\d{2}$")
-                self.assertRegex(row["start_date"], r"^\\d{4}-\\d{2}-\\d{2}$")
-                self.assertRegex(row["end_date"], r"^\\d{4}-\\d{2}-\\d{2}$")
+                self.assertRegex(row["event_date"], r"^\d{4}-\d{2}-\d{2}$")
+                self.assertRegex(row["start_date"], r"^\d{4}-\d{2}-\d{2}$")
+                self.assertRegex(row["end_date"], r"^\d{4}-\d{2}-\d{2}$")
                 self.assertTrue(row["address"])
                 self.assertTrue(row["city"])
                 self.assertTrue(row["state"])
@@ -45,7 +45,7 @@ class VerifiedLocalSaleSeedTests(unittest.TestCase):
         self.assertIn('archive_by_id.update({x.get("id"): x for x in seed_archive.get("events", []) if x.get("id")})', source)
 
     def test_seed_descriptions_do_not_store_phone_or_email_contact_details(self):
-        contact = re.compile(r"(?:\\+?1[ .-]?)?(?:\\(?\\d{3}\\)?[ .-]?)\\d{3}[ .-]\\d{4}|[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}", re.I)
+        contact = re.compile(r"(?:\+?1[ .-]?)?(?:\(?\d{3}\)?[ .-]?)\d{3}[ .-]\d{4}|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}", re.I)
         for row in self.events:
             with self.subTest(event=row["id"]):
                 self.assertIsNone(contact.search(row["description"]))
