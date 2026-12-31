@@ -95,7 +95,7 @@
   }
   function collectLikes() {
     var found = [], favs = [];
-    ["attic-radar-bag-likes-v1","attic-radar-shoe-likes-v1"].forEach(function (k) { try { var v = JSON.parse(localStorage.getItem(k)) || []; Object.keys(v).forEach(function (i) { if (v[i] && v[i].id) found.push(v[i]); }); } catch (_) {} });
+    // Bag and shoe hearts come from the public shared favorites API below, never browser-local caches.
     document.querySelectorAll('[data-save][aria-pressed="true"],#savedGrid [data-save]').forEach(function (b) { favs.push(b.getAttribute("data-save")); });
     fetch((window.ATTIC_RADAR_API_URL || "") + "/api/favorites").then(function (r) { return r.json(); }).then(function (r) { return r.ids || []; }).catch(function () { return []; }).then(function (ids) {
       ids.concat(favs).forEach(function (i) { if (listings[i]) found.push(listings[i]); });
