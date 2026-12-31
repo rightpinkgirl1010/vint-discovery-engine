@@ -426,3 +426,14 @@
   }
   var tries=0,timer=setInterval(function(){var root=document.getElementById(ROOT_ID);if(root){mount(root);clearInterval(timer);}else if(++tries>100)clearInterval(timer);},100);
 })();
+
+
+/* Load the optional Daily Hunt Board after the existing Bags/Shoes module. */
+(function () {
+  if (document.getElementById("ar-daily-hunt-loader")) return;
+  var script = document.createElement("script");
+  script.id = "ar-daily-hunt-loader";
+  script.src = "daily_hunt_board.js";
+  script.defer = true;
+  document.head.appendChild(script);
+})();
