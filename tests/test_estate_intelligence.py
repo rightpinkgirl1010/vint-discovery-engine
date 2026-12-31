@@ -23,7 +23,7 @@ class EstateIntelligenceTests(unittest.TestCase):
         result = score_sale({"title": "Vintage estate sale", "description": "Handbags and clothing"})
         self.assertEqual(result["photo_count"], 0)
         self.assertFalse(any("photo" in x["label"].lower() for x in result["evidence"]))
-        self.assertIn("not automatically verified", result["caveat"])
+        self.assertIn("not item authentication", result["caveat"])
 
     def test_penalizes_irrelevant_vehicle_sale(self):
         result = score_sale({"title": "Estate auction: tractor and vehicle only"})
