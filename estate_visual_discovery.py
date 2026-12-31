@@ -11,6 +11,7 @@ import datetime as dt
 import io
 import json
 import math
+import hashlib
 from pathlib import Path
 
 import numpy as np
@@ -189,10 +190,11 @@ def rank_estate_photo_matches(photo_rows, reference_vectors, reference_pins, lim
             score = float(scores[int(index)])
             if not math.isfinite(score):
                 continue
+            opaque_id = hashlib.sha256(
+                str(pin.get("pin_id") or pin.get("id") or src).encode("utf-8")
+            ).hexdigest()[:12]
             matches.append({
-                "reference_id": str(pin.get("pin_id") or pin.get("id") or src),
-                "reference_image": src,
-                "reference_title": str(pin.get("title") or pin.get("description") or "").strip()[:180],
+                "reference_id": opaque_id,
                 "reference_section": str(pin.get("section") or pin.get("board") or "Pinterest"),
                 "similarity": round(score, 4),
                 "interpretation": "relative image resemblance; not identity or authentication",
