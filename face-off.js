@@ -1,11 +1,11 @@
 (function(){
 "use strict";
-const $=s=>document.querySelector(s),KEY="attic-radar-faceoff-v1",EXCLUDED=/\\b(?:sean(?:\\s+john)?|akademiks|mystery(?:\\s+bundle)?)\\b/i,RAW="https://raw.githubusercontent.com/rightpinkgirl1010/vint-discovery-engine/main/";
+const $=s=>document.querySelector(s),KEY="attic-radar-faceoff-v1",EXCLUDED=/\b(?:sean(?:\s+john)?|akademiks|mystery(?:\s+bundle)?)\b/i,RAW="https://raw.githubusercontent.com/rightpinkgirl1010/vint-discovery-engine/main/";
 let all=[],a=null,b=null,winner=null,backend=null,saved=new Set(),history=[],profile="Me",prefs=loadPrefs(),count=0;
 function loadPrefs(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch{return{}}}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(prefs))}catch{}}
-function brand(x){return String(x.brand||"").trim()||String(x.title||"").split(/\\s+/).slice(0,2).join(" ")}
-function type(x){const t=((x.title||"")+" "+(x.category||"")).toLowerCase();if(/\\b(bag|purse|tote|satchel|handbag|clutch|hobo)\\b/.test(t))return"bags";if(/\\b(shoe|boot|heel|sneaker|loafer|sandal|pump|mule)\\b/.test(t))return"shoes";if(/\\b(jacket|coat|jean|shirt|dress|skirt|sweater|hoodie|pant|blouse|cardigan|top)\\b/.test(t))return"clothes";return"other"}
+function brand(x){return String(x.brand||"").trim()||String(x.title||"").split(/\s+/).slice(0,2).join(" ")}
+function type(x){const t=((x.title||"")+" "+(x.category||"")).toLowerCase();if(/\b(bag|purse|tote|satchel|handbag|clutch|hobo)\b/.test(t))return"bags";if(/\b(shoe|boot|heel|sneaker|loafer|sandal|pump|mule)\b/.test(t))return"shoes";if(/\b(jacket|coat|jean|shirt|dress|skirt|sweater|hoodie|pant|blouse|cardigan|top)\b/.test(t))return"clothes";return"other"}
 function url(u){try{const x=new URL(String(u||""),location.href);return /^https?:$/.test(x.protocol)?x.href:""}catch{return""}}
 function pin(x){const p=(x.pinMatches||[])[0];return p&&p.src?(/^https?:/i.test(p.src)?url(p.src):url(RAW+encodeURI(p.src))):""}
 function money(x){const n=Number(String(x.price??"").replace(/[^0-9.]/g,""));return n>0?"$"+n.toFixed(0):"Price not listed"}
