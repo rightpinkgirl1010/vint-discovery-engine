@@ -384,12 +384,12 @@
       "zip": "21093",
       "source": "HiBid · Spencer Davis Auctions",
       "platform": "HiBid",
-      "url": "https://hibid.com/maryland/auctions/40079/antiques-and-collectibles/antiques?apage=1",
-      "source_url": "https://hibid.com/maryland/auctions/40079/antiques-and-collectibles/antiques?apage=1",
+      "url": "https://hibid.com/maryland/catalog/806245/antique-and-estate-auction-2027-1",
+      "source_url": "https://hibid.com/maryland/catalog/806245/antique-and-estate-auction-2027-1",
       "historical": false,
       "status": "scheduled",
       "historical_confidence": "source_explicit_auction_dates_and_pickup_address",
-      "date_evidence": "HiBid lists auction dates December 29, 2026–January 5, 2027; auction pickup at Mosner Miller Building, 2200 York Road, Timonium, MD 21093."
+      "date_evidence": "HiBid lists December 29, 2026–January 5, 2027; lots begin closing January 5 at 6 PM; preview/pickup location is the Mosner Miller Building, 2200 York Road, Timonium, MD 21093."
     }
   ]
 }
