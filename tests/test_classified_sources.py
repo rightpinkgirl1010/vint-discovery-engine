@@ -39,6 +39,7 @@ class ClassifiedSourceTests(unittest.TestCase):
           <p>Vintage oak dresser with original brass pulls, excellent condition, $140.</p>
           <h3>FARM &amp; GARDEN - Prepayment Notice! Hay and straw rules apply.</h3>
           <p>Antique garden bench and vintage cast iron planter, $60.</p>
+          <h3>FOR SALE</h3><p>Vintage rifle and ammunition collection, contact seller for details.</p>
           <h3>HELP WANTED</h3><p>Hiring servers at a local restaurant with flexible shifts.</p>
         </body></html>
         """
