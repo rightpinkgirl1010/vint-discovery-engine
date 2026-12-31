@@ -318,12 +318,12 @@
     if (localStorage.getItem("ar-layout") === "previous") return;
   } catch (_) {}
   var PAGES = {
-    feed: [["📰", "Discover", "overview"], ["📌", "Board matches", "matches"]],
+    feed: [["📰", "Discover", "overview"], ["💸", "Price drops", "overview", "#pbDrops"], ["📌", "Board matches", "matches"]],
     radar: [["👜", "Bags & Shoes", "collection", "#arVintageBagRadar"], ["🛍️", "Shop all", "finds"],
       ["🎯", "Hunt Studio", "collection", "#arHuntStudio"],
       ["🔎", "Saved hunts", "collection", ".market-tools,#marketTopics,#marketCount,#marketplaceLinks,#marketQuickResults,#huntPlaces,.search-config-panel"]],
     local: [["📅", "Events", "sales"], ["🗺️", "Map", "sales", "#pbMap"]],
-    closet: [["♥", "Saved", "saved"], ["📏", "Fit & Closet", "passport"]],
+    closet: [["♥", "My closet", "saved"], ["📏", "Fit Passport", "passport"]],
     tools: [["🖼️", "Pinterest refs", "refs"], ["📡", "Source health", "collection", "#sourceList,#sourceIntelligenceDashboard,#researchList"],
       ["🧰", "Workbench & import", "collection", "#collectorWorkbench,#manualListingForm"]]
   };
@@ -408,4 +408,97 @@
   }
   function ready() { setTimeout(start, 0); }
   if (document.readyState === "complete") ready(); else window.addEventListener("load", ready);
+})();
+
+/* One closet, price-drop lane, pin-vs-listing pairs and shorter galleries. */
+(function () {
+  "use strict";
+  try { if (localStorage.getItem("ar-layout") === "previous") return; } catch (_) {}
+  var listings = {}, hist = {}, filter = "All", last = "";
+  function $(s) { return document.querySelector(s); }
+  function read(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (_) { return {}; } }
+  function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+  function url(v) { return /^(https?:\/\/|Pins\/|data\/)/.test(v || "") ? esc(v) : ""; }
+  /* Comparison motif: the listing beside the pin it matched. */
+  function card(x, tag, extra) {
+    var pin = (x.pinMatches || [])[0];
+    return '<article class="pb-card"><a class="pb-pair" href="' + (url(x.url) || "#") + '" target="_blank" rel="noopener">' +
+      (url(x.image) ? '<img loading="lazy" alt="" src="' + url(x.image) + '">' : "<span>No photo</span>") +
+      (pin && url(pin.src) ? '<img loading="lazy" alt="Matched pin" src="' + url(pin.src) + '">' : "") + "</a><b>" + esc(x.title) + "</b><span>" +
+      (x.price ? "$" + esc(x.price) + " · " : "") + esc(tag) + "</span>" + (extra || "") + "</article>";
+  }
+  function closetItems() {
+    var doc = read("ar-passport-v1"), status = read("attic-radar-deal-status"), out = {};
+    function add(id, label, saved) {
+      var x = listings[id] || saved;
+      if (!x || !x.title) return;
+      out[id] = out[id] || {x: Object.assign({}, saved, x), tags: {}};
+      out[id].tags[label] = 1;
+    }
+    Object.keys(doc.likes || {}).forEach(function (id) { if (!doc.likes[id].deleted) add(id, "Wanted", doc.likes[id]); });
+    document.querySelectorAll("#savedGrid [data-save]").forEach(function (b) { add(b.getAttribute("data-save"), "Wanted"); });
+    Object.keys(status).forEach(function (id) { var s = status[id] && status[id].status; if (s) add(id, s === "claimed" ? "Claimed" : s === "watching" ? "Watching" : "Passed"); });
+    Object.keys(doc.bought || {}).forEach(function (id) { if (!doc.bought[id].deleted) { add(id, "Bought", doc.bought[id]); if (out[id]) delete out[id].tags.Wanted; } });
+    Object.keys(doc.passes || {}).forEach(function (k) { var p = doc.passes[k]; if (!p.deleted) add(p.item || k, "Passed", p); });
+    return Object.keys(out).map(function (k) { return out[k]; });
+  }
+  function closet() {
+    var view = $("#saved"); if (!view) return "";
+    var all = closetItems();
+    var names = ["All", "Wanted", "Watching", "Claimed", "Bought", "Passed"];
+    var shown = all.filter(function (i) { return filter === "All" || i.tags[filter]; });
+    return names.map(function (n) { var c = all.filter(function (i) { return n === "All" || i.tags[n]; }).length; return '<button type="button" class="pill-btn" data-closet="' + n + '" aria-pressed="' + (n === filter) + '">' + n + " " + c + "</button>"; }).join(" ") +
+      '<div class="pb-cards">' + (shown.map(function (i) { var id = esc(i.x.id), shared = document.querySelector('#savedGrid [data-save="' + CSS.escape(String(i.x.id)) + '"]');
+        return card(i.x, Object.keys(i.tags).join(", "), i.tags.Wanted ? '<button type="button" class="pill-btn" data-unsave="' + id + '"' + (shared ? ' data-save="' + id + '"' : "") + ">♥ Remove</button>" : ""); }).join("") || "<p>Nothing here yet. Tap a heart on any find.</p>") + "</div>";
+  }
+  function drops() {
+    return Object.keys(hist).map(function (id) {
+      var x = listings[id], trail = hist[id];
+      if (!x || x.active === false || trail.length < 2) return null;
+      var now = Number(x.price), was = Math.max.apply(null, trail.map(function (o) { return Number(o.price) || 0; }));
+      return now > 0 && now <= was * 0.9 ? {x: x, off: Math.round((1 - now / was) * 100), was: was} : null;
+    }).filter(Boolean).sort(function (a, b) { return b.off - a.off; }).slice(0, 24);
+  }
+  function box(id, view) {
+    var el = document.getElementById(id), root = document.getElementById(view);
+    if (!el && root) { el = document.createElement("div"); el.id = id; root.appendChild(el); }
+    return el;
+  }
+  function paint() {
+    var mine = box("pbCloset", "saved"), lane = box("pbDrops", "overview");
+    var a = closet(), list = drops();
+    var b = '<h3 class="panel-title">Price drops of 10% or more</h3><div class="pb-cards">' + (list.map(function (d) { return card(d.x, d.off + "% off, was $" + d.was); }).join("") || "<p>No drops seen yet. Bags and shoes are tracked from each collection run.</p>") + "</div>";
+    if (a + b !== last) { last = a + b; if (mine) mine.innerHTML = a; if (lane) lane.innerHTML = b; }
+    clamp();
+  }
+  /* Long galleries show 12 until asked for more. */
+  function clamp() {
+    document.querySelectorAll("#refsContent > *, #sourceList, .ar-bag-guides").forEach(function (section) {
+      var grid = section;
+      [].forEach.call(section.children, function (c) { if (c.children.length > grid.children.length) grid = c; });
+      if (grid.children.length <= 12 || grid.dataset.pbClamp) return;
+      grid.dataset.pbClamp = "1"; grid.classList.add("pb-clamp");
+      var more = document.createElement("button");
+      more.type = "button"; more.className = "pill-btn pb-more";
+      more.textContent = "Show all " + grid.children.length;
+      more.addEventListener("click", function () { var on = grid.classList.toggle("pb-clamp"); more.textContent = on ? "Show all " + grid.children.length : "Show fewer"; });
+      grid.parentNode.insertBefore(more, grid.nextSibling);
+    });
+  }
+  function start() {
+    var main = $("main"), wait;
+    if (!main) return;
+    function get(u) { return fetch(u).then(function (r) { return r.json(); }).catch(function () { return {}; }); }
+    Promise.all([get("data/listings.json"), get("data/bag_price_history.json"), get("data/shoe_price_history.json"), get("data/bag_intelligence.json")]).then(function (d) {
+      (d[3].tracked_listings || []).concat(d[0].listings || []).forEach(function (x) { listings[x.id] = x; });
+      Object.assign(hist, d[1].items, d[2].items);
+      paint();
+      new MutationObserver(function () { clearTimeout(wait); wait = setTimeout(paint, 200); }).observe(main, {childList: true, subtree: true});
+    });
+    main.addEventListener("click", function (e) { var u = e.target.closest("[data-unsave]"); if (u && window.ArPassport) window.ArPassport.unlike(u.dataset.unsave); });
+    main.addEventListener("click", function (e) { var f = e.target.closest("[data-closet]"); if (f) { filter = f.dataset.closet; paint(); } setTimeout(paint, 400); });
+    window.addEventListener("attic-radar:deal-status-updated", paint);
+    document.addEventListener("attic-radar:deal-status-updated", paint);
+  }
+  if (document.readyState === "complete") start(); else window.addEventListener("load", start);
 })();

@@ -83,7 +83,7 @@
   function draw() {
     var box = document.getElementById("passport"); if (!box || box.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return;
     var p = me() || {}, seen = {};
-    var want = live(doc.likes).filter(function (x) { if (doc.bought[x.id] && !doc.bought[x.id].deleted) return false; return !seen[x.id] && (seen[x.id] = 1); });
+    var want = live(doc.likes).filter(function (x) { if (doc.bought[x.id] && !doc.bought[x.id].deleted) return false; return !x.deleted && !seen[x.id] && (seen[x.id] = 1); });
     var got = live(doc.bought);
     function sum(a) { return a.reduce(function (s, x) { return s + num(x.price); }, 0); }
     function line(x, extra) { return '<li data-id="' + esc(x.id) + '"><a href="' + esc(/^https?:/.test(x.url) ? x.url : "#") + '" target="_blank" rel="noopener">' + esc(x.title) + "</a> $" + num(x.price).toFixed(0) + " " + extra + "</li>"; }
@@ -156,6 +156,10 @@
       var wait; new MutationObserver(function () { clearTimeout(wait); wait = setTimeout(function () { decorate(); sink(); }, 150); }).observe(main, {childList:true, subtree:true});
     });
   }
-  window.ArPassport = {penalty:penalty, fit:fit};
+  function unlike(id) {
+    ["attic-radar-bag-likes-v1","attic-radar-shoe-likes-v1"].forEach(function (k) { try { var v = JSON.parse(localStorage.getItem(k)) || {}; delete v[id]; localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} });
+    put("likes", id, {deleted:true});
+  }
+  window.ArPassport = {penalty:penalty, fit:fit, unlike:unlike};
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

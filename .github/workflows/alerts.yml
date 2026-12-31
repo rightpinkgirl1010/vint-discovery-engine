@@ -1,0 +1,36 @@
+name: alerts
+on:
+  schedule:
+    - cron: "52 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: alerts
+jobs:
+  alerts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python alerts.py
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      - name: Save and publish the feed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f data/alerts.xml ] || exit 0
+          git add data/alerts.xml data/alerts_state.json
+          git diff --cached --quiet && exit 0
+          git -c user.name=attic-radar -c user.email=actions@users.noreply.github.com commit -m "Update alerts feed"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh workflow run ui-deploy.yml --ref main

@@ -342,9 +342,9 @@ export async function runTransaction(_db, callback) {
         self.assertEqual(self.page.locator('a.map-quick-link[href="map.html"]').count(), 1)
 
     def test_v2_toolbar_controls_drive_main_search_sort_and_threshold(self):
-        self.page.locator("#ar-v2-search").wait_for(timeout=5000)
-        toolbar_search = self.page.locator("#ar-v2-search")
-        toolbar_search.fill("Vintage test handbag 001")
+        self.page.locator("#ar-v2-sort").wait_for(timeout=5000)
+        self.assertFalse(self.page.locator("#ar-v2-search").is_visible())
+        self.page.locator("#searchInput").fill("Vintage test handbag 001")
         self.assertEqual(self.page.locator("#searchInput").input_value(), "Vintage test handbag 001")
         self.assertEqual(self.page.locator("#allGrid .card").count(), 1)
 
@@ -651,7 +651,7 @@ export async function runTransaction(_db, callback) {
         self.click_view("saved")
         self.assertEqual(self.page.locator("#savedGrid .card").count(), 1)
 
-        remove = self.page.locator('#savedGrid [data-save="fixture-0"]')
+        remove = self.page.locator('#pbCloset [data-save="fixture-0"]')
         remove.click()
         self.page.wait_for_function(
             "() => document.querySelector('#statSaved')?.textContent.trim() === '0'"
