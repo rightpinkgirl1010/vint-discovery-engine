@@ -804,6 +804,7 @@ async function initializeFavorites(){
   }
   favoriteBackend=await window.AtticRadarSharedFavorites.connect({seedIds});
   window.AtticRadarFavoritesBackend=favoriteBackend;
+  window.AtticRadarFavoritesError="";
   window.dispatchEvent(new CustomEvent("attic-radar:favorites-backend-ready",{detail:{backend:favoriteBackend}}));
   favoriteBackend.subscribe((ids,error)=>{
    if(error){
@@ -821,6 +822,7 @@ async function initializeFavorites(){
  }catch(error){
   favoriteBackend=null;
   window.AtticRadarFavoritesBackend=null;
+  window.AtticRadarFavoritesError=String(error.message||error);
   window.dispatchEvent(new CustomEvent("attic-radar:favorites-backend-unavailable",{detail:{message:String(error.message||error)}}));
   try{const local=JSON.parse(localStorage.getItem('attic-radar-favorites')||'[]');if(Array.isArray(local))seedIds=[...new Set([...seedIds,...local.map(String)])].slice(0,1000);}catch{}
   saved=new Set(seedIds);
