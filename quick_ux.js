@@ -366,3 +366,4 @@
     ensureVintageBagRadar();
   }
 })();
+if (typeof document !== "undefined" && !document.querySelector('script[src="pinterest_match_ui.js"]')) { (document.body || document.head).appendChild(Object.assign(document.createElement("script"), { src: "pinterest_match_ui.js", async: true })); }

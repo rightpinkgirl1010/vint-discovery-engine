@@ -14,6 +14,8 @@ import json
 import pathlib
 import re
 import sys
+import numpy as np
+from estate_visual_discovery import infer_visual_tags
 import xml.etree.ElementTree as ET
 
 import requests
@@ -169,8 +171,7 @@ def run():
     listings = data.get("listings") or []
     photo_rows = [row for row in listings if row.get("image")]
     if not photo_rows:
-        print("No listing photos available for archetype matching.", flush=True)
-        return 0
+        print("No marketplace listing photos; preparing Pinterest references for the estate-sale visual pass.", flush=True)
 
     pins = _load_reference_metadata()
     if not pins:
@@ -215,6 +216,19 @@ def run():
         reference_count = len(pins)
         clustering_method = "metadata-text-fallback"
 
+    reference_key = _archetype_key(archetypes)
+    if reference_images:
+        cache_path = ROOT / ".cache" / "estate_visual_reference_vectors.npz"
+        cache_path.parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(
+            cache_path,
+            reference_vectors=np.asarray(reference_vectors, dtype=np.float32),
+            visual_prompt_vectors=np.asarray(text_vectors, dtype=np.float32),
+            reference_pins_json=np.asarray(json.dumps(valid_pins, ensure_ascii=False)),
+            reference_key=np.asarray(reference_key),
+        )
+        print(f"Saved {len(valid_pins)} Pinterest visual references for the Estate Visual Discovery pass.", flush=True)
+
     if not archetypes:
         print("No usable Pinterest section archetypes; full matching queue remains unchanged.", flush=True)
         shop_all = data.setdefault("shop_all", {})
@@ -233,7 +247,6 @@ def run():
         temporary.replace(SNAPSHOT)
         return 0
 
-    reference_key = _archetype_key(archetypes)
     old_by_id = {str(row.get("id")): row for row in listings if row.get("id")}
     todo = []
     for row in photo_rows:
@@ -242,7 +255,12 @@ def run():
         if (old and old.get("pinArchetypeVersion") == 6
                 and old.get("pinArchetypeKey") == reference_key
                 and old.get("pinArchetypeImageKey") == current_image_key
-                and isinstance(old.get("pinArchetypeMatches"), list)):
+                and isinstance(old.get("pinArchetypeMatches"), list)
+                and (not reference_images or (
+                    old.get("pinVisualTagVersion") == 1
+                    and old.get("pinVisualTagImageKey") == current_image_key
+                    and isinstance(old.get("pinVisualTags"), list)
+                ))):
             row["pinArchetypeKey"] = reference_key
             continue
         todo.append(row)
@@ -277,8 +295,13 @@ def run():
             image_vectors = model.encode(
                 images, normalize_embeddings=True, batch_size=24, show_progress_bar=False,
             )
+            visual_tags = infer_visual_tags(image_vectors, text_vectors) if reference_images else [[] for _ in valid_rows]
             scores = image_vectors @ archetype_vectors.T
-            for row, row_scores in zip(valid_rows, scores):
+            for row, row_scores, tags in zip(valid_rows, scores, visual_tags):
+                if reference_images:
+                    row["pinVisualTags"] = tags
+                    row["pinVisualTagVersion"] = 1
+                    row["pinVisualTagImageKey"] = pin_image_key(row.get("image"))
                 order = sorted(range(len(archetypes)), key=lambda i: float(row_scores[i]), reverse=True)[:3]
                 row["pinArchetypeMatches"] = [
                     {
@@ -308,6 +331,11 @@ def run():
         and row.get("pinArchetypeKey") == reference_key
         and row.get("pinArchetypeImageKey") == pin_image_key(row.get("image"))
         and isinstance(row.get("pinArchetypeMatches"), list)
+        and (not reference_images or (
+            row.get("pinVisualTagVersion") == 1
+            and row.get("pinVisualTagImageKey") == pin_image_key(row.get("image"))
+            and isinstance(row.get("pinVisualTags"), list)
+        ))
     )
     pending = max(0, len(photo_rows) - processed)
     checked = datetime.datetime.now(datetime.timezone.utc).isoformat()

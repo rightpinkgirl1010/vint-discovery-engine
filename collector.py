@@ -4,6 +4,7 @@ import xml.etree.ElementTree as ET
 import requests
 from PIL import Image, ImageOps
 import connectors
+import vision
 from matching import rank_pin_matches
 
 FEEDBACK_API = "https://attic-radar-feedback-api.attic-radar-feedback.workers.dev/feedback"
@@ -295,7 +296,7 @@ def load_pins():
                 diagnostics["api_error"] = str(e)[:180]
                 if status_code in {401, 403, 423}:
                     diagnostics["api_http_status"] = status_code
-                    print(
+                    status_code != 401 and print(
                         f"Pinterest API returned HTTP {status_code}; skipping API v5 and "
                         "using per-board RSS + local Pins/ fallback.",
                         flush=True,
@@ -476,10 +477,12 @@ else:
     with_photo = [x for x in listings if x.get("image")]
     prior_pin_progress = previous_shop_all.get("pinterest_matching") or {}
     carry_match_results(listings, previous)
-    pin_key = hashlib.sha1(("product-identity-v10|" + "|".join(
+    pin_identity = "|".join(
         ":".join((p.get("src", ""), p.get("fingerprint", ""), p.get("title", ""),
                   p.get("description", ""), p.get("section", ""))) for p in pins
-    )).encode()).hexdigest()[:12] if pins else (
+    )
+    pin_key = hashlib.sha1(("product-identity-v11|" + vision.signature() + "|" +
+                            pin_identity).encode()).hexdigest()[:12] if pins else (
         prior_pin_progress.get("reference_key") if STAGE == "marketplace" else None
     )
     pin_reference_count = len(pins) if pins else (
@@ -493,11 +496,14 @@ else:
     if pins and with_photo:
         try:
             from sentence_transformers import SentenceTransformer
-            model = SentenceTransformer("clip-ViT-B-32")
+            model = vision.prepare(SentenceTransformer("clip-ViT-B-32"))
             import pin_kinds
             from sentence_transformers import util as st_util
             PIN_KINDS.update(pin_kinds.apply(model, pins, PIN_KINDS, st_util))
+            pin_key = hashlib.sha1(("product-identity-v11|" + vision.signature(model.config) + "|" +
+                                    pin_identity).encode()).hexdigest()[:12]
             pin_vectors = model.encode([p["img"] for p in pins], normalize_embeddings=True)
+            vision.tag_pins(model, pins, pin_vectors)
             # Reuse earlier scores while the listing photo and the pin set are unchanged
             old = {x["id"]: x for x in previous if x.get("pinKey") == pin_key}
             todo = []
@@ -538,8 +544,11 @@ else:
                         )
                 if not images:
                     continue
-                scores = model.encode(images, normalize_embeddings=True) @ pin_vectors.T
-                for row, s, listing_image in zip(batch, scores, images):
+                listing_vectors = model.encode(images, normalize_embeddings=True)
+                scores = model.calibrate(listing_vectors @ pin_vectors.T)
+                listing_tags = (model.tags(listing_vectors) if model.config.get("image_tags")
+                                else [{} for _ in batch])
+                for row, s, listing_image, tags in zip(batch, scores, images, listing_tags):
                     fingerprint = image_fingerprint(listing_image)
                     exact_indices = {
                         index for index, pin in enumerate(pins)
@@ -547,7 +556,7 @@ else:
                     }
                     matches = rank_pin_matches(
                         s, pins, limit=5, threshold=0.0,
-                        listing=row, exact_indices=exact_indices,
+                        listing=vision.fill(row, tags), exact_indices=exact_indices,
                         feedback=shared_feedback, listing_key=row.get("id"),
                     )
                     qualified_matches = [m for m in matches if m.get("qualified_visual_match") is True and not m.get("image_reuse_warning")]

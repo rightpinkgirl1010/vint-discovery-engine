@@ -898,6 +898,78 @@
         "crossbody",
         "tote"
       ]
+    },
+    {
+      "name": "Baby Phat — Anniversary Jackets",
+      "url": "https://babyphat.com/collections/anniversary-jackets.atom",
+      "enabled": true,
+      "trial": true,
+      "include": [
+        "baby phat",
+        "jacket",
+        "varsity",
+        "bomber",
+        "puffer",
+        "outerwear",
+        "velour",
+        "y2k"
+      ]
+    },
+    {
+      "name": "Ecko Unltd — Vintage Inspired",
+      "url": "https://ecko.com/collections/vintage-inspired.atom",
+      "enabled": true,
+      "trial": true,
+      "include": [
+        "ecko",
+        "vintage",
+        "rhino",
+        "hoodie",
+        "tee",
+        "joggers",
+        "jacket",
+        "denim",
+        "y2k",
+        "90s"
+      ]
+    },
+    {
+      "name": "COOGI — All Products",
+      "url": "https://coogi.com/collections/all.atom",
+      "enabled": true,
+      "trial": true,
+      "include": [
+        "coogi",
+        "sweater",
+        "knit",
+        "hoodie",
+        "jacket",
+        "tee",
+        "jogger",
+        "shorts",
+        "dress",
+        "bag",
+        "skully"
+      ]
+    },
+    {
+      "name": "Large Feet — Size 11-11.5 Shoes",
+      "url": "https://largefeet.com/collections/size-11-11-5.atom",
+      "enabled": true,
+      "trial": true,
+      "include": [
+        "shoe",
+        "boot",
+        "sneaker",
+        "loafer",
+        "oxford",
+        "blucher",
+        "sandal",
+        "size 11",
+        "11.5",
+        "size 10",
+        "size 12"
+      ]
     }
   ],
   "depop": {
