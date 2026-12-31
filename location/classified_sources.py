@@ -188,11 +188,13 @@ def parse_classified_page(html_text, source, page_url, observed_at=None):
     rows, seen = [], set()
     for raw in lines:
         line = SPACE_RE.sub(" ", raw).strip()
-        if not line or len(line) < 24:
+        if not line:
             continue
         possible = _category(line)
         if possible:
             active_category = possible
+            continue
+        if len(line) < 24:
             continue
         if active_category not in KEEP_CATEGORIES:
             continue
