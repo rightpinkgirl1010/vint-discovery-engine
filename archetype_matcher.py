@@ -23,6 +23,7 @@ from sentence_transformers import SentenceTransformer
 from pinterest.api import access_token, load_board_pins
 from pinterest.archetypes import (VISUAL_TAG_PROMPTS, apply_visual_tag_scores, build_section_archetypes, build_visual_archetypes)
 from shop_all import balanced_match_batch, pin_image_key
+from estate_visual_discovery import rank_estate_photo_matches
 from listing_filters import is_excluded_reference
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -30,6 +31,7 @@ SNAPSHOT = ROOT / "data" / "listings.json"
 MAX_REFERENCES = 1800
 MAX_API_REFERENCES = 500
 MAX_PHOTOS_PER_RUN = 1500
+MAX_ESTATE_PHOTOS_PER_RUN = 240
 FEEDS = ["https://www.pinterest.com/rightpinkgirl10/outfits.rss"]
 USER_AGENT = "AtticRadar/1.0 (personal vintage discovery; public images only)"
 
@@ -161,6 +163,104 @@ def _archetype_key(archetypes):
     return hashlib.sha256(("pinterest-archetypes-v6|" + payload).encode("utf-8")).hexdigest()[:16]
 
 
+def _estate_photo_urls(event):
+    raw = event.get("photos") or event.get("images") or event.get("image_urls") or event.get("photo_urls") or []
+    if isinstance(raw, str):
+        raw = [raw]
+    urls = []
+    for item in raw if isinstance(raw, list) else []:
+        if isinstance(item, dict):
+            item = next((item.get(key) for key in ("url", "image_url", "src", "original", "large", "thumbnail") if item.get(key)), "")
+        value = str(item or "").strip()
+        if value.startswith(("https://", "http://")) and value not in urls:
+            urls.append(value)
+    return urls
+
+
+def _run_estate_visual_discovery(model, valid_pins, reference_vectors, reference_key):
+    """Compare public sale-gallery photos with Pinterest reference images."""
+    snapshot_path = ROOT / "data" / "estate_intelligence.json"
+    output_path = ROOT / "data" / "estate_visual_discovery.json"
+    try:
+        estate = json.loads(snapshot_path.read_text(encoding="utf-8-sig"))
+        events = estate.get("events") or []
+    except (OSError, ValueError, TypeError):
+        events = []
+    photo_rows = []
+    seen = set()
+    for event in events if isinstance(events, list) else []:
+        if not isinstance(event, dict):
+            continue
+        sale_id = str(event.get("id") or event.get("url") or event.get("title") or "")
+        for photo_url in _estate_photo_urls(event):
+            key = (sale_id, photo_url)
+            if key in seen:
+                continue
+            seen.add(key)
+            photo_rows.append({
+                "sale_id": sale_id,
+                "sale_title": str(event.get("title") or "Public sale"),
+                "sale_url": str(event.get("url") or ""),
+                "photo_url": photo_url,
+            })
+    photo_rows = photo_rows[:MAX_ESTATE_PHOTOS_PER_RUN]
+    previous = {}
+    try:
+        old = json.loads(output_path.read_text(encoding="utf-8-sig"))
+        if old.get("reference_key") == reference_key:
+            previous = {
+                (str(item.get("sale_id") or ""), str(item.get("photo_url") or "")): item
+                for item in old.get("matches", []) if isinstance(item, dict)
+            }
+    except (OSError, ValueError, TypeError):
+        pass
+    todo = [row for row in photo_rows if (row["sale_id"], row["photo_url"]) not in previous]
+    new_matches = []
+    if todo and len(reference_vectors):
+        completed = 0
+        for start in range(0, len(todo), 32):
+            batch = todo[start:start + 32]
+            images, valid_rows = [], []
+            with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+                futures = {pool.submit(_open_image, row["photo_url"]): row for row in batch}
+                for future in concurrent.futures.as_completed(futures):
+                    row = futures[future]
+                    try:
+                        images.append(future.result())
+                        valid_rows.append(row)
+                    except Exception as exc:
+                        print("Estate sale photo skipped:", row["photo_url"][:100], str(exc)[:120], flush=True)
+            if not images:
+                continue
+            vectors = model.encode(images, normalize_embeddings=True, batch_size=24, show_progress_bar=False)
+            rows_with_vectors = [
+                {**row, "vector": vector}
+                for row, vector in zip(valid_rows, vectors)
+            ]
+            new_matches.extend(rank_estate_photo_matches(rows_with_vectors, reference_vectors, valid_pins, limit=3))
+            completed += len(valid_rows)
+            print(f"Estate Visual Discovery: {min(start + len(batch), len(todo))}/{len(todo)} sale photos attempted; {completed} analyzed.", flush=True)
+    matches = list(previous.values()) + new_matches
+    current_keys = {(row["sale_id"], row["photo_url"]) for row in photo_rows}
+    matches = [item for item in matches if (str(item.get("sale_id") or ""), str(item.get("photo_url") or "")) in current_keys]
+    matches.sort(key=lambda item: (str(item.get("sale_title") or "").casefold(), str(item.get("photo_url") or "")))
+    payload = {
+        "updated": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "method": "clip-image-to-image-v1",
+        "reference_key": reference_key,
+        "reference_count": len(valid_pins),
+        "photo_count": len(photo_rows),
+        "matched_photo_count": len(matches),
+        "matches": matches,
+        "caveat": "Similarity ranks visual resemblance between source sale photos and Pinterest reference images. It is not a probability, exact-item match, brand identification, authentication, appraisal, or confirmation of availability.",
+    }
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = output_path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    temporary.replace(output_path)
+    print(f"Estate Visual Discovery saved: {len(matches)} sale-photo comparisons -> {output_path}", flush=True)
+
+
 def run():
     if not SNAPSHOT.exists():
         print("No saved listing snapshot; archetype lane skipped.", flush=True)
@@ -214,6 +314,12 @@ def run():
         ) if archetypes else []
         reference_count = len(pins)
         clustering_method = "metadata-text-fallback"
+
+    if reference_images:
+        try:
+            _run_estate_visual_discovery(model, valid_pins, reference_vectors, reference_key if "reference_key" in locals() else _archetype_key(archetypes))
+        except Exception as exc:
+            print("::warning::Estate Visual Discovery skipped; sale scanner remains available: " + str(exc)[:180], flush=True)
 
     if not archetypes:
         print("No usable Pinterest section archetypes; full matching queue remains unchanged.", flush=True)
