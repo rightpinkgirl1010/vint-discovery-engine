@@ -20,6 +20,8 @@ Each of the five publishers receives four searches:
 
 The map page also has a manual search box with upcoming, past-year, and all-indexed-date modes.
 
+A separate verified-event seed file now adds 17 source-backed public sale/auction records from the past year and the New Year window: eight completed 2026 events and nine ongoing/upcoming auctions. Records are only eligible for a map pin when the source provides an explicit event date and a public event/venue address; the existing geocoder still has to resolve the address before a coordinate appears.
+
 ## Poll button
 
 The Refresh latest poll button reloads the latest data/public_sources.json snapshot without browser caching. The GitHub Actions collector refreshes that snapshot hourly. The button does not claim to start a new GitHub Actions run from a public browser, because no privileged GitHub token is exposed to visitors.
@@ -29,7 +31,7 @@ The Refresh latest poll button reloads the latest data/public_sources.json snaps
 - Classified text is a lead, not a confirmed sale event.
 - The page's collection timestamp is not represented as the advertisement's publication date or event date.
 - No sale date, street address, or map coordinate is inferred.
-- Classified leads are rendered in their own panel and are not merged into the sale-event map layer.
+- Unverified classified leads are rendered in their own panel and are not merged into the sale-event map layer. Separately reviewed event records with explicit dates and venue addresses are stored in data/verified_local_sale_seeds.json and flow through the existing geocoder.
 - Phone numbers and email addresses are removed from stored ad excerpts.
 - Automated requests check each publisher's robots.txt, use a descriptive user agent, cap response size, and pause between publishers. If the policy cannot be checked or disallows access, the source is marked unavailable and its manual search links remain.
 - No login, paid API, CAPTCHA bypass, or anti-bot evasion is used.
