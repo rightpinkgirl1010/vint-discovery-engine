@@ -14,7 +14,7 @@ class VerifiedLocalSaleSeedTests(unittest.TestCase):
         cls.events = payload["events"]
 
     def test_verified_seed_records_have_explicit_dates_addresses_and_sources(self):
-        self.assertGreaterEqual(len(self.events), 15)
+        self.assertGreaterEqual(len(self.events), 30)
         self.assertEqual(len({row["id"] for row in self.events}), len(self.events))
         for row in self.events:
             with self.subTest(event=row["id"]):
@@ -34,7 +34,7 @@ class VerifiedLocalSaleSeedTests(unittest.TestCase):
         as_of = "2026-12-31"
         past = [row for row in self.events if row["event_date"] < as_of]
         current_or_upcoming = [row for row in self.events if row["event_date"] >= as_of]
-        self.assertGreaterEqual(len(past), 8)
+        self.assertGreaterEqual(len(past), 20)
         self.assertGreaterEqual(len(current_or_upcoming), 8)
         self.assertTrue(all(row["historical"] and row["status"] == "completed" for row in past))
         self.assertTrue(all(not row["historical"] and row["status"] == "scheduled" for row in current_or_upcoming))
