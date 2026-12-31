@@ -36,4 +36,11 @@ The Refresh latest poll button reloads the latest data/public_sources.json snaps
 
 ## Open-source approaches reviewed
 
-The implementation uses standard-library HTML parsing and date-bounded search links rather than copying another project's crawler. Relevant public references include the Library of Congress' free JSON API and Chronicling America OCR documentation, plus Paperpress and the LOC Newspaper Navigator research project for historical newspaper workflows. Those projects are not bundled or vendored into Attic Radar.
+The implementation uses standard-library HTML parsing and date-bounded search links rather than copying another project's crawler. Open-source approaches reviewed:
+
+- [Library of Congress Newspaper Navigator](https://github.com/LibraryOfCongress/newspaper-navigator): public-domain code (Unlicense) for visual newspaper exploration and advertisement/image discovery. The repository is archived, so it is a reference, not a live dependency.
+- [Paperpress](https://github.com/nealcaren/paperpress): issue/page-oriented OCR, searchable text, and citable archive exports. Its license was not verified during this review, so no code is copied or bundled.
+- [Newspaper4k](https://github.com/AndyTheFactory/newspaper4k): MIT-licensed article extraction ideas; not added as a dependency because the current collector only needs a small amount of source-page text.
+- [OCRmyPDF](https://github.com/ocrmypdf/OCRmyPDF): MPL-2.0 OCR pipeline. It requires a heavier local OCR toolchain, so it is not installed in the hourly GitHub Pages collector.
+
+No third-party project code or model weights are vendored. The current code uses the LOC public API, existing Wayback/Common Crawl archive logic, a stdlib HTML parser, and manual search links.
