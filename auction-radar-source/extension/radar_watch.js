@@ -1,0 +1,41 @@
+const EXCLUDED = /\b(?:sean(?:\s+john)?|akademiks|mystery(?:\s+bundle)?)\b/i;
+
+export function isExcludedWatchTerm(value) {
+  return EXCLUDED.test(String(value || ""));
+}
+
+export function normalizeWatchTerm(value) {
+  const term = String(value || "").trim().replace(/\s+/g, " ").slice(0, 80);
+  return term && !isExcludedWatchTerm(term) ? term : "";
+}
+
+function isExcludedListing(item) {
+  const text = [item?.title, item?.brand, item?.description, item?.category]
+    .filter(Boolean).join(" ");
+  return EXCLUDED.test(text);
+}
+
+export function scanWatch(listings, rawTerm, seenIds = [], initialized = false) {
+  const term = normalizeWatchTerm(rawTerm);
+  if (!term) return { initialized: Boolean(initialized), seen: Array.isArray(seenIds) ? seenIds.slice(-1200) : [], fresh: [] };
+  const words = term.toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = (Array.isArray(listings) ? listings : []).filter(item => {
+    if (!item || typeof item !== "object" || item.active === false || item.id === undefined || item.id === null) return false;
+    if (isExcludedListing(item)) return false;
+    const text = [item.title, item.brand, item.description, item.category].filter(Boolean).join(" ").toLowerCase();
+    return words.every(word => text.includes(word));
+  });
+  const ids = new Set(Array.isArray(seenIds) ? seenIds.map(String) : []);
+  if (!initialized) {
+    matches.forEach(item => ids.add(String(item.id)));
+    return { initialized: true, seen: [...ids].slice(-1200), fresh: [] };
+  }
+  const fresh = [];
+  for (const item of matches) {
+    const id = String(item.id);
+    if (ids.has(id)) continue;
+    ids.add(id);
+    fresh.push(item);
+  }
+  return { initialized: true, seen: [...ids].slice(-1200), fresh };
+}
