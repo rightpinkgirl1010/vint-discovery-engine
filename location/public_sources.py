@@ -156,22 +156,28 @@ def collect_loc():
                 full_text = item.get("full_text") or item.get("ocr") or ""
                 if isinstance(full_text, list):
                     full_text = " ".join(str(part) for part in full_text)
-                excerpt_source = " ".join([str(full_text)] if full_text else [str(part) for part in description])
-                excerpt_source = re.sub(r"\s+", " ", excerpt_source).strip()
+                # Only expose text as an OCR excerpt when the API actually returned
+                # the page's OCR field. A search hit without that field is still a
+                # useful lead, but its metadata must not be presented as OCR text.
+                excerpt_source = re.sub(r"\s+", " ", str(full_text)).strip()
                 match = re.search(
                     r".{0,180}\b(?:public sale|estate sale|yard sale|garage sale|auction|classified)\b.{0,220}",
                     excerpt_source,
                     re.I,
                 )
                 excerpt = (match.group(0) if match else excerpt_source[:400]).strip()
-                if not excerpt:
-                    excerpt = "The Library of Congress page-level OCR search matched this page for: " + query + ". Open the original page to inspect the notice."
+                lead_note = (
+                    excerpt[:420]
+                    if excerpt else
+                    "The page was returned by the Library of Congress page-level OCR search for "
+                    + query + ", but the API response did not include its OCR text. Open the original page to inspect it."
+                )
 
                 date = item.get("date") or item.get("date_issued") or ""
                 rows.append({
                     "id": key,
                     "title": str(title)[:220],
-                    "description": excerpt[:420] + " Publication date is not a sale date; verify the original notice.",
+                    "description": lead_note[:420] + " Publication date is not a sale date; verify the original notice.",
                     "ocr_excerpt": excerpt[:420],
                     "publication_date": str(date)[:40],
                     "source": "Library of Congress Chronicling America page OCR",
