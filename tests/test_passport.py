@@ -20,3 +20,9 @@ class PassportTests(unittest.TestCase):
     def test_page_and_worker_are_wired(self):
         self.assertIn('src="passport.js"', (ROOT / "index.html").read_text(encoding="utf-8"))
         self.assertIn('"/api/closet"', (ROOT / "worker.js").read_text(encoding="utf-8"))
+
+    def test_closet_imports_public_saved_finds_not_browser_local_bag_likes(self):
+        source = (ROOT / "passport.js").read_text(encoding="utf-8")
+        self.assertIn('"/api/favorites"', source)
+        self.assertNotIn("attic-radar-bag-likes-v1", source)
+        self.assertNotIn("attic-radar-shoe-likes-v1", source)
