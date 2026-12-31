@@ -45,6 +45,8 @@ class DailyHuntBoardTests(unittest.TestCase):
         self.assertIn("data-hunt-like", self.board)
         self.assertIn("attic-radar-bag-likes-v1", self.board)
         self.assertIn("Possible brand correction", self.board)
+        self.assertIn("arDailyReviewBrand", self.board)
+        self.assertIn("arDailyHuntStatus", self.board)
 
     def test_existing_bag_and_shoe_modules_are_not_replaced(self):
         self.assertIn("arBagFeatured", self.radar)
