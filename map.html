@@ -185,4 +185,4 @@ Promise.all([
  // Geocoded rows are last, so their current coordinates and precision override raw archive/source copies.
  const unique=new Map();rows.forEach(x=>{const key=x.id||x.url||x.title,prior=unique.get(key)||{};unique.set(key,{...prior,...x});});events=[...unique.values()].filter(x=>(x.is_sale_event||x.event_type||x.sale_date||x.event_date||/estate sale|yard sale|garage sale|moving sale/i.test((x.title||'')+' '+(x.description||'')))&&startDate(x));render();
 }).catch(()=>{$('mapStatus').textContent='Could not load collected sale data. Search sources below remain available.';$('eventList').innerHTML='<div class="event">No live event file is available yet. Use the source links below.</div>';});
-})();</script><script src="map_ui_v2.js" defer></script><script src="estate_intelligence.js" defer></script><script src="visual_discovery_lab.js" defer></script></body></html>
+})();</script><script src="map_ui_v2.js" defer></script><script src="estate_intelligence.js" defer></script><script src="visual_discovery_lab.js" defer></script><script src="model_recognition.js" defer></script></body></html>
