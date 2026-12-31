@@ -158,7 +158,7 @@
       early:1, late:1, style:1, styles:1, ordinary:1, vintage:1};
     return models.filter(function (model) {
       var tokens = String(model).toLowerCase().split(/[^a-z0-9]+/)
-        .filter(function (token) { return token.length > 2 && !generic[token] && !/^\\d/.test(token); });
+        .filter(function (token) { return token.length > 2 && !generic[token] && !/^[0-9]/.test(token); });
       if (!tokens.length) return false;
       return !rows.some(function (item) {
         var text = [item.title, item.description].join(" ").toLowerCase();
