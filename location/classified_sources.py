@@ -114,8 +114,9 @@ class _OrderedClassifiedParser(HTMLParser):
     _VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input",
                   "link", "meta", "param", "source", "track", "wbr"}
 
-    def __init__(self):
+    def __init__(self, item_tags=("li",)):
         super().__init__(convert_charrefs=True)
+        self.item_tags = set(item_tags)
         self.capture = None
         self.stack = []
         self.parts = []
@@ -124,7 +125,7 @@ class _OrderedClassifiedParser(HTMLParser):
     def handle_starttag(self, tag, attrs):
         if self.capture is None and tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
             self.capture, self.stack, self.parts = "heading", [tag], []
-        elif self.capture is None and tag == "li":
+        elif self.capture is None and tag in self.item_tags:
             self.capture, self.stack, self.parts = "item", [tag], []
         elif self.capture is not None and tag not in self._VOID_TAGS:
             self.stack.append(tag)
@@ -145,7 +146,7 @@ class _OrderedClassifiedParser(HTMLParser):
 
 def parse_hocomo_classifieds(html):
     """Extract public item ads from allowed HoCoMo categories, excluding contacts."""
-    parser = _OrderedClassifiedParser()
+    parser = _OrderedClassifiedParser(item_tags=("li",))
     parser.feed(str(html or ""))
     category = ""
     rows, seen = [], set()
@@ -207,6 +208,79 @@ def collect_hocomo_classifieds():
     except Exception as exc:
         return [], {
             "name": "HoCoMo Freddie's Trading Post classifieds",
+            "status": "unavailable",
+            "count": 0,
+            "checked": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "message": str(exc)[:180],
+        }
+
+
+def parse_catoctin_classifieds(html):
+    """Extract only For Sale and Yard Sale ads from the public Catoctin page."""
+    parser = _OrderedClassifiedParser(item_tags=("p", "li"))
+    parser.feed(str(html or ""))
+    category = ""
+    rows, seen = [], set()
+    for kind, raw in parser.events:
+        text = re.sub(r"\\s+", " ", raw).strip()
+        if kind == "heading":
+            upper = text.upper()
+            category = "YARD SALE" if upper.startswith(("YARD SALE", "YARD SALES")) else (
+                "FOR SALE" if upper.startswith("FOR SALE") else ""
+            )
+            continue
+        if not category or len(text) < 18 or _BLOCKED_ITEM.search(text) or _EXCLUDED_ITEM.search(text):
+            continue
+        if re.match(r"^(?:wanted|looking to buy|seeking|we buy|cash buyer)\\b", text, re.I):
+            continue
+        clean = _clean_listing_text(text)
+        if len(clean) < 15:
+            continue
+        key_text = re.sub(r"[^a-z0-9]+", " ", clean.lower()).strip()
+        key = hashlib.sha256((category + "|" + key_text).encode("utf-8")).hexdigest()[:20]
+        if key in seen:
+            continue
+        seen.add(key)
+        price = re.search(r"\\$\\s?\\d[\\d,]*(?:\\.\\d{2})?", text)
+        title = re.split(r"[.!?](?:\\s|$)", clean, maxsplit=1)[0][:100]
+        rows.append({
+            "id": "catoctin:" + key,
+            "title": title or category.title() + " classified ad",
+            "description": clean,
+            "category": category.title(),
+            "price_text": price.group(0) if price else "",
+            "source": "The Catoctin Banner",
+            "url": "https://thecatoctinbanner.com/classifieds/",
+            "lead_type": "classified_item",
+            "verified_active": False,
+            "location_verified": False,
+            "contact_details_removed": True,
+        })
+    return rows[:100]
+
+
+def collect_catoctin_classifieds():
+    """Fetch the publisher's public classifieds page; fail closed if unavailable."""
+    url = "https://thecatoctinbanner.com/classifieds/"
+    try:
+        response = requests.get(
+            url,
+            headers={"User-Agent": "AtticRadar/1.0 (public classifieds discovery; https://github.com/rightpinkgirl1010/vint-discovery-engine)"},
+            timeout=20,
+        )
+        response.raise_for_status()
+        rows = parse_catoctin_classifieds(response.text)
+        checked = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        return rows, {
+            "name": "The Catoctin Banner classifieds",
+            "status": "ok" if rows else "empty",
+            "count": len(rows),
+            "checked": checked,
+            "message": f"{len(rows)} public For Sale/Yard Sale leads parsed from the publisher page. Ad dates and availability are not verified.",
+        }
+    except Exception as exc:
+        return [], {
+            "name": "The Catoctin Banner classifieds",
             "status": "unavailable",
             "count": 0,
             "checked": datetime.datetime.now(datetime.timezone.utc).isoformat(),
