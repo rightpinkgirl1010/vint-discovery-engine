@@ -46,14 +46,14 @@
   function brandOf(x) { var t = ((x.title || "") + " " + (x.brand || "")).toLowerCase(); return String(x.brand || brands.filter(function (b) { return t.indexOf(b) > -1; })[0] || "").toLowerCase(); }
   /* Size labels are approximate cross-brand evidence, never a promise that a garment fits. */
   function sizeRank(value) {
-    var s = String(value || "").toUpperCase().replace(/\\s+/g, "").replace(/W$/, "");
+    var s = String(value || "").toUpperCase().replace(/\s+/g, "").replace(/W$/, "");
     var ranks = {"XXS":2,"XS":3,"S":4,"SMALL":4,"M":6,"MEDIUM":6,"L":8,"LARGE":8,"XL":9,"X-LARGE":9,"1X":9,"XXL":10,"2XL":10,"2X":10,"XXXL":11,"3XL":11,"3X":11,"XXXXL":12,"4XL":12,"4X":12,"5XL":13,"5X":13};
     if (Object.prototype.hasOwnProperty.call(ranks,s)) return ranks[s];
     var n = Number(s);
     return Number.isFinite(n) && n >= 0 && n <= 30 ? 1 + n / 2 : null;
   }
   function extractSize(text) {
-    var m = String(text || "").match(/\\b(?:size|sz)\\s*[:#.-]?\\s*(XXXXL|XXXL|XXL|XXS|5XL|4XL|3XL|2XL|1XL|5X|4X|3X|2X|1X|XS|XL|S|M|L|(?:0|[1-9]|[12][0-9]|30)W?)\\b/i);
+    var m = String(text || "").match(/\b(?:size|sz)\s*[:#.-]?\s*(XXXXL|XXXL|XXL|XXS|5XL|4XL|3XL|2XL|1XL|5X|4X|3X|2X|1X|XS|XL|S|M|L|(?:0|[1-9]|[12][0-9]|30)W?)\b/i);
     return m ? m[1].toUpperCase().replace(/W$/,"") : "";
   }
   function sizeComparison(listed, usual) {
@@ -65,8 +65,8 @@
     return "Listed size is about " + steps + " size step" + (steps === 1 ? "" : "s") + (delta < 0 ? " smaller" : " larger") + " than your usual size";
   }
   function apparelField(text) {
-    if (/\\b(dress|gown|romper|jumpsuit)\\b/i.test(text)) return "dressSize";
-    if (/\\b(jeans?|pants?|trousers?|shorts?|skirts?)\\b/i.test(text)) return "bottomSize";
+    if (/\b(dress|gown|romper|jumpsuit)\b/i.test(text)) return "dressSize";
+    if (/\b(jeans?|pants?|trousers?|shorts?|skirts?)\b/i.test(text)) return "bottomSize";
     return "topSize";
   }
   function fit(x) {
@@ -87,11 +87,11 @@
       if (listed && usual) {
         var comparison = sizeComparison(listed, usual);
         var pref = String(p.fitPref || "").toLowerCase(), cut = "";
-        if (pref === "relaxed" && /\\b(slim|skinny|fitted|bodycon)\\b/i.test(t)) cut = " · cut may be slimmer than you prefer";
-        if (pref === "fitted" && /\\b(oversized|oversize|relaxed|boxy)\\b/i.test(t)) cut = " · cut may be looser than you prefer";
+        if (pref === "relaxed" && /\b(slim|skinny|fitted|bodycon)\b/i.test(t)) cut = " · cut may be slimmer than you prefer";
+        if (pref === "fitted" && /\b(oversized|oversize|relaxed|boxy)\b/i.test(t)) cut = " · cut may be looser than you prefer";
         if (comparison) return comparison + cut + note + " · check the seller’s measurements";
       }
-      var waist = t.match(/waist[^0-9]{0,15}(\\d{2}(\\.\\d+)?)/i);
+      var waist = t.match(/waist[^0-9]{0,15}(\d{2}(\.\d+)?)/i);
       if (waist && num(p.waist)) { var room = num(waist[1]) * (num(waist[1]) < 25 ? 2 : 1) - num(p.waist); return room < -0.5 ? "Measured waist appears smaller than yours" : room < 1 ? "Waist may feel snug" : room > 5 ? "Waist may feel roomy" : "Waist measurement is close" + note; }
     }
     return "Fit: can’t tell" + note;
