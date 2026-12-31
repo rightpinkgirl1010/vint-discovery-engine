@@ -30,17 +30,24 @@ class ClassifiedSourceTests(unittest.TestCase):
         page = """
         <html><body>
           <h2>Classifieds - HoCoMo</h2>
+          <script>var fake = "FURNITURE";</script>
           <h3>ANTIQUES - SEE COLLECTIBLES CATEGORY ALSO!</h3>
           <ul><li>Antique oak sideboard, excellent condition, $225, call 443-555-0198 or email seller@example.com.</li></ul>
           <h3>MOVING, GARAGE &amp; YARD SALES</h3>
           <p>Moving sale Saturday with furniture, lamps, vintage clothes and kitchen items.</p>
+          <h3>FURNITURE - SEE HOUSEHOLD CATEGORY ALSO!</h3>
+          <p>Vintage oak dresser with original brass pulls, excellent condition, $140.</p>
+          <h3>FARM &amp; GARDEN - Prepayment Notice! Hay and straw rules apply.</h3>
+          <p>Antique garden bench and vintage cast iron planter, $60.</p>
           <h3>HELP WANTED</h3><p>Hiring servers at a local restaurant with flexible shifts.</p>
         </body></html>
         """
         rows = cs.parse_classified_page(page, cs.SOURCES[3], cs.SOURCES[3]["url"], "2026-12-31T00:00:00Z")
-        self.assertEqual(len(rows), 2)
+        self.assertEqual(len(rows), 4)
         self.assertEqual(rows[0]["category"], "Antiques")
         self.assertEqual(rows[1]["category"], "Moving, garage & yard sales")
+        self.assertEqual(rows[2]["category"], "Furniture")
+        self.assertEqual(rows[3]["category"], "Farm & garden")
         self.assertNotIn("443-555-0198", rows[0]["description"])
         self.assertNotIn("seller@example.com", rows[0]["description"])
         self.assertIsNone(rows[0]["sale_date"])
