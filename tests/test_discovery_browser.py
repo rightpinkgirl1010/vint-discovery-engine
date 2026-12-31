@@ -68,7 +68,7 @@ class DiscoveryBrowserTests(unittest.TestCase):
 
             page.goto(self.base + "/face-off.html", wait_until="domcontentloaded")
             page.wait_for_function(
-                "document.querySelector('#pair').textContent.length > 0",
+                "document.querySelector('#pair').textContent !== 'Loading finds…'",
                 timeout=20000,
             )
             if page.locator(".choice").count() == 2:
