@@ -203,6 +203,8 @@ def collect_hocomo_classifieds():
         response.raise_for_status()
         rows = parse_hocomo_classifieds(response.text)
         checked = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        for row in rows:
+            row["source_checked"] = checked
         return rows, {
             "name": "HoCoMo Freddie's Trading Post classifieds",
             "status": "ok" if rows else "empty",
@@ -276,6 +278,8 @@ def collect_catoctin_classifieds():
         response.raise_for_status()
         rows = parse_catoctin_classifieds(response.text)
         checked = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        for row in rows:
+            row["source_checked"] = checked
         return rows, {
             "name": "The Catoctin Banner classifieds",
             "status": "ok" if rows else "empty",
