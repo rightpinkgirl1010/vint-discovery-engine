@@ -32,13 +32,14 @@
   }
   function render(){
     var root=document.getElementById(ROOT);if(!root)return;
+    var activeId=root.contains(document.activeElement)?document.activeElement.id:"";var caret=activeId&&typeof document.activeElement.selectionStart==="number"?document.activeElement.selectionStart:null;
     var m=metrics(state.rows),rows=filtered();
     var categories=Array.from(new Set(state.rows.map(category))).sort();
     var statuses=Array.from(new Set(state.rows.map(function(s){return norm(s.status);}))).sort();
     root.innerHTML=
       '<div class="si-head"><div><div class="si-eyebrow">Phase 3 · Source intelligence</div><h3>Know what the collector actually found.</h3><p>Source-by-source status from the latest published inventory snapshot. Discovered feed rows, eligible listings, retained unverified rows and exclusions are kept separate.</p></div><a class="si-report-link" href="data/listings.json" target="_blank" rel="noopener">Open raw snapshot ↗</a></div>'+
       '<div class="si-metrics">'+
-      '<div><strong>'+m.active.toLocaleString()+'</strong><span>eligible listing records</span></div>'+
+      '<div><strong>'+m.active.toLocaleString()+'</strong><span>source-reported eligible</span></div>'+
       '<div><strong>'+m.discovered.toLocaleString()+'</strong><span>feed rows discovered</span></div>'+
       '<div><strong>'+m.retained.toLocaleString()+'</strong><span>retained unverified</span></div>'+
       '<div><strong>'+m.excluded.toLocaleString()+'</strong><span>excluded by filters</span></div>'+
@@ -62,6 +63,7 @@
     status.addEventListener("change",function(){state.status=status.value;render();});
     cat.addEventListener("change",function(){state.category=cat.value;render();});
     sort.addEventListener("change",function(){state.sort=sort.value;render();});
+    if(activeId){var restore=root.querySelector("#"+activeId);if(restore){restore.focus();if(caret!==null&&typeof restore.setSelectionRange==="function")restore.setSelectionRange(caret,caret);}}
   }
   function init(){
     var root=document.getElementById(ROOT);if(!root)return;
