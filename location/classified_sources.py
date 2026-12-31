@@ -96,12 +96,17 @@ _CONTACT = re.compile(
     re.I,
 )
 _EXCLUDED_ITEM = re.compile(r"\bsean\b|\bakademiks\b", re.I)
+_STREET_ADDRESS = re.compile(
+    r"\b\d{1,6}\s+[A-Za-z0-9.' -]{2,45}\s+"
+    r"(?:Street|St|Road|Rd|Avenue|Ave|Lane|Ln|Drive|Dr|Court|Ct|Boulevard|Blvd|Pike|Highway|Hwy)\b",
+    re.I,
+)
 
 
 def _clean_listing_text(value):
     text = re.sub(r"<[^>]+>", " ", str(value or ""))
     text = re.sub(r"\s+", " ", text).strip(" •*-")
-    return _CONTACT.sub("", text).strip(" ,;:-")[:650]
+    text = _CONTACT.sub("", text)\n    text = _STREET_ADDRESS.sub("[street address omitted]", text)\n    return text.strip(" ,;:-")[:650]
 
 
 class _OrderedClassifiedParser(HTMLParser):
