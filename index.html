@@ -493,7 +493,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .feedback-btn{border:1px solid var(--line);background:#f5f1e9;border-radius:6px;padding:7px 11px;font:700 10px 'DM Sans';color:var(--ink);cursor:pointer}
 .feedback-btn[aria-pressed="true"]{background:var(--olive-dark);border-color:var(--olive-dark);color:#fff}
 @media(max-width:640px){.compare-grid{grid-template-columns:1fr}.compare-dim{grid-template-columns:1fr;gap:5px}}
-</style><link rel="stylesheet" href="attic_radar_ui_v2.css"><link rel="stylesheet" href="notifications_hub.css"></head>
+</style><link rel="stylesheet" href="attic_radar_ui_v2.css"><link rel="stylesheet" href="notifications_hub.css"><link rel="stylesheet" href="plan_b_cockpit.css"></head>
 <body><div class="app">
 <aside class="sidebar"><div class="brand"><div class="brand-mark">A</div><div><div class="brand-name">Attic Radar</div><div class="brand-sub">The art of finding</div></div></div>
 <div><div class="side-label">Workspace</div><nav class="nav" aria-label="Main navigation">
@@ -1153,5 +1153,5 @@ let queued=false;
 new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;run()})}).observe(document.body,{childList:true,subtree:true});run();
 })();
 </script>
-<script src="notifications_panel.js" defer></script><script src="quick_ux.js" defer></script><script src="deal_intel.js" defer></script><script src="source_intelligence.js" defer></script><script src="collector_workbench.js" defer></script>
+<script src="notifications_panel.js" defer></script><script src="quick_ux.js" defer></script><script src="deal_intel.js" defer></script><script src="source_intelligence.js" defer></script><script src="collector_workbench.js" defer></script><script src="plan_b_cockpit.js" defer></script>
 </body></html>

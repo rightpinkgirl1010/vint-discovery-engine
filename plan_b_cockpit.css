@@ -1,0 +1,247 @@
+/* Plan B: Minimal Sniper Cockpit — additive visual shell preserving all existing DOM IDs & hooks. */
+:root {
+  --pb-ink: #1e1c1a;
+  --pb-muted: #686158;
+  --pb-line: rgba(30, 28, 26, 0.11);
+  --pb-surface: #fffdf9;
+  --pb-cream: #f7f3ec;
+  --pb-accent: #7a4b3a;
+  --pb-accent-soft: #f2e8e2;
+  --pb-radius: 14px;
+}
+
+/* 5-tab Plan B sidebar navigation */
+.pb-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+.pb-tab {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 13px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.pb-tab:hover {
+  background: rgba(122, 75, 58, 0.08);
+}
+.pb-tab.active {
+  background: var(--pb-accent-soft);
+  border-color: rgba(122, 75, 58, 0.24);
+  color: var(--pb-accent);
+  font-weight: 700;
+}
+.pb-tab-meta {
+  font-size: 11px;
+  opacity: 0.65;
+  font-weight: 500;
+}
+
+/* Keep original nav buttons cleanly accessible as a compact, muted bottom strip (unclipped for a11y & Playwright) */
+.pb-legacy-nav-hidden {
+display: flex !important;
+flex-wrap: wrap !important;
+gap: 4px !important;
+margin-top: 14px !important;
+padding-top: 10px !important;
+border-top: 1px solid var(--pb-line) !important;
+opacity: 0.62;
+position: static !important;
+width: auto !important;
+height: auto !important;
+overflow: visible !important;
+clip: auto !important;
+}
+.pb-legacy-nav-hidden:hover {
+opacity: 1;
+}
+.pb-legacy-nav-hidden button {
+padding: 3px 7px !important;
+font-size: 11px !important;
+line-height: 1.25 !important;
+min-height: 0 !important;
+width: auto !important;
+border-radius: 6px !important;
+}
+
+/* Contextual sub-pill bar for multi-view tabs (Feed, Radar, Closet, Tools) */
+.pb-subnav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 6px;
+  border: 1px solid var(--pb-line);
+  border-radius: 12px;
+  background: var(--pb-cream);
+}
+.pb-pill {
+  appearance: none;
+  padding: 7px 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--pb-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+.pb-pill:hover {
+  color: var(--pb-ink);
+  background: rgba(255, 253, 249, 0.7);
+}
+.pb-pill.active {
+  background: var(--pb-surface);
+  color: var(--pb-ink);
+  border-color: var(--pb-line);
+  box-shadow: 0 1px 3px rgba(30, 28, 26, 0.08);
+}
+
+/* Editorial Bag Edit card rhythm across Feed, Radar, Local, and Closet */
+#recentGrid .card,
+#allGrid .card,
+#matchesGrid .card,
+#savedGrid .card,
+#salesGrid .card,
+.ar-v2-card {
+  border-radius: var(--pb-radius);
+  border: 1px solid var(--pb-line);
+  background: var(--pb-surface);
+  box-shadow: 0 2px 10px rgba(30, 28, 26, 0.04);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+#recentGrid .card:hover,
+#allGrid .card:hover,
+#matchesGrid .card:hover,
+#savedGrid .card:hover,
+#salesGrid .card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(30, 28, 26, 0.08);
+}
+
+/* Keep Show more pinned cleanly spanning full grid row when present */
+button[data-more] {
+  grid-column: 1 / -1;
+  justify-self: center;
+  margin-top: 8px;
+}
+
+/* Clean Fit Passport & Closet layout (relocated into Closet hub) */
+#passport {
+  padding-top: 4px;
+}
+#passport .ar-box {
+  background: var(--pb-surface);
+  border: 1px solid var(--pb-line);
+  border-radius: var(--pb-radius);
+  padding: 18px 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 8px rgba(30, 28, 26, 0.04);
+}
+#passport .ar-box h3 {
+  margin: 0 0 10px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 20px;
+  color: var(--pb-ink);
+}
+#passport .ar-fields label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pb-muted);
+}
+#passport .ar-fields input {
+  margin-top: 4px;
+  border: 1px solid var(--pb-line);
+  border-radius: 8px;
+  background: var(--pb-cream);
+  color: var(--pb-ink);
+}
+
+/* Tools panel: Notion RSS upcoming slot & quick actions */
+.pb-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+  margin: 0 0 18px;
+}
+.pb-tool-card {
+  border: 1px solid var(--pb-line);
+  border-radius: var(--pb-radius);
+  background: var(--pb-surface);
+  padding: 16px 18px;
+  box-shadow: 0 2px 8px rgba(30, 28, 26, 0.04);
+}
+.pb-tool-card h3 {
+  margin: 0 0 6px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 17px;
+  color: var(--pb-ink);
+}
+.pb-tool-card p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--pb-muted);
+  line-height: 1.45;
+}
+.pb-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--pb-accent-soft);
+  color: var(--pb-accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* Fix horizontal clipping of tabs inside the 370px Notifications drawer */
+#arNotificationsPanel .ar-notif-tabs {
+  flex-wrap: wrap !important;
+  height: auto !important;
+  min-height: 44px !important;
+  overflow-x: visible !important;
+  overflow-y: visible !important;
+  row-gap: 6px !important;
+}
+#arNotificationsPanel .ar-notif-tab {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+
+/* Local sales spatial card polish */
+#salesGrid {
+  gap: 16px;
+}
+
+/* Ensure floating pills / subnav behave nicely on mobile */
+@media (max-width: 760px) {
+  .pb-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .pb-tab {
+    flex: 0 0 auto;
+    width: auto;
+    white-space: nowrap;
+  }
+  .pb-tab-meta {
+    display: none;
+  }
+}
