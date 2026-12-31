@@ -50,17 +50,31 @@
   font-weight: 500;
 }
 
-/* Keep legacy nav buttons mounted in DOM for tests & scripts without visual duplication */
+/* Keep original nav buttons cleanly accessible as a compact, muted bottom strip (unclipped for a11y & Playwright) */
 .pb-legacy-nav-hidden {
-  position: absolute !important;
-  width: 1px !important;
-  height: 1px !important;
-  padding: 0 !important;
-  margin: -1px !important;
-  overflow: hidden !important;
-  clip: rect(0, 0, 0, 0) !important;
-  white-space: nowrap !important;
-  border: 0 !important;
+display: flex !important;
+flex-wrap: wrap !important;
+gap: 4px !important;
+margin-top: 14px !important;
+padding-top: 10px !important;
+border-top: 1px solid var(--pb-line) !important;
+opacity: 0.62;
+position: static !important;
+width: auto !important;
+height: auto !important;
+overflow: visible !important;
+clip: auto !important;
+}
+.pb-legacy-nav-hidden:hover {
+opacity: 1;
+}
+.pb-legacy-nav-hidden button {
+padding: 3px 7px !important;
+font-size: 11px !important;
+line-height: 1.25 !important;
+min-height: 0 !important;
+width: auto !important;
+border-radius: 6px !important;
 }
 
 /* Contextual sub-pill bar for multi-view tabs (Feed, Radar, Closet, Tools) */
