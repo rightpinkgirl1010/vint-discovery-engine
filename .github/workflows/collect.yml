@@ -29,7 +29,9 @@ on:
       - "pick_snapshot.py"
       - "location/sales.py"
       - "estate_intelligence.py"
+      - "estate_visual_discovery.py"
       - "estate_intelligence.js"
+      - "visual_discovery_lab.js"
       - "shop_all.py"
   schedule:
     - cron: "17 * * * *"  # Hourly collection cadence; Depop test limits are enforced in depop.py
@@ -201,7 +203,7 @@ jobs:
         run: |
           mkdir -p _site
           cp -r index.html map.html privacy.html firebase-config.js attic_radar_shared_favorites.js attic_radar_cloudflare_client.js data _site/
-          for f in attic_radar_ui_v2.css attic_radar_ui_v2.js map_ui_v2.css map_ui_v2.js quick_ux.js vintage_bag_radar.css vintage_bag_radar.js daily_hunt_board.js notifications_hub.css notifications_panel.js estate_intelligence.js; do [ -f "$f" ] && cp "$f" _site/; done
+          for f in attic_radar_ui_v2.css attic_radar_ui_v2.js map_ui_v2.css map_ui_v2.js quick_ux.js vintage_bag_radar.css vintage_bag_radar.js daily_hunt_board.js notifications_hub.css notifications_panel.js estate_intelligence.js visual_discovery_lab.js; do [ -f "$f" ] && cp "$f" _site/; done
           rm -f _site/data/geocode_cache.json
           for d in pins Pins; do if [ -d "$d" ]; then cp -r "$d" _site/; fi; done
       - name: Upload marketplace checkpoint
@@ -250,7 +252,7 @@ jobs:
         run: |
           mkdir -p _site
           cp -r index.html map.html privacy.html firebase-config.js attic_radar_shared_favorites.js data _site/
-          for f in attic_radar_ui_v2.css attic_radar_ui_v2.js map_ui_v2.css map_ui_v2.js quick_ux.js vintage_bag_radar.css vintage_bag_radar.js daily_hunt_board.js notifications_hub.css notifications_panel.js estate_intelligence.js; do [ -f "$f" ] && cp "$f" _site/; done
+          for f in attic_radar_ui_v2.css attic_radar_ui_v2.js map_ui_v2.css map_ui_v2.js quick_ux.js vintage_bag_radar.css vintage_bag_radar.js daily_hunt_board.js notifications_hub.css notifications_panel.js estate_intelligence.js visual_discovery_lab.js; do [ -f "$f" ] && cp "$f" _site/; done
           rm -f _site/data/geocode_cache.json
           for d in pins Pins; do if [ -d "$d" ]; then cp -r "$d" _site/; fi; done
       - name: Upload archetype-hint checkpoint
@@ -301,7 +303,7 @@ jobs:
         run: |
           mkdir -p _site
           cp -r index.html map.html privacy.html firebase-config.js attic_radar_shared_favorites.js data _site/
-          for f in attic_radar_ui_v2.css attic_radar_ui_v2.js map_ui_v2.css map_ui_v2.js quick_ux.js vintage_bag_radar.css vintage_bag_radar.js daily_hunt_board.js notifications_hub.css notifications_panel.js estate_intelligence.js; do [ -f "$f" ] && cp "$f" _site/; done
+          for f in attic_radar_ui_v2.css attic_radar_ui_v2.js map_ui_v2.css map_ui_v2.js quick_ux.js vintage_bag_radar.css vintage_bag_radar.js daily_hunt_board.js notifications_hub.css notifications_panel.js estate_intelligence.js visual_discovery_lab.js; do [ -f "$f" ] && cp "$f" _site/; done
           rm -f _site/data/geocode_cache.json
           for d in pins Pins; do if [ -d "$d" ]; then cp -r "$d" _site/; fi; done
       - name: Upload qualified-match checkpoint
@@ -379,6 +381,9 @@ jobs:
       - name: Build estate intelligence snapshot
         run: |
           python -u estate_intelligence.py --input data/local_sales.json --input data/historical_sales.json --input data/geocoded_sales.json --output data/estate_intelligence.json
+      - name: Run Estate Visual Discovery Lab
+        run: python -u estate_visual_discovery.py
+        continue-on-error: true
       - name: Keep these listings for the next run
         uses: actions/cache/save@v6
         with:
@@ -395,7 +400,7 @@ jobs:
         run: |
           mkdir -p _site
           cp -r index.html map.html privacy.html firebase-config.js attic_radar_shared_favorites.js data _site/
-          for f in attic_radar_ui_v2.css attic_radar_ui_v2.js map_ui_v2.css map_ui_v2.js quick_ux.js vintage_bag_radar.css vintage_bag_radar.js daily_hunt_board.js notifications_hub.css notifications_panel.js estate_intelligence.js; do [ -f "$f" ] && cp "$f" _site/; done
+          for f in attic_radar_ui_v2.css attic_radar_ui_v2.js map_ui_v2.css map_ui_v2.js quick_ux.js vintage_bag_radar.css vintage_bag_radar.js daily_hunt_board.js notifications_hub.css notifications_panel.js estate_intelligence.js visual_discovery_lab.js; do [ -f "$f" ] && cp "$f" _site/; done
           rm -f _site/data/geocode_cache.json
           for d in pins Pins; do if [ -d "$d" ]; then cp -r "$d" _site/; fi; done
       - uses: actions/upload-pages-artifact@v5
