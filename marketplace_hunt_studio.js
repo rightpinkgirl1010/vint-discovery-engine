@@ -46,42 +46,20 @@
 
   var WATCH_KEY = "attic-radar-persistent-hunts-v1";
   var watchState = readWatchState();
-  function readWatchState(){
-    try { var value=JSON.parse(localStorage.getItem(WATCH_KEY)||"{}"); return value&&typeof value==="object"&&!Array.isArray(value)?value:{}; }
-    catch(_){ return {}; }
-  }
-  function writeWatchState(){
-    try { localStorage.setItem(WATCH_KEY,JSON.stringify(watchState)); return true; }
-    catch(_){ status("Saved hunts remain available, but match history could not be stored in this browser."); return false; }
-  }
-  function huntKey(hunt){ return [String(hunt.query||"").toLowerCase(),Number(hunt.max)||0,String(hunt.group||"all")].join("|"); }
-  function itemText(item){ return [item.title,item.name,item.brand,item.description,item.category,item.model,item.size,item.size_label].filter(Boolean).join(" ").toLowerCase().replace(/[^a-z0-9]+/g," ").trim(); }
-  function itemId(item){ return String(item.id||item.listing_id||item.url||item.link||"").trim(); }
-  function itemPrice(item){ var raw=item.price??item.price_usd??item.current_price; var n=Number(String(raw==null?"":raw).replace(/[^0-9.]/g,"")); return Number.isFinite(n)&&n>0?n:null; }
-  function eligibleListing(item){
-    if(!item||item.active===false||item.is_sold===true||item.sold===true||item.availability==="sold")return false;
-    if(/\\b(sold|ended|removed|unavailable)\\b/i.test(String(item.status||"")))return false;
-    var url=String(item.url||item.link||item.listing_url||"");
-    return /^https?:\\/\\//i.test(url)&&!EXCLUDED.test(itemText(item));
-  }
-  function huntTokens(query){
-    return cleanQuery(query).toLowerCase().split(/[^a-z0-9]+/).filter(function(t){return t.length>1&&!/^(the|and|for|with|from|vintage|style|size|women|woman|mens|men|womens|unisex)$/.test(t);});
-  }
-  function listingMatchesHunt(item,hunt){
-    if(!eligibleListing(item))return false;
-    var price=itemPrice(item);
-    if(Number(hunt.max)>0&&price!==null&&price>Number(hunt.max))return false;
-    var tokens=huntTokens(hunt.query),text=itemText(item);
-    if(!tokens.length)return false;
-    var hits=tokens.filter(function(token){return new RegExp("(^| )"+token.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\  function init(){if(!document.querySelector("link[data-ar-hunt-style]")){var css=document.createElement("link");css.rel="stylesheet";css.href="marketplace_hunt_studio.css";css.setAttribute("data-ar-hunt-style","true");document.head.appendChild(css);}var panel=document.querySelector("#collection .market-panel");")+"( |$)").test(text);}).length;
-    return hits>=Math.max(1,Math.ceil(tokens.length*0.5));
-  }
+  function readWatchState(){try{var value=JSON.parse(localStorage.getItem(WATCH_KEY)||"{}");return value&&typeof value==="object"&&!Array.isArray(value)?value:{};}catch(_){return {};}}
+  function writeWatchState(){try{localStorage.setItem(WATCH_KEY,JSON.stringify(watchState));return true;}catch(_){status("Saved hunts remain available, but match history could not be stored in this browser.");return false;}}
+  function huntKey(hunt){return [String(hunt.query||"").toLowerCase(),Number(hunt.max)||0,String(hunt.group||"all")].join("|");}
+  function itemText(item){return [item.title,item.name,item.brand,item.description,item.category,item.model,item.size,item.size_label].filter(Boolean).join(" ").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();}
+  function itemId(item){return String(item.id||item.listing_id||item.url||item.link||"").trim();}
+  function itemPrice(item){var raw=item.price!=null?item.price:(item.price_usd!=null?item.price_usd:item.current_price),n=Number(String(raw==null?"":raw).replace(/[^0-9.]/g,""));return Number.isFinite(n)&&n>0?n:null;}
+  function eligibleListing(item){if(!item||item.active===false||item.is_sold===true||item.sold===true||item.availability==="sold")return false;if(/\\b(sold|ended|removed|unavailable)\\b/i.test(String(item.status||"")))return false;var url=String(item.url||item.link||item.listing_url||"");return /^https?:\\/\\//i.test(url)&&!EXCLUDED.test(itemText(item));}
+  function huntTokens(query){return cleanQuery(query).toLowerCase().split(/[^a-z0-9]+/).filter(function(t){return t.length>1&&!/^(the|and|for|with|from|vintage|style|size|women|woman|mens|men|womens|unisex)$/.test(t);});}
+  function listingMatchesHunt(item,hunt){if(!eligibleListing(item))return false;var price=itemPrice(item);if(Number(hunt.max)>0&&price!==null&&price>Number(hunt.max))return false;var tokens=huntTokens(hunt.query),words=itemText(item).split(" ");if(!tokens.length)return false;var hits=tokens.filter(function(token){return words.indexOf(token)>=0;}).length;return hits>=Math.max(1,Math.ceil(tokens.length*0.5));}
   function renderWatchResults(){
-    var host=document.getElementById("arHuntWatch"); if(!host)return;
-    var keys=Object.keys(watchState);
+    var host=document.getElementById("arHuntWatch");if(!host)return;
     if(!state.saved.length){host.innerHTML='<div class="ar-hunt-watch-empty">Save a hunt to start checking the current collected inventory for matching listings.</div>';return;}
-    host.innerHTML='<div class="ar-hunt-watch-head"><div><strong>Persistent match tracker</strong><small>Rechecks the latest collected listing snapshot when this dashboard opens or when you press Check now.</small></div><button type="button" class="ar-hunt-btn" data-ar-check-hunts>Check now</button></div>'+
-      state.saved.map(function(hunt){var record=watchState[huntKey(hunt)]||{},rows=Array.isArray(record.matches)?record.matches:[],fresh=Array.isArray(record.newMatches)?record.newMatches:[];return '<article class="ar-hunt-watch-row"><div><b>'+esc(hunt.query)+'</b><small>'+rows.length+' current snapshot match(es) · '+fresh.length+' new since last check · '+(record.checkedAt?'checked '+esc(new Date(record.checkedAt).toLocaleString()):'not checked yet')+'</small></div>'+(fresh.length?'<span class="ar-hunt-watch-new">'+fresh.length+' NEW</span>':'<span class="ar-hunt-watch-count">'+rows.length+' MATCHES</span>')+'</article>';}).join("");
+    host.innerHTML='<div class="ar-hunt-watch-head"><div><strong>Persistent match tracker</strong><small>Rechecks the latest collected listing snapshot when this dashboard opens or when you press Check now. It does not run in the background while the browser is closed.</small></div><button type="button" class="ar-hunt-btn" data-ar-check-hunts>Check now</button></div>'+
+      state.saved.map(function(hunt){var record=watchState[huntKey(hunt)]||{},rows=Array.isArray(record.matches)?record.matches:[],fresh=Array.isArray(record.newMatches)?record.newMatches:[];return '<article class="ar-hunt-watch-row"><div><b>'+esc(hunt.query)+'</b><small>'+rows.length+' current snapshot match(es) · '+fresh.length+' recent new match(es) · '+(record.checkedAt?'checked '+esc(new Date(record.checkedAt).toLocaleString()):'not checked yet')+'</small>'+(fresh.length?'<div class="ar-hunt-watch-newlist">'+fresh.slice(0,5).map(function(item){return '<a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">'+esc(item.title)+'</a>';}).join("")+'</div>':'')+'</div><span class="'+(fresh.length?'ar-hunt-watch-new':'ar-hunt-watch-count')+'">'+(fresh.length?fresh.length+' NEW':rows.length+' MATCHES')+'</span></article>';}).join("");
   }
   async function checkSavedHunts(){
     if(!state.saved.length){renderWatchResults();return;}
@@ -89,33 +67,27 @@
     try{
       var response=await fetch("./data/listings.json?hunt_check="+Date.now(),{cache:"no-store"});
       if(!response.ok)throw Error("Listing snapshot returned HTTP "+response.status);
-      var payload=await response.json(),listings=Array.isArray(payload)?payload:(Array.isArray(payload.listings)?payload.listings:(Array.isArray(payload.items)?payload.items:[]));
-      var changed=false;
+      var payload=await response.json(),listings=Array.isArray(payload)?payload:(Array.isArray(payload.listings)?payload.listings:(Array.isArray(payload.items)?payload.items:[])),newCount=0;
       state.saved.forEach(function(hunt){
         var key=huntKey(hunt),previous=watchState[key]||{},seen=Array.isArray(previous.seenIds)?previous.seenIds:[];
-        var matches=listings.filter(function(item){return listingMatchesHunt(item,hunt);}).map(function(item){return {id:itemId(item),title:String(item.title||item.name||"Untitled listing").slice(0,180),url:String(item.url||item.link||item.listing_url||""),image:String(item.image||item.image_url||"")};}).filter(function(item){return item.id;});
-        var fresh=previous.checkedAt?matches.filter(function(item){return seen.indexOf(item.id)<0;}):[];
-        var nextSeen=Array.from(new Set(seen.concat(matches.map(function(item){return item.id;})))).slice(-1500);
-        watchState[key]={seenIds:nextSeen,matches:matches.slice(0,80),newMatches:Array.from(new Map(fresh.concat(Array.isArray(previous.newMatches)?previous.newMatches:[]).map(function(row){return [row.id,row];})).values()).slice(0,20),checkedAt:new Date().toISOString(),snapshotUpdatedAt:String(payload.updated||payload.updated_at||payload.generated_at||"")};
-        changed=true;
+        var matches=listings.filter(function(item){return listingMatchesHunt(item,hunt);}).map(function(item){return {id:itemId(item),title:String(item.title||item.name||"Untitled listing").slice(0,180),url:String(item.url||item.link||item.listing_url||"")};}).filter(function(item){return item.id;});
+        var fresh=previous.checkedAt?matches.filter(function(item){return seen.indexOf(item.id)<0;}):[],combined=[],combinedIds={};
+        fresh.concat(Array.isArray(previous.newMatches)?previous.newMatches:[]).forEach(function(item){if(item&&item.id&&!combinedIds[item.id]){combinedIds[item.id]=true;combined.push(item);}});
+        watchState[key]={seenIds:Array.from(new Set(seen.concat(matches.map(function(item){return item.id;})))).slice(-1500),matches:matches.slice(0,80),newMatches:combined.slice(0,20),checkedAt:new Date().toISOString(),snapshotUpdatedAt:String(payload.updated||payload.updated_at||payload.generated_at||"")};
+        newCount+=fresh.length;
       });
-      if(changed)writeWatchState();
-      renderWatchResults();
-      var newCount=state.saved.reduce(function(sum,hunt){return sum+((watchState[huntKey(hunt)]||{}).newMatches||[]).length;},0);
-      status("Checked "+state.saved.length+" saved hunt(s) against "+listings.length+" collected listings. "+newCount+" new match(es) since the previous check.");
+      writeWatchState();renderWatchResults();status("Checked "+state.saved.length+" saved hunt(s) against "+listings.length+" collected listings. "+newCount+" newly discovered match(es) since the previous check.");
     }catch(error){renderWatchResults();status("Saved hunts are intact, but the inventory check could not complete: "+(error.message||"snapshot unavailable"));}
   }
   function addHuntSimilarButtons(){
     document.querySelectorAll("#recentGrid .card,#findsGrid .card,#matchesGrid .card").forEach(function(card){
-      var actions=card.querySelector(".card-actions"); if(!actions||actions.querySelector("[data-marketplace-hunt]"))return;
-      var title=card.querySelector("h3"); if(!title)return;
+      var actions=card.querySelector(".card-actions");if(!actions||actions.querySelector("[data-marketplace-hunt]"))return;
+      var title=card.querySelector("h3");if(!title)return;
       var kicker=card.querySelector(".card-kicker"),parts=(kicker?kicker.textContent:"").split(" · "),brand=parts.length>1?parts[0].trim():"";
-      var button=document.createElement("button");button.type="button";button.className="details-btn";button.textContent="Hunt similar";
-      button.setAttribute("data-marketplace-hunt",title.textContent.trim());button.setAttribute("data-hunt-brand",brand);
-      actions.appendChild(button);
+      var button=document.createElement("button");button.type="button";button.className="details-btn";button.textContent="Hunt similar";button.setAttribute("data-marketplace-hunt",title.textContent.trim());button.setAttribute("data-hunt-brand",brand);actions.appendChild(button);
     });
   }
-\n  function init(){var panel=document.querySelector("#collection .market-panel");if(!panel||document.getElementById(ROOT_ID))return;var root=document.createElement("section");root.id=ROOT_ID;root.className="ar-hunt-studio";root.setAttribute("aria-labelledby","arHuntTitle");root.innerHTML=
+\n  function init(){if(!document.querySelector("link[data-ar-hunt-style]")){var css=document.createElement("link");css.rel="stylesheet";css.href="marketplace_hunt_studio.css";css.setAttribute("data-ar-hunt-style","true");document.head.appendChild(css);}var panel=document.querySelector("#collection .market-panel");if(!panel||document.getElementById(ROOT_ID))return;var root=document.createElement("section");root.id=ROOT_ID;root.className="ar-hunt-studio";root.setAttribute("aria-labelledby","arHuntTitle");root.innerHTML=
     '<div class="ar-hunt-heading"><div><div class="ar-hunt-eyebrow">Curated discovery · Marketplace radar</div><h3 id="arHuntTitle">Build a better hunt.</h3><p>Start with a curated hunting lane or build your own query. Attic Radar prepares direct searches across the marketplaces; it does not pretend these links are collected inventory.</p></div><span class="ar-hunt-count">12 destinations · 8 hunt kits</span></div>'+
     '<div class="ar-hunt-composer"><div class="ar-hunt-field"><label for="arHuntItem">What are you hunting?</label><input id="arHuntItem" maxlength="100" placeholder="e.g. leather shoulder bag, baggy jeans, platform boots"></div><div class="ar-hunt-field"><label for="arHuntBrand">Brand (optional)</label><input id="arHuntBrand" maxlength="60" placeholder="Coach, FUBU, unbranded"></div><div class="ar-hunt-field"><label for="arHuntSize">Size / fit (optional)</label><input id="arHuntSize" maxlength="35" placeholder="2X, waist 38, women size 12"></div><div class="ar-hunt-field"><label for="arHuntMax">Max price (USD)</label><input id="arHuntMax" type="number" min="1" max="10000" step="1" placeholder="Any price"></div><div class="ar-hunt-actions"><button type="button" class="ar-hunt-btn primary" id="arHuntRun">Build hunt</button><button type="button" class="ar-hunt-btn" id="arHuntSave">Save</button></div></div>'+
     '<div class="ar-hunt-field" style="max-width:260px"><label for="arHuntGroup">Marketplace group</label><select id="arHuntGroup"><option value="all">All 12 destinations</option><option value="peer">Peer-to-peer resale</option><option value="curated">Curated resale</option><option value="auction">Auctions</option><option value="local">Local marketplaces</option></select></div>'+
@@ -125,7 +97,7 @@
     '<details class="ar-hunt-library"><summary>Browse the full saved search library</summary><p class="ar-hunt-library-copy">The original 4,494 curated search links remain available below. Use its platform and text filters when you want to browse the entire phrase catalog.</p></details>';
     panel.insertBefore(root,panel.querySelector(".market-tools"));var legacy=[panel.querySelector("#marketSearchFilter"),panel.querySelector("#marketPlatform"),panel.querySelector("#marketTopics"),panel.querySelector("#marketCount"),panel.querySelector("#marketplaceLinks")];var details=root.querySelector(".ar-hunt-library");legacy.forEach(function(el){if(el){details.appendChild(el);}});Array.prototype.slice.call(panel.querySelectorAll(".market-tools")).forEach(function(el){details.appendChild(el);});
     renderKits();state.saved=readSaved();renderSaved();renderWatchResults();checkSavedHunts();
-    root.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(b.id==="arHuntRun"){run();return;}if(b.id==="arHuntSave"){saveCurrent();renderWatchResults();return;}if(b.hasAttribute("data-ar-check-hunts")){checkSavedHunts();return;}if(b.dataset.arKit){var kit=KITS.find(function(k){return k.id===b.dataset.arKit;});if(kit)chooseKit(kit);return;}if(b.dataset.arTerm){document.getElementById("arHuntItem").value=b.dataset.arTerm;run();return;}if(b.dataset.arRemove!=null){var index=Number(b.dataset.arRemove),previous=state.saved.slice();if(!Number.isInteger(index)||index<0||index>=state.saved.length)return;state.saved.splice(index,1);delete watchState[huntKey({query:previous[index].query,max:previous[index].max,group:previous[index].group})];writeWatchState();if(!writeSaved()){state.saved=previous;return;}renderSaved();status("Removed saved hunt.");return;}if(b.dataset.arSaved!=null){var saved=state.saved[Number(b.dataset.arSaved)];if(saved){document.getElementById("arHuntItem").value=saved.query;document.getElementById("arHuntMax").value=saved.max||"";document.getElementById("arHuntGroup").value=saved.group||"all";renderResults(saved.query,saved.max||0,saved.group||"all");}return;}});
+    root.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(b.id==="arHuntRun"){run();return;}if(b.id==="arHuntSave"){saveCurrent();renderWatchResults();return;}if(b.hasAttribute("data-ar-check-hunts")){checkSavedHunts();return;}if(b.dataset.arKit){var kit=KITS.find(function(k){return k.id===b.dataset.arKit;});if(kit)chooseKit(kit);return;}if(b.dataset.arTerm){document.getElementById("arHuntItem").value=b.dataset.arTerm;run();return;}if(b.dataset.arRemove!=null){var index=Number(b.dataset.arRemove),previous=state.saved.slice();if(!Number.isInteger(index)||index<0||index>=state.saved.length)return;state.saved.splice(index,1);delete watchState[huntKey(previous[index])];writeWatchState();if(!writeSaved()){state.saved=previous;return;}renderSaved();status("Removed saved hunt.");return;}if(b.dataset.arSaved!=null){var saved=state.saved[Number(b.dataset.arSaved)];if(saved){document.getElementById("arHuntItem").value=saved.query;document.getElementById("arHuntMax").value=saved.max||"";document.getElementById("arHuntGroup").value=saved.group||"all";renderResults(saved.query,saved.max||0,saved.group||"all");}return;}});
     document.addEventListener("click",function(e){var button=e.target.closest("[data-marketplace-hunt]");if(!button)return;var fullTitle=cleanQuery(button.dataset.marketplaceHunt),brand=cleanQuery(button.dataset.huntBrand),item=withoutTerm(fullTitle,brand),size=cleanQuery(button.dataset.huntSize),query=[brand,item,size].filter(Boolean).join(" ");if(!query)return;document.getElementById("arHuntItem").value=item;document.getElementById("arHuntBrand").value=brand;document.getElementById("arHuntSize").value=size;document.getElementById("arHuntMax").value="";document.getElementById("arHuntGroup").value="all";document.querySelectorAll("[data-ar-kit]").forEach(function(b){b.setAttribute("aria-pressed","false");});document.getElementById("arHuntKitTerms").innerHTML="";renderResults(query,0,"all");var nav=document.querySelector('[data-view="collection"]');if(nav)nav.click();requestAnimationFrame(function(){root.scrollIntoView({behavior:"smooth",block:"start"});});});
     addHuntSimilarButtons();new MutationObserver(addHuntSimilarButtons).observe(document.body,{childList:true,subtree:true});\n    root.querySelector("#arHuntItem").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();run();}});
     root.querySelector("#arHuntBrand").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();run();}});
