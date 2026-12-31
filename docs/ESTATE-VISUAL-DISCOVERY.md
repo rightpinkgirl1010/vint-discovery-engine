@@ -1,16 +1,16 @@
 # Estate Visual Discovery Lab
 
-The Visual Discovery Lab compares source-provided public estate-sale gallery photos with the existing Pinterest reference-image archive using the same CLIP image encoder used by Attic Radar's visual workflow.
+The Visual Discovery Lab has two lanes: it extracts conservative color, material, silhouette and style tags from existing marketplace listing photos, and it compares source-provided public estate-sale gallery photos with the existing Pinterest reference-image archive using Attic Radar's existing CLIP image encoder.
 
 ## Processing
 
-- The existing Pinterest archetype pass loads the currently available reference images and writes their normalized embeddings to a runner-local cache.
+- The existing Pinterest archetype pass loads the currently available reference images and writes their normalized embeddings and visual-prompt vectors to a runner-local cache. It also attaches image-derived visual tags to marketplace listing photos.
 - After the research stage refreshes local, historical and geocoded sale records, the collection workflow builds the Estate Intelligence snapshot.
 - The final visual pass processes up to 240 distinct public sale photos per run and compares each photo with the cached Pinterest image vectors.
-- The output is written to `data/estate_visual_discovery.json`; it stores public sale-photo URLs, opaque reference IDs, board labels and similarity values. Private Pinterest image URLs, local paths, titles and embeddings are not published.
+- Estate photo comparisons are written to `data/estate_visual_discovery.json`; the snapshot stores public sale-photo URLs, opaque reference IDs, board labels, visual tags and similarity values. Marketplace photo tags are stored on their listing rows in `data/listings.json`. Private Pinterest image URLs, local paths, titles and embeddings are not published.
 - Existing results are reused when the reference key and sale-photo URL remain unchanged.
 
-## How to read the results
+## Marketplace visual exploration\n\nThe Marketplace Visual Explorer searches collected listing photos by CLIP-inferred colors, materials, silhouettes and style cues. It shows preliminary Pinterest archetype affinity separately from the count of qualified Pinterest matches. These tags are model suggestions, not verified facts, and do not change the existing match qualification or affordability ranking.\n\n## How to read the results
 
 The lab shows the top three Pinterest references for each sale photo. The score is a relative CLIP image-embedding similarity value, not a percentage probability. Whole sale-gallery photos may contain multiple objects, so the closest reference may reflect composition, color or general style rather than the same item.
 
