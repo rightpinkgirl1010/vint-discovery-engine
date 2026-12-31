@@ -41,8 +41,8 @@ The Refresh latest poll button reloads the latest data/public_sources.json snaps
 The implementation uses standard-library HTML parsing and date-bounded search links rather than copying another project's crawler. Open-source approaches reviewed:
 
 - [Library of Congress Newspaper Navigator](https://github.com/LibraryOfCongress/newspaper-navigator): public-domain code (Unlicense) for visual newspaper exploration and advertisement/image discovery. The repository is archived, so it is a reference, not a live dependency.
-- [Paperpress](https://github.com/nealcaren/paperpress): issue/page-oriented OCR, searchable text, and citable archive exports. Its license was not verified during this review, so no code is copied or bundled.
-- [Newspaper4k](https://github.com/AndyTheFactory/newspaper4k): MIT-licensed article extraction ideas; not added as a dependency because the current collector only needs a small amount of source-page text.
+- [Paperpress](https://github.com/nealcaren/paperpress) (MIT): page-by-page newspaper OCR, searchable archives, and citation-ready CSV/JSONL exports. Not installed in the hourly collector because it requires Tesseract and a much heavier OCR/model stack; no code is copied or bundled.
+- [Newspaper4k](https://github.com/AndyTheFactory/newspaper4k) (MIT): article and metadata extraction for news sites. Not added as a dependency because classified-page parsing only needs a small amount of structured text.
 - [OCRmyPDF](https://github.com/ocrmypdf/OCRmyPDF): MPL-2.0 OCR pipeline. It requires a heavier local OCR toolchain, so it is not installed in the hourly GitHub Pages collector.
 
 No third-party project code or model weights are vendored. The current code uses the LOC public API, existing Wayback/Common Crawl archive logic, a stdlib HTML parser, and manual search links.
