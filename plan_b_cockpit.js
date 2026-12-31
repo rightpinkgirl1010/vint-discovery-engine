@@ -89,7 +89,12 @@
       '<span class="pb-badge">PLANNED · PHASE 3</span>' +
       '<h3>Notion RSS Feed</h3>' +
       '<p>Reserved slot for the upcoming Notion RSS sync feed. Discord notifications remain intentionally unimplemented until last.</p>' +
-      '</div>';
+      '</div>' +
+'<div class="pb-tool-card" id="pbSlotSourceIntel" data-phase3="source-intelligence">' +
+'<span class="pb-badge">PLANNED · PHASE 3</span>' +
+'<h3>Source Intelligence Dashboard</h3>' +
+'<p>Reserved integration slot for source health, yield, duplicate rates, and dead-feed tracking.</p>' +
+'</div>';
     refsSection.insertBefore(wrap, refsSection.firstChild);
     var notifBtn = wrap.querySelector("#pbOpenNotifs");
     if (notifBtn) {
@@ -101,6 +106,20 @@
       });
     }
   }
+
+function buildClosetSlot(savedSection) {
+if (!savedSection || savedSection.querySelector("#pbSlotWorkbench")) return;
+var wrap = document.createElement("div");
+wrap.className = "pb-tool-card";
+wrap.id = "pbSlotWorkbench";
+wrap.setAttribute("data-phase3", "collectors-workbench");
+wrap.style.marginTop = "18px";
+wrap.innerHTML =
+'<span class="pb-badge">PLANNED · PHASE 3</span>' +
+'<h3>Collector&#39;s Workbench</h3>' +
+'<p>Reserved integration slot for unified watchlists, price targets, authenticity notes, side-by-side comparisons, and purchase tracking.</p>';
+savedSection.appendChild(wrap);
+}
 
   function init() {
     var sidebar = document.querySelector("aside.sidebar");
@@ -138,6 +157,7 @@
     if (topTarget) main.insertBefore(subnav, topTarget);
 
     buildToolsHeader(document.getElementById("refs"));
+  buildClosetSlot(document.getElementById("saved"));
 
     function syncUI() {
       var activeId = currentActiveView();
