@@ -28,9 +28,50 @@ The namespace is already provisioned and its exact ID is in `wrangler.toml`. Do 
 
 The website is configured to call the deployed Worker. The Cloudflare account token is never placed in the website or repository.
 
-## Optional R2 image storage
+## Optional R2 image storage and bulk upload
 
-R2 is intentionally disabled to avoid creating an additional storage service that the site does not currently need. If image proxying is later needed, first check the current Cloudflare Free allowance and account billing settings. Do not enable paid R2 features.
+R2 is intentionally not created or bound right now. The Worker already contains the `/pins/:board/:file` handler, and the website continues to use its existing committed local images. Only enable this optional section if you decide you need Worker-hosted image copies. Check the current Cloudflare Free allowance first; do not enable paid features.
+
+Create the bucket:
+
+```powershell
+npx --yes wrangler@4.45.0 r2 bucket create attic-radar-pins
+```
+
+Then append this exact binding to `wrangler.toml`:
+
+```toml
+[[r2_buckets]]
+binding = "PINS_R2"
+bucket_name = "attic-radar-pins"
+```
+
+Upload every file under the existing `Pins\Outfits` directory in one PowerShell pass. Nested folder names are flattened into hyphenated filenames so the Worker image route remains `/pins/Outfits/:file`:
+
+```powershell
+$bucket = "attic-radar-pins"
+$folder = Join-Path (Get-Location) "Pins\Outfits"
+if (-not (Test-Path -LiteralPath $folder)) { throw "Pins\Outfits was not found in the repository folder." }
+
+Get-ChildItem -LiteralPath $folder -File -Recurse | ForEach-Object {
+    $relative = $_.FullName.Substring($folder.Length).TrimStart('\').Replace('\','-').Replace(' ','-')
+    $key = "Outfits/$relative"
+    $mime = switch ($_.Extension.ToLowerInvariant()) {
+        ".jpg"  { "image/jpeg" }
+        ".jpeg" { "image/jpeg" }
+        ".png"  { "image/png" }
+        ".webp" { "image/webp" }
+        ".gif"  { "image/gif" }
+        default { "application/octet-stream" }
+    }
+    npx --yes wrangler@4.45.0 r2 object put "$bucket/$key" --file="$($_.FullName)" --content-type "$mime"
+    if ($LASTEXITCODE -ne 0) { throw "R2 upload failed: $($_.FullName)" }
+}
+
+npx --yes wrangler@4.45.0 deploy
+```
+
+The final deploy attaches the optional R2 binding. Without this binding, `GET /pins/Outfits/example.jpg` correctly returns 404.
 
 ## Smoke tests
 
@@ -73,6 +114,34 @@ Invoke-RestMethod "$api/api/pinterest-rss"
 ```powershell
 Invoke-WebRequest "$api/pins/Outfits/not-configured.jpg"
 ```
+
+## Dropbox Pinterest photo library
+
+The Worker now includes a Dropbox OAuth bridge and photo endpoints. It uses the existing ATTIC_KV namespace; no R2 bucket is required.
+
+Required non-secret Worker variables:
+
+- DROPBOX_APP_KEY
+- DROPBOX_REDIRECT_URI = https://attic-radar-api.attic-radar-feedback.workers.dev/api/dropbox/callback
+- DROPBOX_IMPORT_PAGE_URL = https://rightpinkgirl1010.github.io/vint-discovery-engine/dropbox-import.html
+
+Required Worker secrets:
+
+- DROPBOX_APP_SECRET
+- DROPBOX_IMPORT_TOKEN
+
+Create a scoped Dropbox app with App folder access and enable only files.metadata.read, files.content.read, and files.content.write. Register the exact redirect URI above. See [DROPBOX_SETUP.md](DROPBOX_SETUP.md) for the complete setup and browser import steps.
+
+Routes:
+
+- GET /api/dropbox/status — reports whether the app is configured and authorized without exposing credentials.
+- GET /api/dropbox/connect — starts OAuth; requires the import token in the Authorization header.
+- GET /api/dropbox/callback — exchanges the authorization code and stores the refresh token in ATTIC_KV.
+- POST /api/dropbox/upload?board=...&name=... — accepts one image at a time; requires the import token. Supported image files are limited to 25 MB each.
+- GET /api/dropbox/pinterest-photos — lists images in the six approved board folders.
+- GET /api/dropbox/image?path=... — streams an image from the approved Dropbox photo library.
+
+The import tool is hosted at dropbox-import.html. Select the local Pins directory to copy supported images into the six board folders. SHA-256 hashes are used to skip repeats within the same board. Local files are not moved or deleted. Public image delivery is restricted to the six named board folders. The OAuth refresh token is kept in the existing KV namespace; the app secret and import token must be Cloudflare Worker secrets and must never be committed to Git.
 
 ## Pinterest collection rules
 

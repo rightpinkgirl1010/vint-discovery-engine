@@ -15,6 +15,7 @@ on:
       - "attic_radar_ui_v2.js"
       - "quick_ux.js"
       - "vintage_bag_radar.js"
+      - "daily_hunt_board.js"
       - "vintage_bag_radar.css"
       - "data/bag_research.json"
       - "sources.json"
@@ -30,6 +31,9 @@ on:
       - "notifications_panel.js"
       - "worker.js"
       - "wrangler.toml"
+      - "dropbox-import.html"
+      - "DROPBOX_SETUP.md"
+      - "CLOUDFLARE_DEPLOY.md"
       - "firebase-config.js"
       - "firestore.rules"
       - ".github/workflows/feature-tests.yml"
@@ -60,7 +64,7 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           import re
-          for source, target in (("index.html", "/tmp/attic-radar.js"), ("map.html", "/tmp/attic-radar-map.js")):
+          for source, target in (("index.html", "/tmp/attic-radar.js"), ("map.html", "/tmp/attic-radar-map.js"), ("dropbox-import.html", "/tmp/attic-radar-dropbox.js")):
               html = Path(source).read_text(encoding="utf-8")
               scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.S)
               scripts = [script for script in scripts if script.strip()]
@@ -75,6 +79,8 @@ jobs:
           node --input-type=module --check < worker.js
           node --check firebase-config.js
           node --check /tmp/attic-radar-map.js
+          node --check /tmp/attic-radar-dropbox.js
           node --check attic_radar_ui_v2.js
           node --check quick_ux.js
           node --check vintage_bag_radar.js
+          node --check daily_hunt_board.js

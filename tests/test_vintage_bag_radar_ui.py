@@ -15,13 +15,18 @@ class VintageBagRadarUiTests(unittest.TestCase):
         cls.workflow = (ROOT / ".github" / "workflows" / "collect.yml").read_text(encoding="utf-8")
         cls.match_workflow = (ROOT / ".github" / "workflows" / "match-pinterest.yml").read_text(encoding="utf-8")
 
+    def test_radar_mount_does_not_read_data_before_fetch_finishes(self):
+        self.assertIn("((payload && payload.pinterest_style_profile) || {})", self.ui)
+        self.assertIn("fetch(\"data/bag_intelligence.json\"", self.ui)
+        self.assertIn("data/shoe_intelligence.json", self.ui)
+
     def test_radar_module_is_loaded_by_existing_ui_layer(self):
         self.assertIn("ensureVintageBagRadar", self.loader)
         self.assertIn('script.src = "vintage_bag_radar.js"', self.loader)
         self.assertIn('style.href = "vintage_bag_radar.css"', self.loader)
 
     def test_daily_edit_likes_price_watch_and_designer_guides_are_separate_sections(self):
-        for element in ("arBagFeatured", "arBagDaily", "arBagLikes", "arBagDrops", "arBagGuides", "arBagDiscoveryLabels", "arBagRefs"):
+        for element in ("arBagFeatured", "arBagDaily", "arBagLikes", "arBagDrops", "arBagGuides", "arBagDiscoveryLabels", "arBagRefs", "arBagStyleRefs"):
             self.assertIn('id="' + element + '"', self.ui)
 
     def test_bag_likes_are_separate_browser_local_storage(self):

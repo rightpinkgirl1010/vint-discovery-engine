@@ -30,7 +30,7 @@
  async function connect(options){
   const settings=options||{},subscribers=new Set();let ids=[],available=false,stopped=false,poll=null;
   const emit=(error)=>subscribers.forEach(fn=>{try{fn(error?null:ids.slice(),error||null)}catch(e){console.error(e)}});
-  const refresh=async()=>{const data=await request("/api/favorites");const next=normalizeIds(data.ids);if(JSON.stringify(next)!==JSON.stringify(ids)){ids=next;writeLocal(FAV,ids);emit()}available=true;return ids.slice()};
+  const refresh=async()=>{const data=await request("/api/favorites");const next=normalizeIds(data.ids);if(JSON.stringify(next)!==JSON.stringify(ids)){ids=next;writeLocal(FAV,ids);if(typeof window!=="undefined"&&typeof CustomEvent!=="undefined")window.dispatchEvent(new CustomEvent("attic-radar:favorites-updated",{detail:{ids}}));emit()}available=true;return ids.slice()};
   let current=await request("/api/favorites");
   ids=normalizeIds(current.ids);
   if(current.updatedAt==null){
@@ -41,7 +41,7 @@
     catch(e){if(!/already initialized|409/i.test(e.message))console.warn("Could not initialize the Worker favorites list:",e);current=await request("/api/favorites");ids=normalizeIds(current.ids)}
    }
   }
-  available=true;writeLocal(FAV,ids);
+  available=true;writeLocal(FAV,ids);if(typeof window!=="undefined"&&typeof CustomEvent!=="undefined")window.dispatchEvent(new CustomEvent("attic-radar:favorites-updated",{detail:{ids}}));
   const backend={
    mode:"cloudflare",
    subscribe(fn){if(typeof fn!=="function")throw TypeError("Listener required.");subscribers.add(fn);fn(ids.slice());if(!poll)poll=setInterval(()=>{if(!stopped)refresh().catch(e=>{available=false;emit(e)})},60000);return()=>subscribers.delete(fn)},
@@ -50,7 +50,7 @@
     if(typeof shouldSave!=="boolean")throw TypeError("Saved state must be true or false.");
     await refresh();const has=ids.includes(id);if(has===shouldSave)return false;
     const result=await request("/api/favorites/toggle",{method:"POST",body:JSON.stringify({id})});
-    ids=normalizeIds(result.ids);writeLocal(FAV,ids);emit();return result.saved===shouldSave;
+    ids=normalizeIds(result.ids);writeLocal(FAV,ids);if(typeof window!=="undefined"&&typeof CustomEvent!=="undefined")window.dispatchEvent(new CustomEvent("attic-radar:favorites-updated",{detail:{ids}}));emit();return result.saved===shouldSave;
    },
    getIds(){return ids.slice()},
    async loadReadState(){const data=await request("/api/notifications/read");const readIds=normalizeIds(data.readIds,5000);writeLocal(READ,readIds);root.dispatchEvent(new CustomEvent("attic-radar:shared-read-state",{detail:readIds}));return readIds},

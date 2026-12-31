@@ -36,6 +36,7 @@ jobs:
           for file in ./*.html ./*.css ./*.js; do
             [ -f "$file" ] || continue
             [ "${file#./}" = "server.js" ] && continue
+            [ "${file#./}" = "worker.js" ] && continue
             cp "$file" _site/
           done
           cp -r data _site/data

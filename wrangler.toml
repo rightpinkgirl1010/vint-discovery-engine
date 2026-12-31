@@ -6,6 +6,8 @@ workers_dev = true
 [vars]
 ALLOWED_ORIGIN = "https://rightpinkgirl1010.github.io"
 PINTEREST_USER = "rightpinkgirl10"
+DROPBOX_REDIRECT_URI = "https://attic-radar-api.attic-radar-feedback.workers.dev/api/dropbox/callback"
+DROPBOX_IMPORT_PAGE_URL = "https://rightpinkgirl1010.github.io/vint-discovery-engine/dropbox-import.html"
 
 [[kv_namespaces]]
 binding = "ATTIC_KV"

@@ -5,6 +5,7 @@ on:
     paths:
       - "build_bag_intelligence.py"
       - "data/bag_research.json"
+      - "data/shoe_guide.json"
       - "data/featured.json"
       - "data/local_sales.json"
       - "data/local_directory.json"
@@ -22,6 +23,8 @@ on:
       - "connectors.py"
       - "ebay_api.py"
       - "matching.py"
+      - "vintage_bag_radar.js"
+      - "daily_hunt_board.js"
       - "pinterest/api.py"
       - "pick_snapshot.py"
       - "location/sales.py"
@@ -80,6 +83,7 @@ jobs:
           path: |
             data/listings.json
             data/bag_price_history.json
+            data/shoe_price_history.json
             data/depop_rate_state.json
             data/historical_sales.json
             data/property_context.json
@@ -176,9 +180,11 @@ jobs:
           cp data/listings.json "$persist_dir/data/listings.json"
           cp data/bag_intelligence.json "$persist_dir/data/bag_intelligence.json"
           cp data/bag_price_history.json "$persist_dir/data/bag_price_history.json"
+          cp data/shoe_intelligence.json "$persist_dir/data/shoe_intelligence.json"
+          cp data/shoe_price_history.json "$persist_dir/data/shoe_price_history.json"
           git -C "$persist_dir" config user.name "github-actions[bot]"
           git -C "$persist_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C "$persist_dir" add data/listings.json data/bag_intelligence.json data/bag_price_history.json
+          git -C "$persist_dir" add data/listings.json data/bag_intelligence.json data/bag_price_history.json data/shoe_intelligence.json data/shoe_price_history.json
           if git -C "$persist_dir" diff --cached --quiet; then
             echo "Saved listings are already current; no commit needed."
             exit 0
@@ -192,8 +198,8 @@ jobs:
       - name: Assemble marketplace checkpoint
         run: |
           mkdir -p _site
-          cp -r index.html map.html privacy.html firebase-config.js attic_radar_shared_favorites.js data _site/
-          for f in attic_radar_ui_v2.css attic_radar_ui_v2.js map_ui_v2.css map_ui_v2.js quick_ux.js vintage_bag_radar.css vintage_bag_radar.js notifications_hub.css notifications_panel.js shopgoodwill_panel.js; do [ -f "$f" ] && cp "$f" _site/; done
+          cp -r index.html map.html privacy.html firebase-config.js attic_radar_shared_favorites.js attic_radar_cloudflare_client.js data _site/
+          for f in attic_radar_ui_v2.css attic_radar_ui_v2.js map_ui_v2.css map_ui_v2.js quick_ux.js vintage_bag_radar.css vintage_bag_radar.js daily_hunt_board.js notifications_hub.css notifications_panel.js; do [ -f "$f" ] && cp "$f" _site/; done
           rm -f _site/data/geocode_cache.json
           for d in pins Pins; do if [ -d "$d" ]; then cp -r "$d" _site/; fi; done
       - name: Upload marketplace checkpoint
@@ -242,7 +248,7 @@ jobs:
         run: |
           mkdir -p _site
           cp -r index.html map.html privacy.html firebase-config.js attic_radar_shared_favorites.js data _site/
-          for f in attic_radar_ui_v2.css attic_radar_ui_v2.js map_ui_v2.css map_ui_v2.js quick_ux.js vintage_bag_radar.css vintage_bag_radar.js notifications_hub.css notifications_panel.js shopgoodwill_panel.js; do [ -f "$f" ] && cp "$f" _site/; done
+          for f in attic_radar_ui_v2.css attic_radar_ui_v2.js map_ui_v2.css map_ui_v2.js quick_ux.js vintage_bag_radar.css vintage_bag_radar.js daily_hunt_board.js notifications_hub.css notifications_panel.js; do [ -f "$f" ] && cp "$f" _site/; done
           rm -f _site/data/geocode_cache.json
           for d in pins Pins; do if [ -d "$d" ]; then cp -r "$d" _site/; fi; done
       - name: Upload archetype-hint checkpoint
@@ -293,7 +299,7 @@ jobs:
         run: |
           mkdir -p _site
           cp -r index.html map.html privacy.html firebase-config.js attic_radar_shared_favorites.js data _site/
-          for f in attic_radar_ui_v2.css attic_radar_ui_v2.js map_ui_v2.css map_ui_v2.js quick_ux.js vintage_bag_radar.css vintage_bag_radar.js notifications_hub.css notifications_panel.js shopgoodwill_panel.js; do [ -f "$f" ] && cp "$f" _site/; done
+          for f in attic_radar_ui_v2.css attic_radar_ui_v2.js map_ui_v2.css map_ui_v2.js quick_ux.js vintage_bag_radar.css vintage_bag_radar.js daily_hunt_board.js notifications_hub.css notifications_panel.js; do [ -f "$f" ] && cp "$f" _site/; done
           rm -f _site/data/geocode_cache.json
           for d in pins Pins; do if [ -d "$d" ]; then cp -r "$d" _site/; fi; done
       - name: Upload qualified-match checkpoint
@@ -321,9 +327,11 @@ jobs:
           mkdir -p "$persist_dir/data"
           cp data/bag_intelligence.json "$persist_dir/data/bag_intelligence.json"
           cp data/bag_price_history.json "$persist_dir/data/bag_price_history.json"
+          cp data/shoe_intelligence.json "$persist_dir/data/shoe_intelligence.json"
+          cp data/shoe_price_history.json "$persist_dir/data/shoe_price_history.json"
           git -C "$persist_dir" config user.name "github-actions[bot]"
           git -C "$persist_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C "$persist_dir" add data/bag_intelligence.json data/bag_price_history.json
+          git -C "$persist_dir" add data/bag_intelligence.json data/bag_price_history.json data/shoe_intelligence.json data/shoe_price_history.json
           if git -C "$persist_dir" diff --cached --quiet; then
             echo "Handbag radar is already current after Pinterest matching."
             exit 0
@@ -382,7 +390,7 @@ jobs:
         run: |
           mkdir -p _site
           cp -r index.html map.html privacy.html firebase-config.js attic_radar_shared_favorites.js data _site/
-          for f in attic_radar_ui_v2.css attic_radar_ui_v2.js map_ui_v2.css map_ui_v2.js quick_ux.js vintage_bag_radar.css vintage_bag_radar.js notifications_hub.css notifications_panel.js shopgoodwill_panel.js; do [ -f "$f" ] && cp "$f" _site/; done
+          for f in attic_radar_ui_v2.css attic_radar_ui_v2.js map_ui_v2.css map_ui_v2.js quick_ux.js vintage_bag_radar.css vintage_bag_radar.js daily_hunt_board.js notifications_hub.css notifications_panel.js; do [ -f "$f" ] && cp "$f" _site/; done
           rm -f _site/data/geocode_cache.json
           for d in pins Pins; do if [ -d "$d" ]; then cp -r "$d" _site/; fi; done
       - uses: actions/upload-pages-artifact@v5
