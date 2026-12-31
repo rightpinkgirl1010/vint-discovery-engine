@@ -157,9 +157,9 @@ def collect_loc():
                 if isinstance(full_text, list):
                     full_text = " ".join(str(part) for part in full_text)
                 excerpt_source = " ".join([str(full_text)] if full_text else [str(part) for part in description])
-                excerpt_source = re.sub(r"\\s+", " ", excerpt_source).strip()
+                excerpt_source = re.sub(r"\s+", " ", excerpt_source).strip()
                 match = re.search(
-                    r".{0,180}\\b(?:public sale|estate sale|yard sale|garage sale|auction|classified)\\b.{0,220}",
+                    r".{0,180}\b(?:public sale|estate sale|yard sale|garage sale|auction|classified)\b.{0,220}",
                     excerpt_source,
                     re.I,
                 )
