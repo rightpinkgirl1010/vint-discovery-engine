@@ -95,6 +95,7 @@ _CONTACT = re.compile(
     r"(?<!\w)(?:\+?1[ .-]?)?(?:\(?\d{3}\)?[ .-]?)\d{3}[ .-]\d{4}(?!\w)",
     re.I,
 )
+_EXCLUDED_ITEM = re.compile(r"\bsean\b|\bakademiks\b", re.I)
 
 
 def _clean_listing_text(value):
@@ -149,7 +150,7 @@ def parse_hocomo_classifieds(html):
             upper = text.upper()
             category = next((name for name in _ALLOWED_CATEGORIES if upper.startswith(name)), "")
             continue
-        if not category or len(text) < 18 or _BLOCKED_ITEM.search(text):
+        if not category or len(text) < 18 or _BLOCKED_ITEM.search(text) or _EXCLUDED_ITEM.search(text):
             continue
         if re.match(r"^(?:wanted|looking to buy|seeking|we buy|cash buyer)\b", text, re.I):
             continue
