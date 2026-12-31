@@ -19,7 +19,7 @@ The lab does not identify brands, models, materials with certainty, authenticate
 ## Limits and privacy
 
 - Uses only source-provided public sale-gallery image URLs and the existing Pinterest reference archive.
-- Maximum 240 sale photos are attempted per run; failed or oversized images are skipped.
+- Maximum 240 sale photos are attempted per run; failed or oversized images are skipped. If a source snapshot has no gallery URLs, the lab reports no comparable photos rather than crawling event pages or inventing image URLs.
 - Sale images are processed in memory and are not copied into the repository. Pinterest reference images and local paths remain in the runner-local cache and are never included in the published snapshot.
 - No household or resident profile is created, and no address is inferred.
 - No new paid API or ongoing subscription is introduced.
