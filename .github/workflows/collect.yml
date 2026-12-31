@@ -12,6 +12,7 @@ on:
       - "data/newspaper_sales_seed.json"
       - "data/property_context.json"
       - "collector.py"
+      - ".github/workflows/collect.yml"
       - "historical_sales.py"
       - "archetype_matcher.py"
       - "pinterest/archetypes.py"
