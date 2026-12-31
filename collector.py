@@ -481,7 +481,7 @@ else:
         ":".join((p.get("src", ""), p.get("fingerprint", ""), p.get("title", ""),
                   p.get("description", ""), p.get("section", ""))) for p in pins
     )
-    pin_key = hashlib.sha1(("product-identity-v11|" + vision.signature() + "|" +
+    pin_key = hashlib.sha1(("product-identity-v12-auxvisual|" + vision.signature() + "|" +
                             pin_identity).encode()).hexdigest()[:12] if pins else (
         prior_pin_progress.get("reference_key") if STAGE == "marketplace" else None
     )
@@ -546,9 +546,15 @@ else:
                     continue
                 listing_vectors = model.encode(images, normalize_embeddings=True)
                 scores = model.calibrate(listing_vectors @ pin_vectors.T)
+                auxiliary_scores = vision.auxiliary_similarity(
+                    images, [pin["img"] for pin in pins if pin.get("img") is not None]
+                )
+                # Keep the auxiliary matrix aligned with the exact reference rows used by CLIP.
+                visual_pins = [pin for pin in pins if pin.get("img") is not None]
                 listing_tags = (model.tags(listing_vectors) if model.config.get("image_tags")
                                 else [{} for _ in batch])
-                for row, s, listing_image, tags in zip(batch, scores, images, listing_tags):
+                for row, s, listing_image, tags, auxiliary_row in zip(
+                        batch, scores, images, listing_tags, auxiliary_scores):
                     fingerprint = image_fingerprint(listing_image)
                     exact_indices = {
                         index for index, pin in enumerate(pins)
@@ -558,6 +564,7 @@ else:
                         s, pins, limit=5, threshold=0.0,
                         listing=vision.fill(row, tags), exact_indices=exact_indices,
                         feedback=shared_feedback, listing_key=row.get("id"),
+                        auxiliary_scores=auxiliary_row,
                     )
                     qualified_matches = [m for m in matches if m.get("qualified_visual_match") is True and not m.get("image_reuse_warning")]
                     row["sim"] = max((m["sim"] for m in qualified_matches), default=0.0)
@@ -598,7 +605,7 @@ else:
             cached = row.get("pinMatches")
             if not isinstance(cached, list) or not cached:
                 continue
-            cached_pins, cached_scores = [], []
+            cached_pins, cached_scores, cached_auxiliary_scores = [], [], []
             for match in cached:
                 if not isinstance(match, dict):
                     continue
@@ -607,11 +614,15 @@ else:
                     continue
                 cached_pins.append(pin)
                 cached_scores.append(match.get("raw_sim", match.get("sim", 0)))
+                cached_auxiliary_scores.append(
+                    match.get("auxiliary_visual_similarity", match.get("raw_sim", match.get("sim", 0)))
+                )
             if not cached_pins:
                 continue
             reranked = rank_pin_matches(
                 cached_scores, cached_pins, limit=5, threshold=0.0,
                 listing=row, feedback=shared_feedback, listing_key=row.get("id"),
+                auxiliary_scores=cached_auxiliary_scores,
             )
             qualified = [item for item in reranked
                          if item.get("qualified_visual_match") is True
