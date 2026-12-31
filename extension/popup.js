@@ -125,13 +125,8 @@ $('copyExport').onclick = async () => {
   }
 };
 
-$('openDash').onclick = async () => {
-  const { dashboardUrl = '' } = await chrome.storage.local.get('dashboardUrl');
-  if (dashboardUrl && isValidSyncServer(dashboardUrl)) {
-    chrome.tabs.create({ url: dashboardUrl });
-    return;
-  }
-  chrome.tabs.create({ url: chrome.runtime.getURL('dashboard.html') });
+$('openDash').onclick = () => {
+  chrome.tabs.create({ url: 'https://rightpinkgirl1010.github.io/vint-discovery-engine/auction-radar/' });
 };
 
 function setTab(next) {
