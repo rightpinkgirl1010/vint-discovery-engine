@@ -9,6 +9,7 @@ on:
       - "estate_intelligence.py"
       - "estate_visual_discovery.py"
       - "estate_intelligence.js"
+      - "visual_discovery_lab.js"
       - "connectors.py"
       - "matching.py"
       - "marketplaces.py"
@@ -88,3 +89,4 @@ jobs:
           node --check vintage_bag_radar.js
           node --check daily_hunt_board.js
           node --check estate_intelligence.js
+          node --check visual_discovery_lab.js
