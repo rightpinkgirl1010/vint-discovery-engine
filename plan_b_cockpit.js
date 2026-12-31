@@ -195,7 +195,7 @@
       '<summary>Operations</summary>' +
       '<div class="uv-menu">' +
       '<button type="button" class="uv-item" data-uv-jump="collection:#sourceIntelligenceDashboard">Source Intelligence Dashboard</button>' +
-      '<button type="button" class="uv-item" data-uv-view="saved">Collector&#39;s Workbench</button>' +
+      '<button type="button" class="uv-item" data-uv-jump="collection:#collectorWorkbench">Collector&#39;s Workbench</button>' +
       '<button type="button" class="uv-item" data-uv-jump="matches:.pinterest-progress-panel">Matching workflow status</button>' +
       '<button type="button" class="uv-item" data-uv-click="#refreshBtn">Refresh live inventory</button>' +
       '</div>';
@@ -230,6 +230,10 @@
         triggerView(parts[0]);
         setTimeout(function () {
           var target = document.querySelector(parts[1]);
+          if (!target && parts[1] === "#collectorWorkbench") {
+            triggerView("saved");
+            target = document.getElementById("saved");
+          }
           if (target && target.scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "start" });
         }, 60);
       }
@@ -275,8 +279,19 @@
       '<div class="pb-tool-card" id="pbSlotSourceIntel" data-phase3="source-intelligence">' +
       '<span class="pb-badge">OPERATIONS</span>' +
       '<h3>Source Intelligence Dashboard</h3>' +
-      '<p>Source health, yield, duplicate rates, and dead-feed tracking integration point.</p>' +
+      '<p>Open the live source health, yield, duplicate-rate, and dead-feed dashboard.</p>' +
+      '<button type="button" class="pb-link-btn" data-pb-jump="collection:#sourceIntelligenceDashboard">Open Source Intelligence &rarr;</button>' +
       '</div>';
+    var srcBtn = wrap.querySelector('[data-pb-jump="collection:#sourceIntelligenceDashboard"]');
+    if (srcBtn) {
+      srcBtn.addEventListener("click", function () {
+        triggerView("collection");
+        setTimeout(function () {
+          var target = document.getElementById("sourceIntelligenceDashboard");
+          if (target && target.scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 60);
+      });
+    }
     refsSection.insertBefore(wrap, refsSection.firstChild);
   }
 
@@ -290,7 +305,23 @@
     wrap.innerHTML =
       '<span class="pb-badge">SAVED HUB</span>' +
       '<h3>Collector&#39;s Workbench</h3>' +
-      '<p>Unified watchlists, price targets, authenticity notes, side-by-side comparisons, and purchase tracking.</p>';
+      '<p>Open the live watchlists, price targets, authenticity notes, and purchase tracker.</p>' +
+      '<button type="button" class="pb-link-btn" data-pb-jump="collection:#collectorWorkbench">Open Collector&#39;s Workbench &rarr;</button>';
+    var wbBtn = wrap.querySelector('[data-pb-jump="collection:#collectorWorkbench"]');
+    if (wbBtn) {
+      wbBtn.addEventListener("click", function () {
+        if (document.getElementById("collectorWorkbench")) {
+          triggerView("collection");
+          setTimeout(function () {
+            var target = document.getElementById("collectorWorkbench");
+            if (target && target.scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 60);
+        } else {
+          var fallback = document.getElementById("saved");
+          if (fallback && fallback.scrollIntoView) fallback.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    }
     savedSection.appendChild(wrap);
   }
 
@@ -299,22 +330,48 @@
     var main = document.querySelector("main");
     if (!sidebar || !main || document.getElementById("pbNav")) return;
 
-    /* Move original nav elements into a quiet unclipped footer strip (all 7 data-view + 6 data-board remain clickable) */
-    var legacyNavs = [].slice.call(sidebar.querySelectorAll("nav.nav"));
-    var footerStrip = document.createElement("div");
-    footerStrip.id = "pbFooterStrip";
-    footerStrip.className = "pb-footer-strip";
-    var label = document.createElement("span");
-    label.className = "pb-footer-strip-label";
-    label.textContent = "All views:";
-    footerStrip.appendChild(label);
-    legacyNavs.forEach(function (n) {
-      n.classList.remove("pb-legacy-nav-hidden");
-      footerStrip.appendChild(n);
-    });
-    var footer = main.querySelector("footer.footer");
-    if (footer) main.insertBefore(footerStrip, footer);
-    else main.appendChild(footerStrip);
+    var legacyMoved = false;
+    function relocateLegacyNavs() {
+      if (legacyMoved) return;
+      var legacyNavs = [].slice.call(sidebar.querySelectorAll("nav.nav"));
+      if (!legacyNavs.length) {
+        legacyMoved = true;
+        return;
+      }
+      var footerStrip = document.getElementById("pbFooterStrip");
+      if (!footerStrip) {
+        footerStrip = document.createElement("div");
+        footerStrip.id = "pbFooterStrip";
+        footerStrip.className = "pb-footer-strip";
+        var label = document.createElement("span");
+        label.className = "pb-footer-strip-label";
+        label.textContent = "All views:";
+        footerStrip.appendChild(label);
+        var footer = main.querySelector("footer.footer");
+        if (footer) main.insertBefore(footerStrip, footer);
+        else main.appendChild(footerStrip);
+      }
+      legacyNavs.forEach(function (n) {
+        n.classList.remove("pb-legacy-nav-hidden");
+        footerStrip.appendChild(n);
+      });
+      legacyMoved = true;
+    }
+
+    function waitForPassportAndRelocate() {
+      if (document.getElementById("arPassportNav") && document.getElementById("passport")) {
+        relocateLegacyNavs();
+        return;
+      }
+      var elapsed = 0;
+      var pollTimer = setInterval(function () {
+        elapsed += 50;
+        if ((document.getElementById("arPassportNav") && document.getElementById("passport")) || elapsed >= 1500) {
+          clearInterval(pollTimer);
+          relocateLegacyNavs();
+        }
+      }, 50);
+    }
 
     /* Sleek sticky dark espresso top bar with 5 primary destinations */
     var brand = document.createElement("div");
@@ -348,6 +405,9 @@
     sidebar.insertBefore(pbNav, sidebar.firstChild);
     sidebar.insertBefore(brand, sidebar.firstChild);
 
+    /* Wait for passport.js before relocating nav.nav out of <aside> while #pbNav stays inside <aside> */
+    waitForPassportAndRelocate();
+
     /* Secondary 3-group collapsible bar + live stat strip + contextual sub-pills */
     var secondaryBar = buildSecondaryBar();
     var statStrip = document.createElement("div");
@@ -371,6 +431,24 @@
     buildToolsHeader(document.getElementById("refs"));
     buildClosetSlot(document.getElementById("saved"));
 
+    var lastStatHtml = "";
+    var pinRaf = 0;
+
+    function pinMoreButtons() {
+      pinRaf = 0;
+      ["recentGrid", "allGrid", "matchesGrid"].forEach(function (gid) {
+        var g = document.getElementById(gid);
+        if (!g) return;
+        var moreBtn = g.querySelector(":scope > button[data-more]");
+        if (moreBtn && g.lastElementChild !== moreBtn) g.appendChild(moreBtn);
+      });
+    }
+
+    function schedulePinMoreButtons() {
+      if (pinRaf) return;
+      pinRaf = window.requestAnimationFrame(pinMoreButtons);
+    }
+
     function syncUI() {
       var activeId = currentActiveView();
       var group = viewToGroup(activeId);
@@ -380,9 +458,13 @@
       });
 
       var stats = buildStatsForView(activeId);
-      statStrip.innerHTML = stats.map(function (s) {
+      var statHtml = stats.map(function (s) {
         return '<div class="pb-stat-tile"><span class="pb-stat-label">' + s[0] + '</span><span class="pb-stat-val">' + s[1] + '</span></div>';
       }).join("");
+      if (statHtml !== lastStatHtml) {
+        statStrip.innerHTML = statHtml;
+        lastStatHtml = statHtml;
+      }
 
       if (group && group.items.length > 1) {
         subnav.hidden = false;
@@ -404,12 +486,7 @@
         subnav.hidden = true;
       }
 
-      ["recentGrid", "allGrid", "matchesGrid"].forEach(function (gid) {
-        var g = document.getElementById(gid);
-        if (!g) return;
-        var moreBtn = g.querySelector(":scope > button[data-more]");
-        if (moreBtn && g.lastElementChild !== moreBtn) g.appendChild(moreBtn);
-      });
+      schedulePinMoreButtons();
     }
 
     document.addEventListener("click", function (e) {
@@ -418,8 +495,10 @@
       }
     });
 
-    new MutationObserver(function () {
-      syncUI();
+    new MutationObserver(function (mutations) {
+      if (mutations.some(function (m) { return m.target && m.target.matches && m.target.matches("section.view"); })) {
+        syncUI();
+      }
     }).observe(main, { attributes: true, attributeFilter: ["class"], subtree: true });
 
     syncUI();
