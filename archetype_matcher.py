@@ -223,6 +223,7 @@ def run():
         np.savez_compressed(
             cache_path,
             reference_vectors=np.asarray(reference_vectors, dtype=np.float32),
+            visual_prompt_vectors=np.asarray(text_vectors, dtype=np.float32),
             reference_pins_json=np.asarray(json.dumps(valid_pins, ensure_ascii=False)),
             reference_key=np.asarray(reference_key),
         )
