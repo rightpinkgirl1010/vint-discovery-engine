@@ -1,11 +1,25 @@
 {
   "manifest_version": 3,
   "name": "Auction Radar",
-  "version": "0.4.0",
-  "permissions": ["activeTab", "scripting", "storage", "alarms", "notifications"],
-  "background": { "service_worker": "background.js", "type": "module" },
-  "action": { "default_popup": "popup.html", "default_icon": "icon.png" },
-  "icons": { "128": "icon.png" },
+  "version": "0.5.0",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "alarms",
+    "notifications"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": "icon.png"
+  },
+  "icons": {
+    "128": "icon.png"
+  },
   "content_scripts": [
     {
       "matches": [
@@ -13,8 +27,14 @@
         "https://www.ebay.com/itm/*",
         "https://www.depop.com/products/*"
       ],
-      "js": ["extractors.js", "content.js"],
+      "js": [
+        "extractors.js",
+        "content.js"
+      ],
       "run_at": "document_idle"
     }
+  ],
+  "host_permissions": [
+    "https://rightpinkgirl1010.github.io/*"
   ]
 }
