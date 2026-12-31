@@ -6,7 +6,6 @@ import threading
 import unittest
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
 
 from playwright.sync_api import sync_playwright
 
@@ -152,6 +151,7 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
     def setUp(self):
         # Each browser test gets a clean view of the shared public JSON file.
         self.payloads["favorites.json"] = {"version": 1, "updated_at": None, "ids": []}
+        self.worker_state = {"favorites": [], "favorites_updated": False, "read_ids": []}
         self.context = self.browser.new_context(accept_downloads=True)
         self.page = self.context.new_page()
         self._attach_routes(self.page)
@@ -162,13 +162,11 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
             timeout=15000,
         )
         self.page.wait_for_function(
-            "() => { const button = document.querySelector('#recentGrid [data-save]'); return button && !button.disabled; }",
+            "() => { const note = document.querySelector('#favoritesModeNote')?.textContent || ''; return note.includes('Live shared list') || note.includes('Shared saves are not connected'); }",
             timeout=15000,
         )
-        self.page.wait_for_function(
-            "() => document.querySelector('#favoritesModeNote')?.textContent.includes('Shared list stored in Git')",
-            timeout=15000,
-        )
+        note = self.page.locator("#favoritesModeNote").inner_text()
+        self.assertIn("Live shared list", note, "Shared favorites failed to initialize: " + note)
 
     def _attach_routes(self, page):
         def fulfill_data(route):
@@ -179,10 +177,143 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
                 return
             route.fulfill(status=200, content_type="application/json", body=json.dumps(payload))
 
+        page.add_init_script("""window.ATTIC_RADAR_FIREBASE_CONFIG = {
+                apiKey: "test-api-key",
+                authDomain: "attic-radar-test.firebaseapp.com",
+                projectId: "attic-radar-test",
+                appId: "test-app-id"
+            };""")
         page.route("**/data/*.json*", fulfill_data)
+        page.route("https://attic-radar-api.attic-radar-feedback.workers.dev/**", self._mock_cloudflare)
+        page.route(
+            "https://www.gstatic.com/firebasejs/13.5.1/**",
+            self._mock_firebase_sdk,
+        )
         page.route("https://fonts.googleapis.com/**", lambda route: route.abort())
         page.route("https://fonts.gstatic.com/**", lambda route: route.abort())
         page.route("https://example.com/**", lambda route: route.abort())
+
+    def _mock_cloudflare(self, route):
+        request = route.request
+        path = request.url.split("attic-radar-feedback.workers.dev", 1)[-1].split("?", 1)[0]
+        headers = {
+            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+            "Access-Control-Allow-Headers": "Content-Type",
+        }
+        if request.method == "OPTIONS":
+            route.fulfill(status=204, headers=headers, body="")
+            return
+        if path == "/api/favorites" and request.method == "GET":
+            data = {"ids": self.worker_state["favorites"], "updatedAt": "test" if self.worker_state["favorites_updated"] else None}
+        elif path == "/api/favorites/initialize" and request.method == "POST":
+            body = request.post_data_json or {}
+            self.worker_state["favorites"] = list(dict.fromkeys(body.get("ids", [])))
+            self.worker_state["favorites_updated"] = True
+            data = {"ids": self.worker_state["favorites"], "updatedAt": "test", "initialized": True}
+        elif path == "/api/favorites/toggle" and request.method == "POST":
+            item_id = (request.post_data_json or {}).get("id")
+            if item_id in self.worker_state["favorites"]:
+                self.worker_state["favorites"].remove(item_id)
+                saved = False
+            else:
+                self.worker_state["favorites"].append(item_id)
+                saved = True
+            self.worker_state["favorites_updated"] = True
+            data = {"ids": self.worker_state["favorites"], "saved": saved, "updatedAt": "test"}
+        elif path == "/api/notifications/read" and request.method == "GET":
+            data = {"readIds": self.worker_state["read_ids"], "updatedAt": "test"}
+        elif path == "/api/notifications/read" and request.method == "POST":
+            body = request.post_data_json or {}
+            self.worker_state["read_ids"] = [] if body.get("clear") is True else list(dict.fromkeys(body.get("ids", [])))
+            data = {"readIds": self.worker_state["read_ids"], "updatedAt": "test"}
+        elif path == "/api/pinterest-rss/pull" and request.method == "POST":
+            data = {"ok": True, "boards": [], "count": 0, "errors": [], "updatedAt": "test"}
+        elif path == "/api/pinterest-rss" and request.method == "GET":
+            data = {"items": [], "boards": [], "updatedAt": "test"}
+        else:
+            data = {"ok": False, "error": "Mock route not found"}
+            route.fulfill(status=404, content_type="application/json", headers=headers, body=json.dumps(data))
+            return
+        route.fulfill(status=200, content_type="application/json", headers=headers, body=json.dumps(data))
+
+    def _mock_firebase_sdk(self, route):
+        filename = route.request.url.rsplit("/", 1)[-1]
+        sources = {
+            "firebase-app.js": """const apps = new Map();
+export function initializeApp(config, name) {
+  const app = { config, name };
+  apps.set(name, app);
+  return app;
+}
+export function getApp(name) {
+  if (!apps.has(name)) throw new Error("app not initialized");
+  return apps.get(name);
+}
+""",
+            "firebase-auth.js": """const auth = { currentUser: null };
+export function getAuth() { return auth; }
+export async function signInAnonymously(target) {
+  target.currentUser = { uid: "anonymous-browser-test" };
+  return { user: target.currentUser };
+}
+""",
+            "firebase-firestore.js": """const state = globalThis.__atticRadarMockFirestore || (
+  globalThis.__atticRadarMockFirestore = { ids: [], initialized: false, listeners: new Set() }
+);
+function makeSnapshot() {
+  return {
+    exists: () => state.initialized,
+    data: () => ({ ids: state.ids.slice() }),
+    metadata: { fromCache: false }
+  };
+}
+function publish() {
+  for (const callback of state.listeners) callback(makeSnapshot());
+}
+export function getFirestore() { return {}; }
+export function doc() { return {}; }
+export async function getDoc() { return makeSnapshot(); }
+export function serverTimestamp() { return "mock-server-time"; }
+export function arrayUnion(id) { return { mockOperation: "union", id }; }
+export function arrayRemove(id) { return { mockOperation: "remove", id }; }
+export function onSnapshot(_ref, next, error) {
+  state.listeners.add(next);
+  Promise.resolve().then(() => next(makeSnapshot()));
+  return () => state.listeners.delete(next);
+}
+export async function runTransaction(_db, callback) {
+  const transaction = {
+    get: async () => makeSnapshot(),
+    set: (_ref, value) => {
+      state.ids = Array.isArray(value.ids) ? value.ids.slice() : [];
+      state.initialized = true;
+    },
+    update: (_ref, value) => {
+      const operation = value.ids;
+      if (operation.mockOperation === "union" && !state.ids.includes(operation.id)) {
+        state.ids.push(operation.id);
+      } else if (operation.mockOperation === "remove") {
+        state.ids = state.ids.filter(id => id !== operation.id);
+      }
+    }
+  };
+  const result = await callback(transaction);
+  publish();
+  return result;
+}
+"""
+        }
+        body = sources.get(filename)
+        if body is None:
+            route.abort()
+            return
+        route.fulfill(
+            status=200,
+            content_type="application/javascript",
+            headers={"Access-Control-Allow-Origin": "*"},
+            body=body,
+        )
 
     def tearDown(self):
         self.context.close()
@@ -192,27 +323,6 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.assertTrue(
             self.page.locator(f"#{name}").evaluate("(node) => node.classList.contains('active')")
         )
-
-    def capture_github_issue_requests(self):
-        self.page.evaluate("""() => {
-            window.__favoriteIssueUrls = [];
-            window.open = (url) => {
-                window.__favoriteIssueUrls.push(String(url));
-                return { opener: null };
-            };
-        }""")
-
-    def last_github_issue_request(self):
-        url = self.page.evaluate("() => window.__favoriteIssueUrls.at(-1)")
-        self.assertTrue(url, "The heart button must open a GitHub confirmation.")
-        query = parse_qs(urlparse(url).query)
-        self.assertIn("title", query)
-        self.assertIn("body", query)
-        body = query["body"][0]
-        marker = "<!-- attic-radar-favorite-request:v1 -->"
-        self.assertIn(marker, body)
-        request_json = body.split(marker, 1)[1].strip().splitlines()[0]
-        return json.loads(request_json)
 
     def test_primary_navigation_and_dashboard_actions(self):
         for view in ("overview", "finds", "matches", "saved", "sales", "collection"):
@@ -339,22 +449,8 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.assertEqual(self.page.locator("#photoFilter").input_value(), "all")
 
     def test_favorites_details_and_board_controls(self):
-        self.capture_github_issue_requests()
         self.click_view("overview")
-        self.page.locator("#recentGrid [data-save]").first.click()
-        self.assertEqual(
-            self.last_github_issue_request(),
-            {"version": 1, "action": "save", "ids": ["fixture-0"]},
-        )
-        self.payloads["favorites.json"] = {
-            "version": 1, "updated_at": "2026-12-29T12:00:00Z", "ids": ["fixture-0"]
-        }
-        self.page.evaluate("() => window.dispatchEvent(new Event('focus'))")
-        self.page.wait_for_function("() => document.querySelector('#statSaved')?.textContent.trim() === '1'")
-        self.click_view("saved")
-        self.assertGreater(self.page.locator("#savedGrid .card").count(), 0)
-
-        self.click_view("overview")
+        self.assertFalse(self.page.locator("#recentGrid [data-save]").first.is_disabled())
         self.page.locator("#recentGrid [data-details]").first.click()
         self.assertFalse(self.page.locator("#detailModal").evaluate("(node) => node.hidden"))
         self.page.locator("#detailModal [data-close-detail]").click()
@@ -396,14 +492,14 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.page.locator("#marketQuickQuery").fill("vintage Coach bag")
         self.page.locator("#runMarketSearch").click()
         quick_links = self.page.locator("#marketQuickResults .market-link")
-        self.assertEqual(quick_links.count(), 3)
-        quick_hrefs = [quick_links.nth(i).get_attribute("href") for i in range(3)]
+        self.assertEqual(quick_links.count(), 12)
+        quick_hrefs = [quick_links.nth(i).get_attribute("href") for i in range(12)]
         self.assertTrue(any("ebay.com" in href for href in quick_hrefs))
         self.assertTrue(any("mercari.com" in href for href in quick_hrefs))
         self.assertTrue(any("depop.com" in href for href in quick_hrefs))
         self.assertTrue(all("vintage%20Coach%20bag" in href for href in quick_hrefs))
 
-    def test_marketplace_radar_pagination_filter_and_three_site_search(self):
+    def test_marketplace_radar_pagination_filter_and_twelve_site_search(self):
         original = self.payloads["featured.json"]
         platforms = {
             "eBay": "https://www.ebay.com/sch/i.html?_nkw=",
@@ -461,14 +557,18 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
             self.page.locator("#marketQuickQuery").fill(query)
             self.page.locator("#runMarketSearch").click()
             quick = self.page.locator("#marketQuickResults .market-link")
-            self.assertEqual(quick.count(), 3)
-            urls = [quick.nth(index).get_attribute("href") for index in range(3)]
+            self.assertEqual(quick.count(), 12)
+            urls = [quick.nth(index).get_attribute("href") for index in range(12)]
             self.assertIn("Vintage%20Coach%20bag%20%26%20belt", urls[0])
             self.assertIn("Vintage%20Coach%20bag%20%26%20belt", urls[1])
-            self.assertIn("Vintage%20Coach%20bag%20%26%20belt", urls[2])
+            self.assertTrue(all("Vintage%20Coach%20bag%20%26%20belt" in url for url in urls))
+            self.assertTrue(any("ebay.com" in url for url in urls))
+            self.assertTrue(any("mercari.com" in url for url in urls))
+            self.assertTrue(any("depop.com" in url for url in urls))
+            self.assertTrue(any("craigslist.org" in url for url in urls))
             self.assertEqual(
-                [quick.nth(index).get_attribute("target") for index in range(3)],
-                ["_blank", "_blank", "_blank"],
+                [quick.nth(index).get_attribute("target") for index in range(12)],
+                ["_blank"] * 12,
             )
         finally:
             self.payloads["featured.json"] = original
@@ -535,49 +635,46 @@ class AtticRadarButtonSmokeTests(unittest.TestCase):
         self.page.locator("#allGrid [data-delete-manual]").first.click()
         self.assertIn("removed", self.page.locator("#manualImportStatus").inner_text().lower())
 
-    def test_git_backed_favorites_request_save_remove_and_sync(self):
-        self.capture_github_issue_requests()
-        self.page.locator("#recentGrid [data-save]").first.click()
-        request = self.last_github_issue_request()
-        self.assertEqual(request, {"version": 1, "action": "save", "ids": ["fixture-0"]})
-        self.assertEqual(self.page.locator("#statSaved").inner_text().strip(), "0")
+    def test_one_click_shared_favorites_save_remove_and_live_sync(self):
+        button = self.page.locator("#recentGrid [data-save]").first
+        button.click()
 
-        # The shared file changes only after the GitHub issue is processed and committed.
-        self.payloads["favorites.json"] = {
-            "version": 1, "updated_at": "2026-12-29T12:00:00Z", "ids": ["fixture-0"]
-        }
-        self.page.evaluate("() => window.dispatchEvent(new Event('focus'))")
         self.page.wait_for_function(
             "() => document.querySelector('#statSaved')?.textContent.trim() === '1'"
         )
+        self.page.wait_for_function(
+            "() => document.querySelector('#statusText')?.textContent.includes('Everyone can now see this find.')"
+        )
+        self.assertEqual(self.worker_state["favorites"], ["fixture-0"])
+        self.assertEqual(button.get_attribute("aria-pressed"), "true")
         self.click_view("saved")
         self.assertEqual(self.page.locator("#savedGrid .card").count(), 1)
 
-        self.page.evaluate("() => { window.__favoriteIssueUrls = []; }")
-        self.page.locator('#savedGrid [data-save="fixture-0"]').click()
-        request = self.last_github_issue_request()
-        self.assertEqual(request, {"version": 1, "action": "remove", "ids": ["fixture-0"]})
-
-        self.payloads["favorites.json"] = {
-            "version": 1, "updated_at": "2026-12-29T12:01:00Z", "ids": []
-        }
-        self.page.evaluate("() => window.dispatchEvent(new Event('focus'))")
+        remove = self.page.locator('#savedGrid [data-save="fixture-0"]')
+        remove.click()
         self.page.wait_for_function(
             "() => document.querySelector('#statSaved')?.textContent.trim() === '0'"
         )
+        self.page.wait_for_function(
+            "() => document.querySelector('#statusText')?.textContent.includes('Removed from the shared list for everyone.')"
+        )
+        self.assertEqual(self.worker_state["favorites"], [])
+        self.assertEqual(self.page.locator("#favoritesModeNote").inner_text(), "Live shared list · saves sync through Cloudflare.")
 
-    def test_git_favorites_import_opens_one_bulk_request(self):
-        self.capture_github_issue_requests()
+    def test_saved_finds_import_writes_directly_to_shared_list(self):
         self.page.locator("#ar-v2-import-input").set_input_files({
             "name": "saved-finds.json",
             "mimeType": "application/json",
             "buffer": json.dumps(["fixture-0", "fixture-1"]).encode("utf-8"),
         })
-        self.page.wait_for_function("() => window.__favoriteIssueUrls?.length === 1")
-        request = self.last_github_issue_request()
-        self.assertEqual(request, {
-            "version": 1, "action": "save", "ids": ["fixture-0", "fixture-1"]
-        })
+        self.page.wait_for_function(
+            "() => document.querySelector('#statSaved')?.textContent.trim() === '2'"
+        )
+        self.assertEqual(
+            set(self.worker_state["favorites"]),
+            {"fixture-0", "fixture-1"},
+        )
+        self.assertIn("Added 2 find(s)", self.page.locator("#statusText").inner_text())
 
     def test_local_sales_event_cards_preserve_date_only_values_and_withheld_addresses(self):
         original = self.payloads["local_sales.json"]

@@ -1,0 +1,70 @@
+name: cloudflare-smoke
+on:
+  push:
+    branches: [main]
+    paths:
+      - "worker.js"
+      - "wrangler.toml"
+      - "attic_radar_shared_favorites.js"
+      - "attic_radar_cloudflare_client.js"
+      - ".github/workflows/cloudflare-smoke.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: attic-radar-cloudflare-smoke
+  cancel-in-progress: false
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check Worker health
+        env:
+          API: https://attic-radar-api.attic-radar-feedback.workers.dev
+        run: |
+          set -euo pipefail
+          curl --retry 3 --retry-delay 2 --retry-all-errors -fsS "$API/health" | jq -e '.ok == true and (.time | type == "string")'
+      - name: Check shared favorites GET and toggle
+        env:
+          API: https://attic-radar-api.attic-radar-feedback.workers.dev
+        run: |
+          set -euo pipefail
+          TEST_ID="smoke-${GITHUB_RUN_ID}"
+          curl -fsS "$API/api/favorites" | jq -e '.ids | type == "array"'
+          first="$(curl -fsS -X POST "$API/api/favorites/toggle" -H 'Content-Type: application/json' --data "$(jq -nc --arg id "$TEST_ID" '{id:$id}')")"
+          echo "$first" | jq -e --arg id "$TEST_ID" '.saved == true and (.ids | index($id) != null)'
+          sleep 1.2
+          second="$(curl -fsS -X POST "$API/api/favorites/toggle" -H 'Content-Type: application/json' --data "$(jq -nc --arg id "$TEST_ID" '{id:$id}')")"
+          echo "$second" | jq -e --arg id "$TEST_ID" '.saved == false and (.ids | index($id) == null)'
+      - name: Check shared notification read state
+        env:
+          API: https://attic-radar-api.attic-radar-feedback.workers.dev
+        run: |
+          set -euo pipefail
+          TEST_ID="smoke-notification-${GITHUB_RUN_ID}"
+          curl -fsS "$API/api/notifications/read" | jq -e '.readIds | type == "array"'
+          curl -fsS -X POST "$API/api/notifications/read" -H 'Content-Type: application/json' --data "$(jq -nc --arg id "$TEST_ID" '{ids:[$id]}')" | jq -e --arg id "$TEST_ID" '.readIds | index($id) != null'
+          curl -fsS "$API/api/notifications/read" | jq -e --arg id "$TEST_ID" '.readIds | index($id) != null'
+          sleep 1.2
+          curl -fsS -X POST "$API/api/notifications/read" -H 'Content-Type: application/json' --data '{"clear":true}' | jq -e '.readIds == []'
+      - name: Check Pinterest RSS endpoints and origin policy
+        env:
+          API: https://attic-radar-api.attic-radar-feedback.workers.dev
+        run: |
+          set -euo pipefail
+          code="$(curl -sS -o /tmp/pull.json -w '%{http_code}' -X POST "$API/api/pinterest-rss/pull" -H 'Content-Type: application/json' --data '{}')"
+          test "$code" = "200" -o "$code" = "429"
+          jq -e '.boards | type == "array"' /tmp/pull.json
+          curl -fsS "$API/api/pinterest-rss" | jq -e '.items | type == "array"'
+          blocked="$(curl -sS -o /dev/null -w '%{http_code}' -H 'Origin: https://not-allowed.example' "$API/health")"
+          test "$blocked" = "403"
+          allowed="$(curl -sS -o /dev/null -w '%{http_code}' -H 'Origin: https://rightpinkgirl1010.github.io' "$API/health")"
+          test "$allowed" = "200"
+      - name: Check optional image route has clean disabled response
+        env:
+          API: https://attic-radar-api.attic-radar-feedback.workers.dev
+        run: |
+          set -euo pipefail
+          code="$(curl -sS -o /dev/null -w '%{http_code}' "$API/pins/Outfits/not-configured.jpg")"
+          test "$code" = "404"
