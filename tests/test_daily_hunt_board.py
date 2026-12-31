@@ -44,12 +44,14 @@ class DailyHuntBoardTests(unittest.TestCase):
         self.assertIn("not found in feed or Pinterest metadata", self.board)
         self.assertIn("Brand mentioned in description", self.board)
 
-    def test_review_queue_and_saved_hunts_are_browser_local(self):
+    def test_review_queue_and_saved_hunts_are_browser_local_but_likes_are_shared(self):
         self.assertIn("attic-radar-investigation-queue-v1", self.board)
         self.assertIn("attic-radar-daily-hunts-v1", self.board)
         self.assertIn("writeStore", self.board)
         self.assertIn("data-hunt-like", self.board)
-        self.assertIn("attic-radar-bag-likes-v1", self.board)
+        self.assertIn("AtticRadarFavoritesBackend", self.board)
+        self.assertIn("backend.setSaved", self.board)
+        self.assertNotIn("attic-radar-bag-likes-v1", self.board)
         self.assertIn("Possible brand correction", self.board)
         self.assertIn("arDailyReviewBrand", self.board)
         self.assertIn("arDailyHuntStatus", self.board)
