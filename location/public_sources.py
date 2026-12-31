@@ -268,5 +268,5 @@ def collect_public_sources():
     status = [
         {"name": x["name"], "status": x["status"], "count": x["count"], "message": x["message"], "checked": now}
         for x in parcels
-    ] + [newspaper_status, {k: weather[k] for k in ("name", "status", "count", "message", "checked")}]
+    ] + [newspaper_status, {"name": "Local newspaper classifieds", "status": "search_ready", "count": 20, "message": "Five local publishers with four targeted live-search passes each; results open on the publisher or search engine and require verification.", "checked": now}, {k: weather[k] for k in ("name", "status", "count", "message", "checked")}]
     return result, status
