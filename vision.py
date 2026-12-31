@@ -171,13 +171,26 @@ def fill(record, tags, kind=matching.item_type):
     result = dict(record)
     if tags.get("type") and kind(result) == "unknown":
         result["title"] = f"{result.get('title', '')} {tags['type']}".strip()
-    extra = [tags[name] for name, patterns in (
+
+    extra = []
+    for name, patterns in (
         ("color", matching._COLOR_PATTERNS),
         ("material", matching._MATERIAL_PATTERNS),
         ("pattern", matching._PATTERN_PATTERNS),
         ("silhouette", matching._SILHOUETTE_PATTERNS),
         ("style", matching._STYLE_PATTERNS),
-    ) if tags.get(name) and not matching._extract(result, patterns)]
+    ):
+        if not tags.get(name):
+            continue
+        existing = matching._extract(result, patterns)
+        # "Vintage" is a broad age/aesthetic descriptor, not a competing
+        # style. Keep it while still allowing a more specific visual style
+        # such as goth, grunge, or boho to be added.
+        if name == "style":
+            existing.discard("vintage")
+        if not existing:
+            extra.append(tags[name])
+
     if extra:
         result["description"] = " ".join(
             [str(result.get("description") or "").strip(), *extra]
