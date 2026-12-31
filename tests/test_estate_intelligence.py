@@ -45,5 +45,5 @@ class EstateIntelligenceTests(unittest.TestCase):
         self.assertEqual(score_sale({})["score"], 0)
 
 
-if __c__ == "__main__":
+if __name__ == "__main__":
     unittest.main()
