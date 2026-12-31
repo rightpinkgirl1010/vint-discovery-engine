@@ -46,8 +46,7 @@ class PublicSourceTests(unittest.TestCase):
             "date": f"{1900 + i}-01-01",
             "full_text": "PUBLIC SALE household goods in Frederick Maryland",
         } for i in range(12)]
-        with patch.object(public_sources, "_get", side_effect=[{"results": results}] * 4) as request, \\
-             patch("time.sleep"):
+        with patch.object(public_sources, "_get", side_effect=[{"results": results}] * 4) as request, patch("time.sleep"):
             rows, status = public_sources.collect_loc()
         self.assertGreater(len(rows), 10)
         self.assertEqual(status["count"], len(rows))
