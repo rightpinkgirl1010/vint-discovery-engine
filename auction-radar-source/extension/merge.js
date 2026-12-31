@@ -40,10 +40,12 @@ export function merge(a = {}, b = {}) {
 
 export async function sync(server, key, items) {
   if (!isValidSyncServer(server)) throw new Error('Sync server must use https://');
+  // text/plain is a CORS-safelisted content type, so Chrome does not send
+  // an OPTIONS preflight. The Worker still authenticates every sync with this key.
   const r = await fetch(server.trim().replace(/\/$/, '') + '/sync', {
     method: 'POST',
-    headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ items: isPlainObject(items) ? items : {} })
+    headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+    body: JSON.stringify({ key, items: isPlainObject(items) ? items : {} })
   });
   if (!r.ok) throw new Error('Sync failed: ' + r.status);
   const data = await r.json();
