@@ -315,9 +315,10 @@ def run():
         reference_count = len(pins)
         clustering_method = "metadata-text-fallback"
 
+    reference_key = _archetype_key(archetypes)
     if reference_images:
         try:
-            _run_estate_visual_discovery(model, valid_pins, reference_vectors, reference_key if "reference_key" in locals() else _archetype_key(archetypes))
+            _run_estate_visual_discovery(model, valid_pins, reference_vectors, reference_key)
         except Exception as exc:
             print("::warning::Estate Visual Discovery skipped; sale scanner remains available: " + str(exc)[:180], flush=True)
 
@@ -339,7 +340,6 @@ def run():
         temporary.replace(SNAPSHOT)
         return 0
 
-    reference_key = _archetype_key(archetypes)
     old_by_id = {str(row.get("id")): row for row in listings if row.get("id")}
     todo = []
     for row in photo_rows:
