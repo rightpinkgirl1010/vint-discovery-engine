@@ -12,6 +12,8 @@ import urllib.parse
 
 import requests
 
+from location.classified_sources import collect_classified_sources
+
 CENTER = (39.4143, -77.4105)
 RADIUS = 0.75
 HEADERS = {"User-Agent": "AtticRadar/1.0 (free public-data research; https://github.com/rightpinkgirl1010/vint-discovery-engine)"}
@@ -242,6 +244,7 @@ def collect_public_sources():
     now = dt.datetime.now(dt.timezone.utc).isoformat()
     parcels = collect_parcels()
     newspaper_rows, newspaper_status = collect_loc()
+    classified_leads, classified_publishers, classified_status = collect_classified_sources()
     weather = collect_weather()
     result = {
         "updated": now,
@@ -249,6 +252,9 @@ def collect_public_sources():
         "coverage_note": "Frederick-centered public-data lookup. Parcel values are aggregate sample summaries only.",
         "parcel_summaries": parcels,
         "newspaper_discoveries": newspaper_rows,
+        "classified_leads": classified_leads,
+        "classified_publishers": classified_publishers,
+        "classified_status": classified_status,
         "weather": weather,
         "sources": [
             {"name": "Frederick County GIS", "url": "https://gis-fcgmd.opendata.arcgis.com/"},
@@ -265,5 +271,5 @@ def collect_public_sources():
     status = [
         {"name": x["name"], "status": x["status"], "count": x["count"], "message": x["message"], "checked": now}
         for x in parcels
-    ] + [newspaper_status, {k: weather[k] for k in ("name", "status", "count", "message", "checked")}]
+    ] + [newspaper_status, classified_status, {k: weather[k] for k in ("name", "status", "count", "message", "checked")}]
     return result, status

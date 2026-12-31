@@ -8,6 +8,8 @@ on:
       - "data/shoe_guide.json"
       - "data/featured.json"
       - "data/local_sales.json"
+      - "data/local_sales_seeds.json"
+      - "data/verified_local_sale_seeds.json"
       - "data/local_directory.json"
       - "data/newspaper_sales_seed.json"
       - "data/property_context.json"
@@ -32,6 +34,9 @@ on:
       - "pick_snapshot.py"
       - "location/sales.py"
       - "location/public_sources.py"
+      - "location/classified_sources.py"
+      - "classified_discovery.js"
+      - "map.html"
       - "location/property_context.py"
       - "estate_intelligence.py"
       - "estate_visual_discovery.py"
@@ -213,7 +218,7 @@ jobs:
       - name: Assemble marketplace checkpoint
         run: |
           mkdir -p _site
-          cp -r index.html map.html privacy.html firebase-config.js attic_radar_shared_favorites.js attic_radar_cloudflare_client.js data _site/
+          cp -r index.html map.html classified_discovery.js privacy.html firebase-config.js attic_radar_shared_favorites.js attic_radar_cloudflare_client.js data _site/
           for f in attic_radar_ui_v2.css attic_radar_ui_v2.js map_ui_v2.css map_ui_v2.js quick_ux.js passport.js plan_b_cockpit.css plan_b_cockpit.js vintage_bag_radar.css vintage_bag_radar.js daily_hunt_board.js marketplace_hunt_studio.js marketplace_hunt_studio.css notifications_hub.css notifications_panel.js estate_intelligence.js visual_discovery_lab.js model_recognition.js deal_intel.js source_intelligence.js collector_workbench.js phase3_operations.css; do [ -f "$f" ] && cp "$f" _site/; done
           if [ -d "auction-radar" ]; then cp -r auction-radar _site/auction-radar; fi
           rm -f _site/data/geocode_cache.json
@@ -263,7 +268,7 @@ jobs:
         if: steps.archetype.outcome == 'success'
         run: |
           mkdir -p _site
-          cp -r index.html map.html privacy.html firebase-config.js attic_radar_shared_favorites.js data _site/
+          cp -r index.html map.html classified_discovery.js privacy.html firebase-config.js attic_radar_shared_favorites.js data _site/
           for f in attic_radar_ui_v2.css attic_radar_ui_v2.js map_ui_v2.css map_ui_v2.js quick_ux.js passport.js plan_b_cockpit.css plan_b_cockpit.js vintage_bag_radar.css vintage_bag_radar.js daily_hunt_board.js marketplace_hunt_studio.js marketplace_hunt_studio.css notifications_hub.css notifications_panel.js estate_intelligence.js visual_discovery_lab.js model_recognition.js deal_intel.js source_intelligence.js collector_workbench.js phase3_operations.css; do [ -f "$f" ] && cp "$f" _site/; done
           if [ -d "auction-radar" ]; then cp -r auction-radar _site/auction-radar; fi
           rm -f _site/data/geocode_cache.json
@@ -315,7 +320,7 @@ jobs:
         if: steps.pinterest_match.outcome == 'success'
         run: |
           mkdir -p _site
-          cp -r index.html map.html privacy.html firebase-config.js attic_radar_shared_favorites.js data _site/
+          cp -r index.html map.html classified_discovery.js privacy.html firebase-config.js attic_radar_shared_favorites.js data _site/
           for f in attic_radar_ui_v2.css attic_radar_ui_v2.js map_ui_v2.css map_ui_v2.js quick_ux.js passport.js plan_b_cockpit.css plan_b_cockpit.js vintage_bag_radar.css vintage_bag_radar.js daily_hunt_board.js marketplace_hunt_studio.js marketplace_hunt_studio.css notifications_hub.css notifications_panel.js estate_intelligence.js visual_discovery_lab.js model_recognition.js deal_intel.js source_intelligence.js collector_workbench.js phase3_operations.css; do [ -f "$f" ] && cp "$f" _site/; done
           if [ -d "auction-radar" ]; then cp -r auction-radar _site/auction-radar; fi
           rm -f _site/data/geocode_cache.json
@@ -415,7 +420,7 @@ jobs:
       - name: Assemble the website (only what visitors need)
         run: |
           mkdir -p _site
-          cp -r index.html map.html privacy.html firebase-config.js attic_radar_shared_favorites.js data _site/
+          cp -r index.html map.html classified_discovery.js privacy.html firebase-config.js attic_radar_shared_favorites.js data _site/
           for f in attic_radar_ui_v2.css attic_radar_ui_v2.js map_ui_v2.css map_ui_v2.js quick_ux.js passport.js plan_b_cockpit.css plan_b_cockpit.js vintage_bag_radar.css vintage_bag_radar.js daily_hunt_board.js marketplace_hunt_studio.js marketplace_hunt_studio.css notifications_hub.css notifications_panel.js estate_intelligence.js visual_discovery_lab.js model_recognition.js deal_intel.js source_intelligence.js collector_workbench.js phase3_operations.css; do [ -f "$f" ] && cp "$f" _site/; done
           if [ -d "auction-radar" ]; then cp -r auction-radar _site/auction-radar; fi
           rm -f _site/data/geocode_cache.json

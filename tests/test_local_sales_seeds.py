@@ -41,6 +41,11 @@ class LocalSalesSeedsTests(unittest.TestCase):
             "estatesales.org/estate-sales/MD/Frederick",
             "estatesales.org/estate-sales/pa/gettysburg",
             "auctionzip.com/MD-Auctioneers/",
+            "fredericknewspost.com/",
+            "classifieds.gannettclassifieds.com/marketplace/hag",
+            "carrollcountytimes.com", 
+            "hocomo.com/classifieds-hocomo",
+            "thecatoctinbanner.com/classifieds/",
         )
         for token in required_substrings:
             self.assertTrue(any(token in url for url in urls), f"Missing seed for {token}")
