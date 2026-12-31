@@ -256,3 +256,68 @@ $('copyKey').onclick = async () => {
   }
 };
 render(); setInterval(tickCountdowns, 1000);
+
+const WATCH_TERMS_KEY = 'atticRadarWatchTerms';
+const WATCH_SEEN_KEY = 'atticRadarWatchSeen';
+const WATCH_INIT_KEY = 'atticRadarWatchInitialized';
+const WATCH_EXCLUDED = /\\b(?:sean(?:\\s+john)?|akademiks|mystery(?:\\s+bundle)?)\\b/i;
+
+async function renderRadarWatches() {
+  const stored = await chrome.storage.local.get(WATCH_TERMS_KEY);
+  const terms = Array.isArray(stored[WATCH_TERMS_KEY]) ? stored[WATCH_TERMS_KEY] : [];
+  const list = $('watchList');
+  if (!list) return;
+  if (!terms.length) {
+    const empty = document.createElement('li');
+    empty.className = 'empty';
+    empty.textContent = 'No saved searches yet.';
+    list.replaceChildren(empty);
+    return;
+  }
+  list.replaceChildren(...terms.map(term => {
+    const li = document.createElement('li');
+    const label = document.createElement('span');
+    const remove = document.createElement('button');
+    label.textContent = term;
+    remove.type = 'button';
+    remove.textContent = 'Remove';
+    remove.onclick = async () => {
+      const next = terms.filter(value => value !== term);
+      const state = await chrome.storage.local.get([WATCH_SEEN_KEY, WATCH_INIT_KEY]);
+      const seen = state[WATCH_SEEN_KEY] && typeof state[WATCH_SEEN_KEY] === 'object' ? { ...state[WATCH_SEEN_KEY] } : {};
+      const initialized = state[WATCH_INIT_KEY] && typeof state[WATCH_INIT_KEY] === 'object' ? { ...state[WATCH_INIT_KEY] } : {};
+      delete seen[String(term).toLowerCase()];
+      delete initialized[String(term).toLowerCase()];
+      await chrome.storage.local.set({ [WATCH_TERMS_KEY]: next, [WATCH_SEEN_KEY]: seen, [WATCH_INIT_KEY]: initialized });
+      if ($('watchStatus')) $('watchStatus').textContent = 'Search removed.';
+      await renderRadarWatches();
+      try { chrome.runtime.sendMessage('tick'); } catch {}
+    };
+    li.append(label, remove);
+    return li;
+  }));
+}
+
+async function addRadarWatch() {
+  const input = $('watchQuery');
+  const status = $('watchStatus');
+  const term = String(input?.value || '').trim().replace(/\\s+/g, ' ').slice(0, 80);
+  if (!term) { if (status) status.textContent = 'Enter a search phrase first.'; return; }
+  if (WATCH_EXCLUDED.test(term)) { if (status) status.textContent = 'That search contains an excluded term.'; return; }
+  const stored = await chrome.storage.local.get(WATCH_TERMS_KEY);
+  const terms = Array.isArray(stored[WATCH_TERMS_KEY]) ? stored[WATCH_TERMS_KEY] : [];
+  if (terms.some(value => String(value).toLowerCase() === term.toLowerCase())) {
+    if (status) status.textContent = 'That search is already being watched.';
+    return;
+  }
+  if (terms.length >= 20) { if (status) status.textContent = 'You can save up to 20 searches.'; return; }
+  await chrome.storage.local.set({ [WATCH_TERMS_KEY]: [...terms, term] });
+  input.value = '';
+  if (status) status.textContent = 'Added. The first check establishes a baseline; future new listings can trigger alerts.';
+  await renderRadarWatches();
+  try { chrome.runtime.sendMessage('tick'); } catch {}
+}
+if ($('addWatch')) $('addWatch').addEventListener('click', addRadarWatch);
+if ($('watchQuery')) $('watchQuery').addEventListener('keydown', event => { if (event.key === 'Enter') addRadarWatch(); });
+renderRadarWatches();
+
