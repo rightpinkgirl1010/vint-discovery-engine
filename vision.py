@@ -14,6 +14,12 @@ TAGS = {
               "pink", "blue", "green", "gray"],
     "material": ["leather", "suede", "denim", "lace", "knit", "nylon", "satin", "fur"],
     "pattern": ["solid", "floral", "plaid", "striped", "leopard"],
+    # Visual attributes already understood by matching.py. These are inferred
+    # from the photo, not copied from the Pinterest board or section name.
+    "silhouette": ["oversized", "cropped", "fitted", "boxy", "longline",
+                   "wide leg", "flare", "mini", "midi", "maxi", "wrap", "puffer"],
+    "style": ["y2k", "goth", "boho", "grunge", "punk", "western",
+              "preppy", "minimalist"],
 }
 TYPES = {
     "handbag": "a handbag",
@@ -141,7 +147,10 @@ class Encoder:
             probs /= probs.sum(axis=1, keepdims=True)
             for row, probability in zip(result, probs):
                 best = int(probability.argmax())
-                threshold = 0.7 if name == "type" else 0.5
+                threshold = {
+                    "type": 0.7, "color": 0.5, "material": 0.5,
+                    "pattern": 0.5, "silhouette": 0.52, "style": 0.58,
+                }.get(name, 0.5)
                 if probability[best] >= threshold and words[best] not in ("", "solid"):
                     row[name] = words[best]
         return result
@@ -166,6 +175,8 @@ def fill(record, tags, kind=matching.item_type):
         ("color", matching._COLOR_PATTERNS),
         ("material", matching._MATERIAL_PATTERNS),
         ("pattern", matching._PATTERN_PATTERNS),
+        ("silhouette", matching._SILHOUETTE_PATTERNS),
+        ("style", matching._STYLE_PATTERNS),
     ) if tags.get(name) and not matching._extract(result, patterns)]
     if extra:
         result["description"] = " ".join(
