@@ -52,7 +52,8 @@ jobs:
           m = out / "manifest.json"
           d = json.loads(m.read_text())
           d["name"] = "Auction Radar (Shared)"
-          d["version"] = "0.4.1"
+          d["version"] = "0.4.2"
+          d["host_permissions"] = ["https://auction-radar-sync.attic-radar-feedback.workers.dev/*"]
           m.write_text(json.dumps(d, indent=2) + "\n")
           (out / "INSTALL.txt").write_text(
               "AUCTION RADAR - SHARED VERSION\n\n"
