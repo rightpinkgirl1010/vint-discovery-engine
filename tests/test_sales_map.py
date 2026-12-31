@@ -21,6 +21,7 @@ class SaleMapTests(unittest.TestCase):
         self.assertIn('id="classifiedRefresh"', page)
         self.assertIn('id="classifiedRunCollector"', page)
         self.assertIn("actions/workflows/collect.yml", script)
+        self.assertIn("archive_url", script)
         workflow = (root / ".github/workflows/collect.yml").read_text(encoding="utf-8")
         self.assertIn("cp -r index.html map.html classified_discovery.js privacy.html", workflow)
 
