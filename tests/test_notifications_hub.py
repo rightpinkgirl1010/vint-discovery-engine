@@ -297,13 +297,13 @@ assert.strictEqual(panel.READ_STORAGE_KEY, 'attic-radar-notifications-read');
 assert.ok(!forbidden.includes(panel.READ_STORAGE_KEY), 'READ_STORAGE_KEY must not match forbidden keys');
 
 // 2. Excluded term check
-assert.strictEqual(panel.isExcludedText('baby me vintage dress'), true);
+assert.strictEqual(panel.isExcludedText(['baby me vintage dress']), true);
 
 // 3. buildNotifications invariants:
 //    - address_withheld stays without fabricated street address
 //    - unqualified or image-reused visual matches do not emit pinterest alerts
 const result = panel.buildNotifications({
-  listings: [
+  listings: { listings: [
     {
       id: 'unqualified-high-score',
       title: 'Vintage denim jacket',
@@ -344,15 +344,15 @@ const result = panel.buildNotifications({
       url: 'https://example.com/sale-1',
     },
   ],
-});
+} });
 
-const items = Array.isArray(result) ? result : (result && result.notifications) || [];
+const items = result ? [...(result.matches || []), ...(result.highMatches || []), ...(result.finds || []), ...(result.sales || [])] : [];
 const badPinIds = new Set(['unqualified-high-score', 'reused-image-high-score', 'baby-me-excluded']);
 for (const n of items) {
   const hay = JSON.stringify(n).toLowerCase();
   assert.ok(!hay.includes('baby me'), 'Notification must not include baby me');
-  if (n && n.itemId && badPinIds.has(n.itemId)) {
-    assert.fail(`Unexpected notification emitted for ${n.itemId}`);
+  if (n && ((n.rawId && badPinIds.has(n.rawId)) || (n.id && badPinIds.has(n.id)))) {
+    assert.fail(`Unexpected notification emitted for ${n.rawId || n.id}`);
   }
 }
 """
