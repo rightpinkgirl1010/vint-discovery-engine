@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T23:59:00Z",
+  "updated": "2026-12-31T03:54:00Z",
   "shops": [
     {
       "id": "venus-half-shell",
@@ -187,6 +187,6 @@
       "description": "Trend-focused buy-sell-trade clothing shop; included as a resale source, not a vintage specialist.",
       "url": "https://www.google.com/maps/search/?api=1&query=Platos+Closet+Frederick+MD",
       "kind": "resale"
-    }
+    },{"id":"emmitsburg-antique-mall","name":"Emmitsburg Antique Mall","category":"Antique Mall","address":"1 Chesapeake Ave, Emmitsburg, MD 21727","rating":4.5,"reviews":684,"description":"34,000 sq ft multi-dealer antique mall with 120+ vendors offering clocks, dinnerware, quilts, primitives, ephemera, MCM, and furniture.","url":"http://www.emmitsburgantiquemall.com/","kind":"antique"},{"id":"beaver-creek-antique-market","name":"Beaver Creek Antique Market","category":"Antique Market","address":"20202 National Pike, Hagerstown, MD 21740","rating":4.5,"reviews":338,"description":"Multi-dealer antique and vintage market along National Pike open daily 10 AM–5 PM.","url":"https://beaver-creek-antique-market-1.wheree.com/","kind":"antique"},{"id":"antique-crossroads-hagerstown","name":"Antique Crossroads","category":"Antique Mall","address":"20150 National Pike, Hagerstown, MD 21740","rating":4.6,"reviews":309,"description":"Large daily antique destination next to Beaver Creek Antique Market open 9 AM–5 PM.","url":"https://localvintagestores.com/maryland/hagerstown/antique-crossroads/","kind":"antique"},{"id":"boonsboro-antiques","name":"Boonsboro Antiques","category":"Antique Store","address":"7702 Old National Pike, Boonsboro, MD 21713","rating":4.5,"reviews":137,"description":"Antiques, eclectic collectibles, and vintage consignment along Old National Pike.","url":"https://boonsboro-antiques.wheree.com/","kind":"antique"},{"id":"ampersand-brunswick","name":"Ampersand","category":"Vintage & Antique Shop","address":"230 W Potomac St, Brunswick, MD 21716","rating":4.9,"reviews":27,"description":"Curated antique, vintage, and timeless goods for home, garden, and garage in downtown Brunswick.","url":"https://www.visitfrederick.org/listing/ampersand/6412/","kind":"vintage"},{"id":"rebels-roost-antique-emporium","name":"Rebel's Roost Antique Emporium","category":"Antique Emporium","address":"1863 Gettysburg Village Dr Suite 330, Gettysburg, PA 17325","rating":4.3,"reviews":362,"description":"One-floor multi-vendor emporium with primitives, Victorian glass, quilts, vintage clothing, records, and monthly Apr–Oct outdoor markets.","url":"https://localvintagestores.com/pennsylvania/mt-joy-twp/rebels-roost-antique-emporium/","kind":"antique"}
   ]
 }
