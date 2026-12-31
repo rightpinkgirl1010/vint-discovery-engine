@@ -124,7 +124,8 @@ def run(input_path="data/estate_intelligence.json",
             if not images:
                 continue
             vectors = model.encode(images, normalize_embeddings=True, batch_size=24, show_progress_bar=False)
-            rows_with_vectors = [{**row, "vector": vector} for row, vector in zip(valid_rows, vectors)]
+            tags = infer_visual_tags(vectors, visual_prompt_vectors)
+            rows_with_vectors = [{**row, "vector": vector, "visual_tags": visual_tags} for row, vector, visual_tags in zip(valid_rows, vectors, tags)]
             new_matches.extend(rank_estate_photo_matches(rows_with_vectors, reference_vectors, reference_pins, limit=3))
             print(f"Estate Visual Discovery: {min(start + len(batch), len(todo))}/{len(todo)} sale photos attempted.", flush=True)
 
@@ -223,6 +224,7 @@ def rank_estate_photo_matches(photo_rows, reference_vectors, reference_pins, lim
                 "sale_title": str(row.get("sale_title") or "Public sale"),
                 "sale_url": str(row.get("sale_url") or ""),
                 "photo_url": str(row.get("photo_url") or ""),
+                "visual_tags": [str(tag) for tag in (row.get("visual_tags") or [])],
                 "matches": matches,
             })
     return output
