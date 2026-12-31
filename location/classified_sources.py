@@ -105,32 +105,36 @@ def _clean_listing_text(value):
 
 class _OrderedClassifiedParser(HTMLParser):
     """Capture category headings and list items in document order."""
+    _VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input",
+                  "link", "meta", "param", "source", "track", "wbr"}
+
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.capture = None
-        self.depth = 0
+        self.stack = []
         self.parts = []
         self.events = []
 
     def handle_starttag(self, tag, attrs):
         if self.capture is None and tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
-            self.capture, self.depth, self.parts = "heading", 1, []
+            self.capture, self.stack, self.parts = "heading", [tag], []
         elif self.capture is None and tag == "li":
-            self.capture, self.depth, self.parts = "item", 1, []
-        elif self.capture is not None:
-            self.depth += 1
+            self.capture, self.stack, self.parts = "item", [tag], []
+        elif self.capture is not None and tag not in self._VOID_TAGS:
+            self.stack.append(tag)
 
     def handle_data(self, data):
         if self.capture is not None:
             self.parts.append(data)
 
     def handle_endtag(self, tag):
-        if self.capture is None:
+        if self.capture is None or tag not in self.stack:
             return
-        self.depth -= 1
-        if self.depth <= 0:
+        index = len(self.stack) - 1 - self.stack[::-1].index(tag)
+        del self.stack[index:]
+        if not self.stack:
             self.events.append((self.capture, " ".join(self.parts)))
-            self.capture, self.depth, self.parts = None, 0, []
+            self.capture, self.stack, self.parts = None, [], []
 
 
 def parse_hocomo_classifieds(html):
