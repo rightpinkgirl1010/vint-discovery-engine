@@ -94,8 +94,6 @@ CATEGORY_ALIASES = {
     "MOVING, GARAGE & YARD SALES": "Moving, garage & yard sales",
     "MOVING GARAGE YARD SALES": "Moving, garage & yard sales",
     "JEWELRY": "Jewelry",
-    "BOOKS & MAGAZINES": "Books & magazines",
-    "ARTS & CRAFTS": "Arts & crafts",
     "ELECTRONICS & ENTERTAINMENT": "Electronics & entertainment",
     "FARM & GARDEN": "Farm & garden",
     "FIREPLACES & STOVES": "Fireplaces & stoves",
@@ -220,6 +218,8 @@ def parse_classified_page(html_text, source, page_url, observed_at=None):
         if len(line) < 24:
             continue
         if active_category not in KEEP_CATEGORIES:
+            continue
+        if EXCLUDE_AD_RE.search(line):
             continue
         cleaned = _clean_ad(line)
         if len(cleaned) < 24 or cleaned.casefold().startswith(("click on a category", "to place a classified")):
