@@ -17,6 +17,7 @@ class ClassifiedSearchTests(unittest.TestCase):
             self.assertEqual(len(row["search_rounds"]), 4)
             for search in row["search_rounds"]:
                 self.assertIn(row["search_domain"], search["query"])
+                self.assertIn(row["region_query"], search["query"])
                 self.assertTrue(search["url"].startswith("https://www.google.com/search?q="))
 
     def test_hocomo_parser_keeps_relevant_item_ads_and_removes_contacts(self):
