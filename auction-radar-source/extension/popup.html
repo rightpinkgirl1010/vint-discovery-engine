@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><title>Auction Radar</title>
+<style>
+body{width:320px;margin:0;padding:12px;background:#000;color:#fff;font:13px system-ui}
+img{width:100%;height:130px;object-fit:contain}
+input,select,button{box-sizing:border-box;width:100%;margin-top:6px;padding:7px;background:#161616;color:#fff;border:1px solid #444}
+button{cursor:pointer;border-color:#ffb020}
+li{padding:8px 0;border-top:1px solid #333;list-style:none}ul{padding:0}a{color:#fff}b{color:#ffb020}
+
+body{background:radial-gradient(280px 220px at 90% 0,#4a3b2a,transparent),radial-gradient(260px 260px at 0 100%,#23303f,transparent),#0b0b0e;font-family:system-ui}
+input,select,button,li{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+li{padding:10px;margin-bottom:8px}img{background:#e9e6df;border-radius:12px}option{background:#1b1b1f}#save{background:#d9c9a3;color:#141210;font-weight:600}b{color:#e3b765}
+#openDash{background:rgba(217,201,163,.16);border-color:rgba(217,201,163,.45);color:#f3ead2;font-weight:600;margin-top:0;margin-bottom:8px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.tabs button{margin-top:0;padding:6px 8px;font-size:12px;color:#cfcac0;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14)}
+.tabs button[aria-selected=true]{background:#d9c9a3;color:#141210;border-color:#d9c9a3;font-weight:600}
+.owner-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.swatches{display:flex;gap:7px;align-items:center;margin-top:4px}
+.swatch{width:16px;height:16px;min-height:16px;padding:0;margin:0;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.swatch[aria-pressed=true]{border-color:#fff;transform:scale(1.12)}
+.badge{display:inline-block;padding:1px 6px;border-radius:999px;font-size:10.5px;background:rgba(217,201,163,.16);border:1px solid rgba(217,201,163,.3);color:#efe4c8;margin-left:4px;vertical-align:middle}
+.empty{font-size:12px;color:#a8a39a;text-align:center;padding:14px 8px;border:1px dashed rgba(255,255,255,.16);border-radius:10px}
+details{margin-top:8px}summary{cursor:pointer;color:#cfcac0;font-size:12px}
+label.hint{display:block;font-size:11px;color:#a8a39a;margin-top:6px}
+</style>
+<button id="openDash" type="button">Open Saved Items ↗</button>
+<img id="img" alt=""><input id="title" aria-label="Title"><input id="price" placeholder="Current bid" aria-label="Current bid">
+<input id="ship" placeholder="Shipping cost, if known" aria-label="Shipping cost"><p id="status"></p>
+<label>End time, if missing or wrong<input id="end" type="datetime-local"></label>
+<select id="zone" aria-label="Time zone of that end time"></select>
+<button id="save">Save auction</button>
+<button id="copyExport" type="button">Copy Export JSON (for Attic Radar)</button>
+<div class="tabs" role="tablist" aria-label="Auction lists">
+  <button id="tabSaved" type="button" role="tab" aria-selected="true">Saved (0)</button>
+  <button id="tabUpcoming" type="button" role="tab" aria-selected="false">Upcoming (0)</button>
+</div>
+<ul id="list"></ul>
+<details id="syncDetails"><summary>Cloud sync optional (saved locally)</summary>
+  <div class="hint" style="font-size:11px;color:#a8a39a;margin-top:6px">Your tag color<div id="swatches" class="swatches" role="group" aria-label="Tag color"></div></div>
+  <label class="hint">Cloudflare Sync URL<input id="server" placeholder="https://your-worker.workers.dev"></label>
+  <label class="hint">Dashboard URL (optional)<input id="dashboardUrl" placeholder="https://your-dashboard.example.com"></label>
+  <label class="hint">Auto-generated Sync Key<input id="key" type="password" placeholder="Auto-generated 64-hex sync key"></label>
+</details>
+<script type="module" src="popup.js"></script>
