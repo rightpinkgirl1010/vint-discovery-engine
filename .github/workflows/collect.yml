@@ -23,6 +23,8 @@ on:
       - "connectors.py"
       - "ebay_api.py"
       - "matching.py"
+      - "vintage_bag_radar.js"
+      - "daily_hunt_board.js"
       - "pinterest/api.py"
       - "pick_snapshot.py"
       - "location/sales.py"

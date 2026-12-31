@@ -58,6 +58,7 @@ class DailyHuntBoardTests(unittest.TestCase):
         self.assertIn("arShoeRadar", self.radar)
         self.assertIn("data/shoe_intelligence.json", self.radar)
         self.assertIn("daily_hunt_board.js", (ROOT / ".github/workflows/collect.yml").read_text(encoding="utf-8"))
+        self.assertIn('      - "vintage_bag_radar.js"', (ROOT / ".github/workflows/collect.yml").read_text(encoding="utf-8"))
         self.assertIn("node --check daily_hunt_board.js", (ROOT / ".github/workflows/feature-tests.yml").read_text(encoding="utf-8"))
 
 
