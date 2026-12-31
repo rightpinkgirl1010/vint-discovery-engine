@@ -244,7 +244,8 @@ def collect_public_sources():
     now = dt.datetime.now(dt.timezone.utc).isoformat()
     parcels = collect_parcels()
     newspaper_rows, newspaper_status = collect_loc()
-    hocomo_rows, hocomo_status = collect_hocomo_classifieds()\n    catoctin_rows, catoctin_status = collect_catoctin_classifieds()\n    classified_listings = hocomo_rows + catoctin_rows
+    hocomo_rows, hocomo_status = collect_hocomo_classifieds()
+    catoctin_rows, catoctin_status = collect_catoctin_classifieds()\n    classified_listings = hocomo_rows + catoctin_rows
     weather = collect_weather()
     result = {
         "updated": now,
