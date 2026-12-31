@@ -8,6 +8,9 @@ on:
       - "estate_sales.py"
       - "estate_intelligence.py"
       - "estate_visual_discovery.py"
+      - "model_recognition.py"
+      - "model_recognition.js"
+      - "data/model_recognition_library.json"
       - "estate_intelligence.js"
       - "visual_discovery_lab.js"
       - "connectors.py"
@@ -64,7 +67,7 @@ jobs:
       - name: Run offline tests only (does not collect or deploy listings)
         run: python -m unittest discover -s tests -v
       - name: Compile Python modules
-        run: python -m compileall -q archetype_matcher.py collector.py depop.py connectors.py marketplace_collectors.py ebay_api.py matching.py build_bag_intelligence.py estate_intelligence.py estate_visual_discovery.py location pinterest resale_live_app tests
+        run: python -m compileall -q archetype_matcher.py collector.py depop.py connectors.py marketplace_collectors.py ebay_api.py matching.py build_bag_intelligence.py estate_intelligence.py estate_visual_discovery.py model_recognition.py location pinterest resale_live_app tests
       - name: Check website JavaScript syntax
         run: |
           python - <<'PY'
@@ -93,3 +96,4 @@ jobs:
           node --check marketplace_hunt_studio.js
           node --check estate_intelligence.js
           node --check visual_discovery_lab.js
+          node --check model_recognition.js
