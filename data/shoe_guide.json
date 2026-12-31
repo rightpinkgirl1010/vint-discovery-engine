@@ -1,0 +1,538 @@
+{
+  "updated": "2026-12-30",
+  "brands": [
+    {
+      "name": "Naturalizer",
+      "size": "Listed in size 11/12 and wide by a retailer",
+      "low": 12,
+      "high": 45,
+      "why": "Wide and extra wide; many styles to 12",
+      "q": "Naturalizer size 11 wide",
+      "tier": "Accessible / niche",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "Aerosoles",
+      "size": "Listed in size 11/12 and wide by a retailer",
+      "low": 12,
+      "high": 40,
+      "why": "Cushioned boots and platforms",
+      "q": "Aerosoles size 11 wide",
+      "tier": "Accessible / niche",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "Clarks",
+      "size": "Listed in size 11/12 and wide by a retailer",
+      "low": 18,
+      "high": 55,
+      "why": "Leather everyday boots and Mary Janes",
+      "q": "Clarks size 11 wide",
+      "tier": "Accessible / niche",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "Franco Sarto",
+      "size": "Listed in size 11/12 and wide by a retailer",
+      "low": 18,
+      "high": 50,
+      "why": "Leather boots; limited 12 and wide",
+      "q": "Franco Sarto size 11 wide",
+      "tier": "Accessible / niche",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "Easy Spirit",
+      "size": "Listed in size 11/12 and wide by a retailer",
+      "low": 10,
+      "high": 35,
+      "why": "Roomy fit",
+      "q": "Easy Spirit size 11 wide",
+      "tier": "Accessible / niche",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "Bella Vita",
+      "size": "Listed in size 11/12 and wide by a retailer",
+      "low": 20,
+      "high": 50,
+      "why": "Wide-width specialist",
+      "q": "Bella Vita size 11 wide",
+      "tier": "Accessible / niche",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "David Tate",
+      "size": "Listed in size 11/12 and wide by a retailer",
+      "low": 25,
+      "high": 70,
+      "why": "Wide-width dress shoes",
+      "q": "David Tate size 11 wide",
+      "tier": "Accessible / niche",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "Propet",
+      "size": "Listed in size 11/12 and wide by a retailer",
+      "low": 15,
+      "high": 45,
+      "why": "Comfort specialist",
+      "q": "Propet size 11 wide",
+      "tier": "Accessible / niche",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "LifeStride",
+      "size": "Listed in size 11/12 and wide by a retailer",
+      "low": 10,
+      "high": 30,
+      "why": "Cheap heels and boots",
+      "q": "LifeStride size 11 wide",
+      "tier": "Accessible / niche",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "Easy Street",
+      "size": "Listed in size 11/12 and wide by a retailer",
+      "low": 10,
+      "high": 30,
+      "why": "Budget wide heels",
+      "q": "Easy Street size 11 wide",
+      "tier": "Accessible / niche",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "Journee",
+      "size": "Listed in size 11/12 and wide by a retailer",
+      "low": 15,
+      "high": 40,
+      "why": "Trend styles in wide",
+      "q": "Journee size 11 wide",
+      "tier": "Accessible / niche",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "Nine West",
+      "size": "Listed in size 12 by a retailer; check width",
+      "low": 12,
+      "high": 40,
+      "why": "Very common 2000s heels and boots",
+      "q": "Nine West size 11 vintage",
+      "tier": "Accessible / niche",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "Steve Madden",
+      "size": "Listed in size 12 by a retailer; check width",
+      "low": 20,
+      "high": 90,
+      "why": "Y2K slinky platforms; runs narrow for some",
+      "q": "Steve Madden size 11 vintage",
+      "tier": "Accessible / niche",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "Dansko",
+      "size": "Listed in size 11/12 and wide by a retailer",
+      "low": 30,
+      "high": 70,
+      "why": "Clogs",
+      "q": "Dansko size 11 wide",
+      "tier": "Accessible / niche",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "Born",
+      "size": "Listed in size 12 by a retailer; check width",
+      "low": 20,
+      "high": 60,
+      "why": "Worn-in leather boots",
+      "q": "Born size 11 vintage",
+      "tier": "Accessible / niche",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "Jessica Simpson",
+      "size": "Listed in size 12 by a retailer; check width",
+      "low": 15,
+      "high": 45,
+      "why": "2000s platforms",
+      "q": "Jessica Simpson size 11 vintage",
+      "tier": "Accessible / niche",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "Rocket Dog",
+      "size": "Listed in size 12 by a retailer; check width",
+      "low": 12,
+      "high": 35,
+      "why": "Y2K skate and platform",
+      "q": "Rocket Dog size 11 vintage",
+      "tier": "Accessible / niche",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "Sam Edelman",
+      "size": "Listed in size 12 by a retailer; check width",
+      "low": 25,
+      "high": 60,
+      "why": "Booties and loafers",
+      "q": "Sam Edelman size 11 vintage",
+      "tier": "Accessible / niche",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "Demonia",
+      "size": "Extended sizes; check the style",
+      "low": 45,
+      "high": 130,
+      "why": "Chunky platforms to women's 12 and beyond; matches your pins",
+      "q": "Demonia size 11 vintage",
+      "tier": "Designer / heritage",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "Dr. Martens",
+      "size": "Not verified for 11+ or wide",
+      "low": 50,
+      "high": 130,
+      "why": "Platform Mary Janes and boots; try UK 9–10",
+      "q": "Dr. Martens size 11 vintage",
+      "tier": "Designer / heritage",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "Skechers",
+      "size": "Not verified for 11+ or wide",
+      "low": 20,
+      "high": 90,
+      "why": "Y2K chunky sneakers and sandals; 11s turn up",
+      "q": "Skechers size 11 vintage",
+      "tier": "Accessible / niche",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "Frye",
+      "size": "Not verified for 11+ or wide",
+      "low": 45,
+      "high": 130,
+      "why": "Buckled leather boots",
+      "q": "Frye size 11 vintage",
+      "tier": "Designer / heritage",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "Harley-Davidson",
+      "size": "Not verified for 11+ or wide",
+      "low": 30,
+      "high": 90,
+      "why": "Buckle moto boots",
+      "q": "Harley-Davidson size 11 vintage",
+      "tier": "Designer / heritage",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "Torrid",
+      "size": "Extended sizes; check the style",
+      "low": 20,
+      "high": 55,
+      "why": "Wide-width line",
+      "q": "Torrid size 11 vintage",
+      "tier": "Accessible / niche",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "Lane Bryant",
+      "size": "Extended sizes; check the style",
+      "low": 15,
+      "high": 40,
+      "why": "Wide-width line",
+      "q": "Lane Bryant size 11 vintage",
+      "tier": "Accessible / niche",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "Fioni",
+      "size": "Not verified for 11+ or wide",
+      "low": 8,
+      "high": 25,
+      "why": "Payless wide heels",
+      "q": "Fioni size 11 vintage",
+      "tier": "Accessible / niche",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "Predictions",
+      "size": "Not verified for 11+ or wide",
+      "low": 8,
+      "high": 25,
+      "why": "Payless basics",
+      "q": "Predictions size 11 vintage",
+      "tier": "Accessible / niche",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "Candie's",
+      "size": "Not verified for 11+ or wide",
+      "low": 15,
+      "high": 50,
+      "why": "Y2K platform slides",
+      "q": "Candie's size 11 vintage",
+      "tier": "Accessible / niche",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "Mudd",
+      "size": "Not verified for 11+ or wide",
+      "low": 15,
+      "high": 45,
+      "why": "2000s boots and clogs",
+      "q": "Mudd size 11 vintage",
+      "tier": "Accessible / niche",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "bebe",
+      "size": "Not verified for 11+ or wide",
+      "low": 20,
+      "high": 60,
+      "why": "Rhinestone heels",
+      "q": "bebe size 11 vintage",
+      "tier": "Accessible / niche",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "Baby Phat",
+      "size": "Not verified for 11+ or wide",
+      "low": 25,
+      "high": 70,
+      "why": "Y2K logo boots",
+      "q": "Baby Phat size 11 vintage",
+      "tier": "Accessible / niche",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "YRU",
+      "size": "Not verified for 11+ or wide",
+      "low": 40,
+      "high": 120,
+      "why": "Alt platforms",
+      "q": "YRU size 11 vintage",
+      "tier": "Accessible / niche",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "T.U.K.",
+      "size": "Not verified for 11+ or wide",
+      "low": 30,
+      "high": 90,
+      "why": "Creepers and Mary Janes",
+      "q": "T.U.K. size 11 vintage",
+      "tier": "Designer / heritage",
+      "price_note": "Directional used-buy target; model, condition, authenticity and sold comps can change the range."
+    },
+    {
+      "name": "Stuart Weitzman",
+      "tier": "Designer / heritage",
+      "low": 30,
+      "high": 90,
+      "why": "Older leather boots, tall boots and sleek heels; check the exact size and width.",
+      "q": "Stuart Weitzman vintage boots size 11",
+      "size": "Size 11/12 or wide not verified by brand; check the exact listing",
+      "price_note": "Exploratory good-buy target, not a verified valuation."
+    },
+    {
+      "name": "Donald J Pliner",
+      "tier": "Designer / heritage",
+      "low": 25,
+      "high": 80,
+      "why": "Distinctive sculptural heels, leather boots and early-2000s details.",
+      "q": "Donald J Pliner vintage shoes size 11",
+      "size": "Size 11/12 or wide not verified by brand; check the exact listing",
+      "price_note": "Exploratory good-buy target, not a verified valuation."
+    },
+    {
+      "name": "John Fluevog",
+      "tier": "Designer / heritage",
+      "low": 70,
+      "high": 180,
+      "why": "Character shoes, chunky heels, unusual hardware and collectible shapes.",
+      "q": "John Fluevog vintage shoes size 11",
+      "size": "Size 11/12 or wide not verified by brand; check the exact listing",
+      "price_note": "Exploratory good-buy target, not a verified valuation."
+    },
+    {
+      "name": "Jeffrey Campbell",
+      "tier": "Designer / heritage",
+      "low": 25,
+      "high": 80,
+      "why": "Y2K platforms, clogs and statement boots; style-led rather than classic luxury.",
+      "q": "Jeffrey Campbell vintage platform shoes size 11",
+      "size": "Size 11/12 or wide not verified by brand; check the exact listing",
+      "price_note": "Exploratory good-buy target, not a verified valuation."
+    },
+    {
+      "name": "Ash",
+      "tier": "Designer / heritage",
+      "low": 30,
+      "high": 90,
+      "why": "Italian fashion sneakers and studded or moto-inspired boots.",
+      "q": "Ash vintage boots size 11",
+      "size": "Size 11/12 or wide not verified by brand; check the exact listing",
+      "price_note": "Exploratory good-buy target, not a verified valuation."
+    },
+    {
+      "name": "Buffalo London",
+      "tier": "Designer / heritage",
+      "low": 35,
+      "high": 100,
+      "why": "Chunky Y2K platforms and statement sneakers; strong visual fit.",
+      "q": "Buffalo London vintage platform shoes size 11",
+      "size": "Size 11/12 or wide not verified by brand; check the exact listing",
+      "price_note": "Exploratory good-buy target, not a verified valuation."
+    },
+    {
+      "name": "Diesel",
+      "tier": "Designer / heritage",
+      "low": 25,
+      "high": 90,
+      "why": "Industrial hardware, distressed finishes and early-2000s fashion footwear.",
+      "q": "Diesel vintage shoes boots size 11",
+      "size": "Size 11/12 or wide not verified by brand; check the exact listing",
+      "price_note": "Exploratory good-buy target, not a verified valuation."
+    },
+    {
+      "name": "Miss Sixty",
+      "tier": "Designer / heritage",
+      "low": 25,
+      "high": 75,
+      "why": "Y2K denim, pointed boots, metallic finishes and playful heels.",
+      "q": "Miss Sixty vintage shoes size 11",
+      "size": "Size 11/12 or wide not verified by brand; check the exact listing",
+      "price_note": "Exploratory good-buy target, not a verified valuation."
+    },
+    {
+      "name": "Fornarina",
+      "tier": "Designer / heritage",
+      "low": 25,
+      "high": 70,
+      "why": "Under-the-radar Italian Y2K boots, lace-up shapes and heels.",
+      "q": "Fornarina vintage shoes size 11",
+      "size": "Size 11/12 or wide not verified by brand; check the exact listing",
+      "price_note": "Exploratory good-buy target, not a verified valuation."
+    },
+    {
+      "name": "Prada Sport",
+      "tier": "Designer / heritage",
+      "low": 80,
+      "high": 220,
+      "why": "Technical nylon, sporty early-2000s silhouettes and understated designer details.",
+      "q": "Prada Sport vintage shoes boots",
+      "size": "Size 11/12 or wide not verified by brand; check the exact listing",
+      "price_note": "Exploratory good-buy target, not a verified valuation."
+    },
+    {
+      "name": "Miu Miu",
+      "tier": "Designer / heritage",
+      "low": 100,
+      "high": 300,
+      "why": "Distinctive feminine Y2K shapes, buckles and embellished footwear.",
+      "q": "Miu Miu vintage shoes boots",
+      "size": "Size 11/12 or wide not verified by brand; check the exact listing",
+      "price_note": "Exploratory good-buy target, not a verified valuation."
+    },
+    {
+      "name": "Gucci",
+      "tier": "Designer / heritage",
+      "low": 100,
+      "high": 300,
+      "why": "Horsebit loafers, leather boots and archival details; authenticate carefully.",
+      "q": "Gucci vintage shoes boots size 11",
+      "size": "Size 11/12 or wide not verified by brand; check the exact listing",
+      "price_note": "Exploratory good-buy target, not a verified valuation."
+    },
+    {
+      "name": "Vivienne Westwood",
+      "tier": "Designer / heritage",
+      "low": 80,
+      "high": 220,
+      "why": "Orb details, platform heels and alternative runway-inspired footwear.",
+      "q": "Vivienne Westwood vintage shoes size 11",
+      "size": "Size 11/12 or wide not verified by brand; check the exact listing",
+      "price_note": "Exploratory good-buy target, not a verified valuation."
+    },
+    {
+      "name": "Seychelles",
+      "tier": "Accessible / niche",
+      "low": 15,
+      "high": 50,
+      "why": "Vintage-inspired leather boots, platforms and distinctive heels.",
+      "q": "Seychelles vintage shoes size 11",
+      "size": "Size 11/12 or wide not verified by brand; check the exact listing",
+      "price_note": "Exploratory good-buy target, not a verified valuation."
+    },
+    {
+      "name": "Bronx",
+      "tier": "Accessible / niche",
+      "low": 25,
+      "high": 70,
+      "why": "European fashion boots, chunky soles and Y2K silhouettes.",
+      "q": "Bronx vintage boots size 11",
+      "size": "Size 11/12 or wide not verified by brand; check the exact listing",
+      "price_note": "Exploratory good-buy target, not a verified valuation."
+    },
+    {
+      "name": "Chinese Laundry",
+      "tier": "Accessible / niche",
+      "low": 10,
+      "high": 35,
+      "why": "Affordable 2000s heels, platforms and party shoes.",
+      "q": "Chinese Laundry vintage shoes size 11",
+      "size": "Size 11/12 or wide not verified by brand; check the exact listing",
+      "price_note": "Exploratory good-buy target, not a verified valuation."
+    },
+    {
+      "name": "Report",
+      "tier": "Accessible / niche",
+      "low": 10,
+      "high": 35,
+      "why": "Affordable early-2000s heels and boots that can be overlooked.",
+      "q": "Report vintage shoes size 11",
+      "size": "Size 11/12 or wide not verified by brand; check the exact listing",
+      "price_note": "Exploratory good-buy target, not a verified valuation."
+    },
+    {
+      "name": "BCBG Max Azria",
+      "tier": "Accessible / niche",
+      "low": 15,
+      "high": 50,
+      "why": "Fashion-forward heels and boots, especially older 2000s styles.",
+      "q": "BCBG vintage shoes boots size 11",
+      "size": "Size 11/12 or wide not verified by brand; check the exact listing",
+      "price_note": "Exploratory good-buy target, not a verified valuation."
+    }
+  ],
+  "search_terms": [
+    "vintage Y2K platform boots women's size 11",
+    "vintage leather moto boots women's 11 wide",
+    "2000s pointed toe knee high boots size 11",
+    "vintage chunky Mary Jane platform shoes size 11",
+    "Fornarina Y2K lace up boots size 11",
+    "Miss Sixty vintage boots size 11",
+    "Diesel leather boots early 2000s size 11",
+    "Buffalo London platform boots size 11",
+    "Jeffrey Campbell vintage platforms size 11",
+    "John Fluevog vintage shoes size 11",
+    "Donald J Pliner leather boots vintage",
+    "Stuart Weitzman vintage boots size 11",
+    "Prada Sport vintage footwear",
+    "Miu Miu vintage platform shoes",
+    "Demonia platform boots size 11",
+    "T.U.K. creepers size 11",
+    "wide width vintage leather boots women's 11",
+    "women's size 12 vintage leather shoes",
+    "women's 11 wide Y2K platform heels",
+    "vintage designer shoes size 11 under 100"
+  ],
+  "method_note": "Good-buy targets are directional secondhand shopping estimates, not appraisals or proof of market value. Verify exact size, width, insole length, condition, authenticity and recent sold comparables. Shoe price history is recorded in this browser from daily observations; it is not a server-wide historical price database."
+}

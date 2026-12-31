@@ -131,8 +131,9 @@
       const isWithheld =
         card.dataset.addressWithheld === 'true' ||
         /address\s*withheld|withheld|approximate neighborhood|bullseye/.test(text);
-      const isLive = /happening now|live now|ongoing|today/.test(text);
-      const isUpcoming = !isLive && /upcoming|starts in|tomorrow|sat|sun|fri/.test(text);
+      const statusAttr = (card.dataset.status || '').toLowerCase();
+      const isLive = statusAttr ? statusAttr === 'ongoing' : /happening now|live now|ongoing|today/.test(text);
+      const isUpcoming = statusAttr ? statusAttr === 'upcoming' : (!isLive && /upcoming|starts in|tomorrow|sat|sun|fri/.test(text));
 
       card.classList.toggle('is-withheld', isWithheld);
       card.classList.toggle('is-live', isLive);

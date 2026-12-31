@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T18:56:40Z",
+  "updated": "2026-12-31T03:52:00Z",
   "policy": {
     "zero_cost_public_sources_only": true,
     "respect_robots_txt": true,
@@ -283,6 +283,24 @@
       "state": "MD",
       "zip": "21702",
       "url": "https://www.auctionzip.com/MD-Auctioneers/559789.html"
+    },
+    {
+      "id": "donald-lenhart-auctionzip",
+      "name": "Donald Lenhart Auctioneer (AuctionZip)",
+      "category": "auction",
+      "city": "Thurmont",
+      "state": "MD",
+      "zip": "21788",
+      "url": "https://www.auctionzip.com/MD-Auctioneers/2511.html"
+      },
+    {
+      "id": "galaxy-auction-company",
+      "name": "Galaxy Auction Company, LLC (AuctionZip)",
+      "category": "auction",
+      "city": "Frederick",
+      "state": "MD",
+      "zip": "21702",
+      "url": "https://www.auctionzip.com/MD-Auctioneers/1532984.html"
     }
   ]
 }

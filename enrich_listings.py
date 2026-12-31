@@ -38,11 +38,13 @@ def _empty_signals() -> Dict[str, Any]:
         "negotiation_signals": [],
         "shoe_sizes": [],
         "opportunity_score": 0,
+        "deal_signal_score": 0,
+        "deal_confidence": "insufficient_signal_data",
+        "fit_score": 0,
         "score_breakdown": {
             "bulk_lot": 0,
             "price_per_item": 0,
             "negotiation_signals": 0,
-            "shoe_sizes": 0,
         },
     }
 

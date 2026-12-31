@@ -1,0 +1,514 @@
+{
+  "updated": "2026-12-30T06:15:00Z",
+  "version": 1,
+  "marketplace": "ShopGoodwill",
+  "url_template": "https://shopgoodwill.com/search?st={encoded_query}",
+  "aesthetics": [
+    "Bags Baby",
+    "Twinkle Toes"
+  ],
+  "policy": {
+    "zero_cost_public_sources_only": true,
+    "no_api_key_required": true,
+    "respect_robots_txt": true,
+    "stop_on_http_status": [
+      401,
+      403,
+      423
+    ],
+    "no_anti_bot_bypass": true,
+    "no_fabricated_fields": true
+  },
+  "excluded_terms": [
+    "baby me",
+    "Sean",
+    "Akademiks"
+  ],
+  "term_count": 48,
+  "counts_by_aesthetic": {
+    "Bags Baby": 24,
+    "Twinkle Toes": 24
+  },
+  "terms": [
+    {
+      "id": "vintage-coach-leather-bag",
+      "aesthetic": "Bags Baby",
+      "category": "bags",
+      "subcategory": "brand-vintage",
+      "query": "vintage Coach leather bag",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=vintage%20Coach%20leather%20bag",
+      "notes": "Classic vintage Coach leather handbags and shoulder bags"
+    },
+    {
+      "id": "dooney-bourke-y2k",
+      "aesthetic": "Bags Baby",
+      "category": "bags",
+      "subcategory": "brand-y2k",
+      "query": "Dooney & Bourke Y2K",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=Dooney%20%26%20Bourke%20Y2K",
+      "notes": "Y2K-era Dooney & Bourke purses and logo bags"
+    },
+    {
+      "id": "juicy-couture-daydreamer",
+      "aesthetic": "Bags Baby",
+      "category": "bags",
+      "subcategory": "brand-y2k",
+      "query": "Juicy Couture daydreamer",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=Juicy%20Couture%20daydreamer",
+      "notes": "Iconic Juicy Couture velour and leather daydreamer totes"
+    },
+    {
+      "id": "guess-shoulder-bag",
+      "aesthetic": "Bags Baby",
+      "category": "bags",
+      "subcategory": "brand-y2k",
+      "query": "Guess shoulder bag",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=Guess%20shoulder%20bag",
+      "notes": "Retro and Y2K Guess shoulder bags"
+    },
+    {
+      "id": "betsey-johnson-purse",
+      "aesthetic": "Bags Baby",
+      "category": "bags",
+      "subcategory": "brand-statement",
+      "query": "Betsey Johnson purse",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=Betsey%20Johnson%20purse",
+      "notes": "Whimsical and statement Betsey Johnson purses"
+    },
+    {
+      "id": "beaded-evening-clutch",
+      "aesthetic": "Bags Baby",
+      "category": "bags",
+      "subcategory": "evening",
+      "query": "beaded evening clutch",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=beaded%20evening%20clutch",
+      "notes": "Vintage beaded evening clutches and minaudieres"
+    },
+    {
+      "id": "baguette-shoulder-bag",
+      "aesthetic": "Bags Baby",
+      "category": "bags",
+      "subcategory": "silhouette",
+      "query": "baguette shoulder bag",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=baguette%20shoulder%20bag",
+      "notes": "90s and Y2K baguette shoulder bags"
+    },
+    {
+      "id": "crescent-hobo-bag",
+      "aesthetic": "Bags Baby",
+      "category": "bags",
+      "subcategory": "silhouette",
+      "query": "crescent hobo bag",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=crescent%20hobo%20bag",
+      "notes": "Slouchy crescent-shaped hobo bags"
+    },
+    {
+      "id": "studded-leather-tote",
+      "aesthetic": "Bags Baby",
+      "category": "bags",
+      "subcategory": "embellished",
+      "query": "studded leather tote",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=studded%20leather%20tote",
+      "notes": "Studded and hardware-accented leather totes"
+    },
+    {
+      "id": "patchwork-purse",
+      "aesthetic": "Bags Baby",
+      "category": "bags",
+      "subcategory": "texture",
+      "query": "patchwork purse",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=patchwork%20purse",
+      "notes": "Vintage patchwork leather and suede purses"
+    },
+    {
+      "id": "tapestry-handbag",
+      "aesthetic": "Bags Baby",
+      "category": "bags",
+      "subcategory": "texture",
+      "query": "tapestry handbag",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=tapestry%20handbag",
+      "notes": "Woven floral and patterned tapestry handbags"
+    },
+    {
+      "id": "metallic-y2k-purse",
+      "aesthetic": "Bags Baby",
+      "category": "bags",
+      "subcategory": "finish",
+      "query": "metallic Y2K purse",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=metallic%20Y2K%20purse",
+      "notes": "Metallic silver, gold, and bronze Y2K purses"
+    },
+    {
+      "id": "woven-leather-bag",
+      "aesthetic": "Bags Baby",
+      "category": "bags",
+      "subcategory": "texture",
+      "query": "woven leather bag",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=woven%20leather%20bag",
+      "notes": "Braided and woven leather shoulder bags and totes"
+    },
+    {
+      "id": "mini-backpack",
+      "aesthetic": "Bags Baby",
+      "category": "bags",
+      "subcategory": "silhouette",
+      "query": "mini backpack",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=mini%20backpack",
+      "notes": "Compact vintage and Y2K mini backpacks"
+    },
+    {
+      "id": "vintage-coach-willis-bag",
+      "aesthetic": "Bags Baby",
+      "category": "bags",
+      "subcategory": "brand-vintage",
+      "query": "vintage Coach Willis bag",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=vintage%20Coach%20Willis%20bag",
+      "notes": "Structured vintage Coach Willis top-handle crossbody bags"
+    },
+    {
+      "id": "y2k-shoulder-bag",
+      "aesthetic": "Bags Baby",
+      "category": "bags",
+      "subcategory": "era",
+      "query": "Y2K shoulder bag",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=Y2K%20shoulder%20bag",
+      "notes": "Early-2000s compact shoulder bags"
+    },
+    {
+      "id": "suede-hobo-bag",
+      "aesthetic": "Bags Baby",
+      "category": "bags",
+      "subcategory": "texture",
+      "query": "suede hobo bag",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=suede%20hobo%20bag",
+      "notes": "Soft suede hobo and slouchy shoulder bags"
+    },
+    {
+      "id": "quilted-chain-purse",
+      "aesthetic": "Bags Baby",
+      "category": "bags",
+      "subcategory": "silhouette",
+      "query": "quilted chain purse",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=quilted%20chain%20purse",
+      "notes": "Quilted handbags with chain straps"
+    },
+    {
+      "id": "velvet-evening-bag",
+      "aesthetic": "Bags Baby",
+      "category": "bags",
+      "subcategory": "evening",
+      "query": "velvet evening bag",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=velvet%20evening%20bag",
+      "notes": "Plush velvet clutches and evening purses"
+    },
+    {
+      "id": "sequin-clutch-purse",
+      "aesthetic": "Bags Baby",
+      "category": "bags",
+      "subcategory": "evening",
+      "query": "sequin clutch purse",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=sequin%20clutch%20purse",
+      "notes": "Sequin-embellished party clutches and purses"
+    },
+    {
+      "id": "leather-saddle-bag",
+      "aesthetic": "Bags Baby",
+      "category": "bags",
+      "subcategory": "silhouette",
+      "query": "leather saddle bag",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=leather%20saddle%20bag",
+      "notes": "Curved flap leather saddle crossbody bags"
+    },
+    {
+      "id": "vintage-fossil-leather-bag",
+      "aesthetic": "Bags Baby",
+      "category": "bags",
+      "subcategory": "brand-vintage",
+      "query": "vintage Fossil leather bag",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=vintage%20Fossil%20leather%20bag",
+      "notes": "Broken-in vintage Fossil leather bags"
+    },
+    {
+      "id": "embroidered-boho-purse",
+      "aesthetic": "Bags Baby",
+      "category": "bags",
+      "subcategory": "embellished",
+      "query": "embroidered boho purse",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=embroidered%20boho%20purse",
+      "notes": "Embroidered bohemian handbags and totes"
+    },
+    {
+      "id": "croc-embossed-handbag",
+      "aesthetic": "Bags Baby",
+      "category": "bags",
+      "subcategory": "finish",
+      "query": "croc embossed handbag",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=croc%20embossed%20handbag",
+      "notes": "Croc-embossed structured leather and faux-leather bags"
+    },
+    {
+      "id": "chunky-platform-boots",
+      "aesthetic": "Twinkle Toes",
+      "category": "shoes",
+      "subcategory": "boots",
+      "query": "chunky platform boots",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=chunky%20platform%20boots",
+      "notes": "90s/Y2K chunky lug-sole and platform boots"
+    },
+    {
+      "id": "knee-high-leather-boots",
+      "aesthetic": "Twinkle Toes",
+      "category": "shoes",
+      "subcategory": "boots",
+      "query": "knee-high leather boots",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=knee-high%20leather%20boots",
+      "notes": "Classic and retro knee-high leather boots"
+    },
+    {
+      "id": "square-toe-boots",
+      "aesthetic": "Twinkle Toes",
+      "category": "shoes",
+      "subcategory": "boots",
+      "query": "square toe boots",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=square%20toe%20boots",
+      "notes": "90s and early-2000s square-toe boots"
+    },
+    {
+      "id": "cowboy-boots",
+      "aesthetic": "Twinkle Toes",
+      "category": "shoes",
+      "subcategory": "western",
+      "query": "cowboy boots",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=cowboy%20boots",
+      "notes": "Vintage leather cowboy and western boots"
+    },
+    {
+      "id": "kitten-heel-mules",
+      "aesthetic": "Twinkle Toes",
+      "category": "shoes",
+      "subcategory": "heels",
+      "query": "kitten heel mules",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=kitten%20heel%20mules",
+      "notes": "Low kitten-heel slip-on mules"
+    },
+    {
+      "id": "mary-jane-platforms",
+      "aesthetic": "Twinkle Toes",
+      "category": "shoes",
+      "subcategory": "platforms",
+      "query": "Mary Jane platforms",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=Mary%20Jane%20platforms",
+      "notes": "Chunky platform Mary Jane shoes"
+    },
+    {
+      "id": "steve-madden-90s-sandals",
+      "aesthetic": "Twinkle Toes",
+      "category": "shoes",
+      "subcategory": "brand-y2k",
+      "query": "Steve Madden 90s sandals",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=Steve%20Madden%2090s%20sandals",
+      "notes": "Vintage 90s Steve Madden platform and slide sandals"
+    },
+    {
+      "id": "doc-martens",
+      "aesthetic": "Twinkle Toes",
+      "category": "shoes",
+      "subcategory": "brand-vintage",
+      "query": "Doc Martens",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=Doc%20Martens",
+      "notes": "Classic Dr. Martens leather boots and oxfords"
+    },
+    {
+      "id": "vintage-loafers",
+      "aesthetic": "Twinkle Toes",
+      "category": "shoes",
+      "subcategory": "flats",
+      "query": "vintage loafers",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=vintage%20loafers",
+      "notes": "Vintage leather penny and chunky loafers"
+    },
+    {
+      "id": "slingback-heels",
+      "aesthetic": "Twinkle Toes",
+      "category": "shoes",
+      "subcategory": "heels",
+      "query": "slingback heels",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=slingback%20heels",
+      "notes": "Classic and retro slingback heels"
+    },
+    {
+      "id": "western-ankle-boots",
+      "aesthetic": "Twinkle Toes",
+      "category": "shoes",
+      "subcategory": "western",
+      "query": "western ankle boots",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=western%20ankle%20boots",
+      "notes": "Low-cut western and cowboy ankle booties"
+    },
+    {
+      "id": "lace-up-combat-boots",
+      "aesthetic": "Twinkle Toes",
+      "category": "shoes",
+      "subcategory": "boots",
+      "query": "lace-up combat boots",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=lace-up%20combat%20boots",
+      "notes": "Lace-up leather combat and grunge boots"
+    },
+    {
+      "id": "suede-clogs",
+      "aesthetic": "Twinkle Toes",
+      "category": "shoes",
+      "subcategory": "clogs",
+      "query": "suede clogs",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=suede%20clogs",
+      "notes": "Suede slip-on clogs and wood-sole mules"
+    },
+    {
+      "id": "rhinestone-heels",
+      "aesthetic": "Twinkle Toes",
+      "category": "shoes",
+      "subcategory": "evening",
+      "query": "rhinestone heels",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=rhinestone%20heels",
+      "notes": "Sparkly rhinestone-embellished heels"
+    },
+    {
+      "id": "platform-mary-jane-shoes",
+      "aesthetic": "Twinkle Toes",
+      "category": "shoes",
+      "subcategory": "platforms",
+      "query": "platform Mary Jane shoes",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=platform%20Mary%20Jane%20shoes",
+      "notes": "Strapped platform Mary Jane dress shoes"
+    },
+    {
+      "id": "y2k-wedge-sandals",
+      "aesthetic": "Twinkle Toes",
+      "category": "shoes",
+      "subcategory": "sandals",
+      "query": "Y2K wedge sandals",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=Y2K%20wedge%20sandals",
+      "notes": "Early-2000s cork and platform wedge sandals"
+    },
+    {
+      "id": "vintage-leather-boots",
+      "aesthetic": "Twinkle Toes",
+      "category": "shoes",
+      "subcategory": "boots",
+      "query": "vintage leather boots",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=vintage%20leather%20boots",
+      "notes": "Worn-in vintage leather boots"
+    },
+    {
+      "id": "pointed-toe-kitten-heels",
+      "aesthetic": "Twinkle Toes",
+      "category": "shoes",
+      "subcategory": "heels",
+      "query": "pointed toe kitten heels",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=pointed%20toe%20kitten%20heels",
+      "notes": "Pointed-toe Y2K kitten heel pumps and mules"
+    },
+    {
+      "id": "buckle-moto-boots",
+      "aesthetic": "Twinkle Toes",
+      "category": "shoes",
+      "subcategory": "boots",
+      "query": "buckle moto boots",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=buckle%20moto%20boots",
+      "notes": "Buckled motorcycle and harness boots"
+    },
+    {
+      "id": "metallic-strappy-heels",
+      "aesthetic": "Twinkle Toes",
+      "category": "shoes",
+      "subcategory": "evening",
+      "query": "metallic strappy heels",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=metallic%20strappy%20heels",
+      "notes": "Silver and gold strappy metallic evening heels"
+    },
+    {
+      "id": "patent-leather-loafers",
+      "aesthetic": "Twinkle Toes",
+      "category": "shoes",
+      "subcategory": "flats",
+      "query": "patent leather loafers",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=patent%20leather%20loafers",
+      "notes": "Glossy patent leather loafers"
+    },
+    {
+      "id": "platform-ankle-boots",
+      "aesthetic": "Twinkle Toes",
+      "category": "shoes",
+      "subcategory": "boots",
+      "query": "platform ankle boots",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=platform%20ankle%20boots",
+      "notes": "Elevated platform ankle booties"
+    },
+    {
+      "id": "vintage-clogs-leather",
+      "aesthetic": "Twinkle Toes",
+      "category": "shoes",
+      "subcategory": "clogs",
+      "query": "vintage clogs leather",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=vintage%20clogs%20leather",
+      "notes": "Vintage leather clogs and slip-on mules"
+    },
+    {
+      "id": "embellished-evening-heels",
+      "aesthetic": "Twinkle Toes",
+      "category": "shoes",
+      "subcategory": "evening",
+      "query": "embellished evening heels",
+      "marketplace": "ShopGoodwill",
+      "url": "https://shopgoodwill.com/search?st=embellished%20evening%20heels",
+      "notes": "Beaded, jeweled, and embellished party heels"
+    }
+  ]
+}

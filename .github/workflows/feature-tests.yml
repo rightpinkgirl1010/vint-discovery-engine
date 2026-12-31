@@ -6,16 +6,38 @@ on:
       - "collector.py"
       - "archetype_matcher.py"
       - "estate_sales.py"
+      - "estate_intelligence.py"
+      - "estate_intelligence.js"
       - "connectors.py"
       - "matching.py"
       - "marketplaces.py"
       - "marketplace_collectors.py"
+      - "ebay_api.py"
+      - "build_bag_intelligence.py"
+      - "attic_radar_ui_v2.js"
+      - "quick_ux.js"
+      - "vintage_bag_radar.js"
+      - "daily_hunt_board.js"
+      - "vintage_bag_radar.css"
+      - "data/bag_research.json"
+      - "sources.json"
+      - ".github/workflows/collect.yml"
       - "location/**"
       - "pinterest/**"
       - "resale_live_app/**"
       - "tests/**"
       - "map.html"
       - "index.html"
+      - "attic_radar_shared_favorites.js"
+      - "attic_radar_cloudflare_client.js"
+      - "notifications_panel.js"
+      - "worker.js"
+      - "wrangler.toml"
+      - "dropbox-import.html"
+      - "DROPBOX_SETUP.md"
+      - "CLOUDFLARE_DEPLOY.md"
+      - "firebase-config.js"
+      - "firestore.rules"
       - ".github/workflows/feature-tests.yml"
   pull_request:
     branches: ["main"]
@@ -27,10 +49,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: python -m pip install "requests>=2.32,<3" "numpy>=1.26,<3" "pillow>=11" playwright
@@ -38,13 +60,13 @@ jobs:
       - name: Run offline tests only (does not collect or deploy listings)
         run: python -m unittest discover -s tests -v
       - name: Compile Python modules
-        run: python -m compileall -q archetype_matcher.py collector.py depop.py connectors.py marketplace_collectors.py matching.py location pinterest resale_live_app tests
+        run: python -m compileall -q archetype_matcher.py collector.py depop.py connectors.py marketplace_collectors.py ebay_api.py matching.py build_bag_intelligence.py estate_intelligence.py location pinterest resale_live_app tests
       - name: Check website JavaScript syntax
         run: |
           python - <<'PY'
           from pathlib import Path
           import re
-          for source, target in (("index.html", "/tmp/attic-radar.js"), ("map.html", "/tmp/attic-radar-map.js")):
+          for source, target in (("index.html", "/tmp/attic-radar.js"), ("map.html", "/tmp/attic-radar-map.js"), ("dropbox-import.html", "/tmp/attic-radar-dropbox.js")):
               html = Path(source).read_text(encoding="utf-8")
               scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.S)
               scripts = [script for script in scripts if script.strip()]
@@ -53,4 +75,15 @@ jobs:
               Path(target).write_text("\n".join(scripts), encoding="utf-8")
           PY
           node --check /tmp/attic-radar.js
+          node --check attic_radar_shared_favorites.js
+          node --check attic_radar_cloudflare_client.js
+          node --check notifications_panel.js
+          node --input-type=module --check < worker.js
+          node --check firebase-config.js
           node --check /tmp/attic-radar-map.js
+          node --check /tmp/attic-radar-dropbox.js
+          node --check attic_radar_ui_v2.js
+          node --check quick_ux.js
+          node --check vintage_bag_radar.js
+          node --check daily_hunt_board.js
+          node --check estate_intelligence.js

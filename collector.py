@@ -5,6 +5,50 @@ import requests
 from PIL import Image, ImageOps
 import connectors
 from matching import rank_pin_matches
+
+FEEDBACK_API = "https://attic-radar-feedback-api.attic-radar-feedback.workers.dev/feedback"
+
+
+def load_shared_feedback():
+    """Fetch anonymous, shared visitor feedback. Failure leaves ranking unchanged."""
+    try:
+        response = requests.get(FEEDBACK_API, timeout=12, headers={"Cache-Control": "no-cache"})
+        response.raise_for_status()
+        payload = response.json()
+        rows = payload.get("feedback", []) if isinstance(payload, dict) else []
+        overall, dimensions = {}, {}
+        for row in rows if isinstance(rows, list) else []:
+            if not isinstance(row, dict):
+                continue
+            key = str(row.get("listing_key") or "")
+            if not key:
+                continue
+            stamp = str(row.get("created_at") or "")
+            if row.get("kind") == "overall":
+                prior = overall.get(key)
+                if prior is None or stamp >= prior.get("_stamp", ""):
+                    overall[key] = {"label": row.get("label"), "_stamp": stamp}
+            elif row.get("kind") == "dimensions":
+                pin_src = str(row.get("pin_src") or "")
+                try:
+                    wrong = json.loads(row.get("wrong_dimensions") or "[]")
+                except (TypeError, ValueError):
+                    wrong = []
+                if not isinstance(wrong, list):
+                    wrong = []
+                target = key + "||" + pin_src
+                prior = dimensions.get(target)
+                if prior is None or stamp >= prior.get("_stamp", ""):
+                    dimensions[target] = {"wrong": wrong, "note": str(row.get("note") or ""), "_stamp": stamp}
+        for value in overall.values():
+            value.pop("_stamp", None)
+        for value in dimensions.values():
+            value.pop("_stamp", None)
+        print(f"Shared recommendation feedback loaded: {len(overall)} overall, {len(dimensions)} reference-specific.", flush=True)
+        return {"overall": overall, "dimensions": dimensions}
+    except Exception as exc:
+        print("::warning::Shared feedback unavailable; existing Pinterest ranking is unchanged: " + str(exc)[:180], flush=True)
+        return {}
 from listing_filters import filter_ambiguous_bundles, filter_excluded_listings, is_excluded_reference
 from pinterest.api import access_token, load_board_pins
 from pinterest_pin_sync import category_for_path, board_section
@@ -444,6 +488,7 @@ else:
     selected_ids = set()
     processed_this_run = 0
     matching_error = None
+    shared_feedback = load_shared_feedback() if STAGE == "match" else {}
     if pins and with_photo:
         try:
             from sentence_transformers import SentenceTransformer
@@ -499,35 +544,23 @@ else:
                     matches = rank_pin_matches(
                         s, pins, limit=5, threshold=0.0,
                         listing=row, exact_indices=exact_indices,
+                        feedback=shared_feedback, listing_key=row.get("id"),
                     )
-                    # If no category-compatible match exists, still show the closest
-                    # Pinterest images as clearly unconfirmed visual suggestions.
-                    if not matches:
-                        matches = rank_pin_matches(s, pins, limit=3, threshold=0.0, listing=None)
-                        for suggestion in matches:
-                            suggestion["qualified_visual_match"] = False
-                            suggestion["match_reason"] = (
-                                "Closest image-model reference only; category and item details "
-                                "were not corroborated"
-                            )
-                    row["sim"] = max(
-                        (match["sim"] for match in matches
-                         if match.get("qualified_visual_match") and not match.get("image_reuse_warning")),
-                        default=0.0,
-                    )
+                    qualified_matches = [m for m in matches if m.get("qualified_visual_match") is True and not m.get("image_reuse_warning")]
+                    row["sim"] = max((m["sim"] for m in qualified_matches), default=0.0)
                     row["visual_similarity"] = row["sim"]
-                    row["pinMatches"] = matches
+                    row["pinMatches"] = qualified_matches
                     row["pinKey"] = pin_key
                     row["pinMatchImageKey"] = pin_image_key(row.get("image"))
                     row.pop("pin", None)
                     row.pop("pinUrl", None)
-                    if matches:
-                        top_src = str(matches[0].get("src") or "").strip()
-                        top_url = str(matches[0].get("url") or "").strip()
+                    if qualified_matches:
+                        top_src = str(qualified_matches[0].get("src") or "").strip()
+                        top_url = str(qualified_matches[0].get("url") or "").strip()
                         if top_src:
                             row["pin"] = top_src
                         if top_url:
-                            row["pinUrl"] = top_url
+                            row["pinUrl"] = top_url                          
                 print(
                     f"Visual matching progress: {min(start + len(batch), len(with_photo))}/"
                     f"{len(with_photo)} selected listing photos processed",
@@ -544,6 +577,45 @@ else:
             print("::warning::Photo comparison failed; publishing listings without new match scores:", e)
             matching_error = str(e)[:180]
     
+    # Re-score cached matches too: unchanged listing photos must still respond to new visitor feedback.
+    if shared_feedback and pins:
+        pins_by_src = {str(pin.get("src") or "").strip(): pin for pin in pins if pin.get("src")}
+        feedback_rows = 0
+        for row in listings:
+            cached = row.get("pinMatches")
+            if not isinstance(cached, list) or not cached:
+                continue
+            cached_pins, cached_scores = [], []
+            for match in cached:
+                if not isinstance(match, dict):
+                    continue
+                pin = pins_by_src.get(str(match.get("src") or "").strip())
+                if pin is None:
+                    continue
+                cached_pins.append(pin)
+                cached_scores.append(match.get("raw_sim", match.get("sim", 0)))
+            if not cached_pins:
+                continue
+            reranked = rank_pin_matches(
+                cached_scores, cached_pins, limit=5, threshold=0.0,
+                listing=row, feedback=shared_feedback, listing_key=row.get("id"),
+            )
+            qualified = [item for item in reranked
+                         if item.get("qualified_visual_match") is True
+                         and not item.get("image_reuse_warning")]
+            row["pinMatches"] = qualified
+            row["sim"] = max((item.get("sim", 0) for item in qualified), default=0.0)
+            row["visual_similarity"] = row["sim"]
+            row.pop("pin", None)
+            row.pop("pinUrl", None)
+            if qualified:
+                if qualified[0].get("src"):
+                    row["pin"] = qualified[0]["src"]
+                if qualified[0].get("url"):
+                    row["pinUrl"] = qualified[0]["url"]
+            feedback_rows += 1
+        print(f"Shared feedback applied to {feedback_rows} cached listing matches.", flush=True)
+
     shop_state = shop_all_progress(listings)
     if previous_shop_all.get("archetype_matching"):
         shop_state["archetype_matching"] = previous_shop_all["archetype_matching"]
