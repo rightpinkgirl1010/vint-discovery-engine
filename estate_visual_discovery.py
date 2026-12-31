@@ -158,6 +158,23 @@ def _write_snapshot(path, payload):
     temporary.replace(path)
 
 
+def infer_visual_tags(image_vectors, text_vectors):
+    """Return conservative CLIP color/material/silhouette/style tags per image."""
+    from pinterest.archetypes import apply_visual_tag_scores
+
+    images = np.asarray(image_vectors, dtype=np.float32)
+    prompts = np.asarray(text_vectors, dtype=np.float32)
+    if images.ndim != 2 or prompts.ndim != 2 or images.shape[1] != prompts.shape[1]:
+        raise ValueError("Image and visual-prompt embeddings must be compatible matrices")
+    if not len(images):
+        return []
+    tagged = apply_visual_tag_scores(
+        [{} for _ in range(len(images))],
+        images @ prompts.T,
+    )
+    return [list(row.get("visual_tags") or []) for row in tagged]
+
+
 def rank_estate_photo_matches(photo_rows, reference_vectors, reference_pins, limit=3):
     """Rank each sale photo against Pinterest reference images by cosine similarity.
 
