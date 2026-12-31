@@ -1,0 +1,463 @@
+{
+  "version": 1,
+  "description": "Curated vintage and heritage bag/shoe model references. Recognition is based on explicit listing-title/description aliases only; it is not visual brand or authenticity verification.",
+  "models": [
+    {
+      "id": "coach-soho",
+      "category": "bag",
+      "brand": "Coach",
+      "model": "Soho",
+      "era": "2000s",
+      "aliases": [
+        "Coach Soho",
+        "Soho flap bag",
+        "Soho buckle bag"
+      ],
+      "features": [
+        "often compact shoulder silhouettes",
+        "varied leather and signature-canvas versions"
+      ]
+    },
+    {
+      "id": "coach-ergo",
+      "category": "bag",
+      "brand": "Coach",
+      "model": "Ergo",
+      "era": "2000s",
+      "aliases": [
+        "Coach Ergo",
+        "Ergo shoulder bag"
+      ],
+      "features": [
+        "curved hobo or shoulder silhouettes",
+        "multiple sizes and materials"
+      ]
+    },
+    {
+      "id": "coach-hampton",
+      "category": "bag",
+      "brand": "Coach",
+      "model": "Hampton",
+      "era": "2000s",
+      "aliases": [
+        "Coach Hampton",
+        "Hampton bag"
+      ],
+      "features": [
+        "structured shoulder and satchel variations"
+      ]
+    },
+    {
+      "id": "coach-legacy",
+      "category": "bag",
+      "brand": "Coach",
+      "model": "Legacy",
+      "era": "2000s–2010s",
+      "aliases": [
+        "Coach Legacy",
+        "Legacy Duffle",
+        "Legacy zip"
+      ],
+      "features": [
+        "heritage-inspired leather styles"
+      ]
+    },
+    {
+      "id": "coach-willis",
+      "category": "bag",
+      "brand": "Coach",
+      "model": "Willis",
+      "era": "1980s–1990s; reissues",
+      "aliases": [
+        "Coach Willis",
+        "Willis bag"
+      ],
+      "features": [
+        "structured flap bag",
+        "turnlock closure on many examples"
+      ]
+    },
+    {
+      "id": "coach-dinky",
+      "category": "bag",
+      "brand": "Coach",
+      "model": "Dinky",
+      "era": "1970s onward; reissues",
+      "aliases": [
+        "Coach Dinky",
+        "Dinky bag"
+      ],
+      "features": [
+        "small flap bag",
+        "often chain or convertible strap"
+      ]
+    },
+    {
+      "id": "coach-station",
+      "category": "bag",
+      "brand": "Coach",
+      "model": "Station",
+      "era": "1980s–1990s",
+      "aliases": [
+        "Coach Station",
+        "Station bag"
+      ],
+      "features": [
+        "rounded compact crossbody/shoulder form"
+      ]
+    },
+    {
+      "id": "coach-court",
+      "category": "bag",
+      "brand": "Coach",
+      "model": "Court",
+      "era": "1980s–1990s",
+      "aliases": [
+        "Coach Court",
+        "Court bag"
+      ],
+      "features": [
+        "structured compact leather bag"
+      ]
+    },
+    {
+      "id": "coach-swing-zip",
+      "category": "bag",
+      "brand": "Coach",
+      "model": "Swing Zip",
+      "era": "1990s; reissues",
+      "aliases": [
+        "Coach Swing Zip",
+        "Swing Zip bag"
+      ],
+      "features": [
+        "zip-top shoulder bag"
+      ]
+    },
+    {
+      "id": "dooney-florentine",
+      "category": "bag",
+      "brand": "Dooney & Bourke",
+      "model": "Florentine",
+      "era": "2000s onward",
+      "aliases": [
+        "Dooney Florentine",
+        "Florentine satchel",
+        "Florentine bag"
+      ],
+      "features": [
+        "often substantial pebbled or smooth leather construction"
+      ]
+    },
+    {
+      "id": "dooney-awl",
+      "category": "bag",
+      "brand": "Dooney & Bourke",
+      "model": "All-Weather Leather",
+      "era": "1980s onward",
+      "aliases": [
+        "Dooney All Weather Leather",
+        "Dooney AWL",
+        "AWL bag"
+      ],
+      "features": [
+        "leather styles with duck fob on many examples"
+      ]
+    },
+    {
+      "id": "dior-saddle",
+      "category": "bag",
+      "brand": "Christian Dior",
+      "model": "Saddle",
+      "era": "1999 onward",
+      "aliases": [
+        "Dior Saddle",
+        "Christian Dior Saddle",
+        "Saddle bag Dior"
+      ],
+      "features": [
+        "distinctive curved saddle silhouette"
+      ]
+    },
+    {
+      "id": "dior-gaucho",
+      "category": "bag",
+      "brand": "Christian Dior",
+      "model": "Gaucho",
+      "era": "2000s",
+      "aliases": [
+        "Dior Gaucho",
+        "Christian Dior Gaucho"
+      ],
+      "features": [
+        "soft slouchy bag with prominent hardware on many versions"
+      ]
+    },
+    {
+      "id": "fendi-baguette",
+      "category": "bag",
+      "brand": "Fendi",
+      "model": "Baguette",
+      "era": "1997 onward",
+      "aliases": [
+        "Fendi Baguette",
+        "Fendi Mama Baguette"
+      ],
+      "features": [
+        "compact under-arm shoulder bag"
+      ]
+    },
+    {
+      "id": "gucci-jackie",
+      "category": "bag",
+      "brand": "Gucci",
+      "model": "Jackie",
+      "era": "1960s onward; multiple revivals",
+      "aliases": [
+        "Gucci Jackie",
+        "Jackie 1961",
+        "Gucci Jackie 1961"
+      ],
+      "features": [
+        "crescent hobo shape",
+        "piston-lock closure"
+      ]
+    },
+    {
+      "id": "prada-re-edition",
+      "category": "bag",
+      "brand": "Prada",
+      "model": "Re-Edition 2000/2005",
+      "era": "2000s originals; 2019 onward reissues",
+      "aliases": [
+        "Prada Re Edition 2000",
+        "Prada Re-Edition 2000",
+        "Prada Re Edition 2005",
+        "Prada Re-Edition 2005"
+      ],
+      "features": [
+        "nylon shoulder bag family"
+      ]
+    },
+    {
+      "id": "prada-tessuto",
+      "category": "bag",
+      "brand": "Prada",
+      "model": "Tessuto",
+      "era": "1990s–2000s",
+      "aliases": [
+        "Prada Tessuto",
+        "Prada nylon tessuto"
+      ],
+      "features": [
+        "nylon construction; several silhouettes"
+      ]
+    },
+    {
+      "id": "balenciaga-city",
+      "category": "bag",
+      "brand": "Balenciaga",
+      "model": "City",
+      "era": "2000s onward",
+      "aliases": [
+        "Balenciaga City",
+        "Balenciaga Motorcycle City"
+      ],
+      "features": [
+        "soft structured moto-style bag",
+        "distinctive hardware and tassels on many versions"
+      ]
+    },
+    {
+      "id": "chanel-cambon",
+      "category": "bag",
+      "brand": "Chanel",
+      "model": "Cambon",
+      "era": "2000s",
+      "aliases": [
+        "Chanel Cambon",
+        "Cambon tote"
+      ],
+      "features": [
+        "bold logo and quilted leather variations"
+      ]
+    },
+    {
+      "id": "lv-speedy",
+      "category": "bag",
+      "brand": "Louis Vuitton",
+      "model": "Speedy",
+      "era": "1930 onward",
+      "aliases": [
+        "Louis Vuitton Speedy",
+        "LV Speedy",
+        "Speedy 25",
+        "Speedy 30",
+        "Speedy 35",
+        "Speedy 40"
+      ],
+      "features": [
+        "rounded-top zip handbag family"
+      ]
+    },
+    {
+      "id": "lv-pochette-accessoires",
+      "category": "bag",
+      "brand": "Louis Vuitton",
+      "model": "Pochette Accessoires",
+      "era": "1990s onward",
+      "aliases": [
+        "Louis Vuitton Pochette Accessoires",
+        "LV Pochette Accessoires",
+        "Pochette Accessoires"
+      ],
+      "features": [
+        "small zip pouch with short strap"
+      ]
+    },
+    {
+      "id": "etro-paisley",
+      "category": "bag",
+      "brand": "Etro",
+      "model": "Paisley",
+      "era": "various seasons",
+      "aliases": [
+        "Etro paisley bag",
+        "Etro paisley shoulder bag"
+      ],
+      "features": [
+        "recognizable paisley textile family; not one single model"
+      ]
+    },
+    {
+      "id": "gucci-horsebit-loafer",
+      "category": "shoe",
+      "brand": "Gucci",
+      "model": "Horsebit Loafer",
+      "era": "1953 onward",
+      "aliases": [
+        "Gucci Horsebit Loafer",
+        "Gucci horsebit loafers"
+      ],
+      "features": [
+        "metal horsebit detail across many iterations"
+      ]
+    },
+    {
+      "id": "ferragamo-vara",
+      "category": "shoe",
+      "brand": "Salvatore Ferragamo",
+      "model": "Vara",
+      "era": "1978 onward",
+      "aliases": [
+        "Ferragamo Vara",
+        "Salvatore Ferragamo Vara",
+        "Vara bow shoe"
+      ],
+      "features": [
+        "bow ornament and buckle detail"
+      ]
+    },
+    {
+      "id": "drmartens-1460",
+      "category": "shoe",
+      "brand": "Dr. Martens",
+      "model": "1460",
+      "era": "1960 onward",
+      "aliases": [
+        "Dr Martens 1460",
+        "Dr. Martens 1460",
+        "Docs 1460"
+      ],
+      "features": [
+        "eight-eye lace-up boot family"
+      ]
+    },
+    {
+      "id": "drmartens-8053",
+      "category": "shoe",
+      "brand": "Dr. Martens",
+      "model": "8053",
+      "era": "1990s onward",
+      "aliases": [
+        "Dr Martens 8053",
+        "Dr. Martens 8053"
+      ],
+      "features": [
+        "five-eye shoe with padded collar"
+      ]
+    },
+    {
+      "id": "newrock-m106",
+      "category": "shoe",
+      "brand": "New Rock",
+      "model": "M-106",
+      "era": "1990s onward",
+      "aliases": [
+        "New Rock M-106",
+        "New Rock 106",
+        "M106 New Rock"
+      ],
+      "features": [
+        "platform boot family with prominent metal hardware"
+      ]
+    },
+    {
+      "id": "prada-sport",
+      "category": "shoe",
+      "brand": "Prada",
+      "model": "Sport",
+      "era": "1990s–2000s",
+      "aliases": [
+        "Prada Sport",
+        "Prada Linea Rossa shoe",
+        "Prada Linea Rossa sneaker"
+      ],
+      "features": [
+        "sport-inspired technical footwear family"
+      ]
+    },
+    {
+      "id": "miu-miu-buckle",
+      "category": "shoe",
+      "brand": "Miu Miu",
+      "model": "Buckle Loafer",
+      "era": "various seasons",
+      "aliases": [
+        "Miu Miu buckle loafer",
+        "Miu Miu buckle shoes"
+      ],
+      "features": [
+        "buckle-front loafer family; exact season/model varies"
+      ]
+    },
+    {
+      "id": "tory-burch-reva",
+      "category": "shoe",
+      "brand": "Tory Burch",
+      "model": "Reva",
+      "era": "2000s onward",
+      "aliases": [
+        "Tory Burch Reva",
+        "Reva ballet flat"
+      ],
+      "features": [
+        "ballet flat with double-T medallion"
+      ]
+    },
+    {
+      "id": "jeffrey-campbell-lita",
+      "category": "shoe",
+      "brand": "Jeffrey Campbell",
+      "model": "Lita",
+      "era": "2010s",
+      "aliases": [
+        "Jeffrey Campbell Lita",
+        "Lita platform boot"
+      ],
+      "features": [
+        "lace-up platform ankle boot"
+      ]
+    }
+  ]
+}
