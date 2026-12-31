@@ -7,7 +7,12 @@
     "exclude_unverified_shipping": true,
     "shipping_check_limit": 600
   },
-  "feeds": [
+  "feeds": [{"name": "Clothes Mentor — Brahmin", "url": "https://clothesmentor.com/collections/brand-brahmin.atom", "trial": true, "include": ["brahmin", "handbag", "bag", "purse", "tote", "crossbody", "satchel", "wallet", "clutch"]},
+    {"name": "Clothes Mentor — Coach", "url": "https://clothesmentor.com/collections/brand-coach.atom", "trial": true, "include": ["coach", "handbag", "bag", "purse", "tote", "crossbody", "satchel", "wallet", "clutch"]},
+    {"name": "Clothes Mentor — Dooney & Bourke", "url": "https://clothesmentor.com/collections/brand-dooney-and-bourke.atom", "trial": true, "include": ["dooney", "bourke", "handbag", "bag", "purse", "tote", "crossbody", "satchel", "wallet", "clutch"]},
+    {"name": "Clothes Mentor — Brighton Handbags", "url": "https://clothesmentor.com/collections/brighton-handbags.atom", "trial": true, "include": ["brighton", "handbag", "bag", "purse", "tote", "crossbody", "satchel", "wallet", "clutch"]},
+    {"name": "Local Revue — Handbags", "url": "https://localrevue.com/collections/handbags.atom", "trial": true, "include": ["bag", "handbag", "purse", "coach", "dooney", "bourke", "brahmin", "brighton", "aigner"]},
+    {"name": "Savvy Seconds Boutique — Coach", "url": "https://savvysecondsonline.com/collections/coach.atom", "trial": true, "include": ["coach", "handbag", "bag", "purse", "tote", "crossbody", "satchel", "wallet", "clutch"]},
     {
       "name": "Balagan Vintage",
       "url": "https://balaganvintage.com/collections/all.atom",
