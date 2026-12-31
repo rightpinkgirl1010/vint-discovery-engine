@@ -47,9 +47,28 @@ aside.sidebar {
   box-sizing: border-box !important;
 }
 aside.sidebar .brand,
-aside.sidebar .side-label,
-aside.sidebar .side-bottom {
+aside.sidebar .side-label {
   display: none !important;
+}
+aside.sidebar .side-bottom {
+  display: flex !important;
+align-items: center !important;
+gap: 8px !important;
+margin: 0 !important;
+padding: 0 !important;
+border: none !important;
+background: transparent !important;
+font-size: 11px !important;
+color: #c7bfb2 !important;
+white-space: nowrap !important;
+flex: 0 0 auto !important;
+order: 2 !important;
+}
+aside.sidebar .side-bottom #statusText {
+  display: inline !important;
+  color: #c7bfb2 !important;
+  font-size: 11px !important;
+  white-space: nowrap !important;
 }
 
 .pb-brand {
