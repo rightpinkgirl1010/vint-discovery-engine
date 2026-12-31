@@ -82,7 +82,7 @@ class HistoricalSalesTests(unittest.TestCase):
         self.assertEqual(historical_sales.MAX_SEEDS_PER_RUN, 8)
 
     def test_seed_batch_rotates_in_bounded_deterministic_batches(self):
-        urls = tuple(f"https://example.test/seed-{i}" for i in range(12))
+        urls = tuple(f"https://example.test/seed-{i}" for i in range(historical_sales.MAX_SEEDS_PER_RUN * 2))
         first = historical_sales.select_seed_batch(urls, "2026-12-29T00:00:00Z")
         second = historical_sales.select_seed_batch(urls, "2026-12-29T01:00:00Z")
         self.assertEqual(len(first), historical_sales.MAX_SEEDS_PER_RUN)
