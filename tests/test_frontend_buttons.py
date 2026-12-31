@@ -456,6 +456,7 @@ export async function runTransaction(_db, callback) {
         self.page.locator("#detailModal [data-close-detail]").click()
         self.assertTrue(self.page.locator("#detailModal").evaluate("(node) => node.hidden"))
 
+        self.click_view("matches")
         self.page.locator('button[data-board="bags"]').click()
         self.assertTrue(self.page.locator("#matches").evaluate("(node) => node.classList.contains('active')"))
         self.page.locator('[data-board-filter="shoes"]').click()
