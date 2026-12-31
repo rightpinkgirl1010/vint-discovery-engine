@@ -119,13 +119,13 @@ $("clear").addEventListener("click",()=>{$("folderInput").value="";selected=[];u
 $("connect").addEventListener("click",connect);
 $("refresh").addEventListener("click",refreshStatus);
 function hex(buffer){return Array.from(new Uint8Array(buffer),b=>b.toString(16).padStart(2,"0")).join("")}
-async function digest(file){return hex(await crypto.subtle.digest("SHA-256",await file.arrayBuffer()))}
+async function digest(file){const blockSize=4*1024*1024,blocks=[];for(let offset=0;offset<file.size;offset+=blockSize){blocks.push(new Uint8Array(await crypto.subtle.digest("SHA-256",await file.slice(offset,offset+blockSize).arrayBuffer())))}const joined=new Uint8Array(blocks.length*32);blocks.forEach((block,i)=>joined.set(block,i*32));return hex(await crypto.subtle.digest("SHA-256",joined))}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-async function sendOne(item){
- const hash=await digest(item.file),url=API+"/api/dropbox/upload?board="+encodeURIComponent(item.board)+"&name="+encodeURIComponent(item.file.name);
+async function sendOne(item,hash){
+ const url=API+"/api/dropbox/upload?board="+encodeURIComponent(item.board)+"&name="+encodeURIComponent(item.file.name);
  for(let attempt=0;attempt<4;attempt++){
   try{
-   const r=await fetch(url,{method:"POST",headers:{...auth(),"X-Content-SHA256":hash,"Content-Type":item.file.type||"application/octet-stream"},body:item.file});
+   const r=await fetch(url,{method:"POST",headers:{...auth(),"X-Dropbox-Content-Hash":hash,"Content-Type":item.file.type||"application/octet-stream"},body:item.file});
    const d=await r.json().catch(()=>({}));
    if(r.ok)return d;
    if(r.status===429&&attempt<3){await wait((attempt+1)*1800);continue}
@@ -139,10 +139,13 @@ $("upload").addEventListener("click",async()=>{
  $("upload").disabled=true;$("connect").disabled=true;
  $("progress").max=selected.length;$("progress").value=0;
  let uploaded=0,skipped=0,failed=0,done=0;const errors=[];
+ setStatus("uploadStatus","Checking Dropbox for existing photos…","");$("log").hidden=false;$("log").textContent="";
+ let existingHashes;
+ try{const check=await fetch(API+"/api/dropbox/pinterest-photos?ts="+Date.now(),{cache:"no-store"});const library=await check.json();if(!check.ok)throw Error(library.error||"Could not read Dropbox library.");existingHashes=new Map(allowed.map(board=>[board,new Set()]));for(const group of library.categories||[])for(const photo of group.items||[])if(photo.contentHash)existingHashes.get(group.label)?.add(String(photo.contentHash).toLowerCase())}
+ catch(e){setStatus("uploadStatus","Could not check existing Dropbox photos: "+e.message,"warn");$("upload").disabled=false;return}
  setStatus("uploadStatus","Uploading "+selected.length.toLocaleString()+" images. Keep this tab open.","");
- $("log").hidden=false;$("log").textContent="";
  for(const item of selected){
-  try{const result=await sendOne(item);if(result.skipped)skipped++;else uploaded++}
+  try{const hash=await digest(item.file);if(existingHashes.get(item.board)?.has(hash)){skipped++}else{const result=await sendOne(item,hash);if(result.skipped)skipped++;else uploaded++;existingHashes.get(item.board)?.add(hash)}}
   catch(e){failed++;if(errors.length<20)errors.push(item.board+"/"+item.file.name+": "+e.message)}
   done++;$("progress").value=done;
   if(done%10===0||done===selected.length)setStatus("uploadStatus","Processed "+done.toLocaleString()+" / "+selected.length.toLocaleString()+" · Uploaded "+uploaded+" · Already present "+skipped+" · Failed "+failed,"");
