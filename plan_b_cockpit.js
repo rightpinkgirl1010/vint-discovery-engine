@@ -448,6 +448,7 @@
     var names = ["All", "Wanted", "Watching", "Claimed", "Bought", "Passed"];
     var shown = all.filter(function (i) { return filter === "All" || i.tags[filter]; });
     return names.map(function (n) { var c = all.filter(function (i) { return n === "All" || i.tags[n]; }).length; return '<button type="button" class="pill-btn" data-closet="' + n + '" aria-pressed="' + (n === filter) + '">' + n + " " + c + "</button>"; }).join(" ") +
+      '<p id="pbClosetStatus" role="status" aria-live="polite"></p>' +
       '<div class="pb-cards">' + (shown.map(function (i) { var id = esc(i.x.id), shared = document.querySelector('#savedGrid [data-save="' + CSS.escape(String(i.x.id)) + '"]');
         return card(i.x, Object.keys(i.tags).join(", "), i.tags.Wanted ? '<button type="button" class="pill-btn" data-unsave="' + id + '"' + (shared ? ' data-save="' + id + '"' : "") + ">♥ Remove</button>" : ""); }).join("") || "<p>Nothing here yet. Tap a heart on any find.</p>") + "</div>";
   }
@@ -495,7 +496,22 @@
       paint();
       new MutationObserver(function () { clearTimeout(wait); wait = setTimeout(paint, 200); }).observe(main, {childList: true, subtree: true});
     });
-    main.addEventListener("click", function (e) { var u = e.target.closest("[data-unsave]"); if (u && window.ArPassport) window.ArPassport.unlike(u.dataset.unsave); });
+    main.addEventListener("click", function (e) {
+      var u = e.target.closest("[data-unsave]");
+      if (!u || !window.ArPassport) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var status = document.getElementById("pbClosetStatus");
+      if (status) status.textContent = "Removing saved find…";
+      window.ArPassport.unlike(u.dataset.unsave).then(function () {
+        var appStatus = document.getElementById("statusText");
+        if (appStatus) appStatus.textContent = "Removed from the shared list for everyone.";
+        if (status) status.textContent = "Removed from saved finds.";
+      }).catch(function (error) {
+        console.error("Could not remove saved find:", error);
+        if (status) status.textContent = "Could not remove saved find. Please try again.";
+      });
+    });
     main.addEventListener("click", function (e) { var f = e.target.closest("[data-closet]"); if (f) { filter = f.dataset.closet; paint(); } setTimeout(paint, 400); });
     window.addEventListener("attic-radar:deal-status-updated", paint);
     document.addEventListener("attic-radar:deal-status-updated", paint);

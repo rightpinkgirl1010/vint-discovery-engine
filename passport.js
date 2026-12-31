@@ -157,8 +157,11 @@
     });
   }
   function unlike(id) {
-    ["attic-radar-bag-likes-v1","attic-radar-shoe-likes-v1"].forEach(function (k) { try { var v = JSON.parse(localStorage.getItem(k)) || {}; delete v[id]; localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} });
-    put("likes", id, {deleted:true});
+    var backend = window.AtticRadarFavoritesBackend;
+    if (!backend || typeof backend.setSaved !== "function") return Promise.reject(new Error("Shared favorites are unavailable."));
+    return backend.setSaved(id, false).then(function () {
+      put("likes", id, {deleted:true});
+    });
   }
   window.ArPassport = {penalty:penalty, fit:fit, unlike:unlike};
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
