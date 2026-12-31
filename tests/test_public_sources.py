@@ -37,6 +37,8 @@ class PublicSourceTests(unittest.TestCase):
         self.assertNotIn("event_date", rows[0])
         self.assertEqual(rows[0]["event_type"], "archive_discovery")
         self.assertIn("publication date is not a sale date", rows[0]["description"].lower())
+        self.assertEqual(rows[0]["ocr_excerpt"], "")
+        self.assertIn("did not include its OCR text", rows[0]["description"])
 
 
     def test_chronicling_america_page_search_returns_more_than_ten_unverified_leads(self):
@@ -52,6 +54,7 @@ class PublicSourceTests(unittest.TestCase):
         self.assertEqual(status["count"], len(rows))
         self.assertTrue(all(row["event_type"] == "archive_discovery" for row in rows))
         self.assertTrue(all(row["sale_date_verified"] is False for row in rows))
+        self.assertTrue(all("PUBLIC SALE" in row["ocr_excerpt"] for row in rows))
         self.assertTrue(all("event_date" not in row for row in rows))
         self.assertTrue(all(row["url"].startswith("https://www.loc.gov/resource/") for row in rows))
         self.assertEqual(request.call_args_list[0].args[0], "https://www.loc.gov/collections/chronicling-america/")
