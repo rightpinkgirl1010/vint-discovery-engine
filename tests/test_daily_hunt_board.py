@@ -13,7 +13,7 @@ class DailyHuntBoardTests(unittest.TestCase):
 
     def test_board_is_loaded_from_existing_bag_radar_module(self):
         self.assertIn("daily_hunt_board.js", self.radar)
-        self.assertIn('id="arDailyHuntBoard"', self.board)
+        self.assertIn('var BOARD_ID = "arDailyHuntBoard"', self.board)
 
     def test_six_hunt_lanes_cover_attic_and_underdescribed_language(self):
         for phrase in ("grandma purse lot vintage", "mom's old handbags closet cleanout",
@@ -42,6 +42,9 @@ class DailyHuntBoardTests(unittest.TestCase):
         self.assertIn("attic-radar-investigation-queue-v1", self.board)
         self.assertIn("attic-radar-daily-hunts-v1", self.board)
         self.assertIn("writeStore", self.board)
+        self.assertIn("data-hunt-like", self.board)
+        self.assertIn("attic-radar-bag-likes-v1", self.board)
+        self.assertIn("Possible brand correction", self.board)
 
     def test_existing_bag_and_shoe_modules_are_not_replaced(self):
         self.assertIn("arBagFeatured", self.radar)

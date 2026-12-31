@@ -109,8 +109,8 @@
       '<h5>' + esc(item.title) + '</h5><div class="ar-hunt-price">' + money(item.price) + '</div>' + range +
       (statusText ? '<span class="ar-hunt-pill ar-hunt-pill--value">' + statusText + '</span>' : "") + match +
       '<div class="ar-hunt-actions"><a href="' + esc(safeUrl(item.url) || "#") + '" target="_blank" rel="noopener noreferrer">Open listing ↗</a>' +
-      '<button type="button" data-hunt-review="' + esc(item.id) + '">Investigate</button>' +
-      '<span class="ar-hunt-liked">' + (isLiked(item) ? "♥ Already in Bag Likes" : "") + '</span></div></div></article>';
+      '<button type="button" data-hunt-like="' + esc(item.id) + '" aria-pressed="' + (isLiked(item) ? "true" : "false") + '">' + (isLiked(item) ? "♥ Liked" : "♡ Like") + '</button>' +
+      '<button type="button" data-hunt-review="' + esc(item.id) + '">Investigate</button></div></div></article>';
   }
   function laneCard(lane) {
     var terms = lane.terms || [];
@@ -251,6 +251,23 @@
       if (rerun) { var hunt = savedHunts[Number(rerun.getAttribute("data-hunt-rerun"))]; if (hunt) runSearch(hunt.query); return; }
       var remove = event.target.closest("[data-hunt-remove]");
       if (remove) { savedHunts.splice(Number(remove.getAttribute("data-hunt-remove")),1); if (writeStore(HUNTS_KEY,savedHunts)) renderSavedHunts(); return; }
+      var huntLike = event.target.closest("[data-hunt-like]");
+      if (huntLike) {
+        var likeId = huntLike.getAttribute("data-hunt-like");
+        var proxy = root.querySelector('[data-bag-like="' + likeId.replace(/["\\]/g, "") + '"]');
+        if (!proxy) {
+          proxy = document.createElement("button");
+          proxy.type = "button";
+          proxy.hidden = true;
+          proxy.setAttribute("data-bag-like", likeId);
+          root.appendChild(proxy);
+        }
+        proxy.click();
+        huntLike.setAttribute("aria-pressed", String(isLiked((payload.tracked_listings || []).find(function (x) { return String(x.id) === likeId; }) || {id:likeId})));
+        huntLike.textContent = isLiked({id:likeId}) ? "♥ Liked" : "♡ Like";
+        status(isLiked({id:likeId}) ? "Added to your existing Bag Likes shelf." : "Removed from your existing Bag Likes shelf.");
+        return;
+      }
       var review = event.target.closest("[data-hunt-review]");
       if (review) {
         var item = (payload.tracked_listings || []).find(function (x) { return String(x.id) === review.getAttribute("data-hunt-review"); });
@@ -262,8 +279,9 @@
       if (addReview) {
         var value = (document.getElementById("arDailyReviewId") || {}).value || "";
         var note = (document.getElementById("arDailyReviewNote") || {}).value || "";
+        var brand = (document.getElementById("arDailyReviewBrand") || {}).value || "";
         if (!value.trim()) { status("Add a listing ID or URL first."); return; }
-        reviewQueue.unshift({id:"manual-" + hash(value),title:value.trim(),url:safeUrl(value.trim()),note:note.trim() || "Manual identification request",queued_at:new Date().toISOString()});
+        reviewQueue.unshift({id:"manual-" + hash(value),title:value.trim(),url:safeUrl(value.trim()),brand_correction:brand.trim(),note:(brand.trim() ? "Possible brand correction: " + brand.trim() + ". " : "") + (note.trim() || "Manual identification request"),queued_at:new Date().toISOString()});
         reviewQueue = reviewQueue.slice(0, 100);
         if (writeStore(REVIEW_KEY,reviewQueue)) { renderReviewQueue(); status("Investigation saved in this browser."); }
         return;
