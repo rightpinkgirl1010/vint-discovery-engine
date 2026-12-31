@@ -130,7 +130,7 @@ Required Worker secrets:
 - DROPBOX_APP_SECRET
 - DROPBOX_IMPORT_TOKEN
 
-Create a scoped Dropbox app with Full Dropbox access and enable only files.metadata.read, files.content.read, and files.content.write. Register the exact redirect URI above. See [DROPBOX_SETUP.md](DROPBOX_SETUP.md) for the complete setup and browser import steps.
+Create a scoped Dropbox app with App folder access and enable only files.metadata.read, files.content.read, and files.content.write. Register the exact redirect URI above. See [DROPBOX_SETUP.md](DROPBOX_SETUP.md) for the complete setup and browser import steps.
 
 Routes:
 
