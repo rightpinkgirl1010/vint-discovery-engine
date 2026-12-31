@@ -4,7 +4,7 @@
   var KEY = "ar-passport-v1", CODE = "ar-family-code", ME = "ar-profile";
   var API = (window.ATTIC_RADAR_API_URL || "") + "/api/closet";
   var doc = read(), listings = {}, brands = [], timer;
-  var FIELDS = [["name","Name"],["shoe","US shoe size"],["width","Shoe width (M, W, WW)"],["foot","Foot length (in)"],["footw","Foot width (in)"],["calf","Calf (in)"],["bust","Bust/chest (in)"],["waist","Waist (in)"],["hips","Hips (in)"],["inseam","Inseam (in)"]];
+  var FIELDS = [["name","Name"],["topSize","Usual top size"],["bottomSize","Usual bottoms size"],["dressSize","Usual dress size"],["fitPref","Preferred fit"],["shoe","US shoe size"],["width","Shoe width (M, W, WW)"],["foot","Foot length (in)"],["footw","Foot width (in)"],["calf","Calf (in)"],["bust","Bust/chest (in)"],["waist","Waist (in)"],["hips","Hips (in)"],["inseam","Inseam (in)"]];
   var REASONS = ["color","price","won’t fit","not my style"];
   var COLORS = /\b(black|brown|tan|red|burgundy|pink|blue|green|white|cream|purple|silver|gold|gray|yellow|orange)\b/g;
   var SHOE = /\b(shoes?|boots?(?![ -]cut)|heels?|sneakers?|loafers?|sandals?|mules?|pumps?|mary janes?)\b/i;
@@ -43,7 +43,32 @@
     });
     return total;
   }
-  function brandOf(x) { var t = (x.title || "").toLowerCase(); return brands.filter(function (b) { return t.indexOf(b) > -1; })[0] || ""; }
+  function brandOf(x) { var t = ((x.title || "") + " " + (x.brand || "")).toLowerCase(); return String(x.brand || brands.filter(function (b) { return t.indexOf(b) > -1; })[0] || "").toLowerCase(); }
+  /* Size labels are approximate cross-brand evidence, never a promise that a garment fits. */
+  function sizeRank(value) {
+    var s = String(value || "").toUpperCase().replace(/\\s+/g, "").replace(/W$/, "");
+    var ranks = {"XXS":2,"XS":3,"S":4,"SMALL":4,"M":6,"MEDIUM":6,"L":8,"LARGE":8,"XL":9,"X-LARGE":9,"1X":9,"XXL":10,"2XL":10,"2X":10,"XXXL":11,"3XL":11,"3X":11,"XXXXL":12,"4XL":12,"4X":12,"5XL":13,"5X":13};
+    if (Object.prototype.hasOwnProperty.call(ranks,s)) return ranks[s];
+    var n = Number(s);
+    return Number.isFinite(n) && n >= 0 && n <= 30 ? 1 + n / 2 : null;
+  }
+  function extractSize(text) {
+    var m = String(text || "").match(/\\b(?:size|sz)\\s*[:#.-]?\\s*(XXXXL|XXXL|XXL|XXS|5XL|4XL|3XL|2XL|1XL|5X|4X|3X|2X|1X|XS|XL|S|M|L|(?:0|[1-9]|[12][0-9]|30)W?)\\b/i);
+    return m ? m[1].toUpperCase().replace(/W$/,"") : "";
+  }
+  function sizeComparison(listed, usual) {
+    var a = sizeRank(listed), b = sizeRank(usual);
+    if (a === null || b === null) return "";
+    var delta = a - b;
+    if (Math.abs(delta) < 0.01) return "Listed size is in your usual size range";
+    var steps = Math.max(1, Math.round(Math.abs(delta)));
+    return "Listed size is about " + steps + " size step" + (steps === 1 ? "" : "s") + (delta < 0 ? " smaller" : " larger") + " than your usual size";
+  }
+  function apparelField(text) {
+    if (/\\b(dress|gown|romper|jumpsuit)\\b/i.test(text)) return "dressSize";
+    if (/\\b(jeans?|pants?|trousers?|shorts?|skirts?)\\b/i.test(text)) return "bottomSize";
+    return "topSize";
+  }
   function fit(x) {
     var p = me(), t = (x.title || "") + " " + (x.description || "");
     if (!p) return "";
@@ -58,8 +83,16 @@
         return (diff < 0 || (/w/i.test(p.width || "") && !/\bwide\b|\d\s*ww?\b/i.test(t)) ? "May be tight" : "Likely fits") + note;
       }
     } else {
-      var waist = t.match(/waist[^0-9]{0,15}(\d{2}(\.\d+)?)/i);
-      if (waist && num(p.waist)) { var room = num(waist[1]) * (num(waist[1]) < 25 ? 2 : 1) - num(p.waist); return room < -0.5 ? "Too small" : room < 1 ? "Snug" : room > 5 ? "Roomy" : "Likely fits"; }
+      var group = apparelField(t), usual = p[group], listed = extractSize(t);
+      if (listed && usual) {
+        var comparison = sizeComparison(listed, usual);
+        var pref = String(p.fitPref || "").toLowerCase(), cut = "";
+        if (pref === "relaxed" && /\\b(slim|skinny|fitted|bodycon)\\b/i.test(t)) cut = " · cut may be slimmer than you prefer";
+        if (pref === "fitted" && /\\b(oversized|oversize|relaxed|boxy)\\b/i.test(t)) cut = " · cut may be looser than you prefer";
+        if (comparison) return comparison + cut + note + " · check the seller’s measurements";
+      }
+      var waist = t.match(/waist[^0-9]{0,15}(\\d{2}(\\.\\d+)?)/i);
+      if (waist && num(p.waist)) { var room = num(waist[1]) * (num(waist[1]) < 25 ? 2 : 1) - num(p.waist); return room < -0.5 ? "Measured waist appears smaller than yours" : room < 1 ? "Waist may feel snug" : room > 5 ? "Waist may feel roomy" : "Waist measurement is close" + note; }
     }
     return "Fit: can’t tell" + note;
   }
@@ -88,7 +121,10 @@
     function sum(a) { return a.reduce(function (s, x) { return s + num(x.price); }, 0); }
     function line(x, extra) { return '<li data-id="' + esc(x.id) + '"><a href="' + esc(/^https?:/.test(x.url) ? x.url : "#") + '" target="_blank" rel="noopener">' + esc(x.title) + "</a> $" + num(x.price).toFixed(0) + " " + extra + "</li>"; }
     box.innerHTML = '<div class="ar-box"><h3>Fit Passport</h3><select id="arWho">' + live(doc.profiles).map(function (q) { return '<option value="' + q.id + '"' + (q.id === p.id ? " selected" : "") + ">" + esc(q.name || "Unnamed") + "</option>"; }).join("") + '</select> <button id="arNew">+ Add person</button><div class="ar-fields">' +
-      FIELDS.map(function (f) { return "<label>" + f[1] + '<input data-f="' + f[0] + '" value="' + esc(p[f[0]] || "") + '"></label>'; }).join("") + '</div><button id="arSave">Save passport</button></div>' +
+      FIELDS.map(function (f) {
+        if (f[0] === "fitPref") return "<label>" + f[1] + '<select data-f="fitPref"><option value="">No preference</option>' + ["relaxed","regular","fitted"].map(function (v) { return '<option value="' + v + '"' + (p.fitPref === v ? " selected" : "") + '>' + v.charAt(0).toUpperCase() + v.slice(1) + '</option>'; }).join("") + "</select></label>";
+        return "<label>" + f[1] + '<input data-f="' + f[0] + '" list="arSizeOptions" value="' + esc(p[f[0]] || "") + '" placeholder="' + (/Size/.test(f[1]) ? "e.g. 2X, 18W, XL" : "") + '"></label>';
+      }).join("") + '<datalist id="arSizeOptions">' + ["XS","S","M","L","XL","1X","2X","3X","4X","5X","14W","16W","18W","20W","22W","24W","26W","28W","30W"].map(function (v) { return '<option value="' + v + '">'; }).join("") + '</datalist></div><button id="arSave">Save passport</button></div>' +
       '<div class="ar-box"><h3>Sync across devices</h3><p>Use the same long family code on each device. Anyone with the code can read these measurements.</p><input id="arCode" type="password" placeholder="At least 12 characters" value="' + esc(localStorage.getItem(CODE) || "") + '"> <button id="arLink">Sync</button><p id="arSync"></p></div>' +
       '<div class="ar-box"><h3>One closet</h3><p>Wanted: <b>$' + sum(want).toFixed(0) + "</b> · Bought: <b>$" + sum(got).toFixed(0) + "</b></p><h4>Wanted</h4><ul>" + want.map(function (x) { return line(x, "<button data-buy>Bought it</button>"); }).join("") + "</ul><h4>Bought</h4><ul>" +
       got.map(function (x) { return line(x, '<select data-how><option value="">How did it fit?</option><option value="great"' + (x.fit === "great" ? " selected" : "") + '>Fit great</option><option value="small"' + (x.fit === "small" ? " selected" : "") + ">Ran small</option></select> <button data-unbuy>Undo</button>"); }).join("") + "</ul><h4>Passed on: " + passes().length + '</h4><button id="arUndo">Undo last pass</button></div>';
@@ -156,6 +192,6 @@
       var wait; new MutationObserver(function () { clearTimeout(wait); wait = setTimeout(function () { decorate(); sink(); }, 150); }).observe(main, {childList:true, subtree:true});
     });
   }
-  window.ArPassport = {penalty:penalty, fit:fit};
+  window.ArPassport = {penalty:penalty, fit:fit, sizeRank:sizeRank, extractSize:extractSize, sizeComparison:sizeComparison, apparelField:apparelField};
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
