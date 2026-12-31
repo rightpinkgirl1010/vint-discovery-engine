@@ -1,0 +1,604 @@
+{
+  "schema_version": "1.0.0",
+  "updated": "2026-12-30T06:15:00Z",
+  "source": "shopgoodwill",
+  "platform": "ShopGoodwill",
+  "aesthetic": "Bottom Bitches",
+  "category": "y2k_denim_bottoms",
+  "requires_api_key": false,
+  "anti_bot_bypass": false,
+  "respect_robots_txt": true,
+  "url_format": "https://shopgoodwill.com/categories/listing?st={query}&sg=Keyword&c=10",
+  "url_format_note": "Uses ShopGoodwill public listing search with sg=Keyword and verified parent Clothing category c=10 (catIds=-1,10; Women's Clothing is c=27 and Men's Clothing is c=28). Zero-key, no anti-bot bypass.",
+  "excluded_terms": [
+    "baby me"
+  ],
+  "searches_total": 45,
+  "searches": [
+    {
+      "name": "ShopGoodwill \u00b7 JNCO jeans",
+      "query": "JNCO jeans",
+      "url": "https://shopgoodwill.com/categories/listing?st=JNCO%20jeans&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "brand_denim",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "jnco",
+        "baggy",
+        "skater"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 JNCO jorts",
+      "query": "JNCO jorts",
+      "url": "https://shopgoodwill.com/categories/listing?st=JNCO%20jorts&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "jorts_shorts",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "jnco",
+        "jorts",
+        "baggy"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 Southpole jeans",
+      "query": "Southpole jeans",
+      "url": "https://shopgoodwill.com/categories/listing?st=Southpole%20jeans&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "brand_denim",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "southpole",
+        "baggy",
+        "streetwear"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 Southpole baggy shorts",
+      "query": "Southpole baggy shorts",
+      "url": "https://shopgoodwill.com/categories/listing?st=Southpole%20baggy%20shorts&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "jorts_shorts",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "southpole",
+        "jorts",
+        "streetwear"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 FUBU jeans",
+      "query": "FUBU jeans",
+      "url": "https://shopgoodwill.com/categories/listing?st=FUBU%20jeans&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "brand_denim",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "fubu",
+        "baggy",
+        "90s-y2k"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 FUBU carpenter jeans",
+      "query": "FUBU carpenter jeans",
+      "url": "https://shopgoodwill.com/categories/listing?st=FUBU%20carpenter%20jeans&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "cargo_workwear",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "fubu",
+        "carpenter",
+        "workwear"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 True Religion jeans",
+      "query": "True Religion jeans",
+      "url": "https://shopgoodwill.com/categories/listing?st=True%20Religion%20jeans&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "brand_denim",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "true-religion",
+        "stitch",
+        "y2k"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 True Religion bootcut jeans",
+      "query": "True Religion bootcut jeans",
+      "url": "https://shopgoodwill.com/categories/listing?st=True%20Religion%20bootcut%20jeans&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "brand_denim",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "true-religion",
+        "bootcut",
+        "y2k"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 Miss Me jeans",
+      "query": "Miss Me jeans",
+      "url": "https://shopgoodwill.com/categories/listing?st=Miss%20Me%20jeans&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "brand_denim",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "miss-me",
+        "bling",
+        "mcbling"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 Miss Me bootcut jeans",
+      "query": "Miss Me bootcut jeans",
+      "url": "https://shopgoodwill.com/categories/listing?st=Miss%20Me%20bootcut%20jeans&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "brand_denim",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "miss-me",
+        "bootcut",
+        "rhinestone"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 Rock Revival jeans",
+      "query": "Rock Revival jeans",
+      "url": "https://shopgoodwill.com/categories/listing?st=Rock%20Revival%20jeans&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "brand_denim",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "rock-revival",
+        "distressed",
+        "mcbling"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 Rock Revival bootcut jeans",
+      "query": "Rock Revival bootcut jeans",
+      "url": "https://shopgoodwill.com/categories/listing?st=Rock%20Revival%20bootcut%20jeans&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "brand_denim",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "rock-revival",
+        "bootcut",
+        "embellished"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 Ecko Unltd jeans",
+      "query": "Ecko Unltd jeans",
+      "url": "https://shopgoodwill.com/categories/listing?st=Ecko%20Unltd%20jeans&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "brand_denim",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "ecko",
+        "baggy",
+        "streetwear"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 Ecko embroidered jorts",
+      "query": "Ecko embroidered jorts",
+      "url": "https://shopgoodwill.com/categories/listing?st=Ecko%20embroidered%20jorts&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "jorts_shorts",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "ecko",
+        "jorts",
+        "embroidered"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 Phat Farm jeans",
+      "query": "Phat Farm jeans",
+      "url": "https://shopgoodwill.com/categories/listing?st=Phat%20Farm%20jeans&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "brand_denim",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "phat-farm",
+        "baggy",
+        "hip-hop"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 Phat Farm denim shorts",
+      "query": "Phat Farm denim shorts",
+      "url": "https://shopgoodwill.com/categories/listing?st=Phat%20Farm%20denim%20shorts&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "jorts_shorts",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "phat-farm",
+        "jorts",
+        "y2k"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 Silver Jeans bootcut",
+      "query": "Silver Jeans bootcut",
+      "url": "https://shopgoodwill.com/categories/listing?st=Silver%20Jeans%20bootcut&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "brand_denim",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "silver-jeans",
+        "bootcut",
+        "y2k"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 Silver Jeans low rise",
+      "query": "Silver Jeans low rise",
+      "url": "https://shopgoodwill.com/categories/listing?st=Silver%20Jeans%20low%20rise&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "brand_denim",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "silver-jeans",
+        "low-rise",
+        "y2k"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 Affliction jeans",
+      "query": "Affliction jeans",
+      "url": "https://shopgoodwill.com/categories/listing?st=Affliction%20jeans&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "brand_denim",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "affliction",
+        "distressed",
+        "tattoo"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 Ed Hardy jeans",
+      "query": "Ed Hardy jeans",
+      "url": "https://shopgoodwill.com/categories/listing?st=Ed%20Hardy%20jeans&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "brand_denim",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "ed-hardy",
+        "tattoo",
+        "embroidered"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 Baby Phat jeans",
+      "query": "Baby Phat jeans",
+      "url": "https://shopgoodwill.com/categories/listing?st=Baby%20Phat%20jeans&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "brand_denim",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "baby-phat",
+        "y2k",
+        "mcbling"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 Rocawear jeans",
+      "query": "Rocawear jeans",
+      "url": "https://shopgoodwill.com/categories/listing?st=Rocawear%20jeans&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "brand_denim",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "rocawear",
+        "baggy",
+        "y2k"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 Sean John jeans",
+      "query": "Sean John jeans",
+      "url": "https://shopgoodwill.com/categories/listing?st=Sean%20John%20jeans&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "brand_denim",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "sean-john",
+        "baggy",
+        "y2k"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 Mecca jeans",
+      "query": "Mecca jeans",
+      "url": "https://shopgoodwill.com/categories/listing?st=Mecca%20jeans&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "brand_denim",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "mecca",
+        "baggy",
+        "streetwear"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 Akademiks jeans",
+      "query": "Akademiks jeans",
+      "url": "https://shopgoodwill.com/categories/listing?st=Akademiks%20jeans&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "brand_denim",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "akademiks",
+        "baggy",
+        "streetwear"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 Tripp NYC pants",
+      "query": "Tripp NYC pants",
+      "url": "https://shopgoodwill.com/categories/listing?st=Tripp%20NYC%20pants&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "cargo_workwear",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "tripp-nyc",
+        "bondage",
+        "wide-leg"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 JNCO wide leg pants",
+      "query": "JNCO wide leg pants",
+      "url": "https://shopgoodwill.com/categories/listing?st=JNCO%20wide%20leg%20pants&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "silhouette",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "jnco",
+        "wide-leg",
+        "y2k"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 bootcut jeans Y2K",
+      "query": "bootcut jeans Y2K",
+      "url": "https://shopgoodwill.com/categories/listing?st=bootcut%20jeans%20Y2K&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "silhouette",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "bootcut",
+        "y2k",
+        "denim"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 flare jeans low rise",
+      "query": "flare jeans low rise",
+      "url": "https://shopgoodwill.com/categories/listing?st=flare%20jeans%20low%20rise&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "silhouette",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "flare",
+        "low-rise",
+        "y2k"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 low rise jeans Y2K",
+      "query": "low rise jeans Y2K",
+      "url": "https://shopgoodwill.com/categories/listing?st=low%20rise%20jeans%20Y2K&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "silhouette",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "low-rise",
+        "y2k",
+        "denim"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 baggy jeans Y2K",
+      "query": "baggy jeans Y2K",
+      "url": "https://shopgoodwill.com/categories/listing?st=baggy%20jeans%20Y2K&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "silhouette",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "baggy",
+        "wide-leg",
+        "y2k"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 wide leg denim jeans",
+      "query": "wide leg denim jeans",
+      "url": "https://shopgoodwill.com/categories/listing?st=wide%20leg%20denim%20jeans&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "silhouette",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "wide-leg",
+        "baggy",
+        "denim"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 pinstripe wide leg pants",
+      "query": "pinstripe wide leg pants",
+      "url": "https://shopgoodwill.com/categories/listing?st=pinstripe%20wide%20leg%20pants&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "silhouette",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "pinstripe",
+        "wide-leg",
+        "y2k"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 distressed denim jeans",
+      "query": "distressed denim jeans",
+      "url": "https://shopgoodwill.com/categories/listing?st=distressed%20denim%20jeans&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "embellished_detail",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "distressed",
+        "grunge",
+        "y2k"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 embroidered jorts",
+      "query": "embroidered jorts",
+      "url": "https://shopgoodwill.com/categories/listing?st=embroidered%20jorts&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "jorts_shorts",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "embroidered",
+        "jorts",
+        "baggy"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 cross pocket jorts",
+      "query": "cross pocket jorts",
+      "url": "https://shopgoodwill.com/categories/listing?st=cross%20pocket%20jorts&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "jorts_shorts",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "cross",
+        "jorts",
+        "embroidered"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 cross pocket jeans",
+      "query": "cross pocket jeans",
+      "url": "https://shopgoodwill.com/categories/listing?st=cross%20pocket%20jeans&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "embellished_detail",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "cross",
+        "embellished",
+        "mcbling"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 skull print jeans",
+      "query": "skull print jeans",
+      "url": "https://shopgoodwill.com/categories/listing?st=skull%20print%20jeans&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "embellished_detail",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "skull",
+        "graphic",
+        "y2k"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 tattoo print jeans",
+      "query": "tattoo print jeans",
+      "url": "https://shopgoodwill.com/categories/listing?st=tattoo%20print%20jeans&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "embellished_detail",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "tattoo",
+        "graphic",
+        "y2k"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 raw hem denim jeans",
+      "query": "raw hem denim jeans",
+      "url": "https://shopgoodwill.com/categories/listing?st=raw%20hem%20denim%20jeans&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "embellished_detail",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "raw-hem",
+        "distressed",
+        "y2k"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 patchwork denim jeans",
+      "query": "patchwork denim jeans",
+      "url": "https://shopgoodwill.com/categories/listing?st=patchwork%20denim%20jeans&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "embellished_detail",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "patchwork",
+        "reworked",
+        "y2k"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 rhinestone back pocket jeans",
+      "query": "rhinestone back pocket jeans",
+      "url": "https://shopgoodwill.com/categories/listing?st=rhinestone%20back%20pocket%20jeans&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "embellished_detail",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "rhinestone",
+        "bling",
+        "mcbling"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 carpenter pants denim",
+      "query": "carpenter pants denim",
+      "url": "https://shopgoodwill.com/categories/listing?st=carpenter%20pants%20denim&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "cargo_workwear",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "carpenter",
+        "workwear",
+        "baggy"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 camo cargo pants",
+      "query": "camo cargo pants",
+      "url": "https://shopgoodwill.com/categories/listing?st=camo%20cargo%20pants&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "cargo_workwear",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "camo",
+        "cargo",
+        "y2k"
+      ]
+    },
+    {
+      "name": "ShopGoodwill \u00b7 baggy cargo pants Y2K",
+      "query": "baggy cargo pants Y2K",
+      "url": "https://shopgoodwill.com/categories/listing?st=baggy%20cargo%20pants%20Y2K&sg=Keyword&c=10",
+      "category": "y2k_denim_bottoms",
+      "subcategory": "cargo_workwear",
+      "aesthetic": "Bottom Bitches",
+      "tags": [
+        "cargo",
+        "baggy",
+        "y2k"
+      ]
+    }
+  ]
+}

@@ -221,6 +221,41 @@ class MatchingTests(unittest.TestCase):
         self.assertIn("cap_applied", breakdown)
         self.assertFalse(breakdown["brand_conflict"])
 
+    def test_one_shared_attribute_is_not_a_qualified_visual_match(self):
+        listing = {"title": "Red leather shoulder bag"}
+        pin = {"title": "Red canvas shoulder bag"}
+        result = rank_pin_matches([.60], [{"src": "pin", **pin}], listing=listing)
+        self.assertEqual(result[0]["evidence"]["color"], "match")
+        self.assertEqual(result[0]["corroboration_count"], 1)
+        self.assertFalse(result[0]["qualified_visual_match"])
+
+    def test_one_attribute_with_strong_visual_similarity_can_qualify(self):
+        listing = {"title": "Red leather shoulder bag"}
+        pin = {"title": "Red canvas shoulder bag"}
+        result = rank_pin_matches([.65], [{"src": "pin", **pin}], listing=listing)
+        self.assertEqual(result[0]["corroboration_count"], 1)
+        self.assertTrue(result[0]["qualified_visual_match"])
+
+    def test_two_independent_attributes_can_qualify_a_visual_match(self):
+        listing = {"title": "Red leather shoulder bag"}
+        pin = {"title": "Red leather hobo bag"}
+        result = rank_pin_matches([.78], [{"src": "pin", **pin}], listing=listing)
+        self.assertGreaterEqual(result[0]["corroboration_count"], 2)
+        self.assertTrue(result[0]["qualified_visual_match"])
+
+    def test_brand_conflict_blocks_qualified_visual_match(self):
+        listing = {"title": "Red leather shoulder bag", "brand": "Coach"}
+        pin = {"title": "Red leather shoulder bag", "brand": "Dooney"}
+        result = rank_pin_matches([.99], [{"src": "pin", **pin}], listing=listing)
+        self.assertFalse(result[0]["qualified_visual_match"])
+
+    def test_exact_photo_reuse_never_qualifies_even_with_identity_metadata(self):
+        listing = {"title": "Coach Soho brown leather bag", "brand": "Coach", "model": "Soho"}
+        pin = {"src": "same", "title": "Coach Soho brown leather bag", "brand": "Coach", "model": "Soho"}
+        result = rank_pin_matches([.99], [pin], listing=listing, exact_indices={0})
+        self.assertTrue(result[0]["image_reuse_warning"])
+        self.assertFalse(result[0]["qualified_visual_match"])
+
 
 if __name__ == "__main__":
     unittest.main()

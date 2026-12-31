@@ -1,5 +1,11 @@
 name: Pinterest matching
 on:
+  push:
+    branches: [main]
+    paths:
+      - "collector.py"
+      - "matching.py"
+      - ".github/workflows/match-pinterest.yml"
   schedule:
     - cron: "47 * * * *" # Resume the matching queue between hourly collection runs.
   workflow_dispatch:
@@ -54,7 +60,20 @@ jobs:
               or pinterest_rss
           )
           manual = os.environ.get("EVENT_NAME") == "workflow_dispatch"
-          should_run = manual or (int(pending or 0) > 0 and has_references)
+          has_shared_feedback = False
+          try:
+              from urllib.request import urlopen
+              with urlopen("https://attic-radar-feedback-api.attic-radar-feedback.workers.dev/feedback", timeout=12) as response:
+                  feedback_payload = json.loads(response.read().decode("utf-8"))
+              has_shared_feedback = bool(feedback_payload.get("feedback"))
+          except Exception as exc:
+              print(f"Shared feedback endpoint unavailable during backlog check: {str(exc)[:160]}")
+
+          # Re-run even with no unprocessed photos when shared feedback exists:
+          # collector.py re-scores cached matches without downloading images again.
+          should_run = manual or (
+              has_references and (int(pending or 0) > 0 or has_shared_feedback)
+          )
 
           should_run_value = "true" if should_run else "false"
           with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
@@ -64,6 +83,7 @@ jobs:
           print(f"Remaining matching queue: {pending}")
           print(f"Pinterest references available: {has_references}")
           print(f"Manual run: {manual}")
+          print(f"Shared feedback available: {has_shared_feedback}")
           print(f"Decision: should_run={should_run_value}")
           PY
       - uses: actions/setup-python@v7
@@ -114,13 +134,48 @@ jobs:
             git -C "$persist_dir" push origin HEAD:main
           fi
 
+      - name: Refresh handbag radar from latest Pinterest matches
+        id: bag_radar_after_match
+        if: steps.backlog.outputs.should_run == 'true'
+        run: python -u build_bag_intelligence.py
+      - name: Persist handbag radar after Pinterest matching
+        if: steps.bag_radar_after_match.outcome == 'success'
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          persist_dir="$(mktemp -d)"
+          git worktree add "$persist_dir" origin/main
+          mkdir -p "$persist_dir/data"
+          cp data/bag_intelligence.json "$persist_dir/data/bag_intelligence.json"
+          cp data/bag_price_history.json "$persist_dir/data/bag_price_history.json"
+          cp data/shoe_intelligence.json "$persist_dir/data/shoe_intelligence.json"
+          cp data/shoe_price_history.json "$persist_dir/data/shoe_price_history.json"
+          git -C "$persist_dir" config user.name "github-actions[bot]"
+          git -C "$persist_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$persist_dir" add data/bag_intelligence.json data/bag_price_history.json data/shoe_intelligence.json data/shoe_price_history.json
+          if git -C "$persist_dir" diff --cached --quiet; then
+            echo "Handbag radar is already current after Pinterest matching."
+            exit 0
+          fi
+          git -C "$persist_dir" commit -m "Refresh handbag radar after Pinterest matching"
+          if ! git -C "$persist_dir" push origin HEAD:main; then
+            git -C "$persist_dir" fetch origin main
+            git -C "$persist_dir" rebase origin/main
+            git -C "$persist_dir" push origin HEAD:main
+          fi
       - name: Assemble refreshed website after matching
         if: steps.backlog.outputs.should_run == 'true'
         run: |
           set -euo pipefail
           mkdir -p _site
           cp -r index.html map.html privacy.html data _site/
-          for f in attic_radar_ui_v2.css attic_radar_ui_v2.js map_ui_v2.css map_ui_v2.js; do [ -f "$f" ] && cp "$f" _site/; done
+          # Keep every existing browser dependency available after the matching publisher runs.
+          for file in ./*.html ./*.css ./*.js; do
+            [ -f "$file" ] || continue
+            [ "${file#./}" = "server.js" ] && continue
+            [ "${file#./}" = "worker.js" ] && continue
+            cp "$file" _site/
+          done
           rm -f _site/data/geocode_cache.json
           for d in pins Pins; do if [ -d "$d" ]; then cp -r "$d" _site/; fi; done
       - name: Upload refreshed website
@@ -135,7 +190,7 @@ jobs:
         with:
           artifact_name: pinterest-matched-pages
       - name: Report Pinterest matching failure
-        if: steps.match.outcome == 'failure' || steps.match.outputs.failed == 'true'
+        if: steps.match.outcome == 'failure' || steps.match.outputs.failed == 'true' || steps.bag_radar_after_match.outcome == 'failure'
         run: |
           echo "::error::Pinterest matching failed after saving any completed batch. Open the matching step above."
           exit 1

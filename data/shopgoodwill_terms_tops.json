@@ -1,0 +1,348 @@
+{
+  "marketplace": "ShopGoodwill",
+  "domain": "shopgoodwill.com",
+  "scope": [
+    "On top",
+    "Outfits"
+  ],
+  "notes": "Zero-key curated ShopGoodwill search URLs for vintage and Y2K tops and outerwear.",
+  "count": 48,
+  "terms": [
+    {
+      "term": "vintage babydoll top",
+      "category": "On top",
+      "aesthetic": "babydoll",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=vintage+babydoll+top"
+    },
+    {
+      "term": "lace cami",
+      "category": "On top",
+      "aesthetic": "lace_cami",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=lace+cami"
+    },
+    {
+      "term": "Y2K halter top",
+      "category": "On top",
+      "aesthetic": "halter",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=Y2K+halter+top"
+    },
+    {
+      "term": "corset top",
+      "category": "On top",
+      "aesthetic": "corset",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=corset+top"
+    },
+    {
+      "term": "bustier top",
+      "category": "On top",
+      "aesthetic": "bustier",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=bustier+top"
+    },
+    {
+      "term": "mesh long sleeve",
+      "category": "On top",
+      "aesthetic": "mesh",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=mesh+long+sleeve"
+    },
+    {
+      "term": "sheer mesh top",
+      "category": "On top",
+      "aesthetic": "mesh",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=sheer+mesh+top"
+    },
+    {
+      "term": "wrap cardigan",
+      "category": "On top",
+      "aesthetic": "cardigan",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=wrap+cardigan"
+    },
+    {
+      "term": "cropped zip hoodie",
+      "category": "On top",
+      "aesthetic": "hoodie",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=cropped+zip+hoodie"
+    },
+    {
+      "term": "Ed Hardy tee",
+      "category": "On top",
+      "aesthetic": "ed_hardy",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=Ed+Hardy+tee"
+    },
+    {
+      "term": "Von Dutch",
+      "category": "On top",
+      "aesthetic": "von_dutch",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=Von+Dutch"
+    },
+    {
+      "term": "Affliction tee",
+      "category": "On top",
+      "aesthetic": "affliction",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=Affliction+tee"
+    },
+    {
+      "term": "Y2K graphic tee",
+      "category": "On top",
+      "aesthetic": "graphic_tee",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=Y2K+graphic+tee"
+    },
+    {
+      "term": "grunge flannel",
+      "category": "On top",
+      "aesthetic": "flannel",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=grunge+flannel"
+    },
+    {
+      "term": "vintage band tee",
+      "category": "On top",
+      "aesthetic": "band_tee",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=vintage+band+tee"
+    },
+    {
+      "term": "shrug bolero",
+      "category": "On top",
+      "aesthetic": "shrug",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=shrug+bolero"
+    },
+    {
+      "term": "crochet top",
+      "category": "On top",
+      "aesthetic": "crochet",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=crochet+top"
+    },
+    {
+      "term": "asymmetric hem top",
+      "category": "On top",
+      "aesthetic": "asymmetric",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=asymmetric+hem+top"
+    },
+    {
+      "term": "beaded silk top",
+      "category": "On top",
+      "aesthetic": "beaded_silk",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=beaded+silk+top"
+    },
+    {
+      "term": "boho blouse",
+      "category": "On top",
+      "aesthetic": "boho",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=boho+blouse"
+    },
+    {
+      "term": "peasant blouse",
+      "category": "On top",
+      "aesthetic": "peasant",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=peasant+blouse"
+    },
+    {
+      "term": "fairycore top",
+      "category": "On top",
+      "aesthetic": "fairycore",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=fairycore+top"
+    },
+    {
+      "term": "milkmaid top",
+      "category": "On top",
+      "aesthetic": "milkmaid",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=milkmaid+top"
+    },
+    {
+      "term": "ruffled blouse",
+      "category": "On top",
+      "aesthetic": "ruffled",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=ruffled+blouse"
+    },
+    {
+      "term": "lace trim tank",
+      "category": "On top",
+      "aesthetic": "lace_tank",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=lace+trim+tank"
+    },
+    {
+      "term": "velvet burnout top",
+      "category": "On top",
+      "aesthetic": "velvet",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=velvet+burnout+top"
+    },
+    {
+      "term": "satin cowl neck top",
+      "category": "On top",
+      "aesthetic": "satin",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=satin+cowl+neck+top"
+    },
+    {
+      "term": "paisley blouse",
+      "category": "On top",
+      "aesthetic": "paisley",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=paisley+blouse"
+    },
+    {
+      "term": "smocked top",
+      "category": "On top",
+      "aesthetic": "smocked",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=smocked+top"
+    },
+    {
+      "term": "bell sleeve top",
+      "category": "On top",
+      "aesthetic": "bell_sleeve",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=bell+sleeve+top"
+    },
+    {
+      "term": "tie front cardigan",
+      "category": "On top",
+      "aesthetic": "cardigan",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=tie+front+cardigan"
+    },
+    {
+      "term": "chunky knit sweater",
+      "category": "On top",
+      "aesthetic": "sweater",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=chunky+knit+sweater"
+    },
+    {
+      "term": "mohair sweater",
+      "category": "On top",
+      "aesthetic": "sweater",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=mohair+sweater"
+    },
+    {
+      "term": "vintage rugby shirt",
+      "category": "On top",
+      "aesthetic": "rugby",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=vintage+rugby+shirt"
+    },
+    {
+      "term": "vintage polo shirt",
+      "category": "On top",
+      "aesthetic": "polo",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=vintage+polo+shirt"
+    },
+    {
+      "term": "graphic baby tee",
+      "category": "On top",
+      "aesthetic": "baby_tee",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=graphic+baby+tee"
+    },
+    {
+      "term": "faux fur trim jacket",
+      "category": "Outfits",
+      "aesthetic": "faux_fur_jacket",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=faux+fur+trim+jacket"
+    },
+    {
+      "term": "leather moto jacket",
+      "category": "Outfits",
+      "aesthetic": "moto_jacket",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=leather+moto+jacket"
+    },
+    {
+      "term": "vintage denim jacket",
+      "category": "Outfits",
+      "aesthetic": "denim_jacket",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=vintage+denim+jacket"
+    },
+    {
+      "term": "tapestry vest",
+      "category": "Outfits",
+      "aesthetic": "tapestry_vest",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=tapestry+vest"
+    },
+    {
+      "term": "velvet blazer",
+      "category": "Outfits",
+      "aesthetic": "velvet_blazer",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=velvet+blazer"
+    },
+    {
+      "term": "suede fringe jacket",
+      "category": "Outfits",
+      "aesthetic": "suede_jacket",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=suede+fringe+jacket"
+    },
+    {
+      "term": "penny lane coat",
+      "category": "Outfits",
+      "aesthetic": "penny_lane",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=penny+lane+coat"
+    },
+    {
+      "term": "embroidered vest",
+      "category": "Outfits",
+      "aesthetic": "embroidered_vest",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=embroidered+vest"
+    },
+    {
+      "term": "quilted patchwork jacket",
+      "category": "Outfits",
+      "aesthetic": "patchwork_jacket",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=quilted+patchwork+jacket"
+    },
+    {
+      "term": "corduroy jacket",
+      "category": "Outfits",
+      "aesthetic": "corduroy_jacket",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=corduroy+jacket"
+    },
+    {
+      "term": "tweed blazer",
+      "category": "Outfits",
+      "aesthetic": "tweed_blazer",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=tweed+blazer"
+    },
+    {
+      "term": "faux shearling jacket",
+      "category": "Outfits",
+      "aesthetic": "shearling_jacket",
+      "marketplace": "ShopGoodwill",
+      "search_url": "https://shopgoodwill.com/search?st=faux+shearling+jacket"
+    }
+  ]
+}

@@ -415,7 +415,27 @@ def calibrated_similarity(raw_score, listing, pin, exact=False):
     return score
 
 
-def rank_pin_matches(scores, pins, limit=5, threshold=0.0, listing=None, exact_indices=None):
+def _feedback_adjustment(listing_key, pin_src, feedback):
+    """Return a conservative preference adjustment from shared visitor feedback."""
+    if not isinstance(feedback, dict):
+        return 0.0, []
+    overall = feedback.get("overall", {}).get(str(listing_key), {})
+    label = overall.get("label") if isinstance(overall, dict) else None
+    delta = {"Not interested": -0.24, "Strong match": 0.035,
+             "Exact match": 0.055, "Original identified": 0.045}.get(label, 0.0)
+    detail = feedback.get("dimensions", {}).get(str(listing_key) + "||" + str(pin_src or ""), {})
+    wrong = detail.get("wrong", []) if isinstance(detail, dict) else []
+    if isinstance(wrong, dict):
+        wrong = [key for key, value in wrong.items() if value]
+    if not isinstance(wrong, (list, tuple, set)):
+        wrong = []
+    wrong = [str(x) for x in wrong if str(x) in {"type", "color", "material", "silhouette", "style", "pattern"}]
+    for dimension in wrong:
+        delta -= 0.18 if dimension == "type" else 0.055
+    return delta, wrong
+
+
+def rank_pin_matches(scores, pins, limit=5, threshold=0.0, listing=None, exact_indices=None, feedback=None, listing_key=None):
     if limit <= 0:
         return []
     reused_indices = set(exact_indices or ())
@@ -448,6 +468,13 @@ def rank_pin_matches(scores, pins, limit=5, threshold=0.0, listing=None, exact_i
             }
         else:
             similarity, breakdown = _score_details(raw, listing, pin, exact=reused)
+        if feedback and listing is not None:
+            key = listing_key or (listing.get("id") if isinstance(listing, dict) else "")
+            adjustment, wrong_dimensions = _feedback_adjustment(key, pin.get("src"), feedback)
+            if adjustment or wrong_dimensions:
+                similarity = round(max(0.0, min(0.94, similarity + adjustment)), 4)
+                breakdown["visitor_feedback_adjustment"] = round(adjustment, 4)
+                breakdown["visitor_marked_wrong"] = wrong_dimensions
         ranked.append((similarity, raw, index, reused, breakdown))
     ranked.sort(key=lambda item: (-item[0], -item[1], item[2]))
     matches, seen = [], set()
@@ -474,7 +501,17 @@ def rank_pin_matches(scores, pins, limit=5, threshold=0.0, listing=None, exact_i
             "evidence": evidence,
             "corroboration_count": corroboration_count,
             "score_breakdown": breakdown,
-            "qualified_visual_match": bool(identity or corroboration_count >= 1),
+            # One weak attribute match is not enough. Accept two independent
+            # attribute matches, strong same-model evidence, or one attribute
+            # corroborated by a strong raw image score. Brand conflicts and
+            # reused photos never qualify as genuine Pinterest matches.
+            "qualified_visual_match": bool(
+                not reused and not conflict and (
+                    corroboration_count >= 2
+                    or (identity and raw >= 0.78)
+                    or (corroboration_count >= 1 and raw >= 0.65)
+                )
+            ),
             "match_reason": _evidence_summary(evidence, identity, conflict)
                 if listing is not None else "Image resemblance · listing details unavailable",
         })
