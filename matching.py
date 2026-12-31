@@ -436,7 +436,7 @@ def _feedback_adjustment(listing_key, pin_src, feedback):
     return delta, wrong
 
 
-def rank_pin_matches(scores, pins, limit=5, threshold=0.0, listing=None, exact_indices=None, feedback=None, listing_key=None):
+def rank_pin_matches(scores, pins, limit=5, threshold=0.0, listing=None, exact_indices=None, feedback=None, listing_key=None, auxiliary_scores=None):
     if limit <= 0:
         return []
     reused_indices = set(exact_indices or ())
@@ -449,15 +449,22 @@ def rank_pin_matches(scores, pins, limit=5, threshold=0.0, listing=None, exact_i
             continue
         if is_excluded_listing(listing) or is_excluded_reference(pin):
             continue
-        raw = _safe_unit_score(score)
+        model_raw = _safe_unit_score(score)
+        auxiliary_raw = (
+            _safe_unit_score(auxiliary_scores[index])
+            if auxiliary_scores is not None and index < len(auxiliary_scores)
+            else model_raw
+        )
+        # Keep CLIP as the primary signal; the independent descriptor is a restrained reranker.
+        raw = round(0.90 * model_raw + 0.10 * auxiliary_raw, 6)
         reused = index in reused_indices
-        if raw < threshold and not reused:
+        if model_raw < threshold and not reused:
             continue
         if listing is not None and not reused:
             left_type, right_type = item_type(listing), pin_type(pin)
             if left_type == "unknown" or right_type == "unknown" or left_type != right_type:
                 continue
-            if raw < 0.25:
+            if model_raw < 0.25:
                 continue
         if listing is None:
             similarity, breakdown = raw, {
@@ -469,6 +476,9 @@ def rank_pin_matches(scores, pins, limit=5, threshold=0.0, listing=None, exact_i
             }
         else:
             similarity, breakdown = _score_details(raw, listing, pin, exact=reused)
+        breakdown["clip_similarity"] = round(model_raw, 4)
+        breakdown["auxiliary_visual_similarity"] = round(auxiliary_raw, 4)
+        breakdown["visual_fusion"] = "90% CLIP + 10% color/edge"
         if feedback and listing is not None:
             key = listing_key or (listing.get("id") if isinstance(listing, dict) else "")
             adjustment, wrong_dimensions = _feedback_adjustment(key, pin.get("src"), feedback)
@@ -476,10 +486,10 @@ def rank_pin_matches(scores, pins, limit=5, threshold=0.0, listing=None, exact_i
                 similarity = round(max(0.0, min(0.94, similarity + adjustment)), 4)
                 breakdown["visitor_feedback_adjustment"] = round(adjustment, 4)
                 breakdown["visitor_marked_wrong"] = wrong_dimensions
-        ranked.append((similarity, raw, index, reused, breakdown))
+        ranked.append((similarity, model_raw, auxiliary_raw, index, reused, breakdown))
     ranked.sort(key=lambda item: (-item[0], -item[1], item[2]))
     matches, seen = [], set()
-    for similarity, raw, index, reused, breakdown in ranked:
+    for similarity, raw, auxiliary_raw, index, reused, breakdown in ranked:
         pin = pins[index]
         src = str(pin.get("src") or "").strip()
         if src in seen:
@@ -497,6 +507,7 @@ def rank_pin_matches(scores, pins, limit=5, threshold=0.0, listing=None, exact_i
             "section": str(pin.get("section") or "").strip(),
             "title": str(pin.get("title") or "").strip(),
             "sim": round(similarity, 3), "raw_sim": round(raw, 3),
+            "auxiliary_visual_similarity": round(auxiliary_raw, 3),
             "item_type": pin_type(pin), "listing_type": item_type(listing) if listing is not None else "unknown",
             "exact": False, "image_reuse_warning": reused, "same_model_evidence": identity,
             "evidence": evidence,
