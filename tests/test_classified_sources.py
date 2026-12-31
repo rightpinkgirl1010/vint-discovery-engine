@@ -24,8 +24,11 @@ class ClassifiedSearchTests(unittest.TestCase):
 
         page = """
         <h2>ANTIQUES</h2><ul>
-          <li>Antique china set, circa 1905, $250, call 240-876-7849.</li>\n          <li>Antique dresser at 12 Oak Street, $40, text 240-111-2222.</li>
-          <li>Wanted: old records, seeking collection.</li>\n          <li>Vintage Sean John jacket, $25, call 240-111-2222.</li>\n          <li>Akademiks jeans, $20, call 240-111-2222.</li>
+          <li>Antique china set, circa 1905, $250, call 240-876-7849.</li>
+          <li>Antique dresser at 12 Oak Street, $40, text 240-111-2222.</li>
+          <li>Wanted: old records, seeking collection.</li>
+          <li>Vintage Sean John jacket, $25, call 240-111-2222.</li>
+          <li>Akademiks jeans, $20, call 240-111-2222.</li>
         </ul>
         <h2>FURNITURE - SEE HOUSEHOLD CATEGORY ALSO!</h2><ul>
           <li>Mid-century teak coffee table, Eldersburg, $50 obo, text 301-606-5036.</li>
@@ -38,7 +41,8 @@ class ClassifiedSearchTests(unittest.TestCase):
         self.assertEqual(len(rows), 3)
         self.assertEqual(rows[0]["category"], "Antiques")
         self.assertIn("[street address omitted]", rows[1]["description"])
-        self.assertNotIn("12 Oak Street", rows[1]["description"])\n        self.assertEqual(rows[2]["category"], "Furniture")
+        self.assertNotIn("12 Oak Street", rows[1]["description"])
+        self.assertEqual(rows[2]["category"], "Furniture")
         self.assertIn("$250", rows[0]["price_text"])
         self.assertNotIn("240-876-7849", rows[0]["description"])
         self.assertNotIn("301-606-5036", rows[2]["description"])
