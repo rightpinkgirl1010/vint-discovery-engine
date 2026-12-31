@@ -147,12 +147,6 @@ def load_board_pins(token=None, max_boards=200, max_pins_per_board=3000, max_tot
             raise
     if not token:
         if auth_error:
-            status_code = getattr(getattr(auth_error, "response", None), "status_code", None)
-            print(
-                f"Pinterest API returned HTTP {status_code}; skipping API v5 and "
-                "using per-board RSS + local Pins/ fallback.",
-                flush=True,
-            )
             raise auth_error
         return []
     print(f"Pinterest accepted the {accepted_name} credential.", flush=True)
