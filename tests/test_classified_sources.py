@@ -44,7 +44,7 @@ class ClassifiedSearchTests(unittest.TestCase):
         self.assertIn("[street address omitted]", rows[1]["description"])
         self.assertNotIn("12 Oak Street", rows[1]["description"])
         self.assertEqual(rows[2]["category"], "Furniture")
-        self.assertIn("$250", rows[0]["price_text"])
+        self.assertEqual("$250", rows[0]["price_text"])
         self.assertNotIn("240-876-7849", rows[0]["description"])
         self.assertNotIn("301-606-5036", rows[2]["description"])
         self.assertTrue(all(row["verified_active"] is False for row in rows))
