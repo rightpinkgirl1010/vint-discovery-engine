@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 
 CATEGORY_TERMS = {
-    "handbags": (r"purse", r"handbag", r"pocketbook", r"leather bag", r"coach", r"dooney", r"designer bag", r"\\b(?:coach|dooney|prada|dior|fendi|celine|etro|furla|aigner|brighton|miu miu|bottega|gucci|chanel|louis vuitton|ysl)\\b"),
+    "handbags": (r"purse", r"handbag", r"pocketbook", r"leather bag", r"coach", r"dooney", r"designer bag", r"\b(?:coach|dooney|prada|dior|fendi|celine|etro|furla|aigner|brighton|miu miu|bottega|gucci|chanel|louis vuitton|ysl)\b"),
     "shoes": (r"shoes?", r"boots?", r"loafers?", r"mary janes?", r"heels?", r"sneakers?", r"new rock", r"miu miu", r"tory burch", r"aigner"),
     "clothing": (r"clothing", r"wardrobe", r"closet", r"vintage apparel", r"garments", r"jackets?", r"coats?", r"y2k", r"1970s", r"1980s", r"1990s", r"2000s"),
     "jewelry": (r"jewell?ery", r"costume jewelry", r"gold", r"silver", r"watches?"),
