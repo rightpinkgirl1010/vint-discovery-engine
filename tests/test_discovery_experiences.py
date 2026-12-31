@@ -1,0 +1,38 @@
+import pathlib
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+
+class DiscoveryExperiencePageTests(unittest.TestCase):
+    def test_visual_radar_is_a_dynamic_page_using_shared_favorites(self):
+        html = (ROOT / "radar.html").read_text(encoding="utf-8")
+        js = (ROOT / "radar.js").read_text(encoding="utf-8")
+        self.assertIn('fetch("data/listings.json"', js)
+        self.assertIn("AtticRadarSharedFavorites.connect()", js)
+        self.assertIn("backend.setSaved", js)
+        self.assertIn('src="radar.js"', html)
+
+    def test_face_off_uses_live_data_and_shared_saves(self):
+        html = (ROOT / "face-off.html").read_text(encoding="utf-8")
+        js = (ROOT / "face-off.js").read_text(encoding="utf-8")
+        self.assertIn('fetch("data/listings.json"', js)
+        self.assertIn("backend.setSaved", js)
+        self.assertIn("attic-radar-faceoff-v1", js)
+        self.assertIn('src="face-off.js"', html)
+
+    def test_both_experiences_are_linked_from_the_main_dashboard(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn('href="radar.html"', html)
+        self.assertIn('href="face-off.html"', html)
+
+    def test_excluded_terms_are_applied_in_both_new_discovery_views(self):
+        for name in ("radar.js", "face-off.js"):
+            source = (ROOT / name).read_text(encoding="utf-8")
+            self.assertIn("sean", source.lower())
+            self.assertIn("akademiks", source.lower())
+            self.assertIn("mystery", source.lower())
+
+
+if __name__ == "__main__":
+    unittest.main()
