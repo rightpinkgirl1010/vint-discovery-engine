@@ -3,7 +3,7 @@
   "use strict";
   var KEY = "ar-passport-v1", CODE = "ar-family-code", ME = "ar-profile";
   var API = (window.ATTIC_RADAR_API_URL || "") + "/api/closet";
-  var doc = read(), listings = {}, brands = [], timer;
+  var doc = read(), listings = {}, brands = [], timer, syncPoll;
   var FIELDS = [["name","Name"],["topSize","Usual top size"],["bottomSize","Usual bottoms size"],["dressSize","Usual dress size"],["fitPref","Preferred fit"],["shoe","US shoe size"],["width","Shoe width (M, W, WW)"],["foot","Foot length (in)"],["footw","Foot width (in)"],["calf","Calf (in)"],["bust","Bust/chest (in)"],["waist","Waist (in)"],["hips","Hips (in)"],["inseam","Inseam (in)"]];
   var REASONS = ["color","price","won’t fit","not my style"];
   var COLORS = /\b(black|brown|tan|red|burgundy|pink|blue|green|white|cream|purple|silver|gold|gray|yellow|orange)\b/g;
@@ -183,6 +183,14 @@
       view.classList.add("active"); button.classList.add("active"); collectLikes(); draw(); sync();
     });
     nav.addEventListener("click", function (e) { if (!button.contains(e.target)) button.classList.remove("active"); });
+    /* Refresh the shared closet while this page is open; reconcile again when returning to the tab. */
+    if (!syncPoll) syncPoll = setInterval(function () {
+      if (document.visibilityState !== "hidden" && localStorage.getItem(CODE)) sync();
+    }, 60000);
+    window.addEventListener("focus", function () { if (localStorage.getItem(CODE)) sync(); });
+    window.addEventListener("storage", function (e) {
+      if (e.key === KEY) { doc = read(); draw(); decorate(true); }
+    });
     window.addEventListener("attic-radar:favorites-updated", function () { collectLikes(); });
     function get(u) { return fetch(u).then(function (r) { return r.json(); }).catch(function () { return {}; }); }
     Promise.all([get("data/listings.json"), get("data/bag_intelligence.json"), get("data/shoe_guide.json")]).then(function (d) {
