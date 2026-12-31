@@ -119,6 +119,7 @@ KEEP_CATEGORIES = {
 }
 PHONE_RE = re.compile(r"(?<!\w)(?:\+?1[ .-]?)?(?:\(?\d{3}\)?[ .-]?)\d{3}[ .-]\d{4}(?!\w)")
 EMAIL_RE = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.I)
+EXCLUDE_AD_RE = re.compile(r"\b(firearms?|rifles?|pistols?|handguns?|ammunition|ammo|crossbows?|knives|swords?|tasers?|pepper spray)\b", re.I)
 SPACE_RE = re.compile(r"\s+")
 
 
