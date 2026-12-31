@@ -11,6 +11,8 @@ class SaleMapTests(unittest.TestCase):
         self.assertIn("function setUpcoming90()", page)
         self.assertIn("function setPastYear()", page)
         self.assertIn("addDays(n,-365)", page)
+        self.assertIn("groupedByLocation", page)
+        self.assertIn("events at this location", page)
 
     def test_map_exposes_latest_poll_and_authorized_full_run_controls(self):
         root = pathlib.Path(__file__).resolve().parents[1]
