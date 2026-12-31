@@ -15,6 +15,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
+      - name: Test extension modules and background alert matcher
+        run: |
+          node --test auction-radar-source/extension/*.test.mjs
+          node --input-type=module --check < auction-radar-source/extension/background.js
+          node --input-type=module --check < auction-radar-source/extension/popup.js
       - name: Build ZIP
         run: |
           python - <<'PY'
@@ -38,12 +43,14 @@ jobs:
           p = out / "popup.js"
           s = p.read_text()
           i = s.index("// Auto-generate a 64-hex sync key on first load if none exists")
+          watch_i = s.index("const WATCH_TERMS_KEY =")
+          watch_code = s[watch_i:]
           p.write_text(s[:i] + """const storedSync = await chrome.storage.local.get(['ownerColor']);
           let ownerColor = resolveOwnerColor(storedSync.ownerColor) ? storedSync.ownerColor : pickDefaultOwnerColor();
           if (!storedSync.ownerColor) await chrome.storage.local.set({ ownerColor });
           render();
           setInterval(tickCountdowns, 1000);
-          """)
+          """ + watch_code)
           h = out / "popup.html"
           s = h.read_text()
           s, n = re.subn(r'<details id="syncDetails">[\s\S]*?</details>', '', s, count=1)
@@ -52,15 +59,15 @@ jobs:
           m = out / "manifest.json"
           d = json.loads(m.read_text())
           d["name"] = "Auction Radar (Shared)"
-          d["version"] = "0.4.2"
-          d["host_permissions"] = ["https://auction-radar-sync.attic-radar-feedback.workers.dev/*"]
+          d["version"] = "0.5.0"
+          d["host_permissions"] = ["https://auction-radar-sync.attic-radar-feedback.workers.dev/*", "https://rightpinkgirl1010.github.io/*"]
           m.write_text(json.dumps(d, indent=2) + "\n")
           (out / "INSTALL.txt").write_text(
               "AUCTION RADAR - SHARED VERSION\n\n"
               "1. Extract this ZIP.\n2. Open chrome://extensions.\n"
               "3. Turn on Developer mode.\n4. Click Load unpacked.\n"
               "5. Select the extracted folder containing manifest.json.\n\n"
-              "No account, URL, sync key, or other setup is needed. "
+              "No account, URL, or sync key setup is needed. New-find alerts work while Chrome is running. "
               "Saved auctions sync automatically with the shared list.\n"
           )
           with zipfile.ZipFile("Auction-Radar-for-Sister.zip", "w", zipfile.ZIP_DEFLATED) as z:
