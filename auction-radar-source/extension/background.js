@@ -1,5 +1,6 @@
 import { due, left, show } from './time.js';
 import { merge, sync } from './merge.js';
+import { normalizeWatchTerm, scanWatch } from './radar_watch.js';
 
 const isSafeHttpUrl = url => {
   if (typeof url !== 'string') return false;
@@ -43,13 +44,11 @@ const RADAR_DATA_URL = RADAR_SITE + 'data/listings.json';
 const WATCH_TERMS_KEY = 'atticRadarWatchTerms';
 const WATCH_SEEN_KEY = 'atticRadarWatchSeen';
 const WATCH_INIT_KEY = 'atticRadarWatchInitialized';
-const RADAR_EXCLUDED = /\b(?:sean(?:\s+john)?|akademiks|mystery(?:\s+bundle)?)\b/i;
-
 async function checkRadarWatches() {
   try {
     const stored = await chrome.storage.local.get([WATCH_TERMS_KEY, WATCH_SEEN_KEY, WATCH_INIT_KEY]);
     const terms = Array.isArray(stored[WATCH_TERMS_KEY])
-      ? [...new Set(stored[WATCH_TERMS_KEY].filter(x => typeof x === 'string').map(x => x.trim()).filter(x => x && x.length <= 80))]
+      ? [...new Set(stored[WATCH_TERMS_KEY].map(normalizeWatchTerm).filter(Boolean))]
       : [];
     if (!terms.length) return;
 
@@ -63,28 +62,10 @@ async function checkRadarWatches() {
 
     for (const term of terms) {
       const key = term.toLowerCase();
-      const words = key.split(/\s+/).filter(Boolean);
-      const matches = listings.filter(item => {
-        if (!item || typeof item !== 'object' || item.active === false || !item.id) return false;
-        const text = [item.title, item.brand, item.description, item.category].filter(Boolean).join(' ');
-        return !RADAR_EXCLUDED.test(text) && words.every(word => text.toLowerCase().includes(word));
-      });
-      const ids = new Set(Array.isArray(seen[key]) ? seen[key].map(String) : []);
-      if (!initialized[key]) {
-        matches.forEach(item => ids.add(String(item.id)));
-        initialized[key] = true;
-        seen[key] = [...ids].slice(-1200);
-        continue;
-      }
-      const fresh = [];
-      for (const item of matches) {
-        const id = String(item.id);
-        if (ids.has(id)) continue;
-        ids.add(id);
-        fresh.push(item);
-      }
-      seen[key] = [...ids].slice(-1200);
-      if (fresh.length) notifications.push({ term, items: fresh });
+      const result = scanWatch(listings, term, seen[key], Boolean(initialized[key]));
+      seen[key] = result.seen;
+      initialized[key] = result.initialized;
+      if (result.fresh.length) notifications.push({ term, items: result.fresh });
     }
 
     await chrome.storage.local.set({
