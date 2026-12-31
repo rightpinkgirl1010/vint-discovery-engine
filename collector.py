@@ -500,7 +500,7 @@ else:
             import pin_kinds
             from sentence_transformers import util as st_util
             PIN_KINDS.update(pin_kinds.apply(model, pins, PIN_KINDS, st_util))
-            pin_key = hashlib.sha1(("product-identity-v11|" + vision.signature(model.config) + "|" +
+            pin_key = hashlib.sha1(("product-identity-v12-auxvisual|" + vision.signature(model.config) + "|" +
                                     pin_identity).encode()).hexdigest()[:12]
             pin_vectors = model.encode([p["img"] for p in pins], normalize_embeddings=True)
             vision.tag_pins(model, pins, pin_vectors)
@@ -547,10 +547,8 @@ else:
                 listing_vectors = model.encode(images, normalize_embeddings=True)
                 scores = model.calibrate(listing_vectors @ pin_vectors.T)
                 auxiliary_scores = vision.auxiliary_similarity(
-                    images, [pin["img"] for pin in pins if pin.get("img") is not None]
+                    images, [pin["img"] for pin in pins]
                 )
-                # Keep the auxiliary matrix aligned with the exact reference rows used by CLIP.
-                visual_pins = [pin for pin in pins if pin.get("img") is not None]
                 listing_tags = (model.tags(listing_vectors) if model.config.get("image_tags")
                                 else [{} for _ in batch])
                 for row, s, listing_image, tags, auxiliary_row in zip(
