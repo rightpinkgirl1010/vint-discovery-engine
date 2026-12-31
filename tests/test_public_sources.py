@@ -55,7 +55,7 @@ class PublicSourceTests(unittest.TestCase):
         self.assertTrue(all("event_date" not in row for row in rows))
         self.assertTrue(all(row["url"].startswith("https://www.loc.gov/resource/") for row in rows))
         self.assertEqual(request.call_args_list[0].args[0], "https://www.loc.gov/collections/chronicling-america/")
-        params = request.call_args_list[0].kwargs["params"]
+        params = request.call_args_list[0].args[1]
         self.assertEqual(params["dl"], "page")
         self.assertEqual(params["qs"], "public sale Frederick")
         self.assertEqual(params["location_state"], "maryland")
