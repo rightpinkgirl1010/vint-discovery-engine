@@ -241,4 +241,17 @@ for (const id of ['server', 'dashboardUrl', 'key']) {
     chrome.runtime.sendMessage('tick');
   };
 }
+$('showKey').onclick = () => {
+  const visible = $('key').type === 'text';
+  $('key').type = visible ? 'password' : 'text';
+  $('showKey').textContent = visible ? 'Show key' : 'Hide key';
+};
+$('copyKey').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('key').value);
+    $('status').textContent = 'Sync key copied. Paste this same key into the dashboard Settings.';
+  } catch {
+    $('status').textContent = 'Copy blocked. Click Show key, select the key, then press Ctrl+C.';
+  }
+};
 render(); setInterval(tickCountdowns, 1000);
