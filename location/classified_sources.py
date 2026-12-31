@@ -22,6 +22,7 @@ SOURCES = (
         "url": "https://www.fredericknewspost.com/",
         "search_domain": "fredericknewspost.com",
         "coverage": "Frederick County",
+        "region_query": "(Frederick OR \"Frederick County\" OR Thurmont OR Emmitsburg)",
         "note": "Local daily paper. Search indexed classified pages and sale notices; publisher site may restrict automated access.",
     },
     {
@@ -30,6 +31,7 @@ SOURCES = (
         "url": "https://classifieds.gannettclassifieds.com/marketplace/hag",
         "search_domain": "classifieds.gannettclassifieds.com/marketplace/hag",
         "coverage": "Hagerstown, Washington County and nearby western Maryland",
+        "region_query": "(Hagerstown OR \"Washington County\" OR Smithsburg OR Boonsboro)",
         "note": "Marketplace categories include Public Sale and Antiques & Collectibles.",
     },
     {
@@ -38,6 +40,7 @@ SOURCES = (
         "url": "https://www.carrollcountytimes.com/",
         "search_domain": "carrollcountytimes.com",
         "coverage": "Carroll County and the wider Frederick-area search region",
+        "region_query": "(\"Carroll County\" OR Westminster OR Taneytown OR Manchester)",
         "note": "Use indexed classified pages and local sale notices; some historical archive content requires its own search interface.",
     },
     {
@@ -46,6 +49,7 @@ SOURCES = (
         "url": "https://www.hocomo.com/classifieds-hocomo",
         "search_domain": "hocomo.com",
         "coverage": "Frederick, Howard, Carroll and Montgomery counties",
+        "region_query": "(Frederick OR Howard OR Carroll OR Montgomery OR \"Mt. Airy\" OR Sykesville)",
         "note": "Public classified page has item-by-item categories including antiques, collectibles, clothing, furniture and household goods.",
     },
     {
@@ -54,6 +58,7 @@ SOURCES = (
         "url": "https://thecatoctinbanner.com/classifieds/",
         "search_domain": "thecatoctinbanner.com",
         "coverage": "Northern Frederick County and nearby communities",
+        "region_query": "(Thurmont OR Emmitsburg OR Cascade OR Sabillasville OR \"Frederick County\")",
         "note": "Public classified page includes For Sale and Yard Sales categories.",
     },
 )
@@ -65,7 +70,7 @@ def collect_classified_searches():
     for source in SOURCES:
         passes = []
         for label, terms in SEARCH_PASSES:
-            query = f'site:{source["search_domain"]} ({terms}) (Frederick OR Maryland)'
+            query = f'site:{source["search_domain"]} ({terms}) {source["region_query"]}'
             passes.append({
                 "label": label,
                 "query": query,
