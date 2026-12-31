@@ -71,9 +71,20 @@
   margin: 0 0 18px;
 }
 
+@media (min-width: 761px) {
+  .sidebar {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+}
+
 @media (max-width: 760px) {
   .nav-sections {
     gap: 5px;
+  }
+
+  .sidebar {
+    overflow: visible;
   }
 
   .nav-sections > div:first-child .nav {

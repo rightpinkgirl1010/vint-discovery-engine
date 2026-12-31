@@ -334,12 +334,20 @@ export async function runTransaction(_db, callback) {
     def test_navigation_groups_keep_all_destinations_and_match_status_together(self):
         self.assertEqual(self.page.locator('button[data-view]').count(), 7)
         self.assertEqual(self.page.locator('button[data-board]').count(), 6)
+        for name in self.page.locator("button[data-view]").evaluate_all(
+            "(nodes) => nodes.map(node => node.dataset.view)"
+        ):
+            self.assertEqual(self.page.locator(f"#{name}.view").count(), 1)
         self.assertEqual(self.page.locator("#overview .pinterest-progress-panel").count(), 0)
         self.assertEqual(self.page.locator("#matches .pinterest-progress-panel").count(), 1)
 
         self.page.locator("details.nav-group summary").filter(has_text="Inspiration & matching").click()
         self.assertTrue(self.page.locator('button[data-view="matches"]').is_visible())
         self.assertTrue(self.page.locator('button[data-view="refs"]').is_visible())
+        self.click_view("refs")
+        self.assertTrue(self.page.locator("details.nav-group").filter(
+            has_text="Inspiration & matching"
+        ).evaluate("(node) => node.open"))
 
         self.page.locator("details.nav-group summary").filter(has_text="Your boards").click()
         self.click_board("bags")
@@ -347,6 +355,22 @@ export async function runTransaction(_db, callback) {
         self.assertTrue(self.page.locator('[data-board-filter="bags"]').evaluate(
             "(node) => node.classList.contains('active')"
         ))
+        self.page.set_viewport_size({"width": 900, "height": 520})
+        self.page.locator("details.nav-group").filter(has=self.page.locator(".nav-count")).evaluate(
+            "(node) => { node.open = true; }"
+        )
+        sidebar = self.page.locator(".sidebar")
+        self.assertEqual(sidebar.evaluate("(node) => getComputedStyle(node).overflowY"), "auto")
+        self.assertGreater(
+            sidebar.evaluate("(node) => node.scrollHeight"),
+            sidebar.evaluate("(node) => node.clientHeight"),
+        )
+        sidebar.evaluate("(node) => { node.scrollTop = node.scrollHeight; }")
+        self.assertTrue(sidebar.evaluate("""node => {
+            const footer = node.querySelector('.side-bottom').getBoundingClientRect();
+            const bounds = node.getBoundingClientRect();
+            return footer.bottom <= bounds.bottom && footer.top >= bounds.top;
+        }"""))
         self.page.set_viewport_size({"width": 390, "height": 844})
         boards = self.page.locator("details.nav-group").filter(has=self.page.locator(".nav-count"))
         boards.evaluate("(node) => { node.open = false; }")
