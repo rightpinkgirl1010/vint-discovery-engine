@@ -29,7 +29,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 SNAPSHOT = ROOT / "data" / "listings.json"
 MAX_REFERENCES = 1800
 MAX_API_REFERENCES = 500
-MAX_PHOTOS_PER_RUN = 480
+MAX_PHOTOS_PER_RUN = 1500
 FEEDS = ["https://www.pinterest.com/rightpinkgirl10/outfits.rss"]
 USER_AGENT = "AtticRadar/1.0 (personal vintage discovery; public images only)"
 
