@@ -1,0 +1,145 @@
+"""Better photo evidence for matching, with a selectable model and center-crop view."""
+import json
+import pathlib
+
+import numpy as np
+from PIL import Image
+
+import matching
+
+CONFIG = pathlib.Path(__file__).with_name("data") / "matching_config.json"
+MARQO = "Marqo/marqo-fashionSigLIP"
+TAGS = {
+    "color": ["black", "brown", "tan", "red", "burgundy", "white", "cream",
+              "pink", "blue", "green", "gray"],
+    "material": ["leather", "suede", "denim", "lace", "knit", "nylon", "satin", "fur"],
+    "pattern": ["solid", "floral", "plaid", "striped", "leopard"],
+}
+TYPES = {
+    "handbag": "a handbag",
+    "shoe": "a pair of shoes or boots",
+    "pants": "pants or jeans",
+    "skirt": "a skirt",
+    "dress": "a dress",
+    "top": "a top or shirt",
+    "jacket": "a jacket or coat",
+    "": "a person wearing a full outfit",
+}
+
+
+def settings():
+    try:
+        return json.loads(CONFIG.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def signature(config=None):
+    return json.dumps(settings() if config is None else config, sort_keys=True)
+
+
+def _unit(vectors):
+    vectors = np.asarray(vectors)
+    return vectors / np.maximum(np.linalg.norm(vectors, axis=-1, keepdims=True), 1e-12)
+
+
+def centre(image):
+    width, height = image.size
+    return image.crop((int(width * 0.15), int(height * 0.15),
+                       int(width * 0.85), int(height * 0.85)))
+
+
+class Marqo:
+    def __init__(self):
+        import open_clip
+        import torch
+
+        self.torch = torch
+        name = f"hf-hub:{MARQO}"
+        self.model, _, self.preprocess = open_clip.create_model_and_transforms(name)
+        self.tokenizer = open_clip.get_tokenizer(name)
+        self.model.eval()
+
+    def encode(self, items, **_kwargs):
+        vectors = []
+        with self.torch.no_grad():
+            for start in range(0, len(items), 32):
+                part = items[start:start + 32]
+                if isinstance(part[0], str):
+                    tokens = self.tokenizer(part)
+                    vectors.append(self.model.encode_text(tokens).cpu().numpy())
+                else:
+                    batch = self.torch.stack([self.preprocess(item) for item in part])
+                    vectors.append(self.model.encode_image(batch).cpu().numpy())
+        return _unit(np.concatenate(vectors))
+
+
+class Encoder:
+    def __init__(self, base, config):
+        self.base, self.config = base, config
+        self.crop = bool(config.get("center_crop"))
+        self.torch = getattr(base, "torch", None)
+
+    def encode(self, items, **kwargs):
+        vectors = _unit(self.base.encode(items, **kwargs))
+        if not self.crop or not items or isinstance(items[0], str):
+            return vectors
+        cropped = _unit(self.base.encode([centre(image) for image in items], **kwargs))
+        return _unit(vectors + cropped)
+
+    def calibrate(self, scores):
+        table = self.config.get("calibration")
+        if not table:
+            return scores
+        return np.interp(scores, table["from"], table["to"])
+
+    def tags(self, vectors):
+        groups = {"type": list(TYPES), **TAGS}
+        result = [{} for _ in vectors]
+        for name, words in groups.items():
+            prompts = [f"a photo of {TYPES[word]}" if name == "type"
+                       else f"a {word} fashion item" for word in words]
+            text = _unit(np.asarray(self.base.encode(prompts)))
+            logits = 100 * np.asarray(vectors) @ text.T
+            logits -= logits.max(axis=1, keepdims=True)
+            probs = np.exp(logits)
+            probs /= probs.sum(axis=1, keepdims=True)
+            for row, probability in zip(result, probs):
+                best = int(probability.argmax())
+                threshold = 0.7 if name == "type" else 0.5
+                if probability[best] >= threshold and words[best] not in ("", "solid"):
+                    row[name] = words[best]
+        return result
+
+
+def prepare(model):
+    config = settings()
+    if config.get("model") == MARQO:
+        try:
+            return Encoder(Marqo(), config)
+        except Exception as exc:
+            print(f"::warning::FashionSigLIP unavailable, using CLIP: {exc}", flush=True)
+            config = {**config, "model": "clip-ViT-B-32", "calibration": None}
+    return Encoder(model, config)
+
+
+def fill(record, tags, kind=matching.item_type):
+    result = dict(record)
+    if tags.get("type") and kind(result) == "unknown":
+        result["title"] = f"{result.get('title', '')} {tags['type']}".strip()
+    extra = [tags[name] for name, patterns in (
+        ("color", matching._COLOR_PATTERNS),
+        ("material", matching._MATERIAL_PATTERNS),
+        ("pattern", matching._PATTERN_PATTERNS),
+    ) if tags.get(name) and not matching._extract(result, patterns)]
+    if extra:
+        result["description"] = " ".join(
+            [str(result.get("description") or "").strip(), *extra]
+        ).strip()
+    return result
+
+
+def tag_pins(encoder, pins, vectors):
+    if encoder.config.get("image_tags"):
+        for pin, tags in zip(pins, encoder.tags(vectors)):
+            pin.update(fill(pin, tags, matching.pin_type))
