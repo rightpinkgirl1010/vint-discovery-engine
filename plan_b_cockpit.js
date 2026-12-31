@@ -307,3 +307,105 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
+
+/* Plan B pages: visual tiles that show one part of the site at a time. Nothing is removed or moved between views.
+   Add ?layout=previous to the address to switch this off (?layout=new turns it back on). */
+(function () {
+  "use strict";
+  try {
+    var want = new URLSearchParams(location.search).get("layout");
+    if (want) localStorage.setItem("ar-layout", want);
+    if (localStorage.getItem("ar-layout") === "previous") return;
+  } catch (_) {}
+  var PAGES = {
+    feed: [["📰", "Discover", "overview"], ["📌", "Board matches", "matches"]],
+    radar: [["👜", "Bags & Shoes", "collection", "#arVintageBagRadar"], ["🛍️", "Shop all", "finds"],
+      ["🎯", "Hunt Studio", "collection", "#arHuntStudio"],
+      ["🔎", "Saved hunts", "collection", ".market-tools,#marketTopics,#marketCount,#marketplaceLinks,#marketQuickResults,#huntPlaces,.search-config-panel"]],
+    local: [["📅", "Events", "sales"], ["🗺️", "Map", "sales", "#pbMap"]],
+    closet: [["♥", "Saved", "saved"], ["📏", "Fit & Closet", "passport"]],
+    tools: [["🖼️", "Pinterest refs", "refs"], ["📡", "Source health", "collection", "#sourceList,#sourceIntelligenceDashboard,#researchList"],
+      ["🧰", "Workbench & import", "collection", "#collectorWorkbench,#manualListingForm"]]
+  };
+  var current = null, photos = [], main, bar;
+  function $(s) { return document.querySelector(s); }
+  function groupOf(view) {
+    for (var g in PAGES) if (PAGES[g].some(function (p) { return p[2] === view; })) return g;
+    return view === "finds" ? "radar" : "feed";
+  }
+  function clear() { document.querySelectorAll(".pb-off").forEach(function (e) { e.classList.remove("pb-off"); }); }
+  /* Show only the wanted blocks inside the view: hide everything that neither is nor contains one. */
+  function focus(view, selector) {
+    clear();
+    var root = document.getElementById(view);
+    if (!root || !selector) { var map = $("#pbMap"); if (map) map.classList.add("pb-off"); return; }
+    var targets = [].slice.call(root.querySelectorAll(selector)).map(function (el) {
+      var section = el.closest("section.panel:not(.market-panel), section.capability-panel");
+      return section && root.contains(section) ? section : el;
+    });
+    if (!targets.length) return;
+    (function walk(node) {
+      [].forEach.call(node.children, function (child) {
+        if (targets.indexOf(child) > -1) return;
+        if (targets.some(function (t) { return child.contains(t); })) walk(child);
+        else child.classList.add("pb-off");
+      });
+    })(root);
+  }
+  function open(page) {
+    current = page;
+    var nav = page[2] === "passport" ? $("#arPassportNav") : $('button[data-view="' + page[2] + '"]');
+    if (nav) nav.click();
+    if (page[3] === "#pbMap" && !$("#pbMap")) {
+      var frame = document.createElement("iframe");
+      frame.id = "pbMap"; frame.src = "map.html"; frame.title = "Local sale map";
+      frame.addEventListener("load", function () { try { frame.contentDocument.querySelectorAll('a[href*="index.html"],a[href="./"]').forEach(function (a) { a.target = "_top"; }); } catch (_) {} });
+      $("#sales").appendChild(frame);
+    }
+    setTimeout(draw, 0);
+  }
+  function draw() {
+    var active = $("main section.view.active");
+    if (!active) return;
+    if (current && current[2] !== active.id) current = null; /* reached by an older link: show the whole view */
+    var group = current ? Object.keys(PAGES).filter(function (g) { return PAGES[g].indexOf(current) > -1; })[0] : groupOf(active.id);
+    document.querySelectorAll("#pbNav .pb-tab").forEach(function (b) { b.classList.toggle("active", b.dataset.pbGroup === group); });
+    focus(active.id, current && current[3]);
+    if (bar.dataset.group !== group || bar.dataset.count !== String(photos.length)) {
+      bar.dataset.group = group; bar.dataset.count = String(photos.length); bar.innerHTML = "";
+      PAGES[group].forEach(function (page, i) {
+        var tile = document.createElement("button"), strip = "";
+        tile.type = "button"; tile.className = "pb-tile";
+        for (var n = 0; n < 3 && photos.length; n++) strip += '<img alt="" loading="lazy" src="' + photos[(i * 3 + n + Object.keys(PAGES).indexOf(group) * 11) % photos.length] + '">';
+        tile.innerHTML = '<span class="pb-strip">' + strip + '</span><span class="pb-name">' + page[0] + " " + page[1] + "</span>";
+        tile.querySelectorAll("img").forEach(function (img) { img.onerror = function () { img.remove(); }; });
+        tile.addEventListener("click", function () { open(page); });
+        bar.appendChild(tile);
+      });
+    }
+    [].forEach.call(bar.children, function (tile, i) { tile.setAttribute("aria-pressed", String(current ? PAGES[group][i] === current : PAGES[group][i][2] === active.id && !PAGES[group][i][3])); });
+  }
+  function start() {
+    main = $("main"); var subnav = $("#pbSubnav");
+    if (!main || !subnav) return;
+    document.body.classList.add("pb-pages");
+    bar = document.createElement("div"); bar.id = "pbTiles"; subnav.parentNode.insertBefore(bar, subnav);
+    /* Top tabs open the first tile of their group. */
+    $("#pbNav").addEventListener("click", function (e) {
+      var tab = e.target.closest(".pb-tab");
+      if (tab) { e.stopImmediatePropagation(); open(PAGES[tab.dataset.pbGroup][0]); }
+    }, true);
+    var passport = $("#passport"), footer = main.querySelector("footer.footer"), fab = $("#arPmFab"), header = $("header.topbar");
+    if (passport && footer) main.insertBefore(passport, $("#pbFooterStrip") || footer);
+    if (fab && header) header.appendChild(fab);
+    var wait;
+    new MutationObserver(function () { clearTimeout(wait); wait = setTimeout(draw, 80); }).observe(main, {childList: true, subtree: true, attributes: true, attributeFilter: ["class"]});
+    fetch("data/listings.json").then(function (r) { return r.json(); }).then(function (d) {
+      photos = (d.listings || []).map(function (x) { return x.image; }).filter(function (u) { return /^https:\/\/[^"<>\s]+$/.test(u || ""); }).slice(0, 60);
+      draw();
+    }).catch(function () {});
+    draw();
+  }
+  function ready() { setTimeout(start, 0); }
+  if (document.readyState === "complete") ready(); else window.addEventListener("load", ready);
+})();
