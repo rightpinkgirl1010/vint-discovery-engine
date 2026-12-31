@@ -13,8 +13,14 @@ INDEX_HTML = REPO_ROOT / "index.html"
 def _run_node(js_body: str) -> dict:
     if not shutil.which("node"):
         raise unittest.SkipTest("node is required to execute deal_intel.js unit tests")
+    # Load deal_intel.js via vm.runInThisContext so tests work under both
+    # CommonJS and ESM ("type": "module") package.json across Node versions.
     script = (
-        f"const api = require({json.dumps(str(DEAL_INTEL_JS))});\n"
+        'const fs = require("fs");\n'
+        'const vm = require("vm");\n'
+        f"const code = fs.readFileSync({json.dumps(str(DEAL_INTEL_JS))}, \"utf8\");\n"
+        f"vm.runInThisContext(code, {{ filename: {json.dumps(str(DEAL_INTEL_JS))} }});\n"
+        "const api = globalThis.AtticRadarDealIntel;\n"
         "const out = (function(){\n"
         f"{js_body}\n"
         "})();\n"
