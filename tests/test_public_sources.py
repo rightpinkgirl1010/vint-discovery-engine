@@ -25,7 +25,7 @@ class PublicSourceTests(unittest.TestCase):
 
     def test_loc_publication_date_is_not_a_sale_date(self):
         item = {
-            "id": "https://www.loc.gov/item/123/",
+            "id": "https://www.loc.gov/resource/sn123/1924-04-12/ed-1/",
             "title": "Frederick County estate sale advertisement",
             "date": "1924-04-12",
             "description": ["Estate sale classified notice"],
@@ -37,6 +37,24 @@ class PublicSourceTests(unittest.TestCase):
         self.assertNotIn("event_date", rows[0])
         self.assertEqual(rows[0]["event_type"], "archive_discovery")
         self.assertIn("publication date is not a sale date", rows[0]["description"].lower())
+
+
+    def test_chronicling_america_page_search_returns_more_than_ten_unverified_leads(self):
+        results = [{
+            "id": f"https://www.loc.gov/resource/sn123/{1900+i:04d}-01-01/ed-1/",
+            "title": f"Frederick public sale notice {i}",
+            "date": f"{1900+i}-01-01",
+            "full_text": "PUBLIC SALE household goods in Frederick Maryland",
+        } for i in range(12)]
+        with patch.object(public_sources, "_get", side_effect=[{"results": results}] * 4), \
+             patch("time.sleep"):
+            rows, status = public_sources.collect_loc()
+        self.assertGreater(len(rows), 10)
+        self.assertEqual(status["count"], len(rows))
+        self.assertTrue(all(x["event_type"] == "archive_discovery" for x in rows))
+        self.assertTrue(all(x["sale_date_verified"] is False for x in rows))
+        self.assertTrue(all("event_date" not in x for x in rows))
+        self.assertTrue(all(x["url"].startswith("https://www.loc.gov/resource/") for x in rows))
 
     def test_parcel_summary_does_not_request_geometry_or_owner_fields(self):
         calls = []
