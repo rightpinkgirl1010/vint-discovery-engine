@@ -307,3 +307,214 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
+
+/* Plan B pages: visual tiles that show one part of the site at a time. Nothing is removed or moved between views.
+   Add ?layout=previous to the address to switch this off (?layout=new turns it back on). */
+(function () {
+  "use strict";
+  try {
+    var want = new URLSearchParams(location.search).get("layout");
+    if (want) localStorage.setItem("ar-layout", want);
+    if (localStorage.getItem("ar-layout") === "previous") return;
+  } catch (_) {}
+  var PAGES = {
+    feed: [["📰", "Discover", "overview"], ["💸", "Price drops", "overview", "#pbDrops"], ["📌", "Board matches", "matches"]],
+    radar: [["👜", "Bags & Shoes", "collection", "#arVintageBagRadar"], ["🛍️", "Shop all", "finds"],
+      ["🎯", "Hunt Studio", "collection", "#arHuntStudio"],
+      ["🔎", "Saved hunts", "collection", ".market-tools,#marketTopics,#marketCount,#marketplaceLinks,#marketQuickResults,#huntPlaces,.search-config-panel"]],
+    local: [["📅", "Events", "sales"], ["🗺️", "Map", "sales", "#pbMap"]],
+    closet: [["♥", "My closet", "saved"], ["📏", "Fit Passport", "passport"]],
+    tools: [["🖼️", "Pinterest refs", "refs"], ["📡", "Source health", "collection", "#sourceList,#sourceIntelligenceDashboard,#researchList"],
+      ["🧰", "Workbench & import", "collection", "#collectorWorkbench,#manualListingForm"]]
+  };
+  var current = null, photos = [], main, bar;
+  function $(s) { return document.querySelector(s); }
+  function groupOf(view) {
+    for (var g in PAGES) if (PAGES[g].some(function (p) { return p[2] === view; })) return g;
+    return view === "finds" ? "radar" : "feed";
+  }
+  function clear() { document.querySelectorAll(".pb-off").forEach(function (e) { e.classList.remove("pb-off"); }); }
+  /* Show only the wanted blocks inside the view: hide everything that neither is nor contains one. */
+  function focus(view, selector) {
+    clear();
+    var root = document.getElementById(view);
+    if (!root || !selector) { var map = $("#pbMap"); if (map) map.classList.add("pb-off"); return; }
+    var targets = [].slice.call(root.querySelectorAll(selector)).map(function (el) {
+      var section = el.closest("section.panel:not(.market-panel), section.capability-panel");
+      return section && root.contains(section) ? section : el;
+    });
+    if (!targets.length) return;
+    (function walk(node) {
+      [].forEach.call(node.children, function (child) {
+        if (targets.indexOf(child) > -1) return;
+        if (targets.some(function (t) { return child.contains(t); })) walk(child);
+        else child.classList.add("pb-off");
+      });
+    })(root);
+  }
+  function open(page) {
+    current = page;
+    var nav = page[2] === "passport" ? $("#arPassportNav") : $('button[data-view="' + page[2] + '"]');
+    if (nav) nav.click();
+    if (page[3] === "#pbMap" && !$("#pbMap")) {
+      var frame = document.createElement("iframe");
+      frame.id = "pbMap"; frame.src = "map.html"; frame.title = "Local sale map";
+      frame.addEventListener("load", function () { try { frame.contentDocument.querySelectorAll('a[href*="index.html"],a[href="./"]').forEach(function (a) { a.target = "_top"; }); } catch (_) {} });
+      $("#sales").appendChild(frame);
+    }
+    setTimeout(draw, 0);
+  }
+  function draw() {
+    var active = $("main section.view.active");
+    if (!active) return;
+    if (current && current[2] !== active.id) current = null; /* reached by an older link: show the whole view */
+    var group = current ? Object.keys(PAGES).filter(function (g) { return PAGES[g].indexOf(current) > -1; })[0] : groupOf(active.id);
+    document.querySelectorAll("#pbNav .pb-tab").forEach(function (b) { b.classList.toggle("active", b.dataset.pbGroup === group); });
+    focus(active.id, current && current[3]);
+    if (bar.dataset.group !== group || bar.dataset.count !== String(photos.length)) {
+      bar.dataset.group = group; bar.dataset.count = String(photos.length); bar.innerHTML = "";
+      PAGES[group].forEach(function (page, i) {
+        var tile = document.createElement("button"), strip = "";
+        tile.type = "button"; tile.className = "pb-tile";
+        for (var n = 0; n < 3 && photos.length; n++) strip += '<img alt="" loading="lazy" src="' + photos[(i * 3 + n + Object.keys(PAGES).indexOf(group) * 11) % photos.length] + '">';
+        tile.innerHTML = '<span class="pb-strip">' + strip + '</span><span class="pb-name">' + page[0] + " " + page[1] + "</span>";
+        tile.querySelectorAll("img").forEach(function (img) { img.onerror = function () { img.remove(); }; });
+        tile.addEventListener("click", function () { open(page); });
+        bar.appendChild(tile);
+      });
+    }
+    [].forEach.call(bar.children, function (tile, i) { tile.setAttribute("aria-pressed", String(current ? PAGES[group][i] === current : PAGES[group][i][2] === active.id && !PAGES[group][i][3])); });
+  }
+  function start() {
+    main = $("main"); var subnav = $("#pbSubnav");
+    if (!main || !subnav) return;
+    document.body.classList.add("pb-pages");
+    bar = document.createElement("div"); bar.id = "pbTiles"; subnav.parentNode.insertBefore(bar, subnav);
+    /* Top tabs open the first tile of their group. */
+    $("#pbNav").addEventListener("click", function (e) {
+      var tab = e.target.closest(".pb-tab");
+      if (tab) { e.stopImmediatePropagation(); open(PAGES[tab.dataset.pbGroup][0]); }
+    }, true);
+    var passport = $("#passport"), footer = main.querySelector("footer.footer"), fab = $("#arPmFab"), header = $("header.topbar");
+    if (passport && footer) main.insertBefore(passport, $("#pbFooterStrip") || footer);
+    if (fab && header) header.appendChild(fab);
+    var wait;
+    new MutationObserver(function () { clearTimeout(wait); wait = setTimeout(draw, 80); }).observe(main, {childList: true, subtree: true, attributes: true, attributeFilter: ["class"]});
+    fetch("data/listings.json").then(function (r) { return r.json(); }).then(function (d) {
+      photos = (d.listings || []).map(function (x) { return x.image; }).filter(function (u) { return /^https:\/\/[^"<>\s]+$/.test(u || ""); }).slice(0, 60);
+      draw();
+    }).catch(function () {});
+    draw();
+  }
+  function ready() { setTimeout(start, 0); }
+  if (document.readyState === "complete") ready(); else window.addEventListener("load", ready);
+})();
+
+/* One closet, price-drop lane, pin-vs-listing pairs and shorter galleries. */
+(function () {
+  "use strict";
+  try { if (localStorage.getItem("ar-layout") === "previous") return; } catch (_) {}
+  var listings = {}, hist = {}, filter = "All", last = "";
+  function $(s) { return document.querySelector(s); }
+  function read(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (_) { return {}; } }
+  function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+  function url(v) { return /^(https?:\/\/|Pins\/|data\/)/.test(v || "") ? esc(v) : ""; }
+  /* Comparison motif: the listing beside the pin it matched. */
+  function card(x, tag, extra) {
+    var pin = (x.pinMatches || [])[0];
+    return '<article class="pb-card"><a class="pb-pair" href="' + (url(x.url) || "#") + '" target="_blank" rel="noopener">' +
+      (url(x.image) ? '<img loading="lazy" alt="" src="' + url(x.image) + '">' : "<span>No photo</span>") +
+      (pin && url(pin.src) ? '<img loading="lazy" alt="Matched pin" src="' + url(pin.src) + '">' : "") + "</a><b>" + esc(x.title) + "</b><span>" +
+      (x.price ? "$" + esc(x.price) + " · " : "") + esc(tag) + "</span>" + (extra || "") + "</article>";
+  }
+  function closetItems() {
+    var doc = read("ar-passport-v1"), status = read("attic-radar-deal-status"), out = {};
+    function add(id, label, saved) {
+      var x = listings[id] || saved;
+      if (!x || !x.title) return;
+      out[id] = out[id] || {x: Object.assign({}, saved, x), tags: {}};
+      out[id].tags[label] = 1;
+    }
+    Object.keys(doc.likes || {}).forEach(function (id) { if (!doc.likes[id].deleted) add(id, "Wanted", doc.likes[id]); });
+    document.querySelectorAll("#savedGrid [data-save]").forEach(function (b) { add(b.getAttribute("data-save"), "Wanted"); });
+    Object.keys(status).forEach(function (id) { var s = status[id] && status[id].status; if (s) add(id, s === "claimed" ? "Claimed" : s === "watching" ? "Watching" : "Passed"); });
+    Object.keys(doc.bought || {}).forEach(function (id) { if (!doc.bought[id].deleted) { add(id, "Bought", doc.bought[id]); if (out[id]) delete out[id].tags.Wanted; } });
+    Object.keys(doc.passes || {}).forEach(function (k) { var p = doc.passes[k]; if (!p.deleted) add(p.item || k, "Passed", p); });
+    return Object.keys(out).map(function (k) { return out[k]; });
+  }
+  function closet() {
+    var view = $("#saved"); if (!view) return "";
+    var all = closetItems();
+    var names = ["All", "Wanted", "Watching", "Claimed", "Bought", "Passed"];
+    var shown = all.filter(function (i) { return filter === "All" || i.tags[filter]; });
+    return names.map(function (n) { var c = all.filter(function (i) { return n === "All" || i.tags[n]; }).length; return '<button type="button" class="pill-btn" data-closet="' + n + '" aria-pressed="' + (n === filter) + '">' + n + " " + c + "</button>"; }).join(" ") +
+      '<p id="pbClosetStatus" role="status" aria-live="polite"></p>' +
+      '<div class="pb-cards">' + (shown.map(function (i) { var id = esc(i.x.id), shared = document.querySelector('#savedGrid [data-save="' + CSS.escape(String(i.x.id)) + '"]');
+        return card(i.x, Object.keys(i.tags).join(", "), i.tags.Wanted ? '<button type="button" class="pill-btn" data-unsave="' + id + '"' + (shared ? ' data-save="' + id + '"' : "") + ">♥ Remove</button>" : ""); }).join("") || "<p>Nothing here yet. Tap a heart on any find.</p>") + "</div>";
+  }
+  function drops() {
+    return Object.keys(hist).map(function (id) {
+      var x = listings[id], trail = hist[id];
+      if (!x || x.active === false || trail.length < 2) return null;
+      var now = Number(x.price), was = Math.max.apply(null, trail.map(function (o) { return Number(o.price) || 0; }));
+      return now > 0 && now <= was * 0.9 ? {x: x, off: Math.round((1 - now / was) * 100), was: was} : null;
+    }).filter(Boolean).sort(function (a, b) { return b.off - a.off; }).slice(0, 24);
+  }
+  function box(id, view) {
+    var el = document.getElementById(id), root = document.getElementById(view);
+    if (!el && root) { el = document.createElement("div"); el.id = id; root.appendChild(el); }
+    return el;
+  }
+  function paint() {
+    var mine = box("pbCloset", "saved"), lane = box("pbDrops", "overview");
+    var a = closet(), list = drops();
+    var b = '<h3 class="panel-title">Price drops of 10% or more</h3><div class="pb-cards">' + (list.map(function (d) { return card(d.x, d.off + "% off, was $" + d.was); }).join("") || "<p>No drops seen yet. Bags and shoes are tracked from each collection run.</p>") + "</div>";
+    if (a + b !== last) { last = a + b; if (mine) mine.innerHTML = a; if (lane) lane.innerHTML = b; }
+    clamp();
+  }
+  /* Long galleries show 12 until asked for more. */
+  function clamp() {
+    document.querySelectorAll("#refsContent > *, #sourceList, .ar-bag-guides").forEach(function (section) {
+      var grid = section;
+      [].forEach.call(section.children, function (c) { if (c.children.length > grid.children.length) grid = c; });
+      if (grid.children.length <= 12 || grid.dataset.pbClamp) return;
+      grid.dataset.pbClamp = "1"; grid.classList.add("pb-clamp");
+      var more = document.createElement("button");
+      more.type = "button"; more.className = "pill-btn pb-more";
+      more.textContent = "Show all " + grid.children.length;
+      more.addEventListener("click", function () { var on = grid.classList.toggle("pb-clamp"); more.textContent = on ? "Show all " + grid.children.length : "Show fewer"; });
+      grid.parentNode.insertBefore(more, grid.nextSibling);
+    });
+  }
+  function start() {
+    var main = $("main"), wait;
+    if (!main) return;
+    function get(u) { return fetch(u).then(function (r) { return r.json(); }).catch(function () { return {}; }); }
+    Promise.all([get("data/listings.json"), get("data/bag_price_history.json"), get("data/shoe_price_history.json"), get("data/bag_intelligence.json")]).then(function (d) {
+      (d[3].tracked_listings || []).concat(d[0].listings || []).forEach(function (x) { listings[x.id] = x; });
+      Object.assign(hist, d[1].items, d[2].items);
+      paint();
+      new MutationObserver(function () { clearTimeout(wait); wait = setTimeout(paint, 200); }).observe(main, {childList: true, subtree: true});
+    });
+    main.addEventListener("click", function (e) {
+      var u = e.target.closest("[data-unsave]");
+      if (!u || !window.ArPassport) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var status = document.getElementById("pbClosetStatus");
+      if (status) status.textContent = "Removing saved find…";
+      window.ArPassport.unlike(u.dataset.unsave).then(function () {
+        var appStatus = document.getElementById("statusText");
+        if (appStatus) appStatus.textContent = "Removed from the shared list for everyone.";
+        if (status) status.textContent = "Removed from saved finds.";
+      }).catch(function (error) {
+        console.error("Could not remove saved find:", error);
+        if (status) status.textContent = "Could not remove saved find. Please try again.";
+      });
+    });
+    main.addEventListener("click", function (e) { var f = e.target.closest("[data-closet]"); if (f) { filter = f.dataset.closet; paint(); } setTimeout(paint, 400); });
+    window.addEventListener("attic-radar:deal-status-updated", paint);
+    document.addEventListener("attic-radar:deal-status-updated", paint);
+  }
+  if (document.readyState === "complete") start(); else window.addEventListener("load", start);
+})();

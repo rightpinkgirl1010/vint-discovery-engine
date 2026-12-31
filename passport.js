@@ -83,7 +83,7 @@
   function draw() {
     var box = document.getElementById("passport"); if (!box || box.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return;
     var p = me() || {}, seen = {};
-    var want = live(doc.likes).filter(function (x) { if (doc.bought[x.id] && !doc.bought[x.id].deleted) return false; return !seen[x.id] && (seen[x.id] = 1); });
+    var want = live(doc.likes).filter(function (x) { if (doc.bought[x.id] && !doc.bought[x.id].deleted) return false; return !x.deleted && !seen[x.id] && (seen[x.id] = 1); });
     var got = live(doc.bought);
     function sum(a) { return a.reduce(function (s, x) { return s + num(x.price); }, 0); }
     function line(x, extra) { return '<li data-id="' + esc(x.id) + '"><a href="' + esc(/^https?:/.test(x.url) ? x.url : "#") + '" target="_blank" rel="noopener">' + esc(x.title) + "</a> $" + num(x.price).toFixed(0) + " " + extra + "</li>"; }
@@ -156,6 +156,13 @@
       var wait; new MutationObserver(function () { clearTimeout(wait); wait = setTimeout(function () { decorate(); sink(); }, 150); }).observe(main, {childList:true, subtree:true});
     });
   }
-  window.ArPassport = {penalty:penalty, fit:fit};
+  function unlike(id) {
+    var backend = window.AtticRadarFavoritesBackend;
+    if (!backend || typeof backend.setSaved !== "function") return Promise.reject(new Error("Shared favorites are unavailable."));
+    return backend.setSaved(id, false).then(function () {
+      put("likes", id, {deleted:true});
+    });
+  }
+  window.ArPassport = {penalty:penalty, fit:fit, unlike:unlike};
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
