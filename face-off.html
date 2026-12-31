@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Face-Off | Attic Radar</title><meta name="description" content="Compare two vintage finds and teach Attic Radar what you like.">
+<style>
+:root{--paper:#f7f4ee;--panel:#fffefa;--ink:#28251f;--muted:#777267;--line:#e8e1d5;--olive:#50563d}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.55 'DM Sans',system-ui,sans-serif}
+.wrap{max-width:1250px;margin:auto;padding:24px clamp(14px,3vw,40px) 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid var(--line);padding-bottom:17px}.brand{font:600 26px Georgia,serif;text-decoration:none}.eyebrow{text-transform:uppercase;letter-spacing:.16em;color:var(--olive);font-size:10px;font-weight:700}
+h1{font:600 clamp(32px,4vw,50px)/1.05 Georgia,serif;margin:24px 0 8px}.copy{color:var(--muted);max-width:650px}
+button,select{font:inherit;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:11px 14px;cursor:pointer;color:var(--ink)}button.primary{background:var(--olive);border-color:var(--olive);color:white}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.toolbar select{min-width:140px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:22px 0}
+.choice{display:flex;flex-direction:column;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:8px;overflow:hidden;padding:0;transition:border-color .15s,transform .15s}.choice:hover{transform:translateY(-3px);border-color:#aeb49d}.choice.selected{border:3px solid var(--olive)}
+.photo{height:clamp(260px,38vw,460px);background:#eee9df;display:grid;place-items:center}.photo img{width:100%;height:100%;object-fit:contain}.body{padding:16px;display:grid;gap:8px}.body h2{font:600 clamp(18px,2vw,24px)/1.2 Georgia,serif;margin:0}.price{font:600 22px Georgia,serif}.muted{color:var(--muted);font-size:11px}
+.pinrow{display:flex;gap:10px;align-items:center}.pinrow img{width:66px;height:66px;object-fit:cover;border-radius:4px;background:#eee9df}
+.result{border:1px solid var(--line);background:#eeece2;padding:15px;border-radius:7px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.stats{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:18px}.status{min-height:22px;color:var(--olive);font-size:12px}
+@media(max-width:700px){header{align-items:flex-start;flex-direction:column}.pair{grid-template-columns:1fr}.photo{height:320px}.result{align-items:flex-start;flex-direction:column}}
+</style></head><body><div class="wrap">
+<header><div><a class="brand" href="index.html">Attic Radar</a><div class="eyebrow">Taste lab</div></div><a href="radar.html">Back to Visual Radar</a></header>
+<div class="eyebrow" style="margin-top:26px">Face-Off</div><h1>Which one would you actually buy?</h1><p class="copy">Pick the better find. Your choices tune the next comparisons on this device. Save the winner to the shared Saved Finds list when you want everyone to see it.</p>
+<div class="toolbar"><label>Shop for <select id="category"><option value="">Everything</option><option value="bags">Bags</option><option value="shoes">Shoes</option><option value="clothes">Clothing</option></select></label><label>Profile <select id="profile"><option>Me</option><option>Sister</option></select></label><button id="undo">Undo last pick</button><button id="next">New pair</button></div>
+<div class="pair" id="pair"><p>Loading finds…</p></div>
+<div class="result"><div><strong id="winnerTitle">Choose a winner to begin.</strong><div class="muted" id="winnerSub">Your choices are saved as local taste preferences, not sent to sellers.</div></div><button id="keep" class="primary" disabled>Save winner to shared finds</button></div>
+<div class="stats"><span id="picks">0 comparisons</span><span id="favoriteBrands">No brand preferences learned yet</span><span id="sync">Shared saves connecting…</span></div><p id="status" class="status" role="status" aria-live="polite"></p>
+</div><script src="attic_radar_cloudflare_client.js"></script><script src="attic_radar_shared_favorites.js"></script><script src="face-off.js" defer></script></body></html>
