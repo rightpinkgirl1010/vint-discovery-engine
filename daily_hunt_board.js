@@ -146,6 +146,26 @@
       return '<div class="ar-hunt-review-row"><b>' + esc(row.title || row.id) + '</b><small>' + esc(row.note || "Requested a closer identification review") + '</small><button type="button" data-review-remove="' + index + '">Clear</button></div>';
     }).join("") : '<p class="ar-hunt-empty">No listings queued. Use Investigate on a listing to keep a closer look list.</p>';
   }
+  function unlistedModels(guide, listings) {
+    var rows = listings.filter(function (item) {
+      return String(item.brand || "").toLowerCase() === String(guide.brand || "").toLowerCase();
+    });
+    var models = guide.models || [];
+    if (!rows.length) return models;
+    var generic = {vintage:1, leather:1, shoulder:1, bag:1, bags:1, purse:1, purses:1,
+      handbag:1, handbags:1, hobo:1, hobos:1, satchel:1, satchels:1, crossbody:1,
+      crossbodies:1, tote:1, totes:1, made:1, in:1, italy:1, and:1, the:1,
+      early:1, late:1, style:1, styles:1, ordinary:1, vintage:1};
+    return models.filter(function (model) {
+      var tokens = String(model).toLowerCase().split(/[^a-z0-9]+/)
+        .filter(function (token) { return token.length > 2 && !generic[token] && !/^\\d/.test(token); });
+      if (!tokens.length) return false;
+      return !rows.some(function (item) {
+        var text = [item.title, item.description].join(" ").toLowerCase();
+        return tokens.every(function (token) { return text.indexOf(token) >= 0; });
+      });
+    });
+  }
   function render() {
     var root = document.getElementById(BOARD_ID);
     if (!root || !payload) return;
@@ -164,10 +184,9 @@
     var guides = (payload.price_guides || []).concat(payload.discovery_labels || []);
     var liveBrands = {};
     listings.forEach(function (x) { if (x.brand) liveBrands[String(x.brand).toLowerCase()] = true; });
-    var grails = guides.filter(function (g) { return g.brand && !liveBrands[String(g.brand).toLowerCase()] && !(g.current_listings || []).length; });
+    var grails = guides.map(function (g) { var missing = unlistedModels(g, listings); return missing.length ? Object.assign({}, g, {models:missing}) : null; }).filter(Boolean);
     var refs = payload.pinterest_references || [];
-    var styleRefs = payload.pinterest_style_references || [];
-    var imageRefs = refs.concat(styleRefs).filter(function (r) { return r && (r.file || safeUrl(r.image_url)); });
+    var imageRefs = refs.filter(function (r) { return r && (r.file || safeUrl(r.image_url)); });
     var featuredRefs = dailyOrder(imageRefs, "grail-ref");
     var featuredGrails = dailyOrder(grails, "grail-model").slice(0, 8);
     var topUnderTarget = dailyOrder(underTarget, "under-target").slice(0, 12);
@@ -175,7 +194,7 @@
     var featuredCleanout = dailyOrder(liveCleanout, "cleanout-live").slice(0, 8);
     var lanesHtml = lanes.map(laneCard).join("");
     var grailHtml = featuredGrails.length ? featuredGrails.map(function (g, i) {
-      return guideCard(g, featuredRefs[i % Math.max(1, featuredRefs.length)], "Grail to know · no matching live feed listing");
+      return guideCard(g, featuredRefs[i % Math.max(1, featuredRefs.length)], "Grail model · not found in current feed");
     }).join("") : '<p class="ar-hunt-empty">No unrepresented designer guides in this snapshot. The existing designer guide shelves remain available below.</p>';
     root.innerHTML =
       '<header class="ar-hunt-header"><div><span>THE DAILY HUNT BOARD</span><h3>Find the things other buyers scroll past.</h3><p>Six connected hunting lanes, current feed finds, under-the-radar designers and saved investigations — built from the latest bag intelligence snapshot.</p></div><div class="ar-hunt-update">Research snapshot<br><b>' + esc(payload.updated || "not supplied") + '</b></div></header>' +

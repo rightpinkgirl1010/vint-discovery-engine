@@ -36,7 +36,9 @@ class DailyHuntBoardTests(unittest.TestCase):
 
     def test_grail_cards_label_reference_photos_honestly(self):
         self.assertIn("not a verified photo of this model", self.board)
-        self.assertIn("no matching live feed listing", self.board)
+        self.assertIn("not found in current feed", self.board)
+        self.assertIn("function unlistedModels", self.board)
+        self.assertIn("var imageRefs = refs.filter", self.board)
 
     def test_review_queue_and_saved_hunts_are_browser_local(self):
         self.assertIn("attic-radar-investigation-queue-v1", self.board)
