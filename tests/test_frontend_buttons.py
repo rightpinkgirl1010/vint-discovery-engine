@@ -642,6 +642,9 @@ export async function runTransaction(_db, callback) {
         self.page.wait_for_function(
             "() => document.querySelector('#statSaved')?.textContent.trim() === '1'"
         )
+        self.page.wait_for_function(
+            "() => document.querySelector('#statusText')?.textContent.includes('Everyone can now see this find.')"
+        )
         self.assertEqual(self.worker_state["favorites"], ["fixture-0"])
         self.assertEqual(button.get_attribute("aria-pressed"), "true")
         self.click_view("saved")
@@ -651,6 +654,9 @@ export async function runTransaction(_db, callback) {
         remove.click()
         self.page.wait_for_function(
             "() => document.querySelector('#statSaved')?.textContent.trim() === '0'"
+        )
+        self.page.wait_for_function(
+            "() => document.querySelector('#statusText')?.textContent.includes('Removed from the shared list for everyone.')"
         )
         self.assertEqual(self.worker_state["favorites"], [])
         self.assertEqual(self.page.locator("#favoritesModeNote").inner_text(), "Live shared list · saves sync through Cloudflare.")

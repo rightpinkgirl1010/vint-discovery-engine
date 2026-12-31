@@ -115,6 +115,34 @@ Invoke-RestMethod "$api/api/pinterest-rss"
 Invoke-WebRequest "$api/pins/Outfits/not-configured.jpg"
 ```
 
+## Dropbox Pinterest photo library
+
+The Worker now includes a Dropbox OAuth bridge and photo endpoints. It uses the existing ATTIC_KV namespace; no R2 bucket is required.
+
+Required non-secret Worker variables:
+
+- DROPBOX_APP_KEY
+- DROPBOX_REDIRECT_URI = https://attic-radar-api.attic-radar-feedback.workers.dev/api/dropbox/callback
+- DROPBOX_IMPORT_PAGE_URL = https://rightpinkgirl1010.github.io/vint-discovery-engine/dropbox-import.html
+
+Required Worker secrets:
+
+- DROPBOX_APP_SECRET
+- DROPBOX_IMPORT_TOKEN
+
+Create a scoped Dropbox app with App folder access and enable only files.metadata.read, files.content.read, and files.content.write. Register the exact redirect URI above. See [DROPBOX_SETUP.md](DROPBOX_SETUP.md) for the complete setup and browser import steps.
+
+Routes:
+
+- GET /api/dropbox/status — reports whether the app is configured and authorized without exposing credentials.
+- GET /api/dropbox/connect — starts OAuth; requires the import token in the Authorization header.
+- GET /api/dropbox/callback — exchanges the authorization code and stores the refresh token in ATTIC_KV.
+- POST /api/dropbox/upload?board=...&name=... — accepts one image at a time; requires the import token. Supported image files are limited to 25 MB each.
+- GET /api/dropbox/pinterest-photos — lists images in the six approved board folders.
+- GET /api/dropbox/image?path=... — streams an image from the approved Dropbox photo library.
+
+The import tool is hosted at dropbox-import.html. Select the local Pins directory to copy supported images into the six board folders. SHA-256 hashes are used to skip repeats within the same board. Local files are not moved or deleted. Public image delivery is restricted to the six named board folders. The OAuth refresh token is kept in the existing KV namespace; the app secret and import token must be Cloudflare Worker secrets and must never be committed to Git.
+
 ## Pinterest collection rules
 
 The Worker requests only these five board RSS URLs under `rightpinkgirl10`:

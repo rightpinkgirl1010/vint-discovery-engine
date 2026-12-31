@@ -50,6 +50,12 @@ The read-only Pinterest API importer reads only the five explicitly allowlisted 
 
 Only the full image-to-image lane creates qualified `pinMatches`. Preliminary archetype/style suggestions are shown separately and must not be counted as confirmed visual matches. Similarity is a discovery signal, not proof of brand, authenticity, or exact product identity.
 
+### Dropbox-hosted Pinterest photo library
+
+The optional Dropbox photo library connects through the existing free Cloudflare Worker using a Dropbox App folder, so the integration cannot access the rest of the account. It stores the six approved reference boards under `/Attic Radar/Pinterest Photos/` inside that app folder, provides a private browser-based folder importer, and serves approved images back into the Pinterest refs gallery. The import tool is available at [Dropbox Photo Library](dropbox-import.html); setup and OAuth permissions are documented in [DROPBOX_SETUP.md](DROPBOX_SETUP.md).
+
+The integration uses the existing `ATTIC_KV` namespace for OAuth state and the private Dropbox refresh token. Dropbox app secrets and the import token must be configured as Cloudflare Worker secrets. The browser never receives Dropbox credentials. The importer copies images from the local `Pins` directory and never deletes originals. Only Outfits, Twinkle Toes, Bags Baby, On Top, Bottom Bitches, and WrightCountryQue are accepted. R2 remains disabled.
+
 ### Shared saved finds
 
 Saved Finds uses the free Cloudflare Worker `attic-radar-api` and its `ATTIC_KV` namespace. A visitor clicks a heart once; the browser calls the Worker and the shared list is available to everyone. Visitors do not need GitHub accounts, do not see an issue form, and are not asked to sign in. The existing Firebase shared-favorites document is read once by the browser adapter when the KV list is first initialized, then new saves use Cloudflare. Firebase is not used for ongoing writes. Browser-only manual listings remain local to that browser and cannot be saved to the public shared list.
