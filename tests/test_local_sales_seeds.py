@@ -43,7 +43,7 @@ class LocalSalesSeedsTests(unittest.TestCase):
             "auctionzip.com/MD-Auctioneers/",
             "fredericknewspost.com/",
             "classifieds.gannettclassifieds.com/marketplace/hag",
-            "carrollcounty.com", 
+            "carrollcountytimes.com", 
             "hocomo.com/classifieds-hocomo",
             "thecatoctinbanner.com/classifieds/",
         )
