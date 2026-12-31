@@ -42,6 +42,7 @@ class DailyHuntBoardTests(unittest.TestCase):
         self.assertIn("data/pinterest_manifest.json", self.board)
         self.assertIn("pinterestManifest.items", self.board)
         self.assertIn("not found in feed or Pinterest metadata", self.board)
+        self.assertIn("Brand mentioned in description", self.board)
 
     def test_review_queue_and_saved_hunts_are_browser_local(self):
         self.assertIn("attic-radar-investigation-queue-v1", self.board)
