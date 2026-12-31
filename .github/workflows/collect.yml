@@ -9,6 +9,7 @@ on:
       - "data/featured.json"
       - "data/local_sales.json"
       - "data/local_sales_seeds.json"
+      - "data/verified_local_sale_seeds.json"
       - "data/local_directory.json"
       - "data/newspaper_sales_seed.json"
       - "data/property_context.json"
