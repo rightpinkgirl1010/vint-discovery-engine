@@ -8,6 +8,7 @@
   var sharedIds = new Set();
   var sharedBackend = null;
   var sharedReady = false;
+  var sharedPending = new Set();
   var activeFilter = "all";
 
   function attachSharedBackend(backend) {
@@ -277,12 +278,16 @@
           announce("Shared Saved Finds is still connecting. Try that heart again in a moment.");
           return;
         }
+        if (sharedPending.has(id)) return;
+        sharedPending.add(id);
         var shouldSave = !isLiked(id);
         announce(shouldSave ? "Saving this bag find for everyone…" : "Removing this bag find for everyone…");
         sharedBackend.setSaved(id, shouldSave).then(function () {
           announce(shouldSave ? "Saved for everyone visiting Attic Radar." : "Removed from the shared list for everyone.");
         }).catch(function (error) {
           announce("The shared save did not complete: " + String(error.message || error));
+        }).finally(function () {
+          sharedPending.delete(id);
         });
         return;
       }
@@ -323,6 +328,7 @@
   var ROOT_ID = "arVintageBagRadar";
   var guide = null, items = [], payload = null, box = null;
   var sharedIds = new Set(), sharedBackend = null, sharedReady = false;
+  var sharedPending = new Set();
   function announceShared(message) {
     var status = document.getElementById("arBagStatus");
     if (status) status.textContent = message;
@@ -451,11 +457,13 @@
         var id=like.getAttribute("data-shoe-like"),item=items.find(function(x){return String(x.id)===id;});
         if(!item)return;
         if(!sharedBackend||!sharedReady){announceShared("Shared Saved Finds is still connecting. Try that heart again in a moment.");return;}
+        if(sharedPending.has(id))return;
+        sharedPending.add(id);
         var shouldSave=!isLiked(id);
         announceShared(shouldSave?"Saving this shoe find for everyone…":"Removing this shoe find for everyone…");
         sharedBackend.setSaved(id,shouldSave).then(function(){
           announceShared(shouldSave?"Saved for everyone visiting Attic Radar.":"Removed from the shared list for everyone.");
-        }).catch(function(error){announceShared("The shared save did not complete: "+String(error.message||error));});
+        }).catch(function(error){announceShared("The shared save did not complete: "+String(error.message||error));}).finally(function(){sharedPending.delete(id);});
       }
       if(scroll){var el=document.getElementById(scroll.getAttribute("data-shoe-scroll"));if(el)el.scrollBy({left:Number(scroll.getAttribute("data-shoe-dir"))*Math.max(260,el.clientWidth*.8),behavior:"smooth"});}
     });
