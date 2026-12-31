@@ -602,7 +602,8 @@ def build_payload(
         price, currency = as_price(row)
         if price is None or currency != "USD":
             continue
-        brand = identify_brand(str(row.get("title") or ""))
+        brand_from_title = identify_brand(str(row.get("title") or ""))
+        brand = brand_from_title or identify_brand(str(row.get("description") or ""))
         matches = qualified_bag_matches(row)
         top_match = matches[0] if matches else None
         tags = style_tags(row, matches)
@@ -657,7 +658,9 @@ def build_payload(
         current.append({
             "id": item_id,
             "title": str(row.get("title") or "Untitled handbag"),
+            "description": str(row.get("description") or ""),
             "brand": brand,
+            "brand_evidence": "title" if brand_from_title else "description" if brand else None,
             "brand_tier": guide.get("tier") if guide else None,
             "brand_priority": 2 if guide and guide.get("priority_class") == "designer" else 1 if guide else 0,
             "price_guide_label": guide.get("brand") if guide else style_guide.get("label") if style_guide else None,

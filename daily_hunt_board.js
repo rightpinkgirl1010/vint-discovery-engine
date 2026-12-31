@@ -89,7 +89,7 @@
     }
   }
   function isSellerLead(item) {
-    var text = [item.title, item.source, item.brand].join(" ").toLowerCase();
+    var text = [item.title, item.description, item.source, item.brand].join(" ").toLowerCase();
     return /\b(?:estate|attic|closet|clean.?out|moving|downsizing|inherited|grandma|grandmother|mom'?s|mother'?s|old purse|purse lot|handbag lot|assorted bags|bundle|collection)\b/.test(text);
   }
   function isLiked(item) {

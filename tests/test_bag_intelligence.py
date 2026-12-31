@@ -144,6 +144,17 @@ class BagIntelligenceTests(unittest.TestCase):
             ],
         }
 
+    def test_bag_payload_uses_descriptions_for_brand_and_cleanout_discovery(self):
+        row = dict(self.listings["listings"][0], title="Old brown pocketbook",
+                   description="My mom's closet cleanout; vintage Coach leather bag.")
+        payload, _ = build_payload(
+            {**self.listings, "listings": [row]}, self.manifest, self.research, {"items": {}}, self.now
+        )
+        item = payload["tracked_listings"][0]
+        self.assertEqual(item["brand"], "Coach")
+        self.assertEqual(item["brand_evidence"], "description")
+        self.assertIn("mom's closet cleanout", item["description"])
+
     def test_only_active_image_backed_usd_bag_listings_are_included(self):
         payload, history = build_payload(
             self.listings, self.manifest, self.research, {"items": {}}, self.now
