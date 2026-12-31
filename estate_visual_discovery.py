@@ -12,7 +12,11 @@ import io
 import json
 import math
 import hashlib
+import ipaddress
+import socket
+from functools import lru_cache
 from pathlib import Path
+from urllib.parse import urlparse
 
 import numpy as np
 import requests
@@ -24,6 +28,31 @@ MAX_SALE_PHOTOS = 240
 USER_AGENT = "AtticRadar/1.0 (public estate-sale visual research)"
 
 
+@lru_cache(maxsize=256)
+def _is_public_host(host):
+    if not host or host.lower() == "localhost" or host.lower().endswith((".localhost", ".local")):
+        return False
+    try:
+        return ipaddress.ip_address(host).is_global
+    except ValueError:
+        try:
+            addresses = {
+                ipaddress.ip_address(info[4][0])
+                for info in socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
+            }
+        except (OSError, ValueError):
+            return False
+        return bool(addresses) and all(address.is_global for address in addresses)
+
+
+def _is_public_image_url(value):
+    try:
+        parsed = urlparse(str(value or ""))
+        return parsed.scheme in ("http", "https") and bool(parsed.hostname) and _is_public_host(parsed.hostname)
+    except ValueError:
+        return False
+
+
 def _photo_urls(event):
     raw = event.get("photos") or event.get("images") or event.get("image_urls") or event.get("photo_urls") or []
     if isinstance(raw, str):
@@ -33,16 +62,21 @@ def _photo_urls(event):
         if isinstance(item, dict):
             item = next((item.get(key) for key in ("url", "image_url", "src", "original", "large", "thumbnail") if item.get(key)), "")
         value = str(item or "").strip()
-        if value.startswith(("https://", "http://")) and value not in output:
+        if _is_public_image_url(value) and value not in output:
             output.append(value)
     return output
 
 
 def _open_public_image(url):
     from PIL import Image, ImageOps
+    if not _is_public_image_url(url):
+        raise ValueError("Only public HTTP(S) image hosts may be fetched")
     response = requests.get(
-        url, timeout=(5, 12), headers={"User-Agent": USER_AGENT, "Accept": "image/*"},
+        url, timeout=(5, 12), allow_redirects=False,
+        headers={"User-Agent": USER_AGENT, "Accept": "image/*"},
     )
+    if 300 <= response.status_code < 400:
+        raise ValueError("Image redirects are not followed")
     response.raise_for_status()
     payload = response.content
     if not payload or len(payload) > 15 * 1024 * 1024:
