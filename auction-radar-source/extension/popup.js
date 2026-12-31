@@ -260,7 +260,7 @@ render(); setInterval(tickCountdowns, 1000);
 const WATCH_TERMS_KEY = 'atticRadarWatchTerms';
 const WATCH_SEEN_KEY = 'atticRadarWatchSeen';
 const WATCH_INIT_KEY = 'atticRadarWatchInitialized';
-const WATCH_EXCLUDED = /\\b(?:sean(?:\\s+john)?|akademiks|mystery(?:\\s+bundle)?)\\b/i;
+const WATCH_EXCLUDED = /\b(?:sean(?:\s+john)?|akademiks|mystery(?:\s+bundle)?)\b/i;
 
 async function renderRadarWatches() {
   const stored = await chrome.storage.local.get(WATCH_TERMS_KEY);
@@ -301,7 +301,7 @@ async function renderRadarWatches() {
 async function addRadarWatch() {
   const input = $('watchQuery');
   const status = $('watchStatus');
-  const term = String(input?.value || '').trim().replace(/\\s+/g, ' ').slice(0, 80);
+  const term = String(input?.value || '').trim().replace(/\s+/g, ' ').slice(0, 80);
   if (!term) { if (status) status.textContent = 'Enter a search phrase first.'; return; }
   if (WATCH_EXCLUDED.test(term)) { if (status) status.textContent = 'That search contains an excluded term.'; return; }
   const stored = await chrome.storage.local.get(WATCH_TERMS_KEY);
