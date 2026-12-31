@@ -1,0 +1,100 @@
+# Attic Radar: reverse-engineering notes and feature map
+
+Updated: 2026-12-31
+
+This document records what was inspected, what was reused, what is already implemented, and what still needs engineering. It is deliberately honest about partial implementations.
+
+## Product principles
+
+- Zero required paid APIs, subscriptions, or hosted AI services.
+- Public listings and search links must be real; never fabricate inventory, prices, seller details, or availability.
+- Use official APIs, public feeds, RSS, and permitted sources. Do not bypass anti-bot controls or scrape sites that prohibit it.
+- Keep shared Saved Finds global through the Cloudflare favorites API.
+- Keep private fit profiles and preference signals separate by profile. Family-code sync is opt-in and the interface warns that anyone with the code can read the shared closet.
+- Never turn approximate size or visual similarity into a guarantee of fit, authenticity, condition, or value.
+- Exclude Sean, Sean John, Akademiks, and opaque mystery bundles. Baby Phat remains allowed.
+- A lead from a historical newspaper is not a confirmed current sale. A public parcel/neighborhood clue is not an occupant dossier.
+- Keep the interface calm, legible, responsive, image-led, and usable on a phone.
+
+## Uploaded attic-radar-two.zip audit
+
+The upload contains three standalone HTML files: `index.html`, `attic-radar.html`, and `face-off.html`. The radar page contains a very large embedded listing snapshot and loads `data/listings.json` afterward. The prototype includes useful interaction patterns:
+
+- Radial/spiral layout: strongest visual matches appear closest to the center.
+- Toggle between radar and list layouts.
+- Search, category and price filtering.
+- Find detail view with the listing photo beside its closest Pinterest reference.
+- Wanted/Watching/Bought/Passed trunk concepts.
+- Drag a find toward the trunk to keep it, or outside the radar to dismiss it.
+- Saved searches and newly seen listing detection.
+- Me/Sister profile switch, JSON trunk export/import, and CSV export.
+- Discord webhook notification concept.
+- Face-Off pair selection, keyboard arrows, undo, and brand preference counts.
+
+The prototype is a useful interaction reference, not a production-ready data layer. It stores its trunk and profiles in one browser's `localStorage`; that does not synchronize two devices. The Discord webhook URL is stored in browser storage and called directly from the page, which exposes a secret to that browser and risks CORS failures. The embedded snapshot can become stale. Its sale index check also mishandles index zero, and it has no robust background notification system. These implementation details were not copied.
+
+## Implemented in the current site
+
+| Capability | Current implementation | State |
+|---|---|---|
+| Main discovery dashboard | `index.html`, `attic_radar_ui_v2.js` | Live |
+| Public shared Saved Finds | Cloudflare Worker `/api/favorites` through `attic_radar_shared_favorites.js` | Live; global list |
+| Fit Passport and closet | `passport.js`, Worker `/api/closet` | Live; family-code sync is opt-in |
+| Basic fit guidance | Size label, shoe size/insole, waist and purchase feedback | Heuristic; not a fit guarantee |
+| New size profile fields | Top, bottoms and dress sizes; preferred fit; approximate size comparison | Added |
+| Shared claimed/watching/pass states | `deal_intel.js`, Worker `/api/deal-status` | Implemented |
+| Bag price history and observed drops | `build_bag_intelligence.py`, `vintage_bag_radar.js` | Partial; requires repeated snapshots |
+| Auction bid history/reminders | Auction Radar extension, Chrome alarms and notifications | Works for saved auctions while extension is installed |
+| Browser notifications on site | `notifications_panel.js` | Only while the site is open; not background push |
+| Local sale map and area filters | `map.html`, `map_ui_v2.js` | Implemented |
+| Weekend route planning | `route_planner.py`, map UI | Implemented for events with published coordinates/addresses |
+| Marketplace search links | `marketplace_hunt_studio.js` and dashboard links | Manual search destinations; not automated scraping |
+| Goodwill discovery | ShopGoodwill search destinations | Manual search; not a live Goodwill feed |
+| Pinterest visual matching | `matching.py`, `vision.py`, `archetype_matcher.py` | Implemented; confidence and evidence are heuristic/model scores |
+| Reverse Pinterest search | `docs/REVERSE-VISUAL-SEARCH.md` and matching workflow | Existing capability/research; review branch additions separately |
+| Model recognition | `model_recognition.py`, `model_recognition.js`, data library | Implemented conservatively from text aliases |
+| Estate-photo discovery | `estate_visual_discovery.py`, visual discovery UI | Implemented |
+| Property context | Collector, public parcel/Census context | Implemented with privacy limits |
+| Historical newspaper leads | Historical archive collector and map panel | Separate leads; OCR discovery is still being expanded |
+| Source/feed health | Source intelligence and collection status UI | Implemented |
+| Visual Radar | `radar.html`, `radar.js` | Added; reads live `data/listings.json` and shared saves |
+| Face-Off | `face-off.html`, `face-off.js` | Added; local preference learning, shared winner saves |
+
+## Open-source research and reuse policy
+
+The goal is to reuse ideas and only reuse code when the license and technical fit are clear. No third-party code was copied into this feature pass.
+
+| Project | License check | Useful design ideas | Decision |
+|---|---|---|---|
+| [OpenWardrobe](https://github.com/Adeity/OpenWardrobe) | MIT | Privacy-first wardrobe, outfit planner, wardrobe insights | Safe to study; no code copied |
+| [LookBook](https://github.com/yosoytiara/LookBook) | MIT | Visual closet and outfit recommendations | Safe to study; no code copied |
+| [Libre Closet](https://github.com/Lazztech/Libre-Closet) | AGPL-3.0 | Photo catalog, outfit builder, scheduling, offline-ready PWA | Ideas only; no code copied |
+| [Closet Lint](https://github.com/stephthegeek/closetlint) | GPL-3.0 | Wishlist ranking, closet playground, packing lists, outfit history | Ideas only; no code copied |
+| [FORMA](https://github.com/moritzlauper/forma) | No repository license declared in the inspected metadata | Explainable fit risk, low-confidence abstention, fit feedback and brand history | Do not copy code without permission; use general design ideas only |
+| [Fitcheck](https://github.com/varun-gangadharan/fitcheck) | No repository license declared in the inspected metadata | Product-page fit risk and evidence presentation | Do not copy code without permission |
+
+### Patterns worth building on
+
+1. **Fit evidence, not size guessing:** combine a person's usual size, optional measurements, preferred cut, item label, seller measurements, and their own purchase feedback. When evidence is weak, say "can't tell" and ask the seller for measurements.
+2. **Confidence-aware visual matching:** show the reference pin, matched listing, score, and corroborating attributes. Do not present a visual score as an exact product identity.
+3. **A real wishlist/trunk:** shared saved items should be backed by the Cloudflare API. Local-only taste preferences are acceptable if clearly labeled as local.
+4. **Offline/background notifications:** the Auction Radar extension already uses a Manifest V3 service worker, alarms, and Chrome notifications for auction deadlines. New-listing alerts require a separate saved-search feed and careful deduplication; a website tab cannot reliably notify after it is closed without push infrastructure or an installed extension.
+5. **Closet intelligence:** outfit planning, wear history, packing lists, and "what goes with what" are good future directions, but should not become a second giant app before discovery, fit, and saving are reliable.
+
+## Remaining work, in priority order
+
+1. Validate the new Radar and Face-Off pages against real production data and mobile browsers; test shared-save failures and retry behavior.
+2. Make size matching category-aware and evidence-rich using seller measurements where available. Collect "fit great / ran small / ran large" feedback without claiming universal brand sizing.
+3. Extend price-history coverage beyond the bag feed and auction extension. Require multiple snapshots before calling something a price drop.
+4. Add new-listing alerts to the existing extension using saved searches, the published listing snapshot, and Chrome alarms. Do not store Discord webhook secrets in browser storage.
+5. Make family closet sync conflict handling observable and test it with two devices. The current polling works only while a page is open; it is not real-time push.
+6. Review the remaining reverse-Pinterest and historical-newspaper branch diffs as small, tested ports, not whole-branch merges.
+7. Add end-to-end browser tests for mobile layout, empty states, failed image loads, and shared save/un-save behavior.
+
+## Validation rules
+
+- Run Python unit tests and compile checks.
+- Run `node --check` on every new/changed browser script.
+- Run the Fit Passport and discovery-page regression tests.
+- Verify the Pages deployment separately from tests; a green deployment does not prove the Worker, external feeds, or browser notifications are working.
+- Report test results by workflow/run and do not describe queued or running checks as passed.
