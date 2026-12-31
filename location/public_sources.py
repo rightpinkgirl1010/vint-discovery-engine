@@ -12,7 +12,7 @@ import urllib.parse
 
 import requests
 
-from location.classified_sources import collect_classified_searches
+from location.classified_sources import collect_classified_searches, collect_hocomo_classifieds
 
 CENTER = (39.4143, -77.4105)
 RADIUS = 0.75
@@ -244,6 +244,7 @@ def collect_public_sources():
     now = dt.datetime.now(dt.timezone.utc).isoformat()
     parcels = collect_parcels()
     newspaper_rows, newspaper_status = collect_loc()
+    classified_listings, hocomo_status = collect_hocomo_classifieds()
     weather = collect_weather()
     result = {
         "updated": now,
@@ -252,6 +253,7 @@ def collect_public_sources():
         "parcel_summaries": parcels,
         "newspaper_discoveries": newspaper_rows,
         "classified_sources": collect_classified_searches(),
+        "classified_listings": classified_listings,
         "weather": weather,
         "sources": [
             {"name": "Frederick County GIS", "url": "https://gis-fcgmd.opendata.arcgis.com/"},
@@ -268,5 +270,5 @@ def collect_public_sources():
     status = [
         {"name": x["name"], "status": x["status"], "count": x["count"], "message": x["message"], "checked": now}
         for x in parcels
-    ] + [newspaper_status, {"name": "Local newspaper classifieds", "status": "search_ready", "count": 20, "message": "Five local publishers with four targeted live-search passes each; results open on the publisher or search engine and require verification.", "checked": now}, {k: weather[k] for k in ("name", "status", "count", "message", "checked")}]
+    ] + [newspaper_status, {"name": "Local newspaper classifieds", "status": "search_ready", "count": 20, "message": "Five local publishers with four targeted live-search passes each; results open on the publisher or search engine and require verification.", "checked": now}, hocomo_status, {k: weather[k] for k in ("name", "status", "count", "message", "checked")}]
     return result, status
