@@ -12,6 +12,8 @@ Attic Radar uses the existing free Cloudflare Worker as a private Dropbox API br
 - Public, read-only image delivery through the existing Worker for the six board folders.
 - The Pinterest refs gallery merges Dropbox images with the existing local manifest.
 
+The app can access only its own Dropbox app folder, not your other Dropbox files. In Dropbox, the photo library will appear under Apps/Attic Radar Photos/Attic Radar/Pinterest Photos/. The four ZIP archives already at the Dropbox root remain outside the app folder and are untouched.
+
 The importer accepts JPG, JPEG, PNG, WebP, GIF, and AVIF files up to 25 MB each. It never deletes or changes local originals. The folder picker should select the local Pins directory, not the whole user profile.
 
 ## 1. Create a Dropbox app
@@ -19,7 +21,7 @@ The importer accepts JPG, JPEG, PNG, WebP, GIF, and AVIF files up to 25 MB each.
 Open https://www.dropbox.com/developers/apps and create an app with:
 
 - API: Scoped access
-- Access: Full Dropbox
+- Access: App folder
 - App name: Attic Radar Photos (or another available name)
 
 In the app's Permissions tab, enable only:
