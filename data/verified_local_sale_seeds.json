@@ -290,7 +290,7 @@
       "event_date": "2027-01-04",
       "start_date": "2026-12-28",
       "end_date": "2027-01-04",
-      "address": "10262 Baltimore National Pike Suite A",
+      "address": "10262 Baltimore National Pike",
       "city": "Ellicott City",
       "state": "MD",
       "zip": "21042",
@@ -301,7 +301,8 @@
       "historical": false,
       "status": "scheduled",
       "historical_confidence": "source_explicit_auction_dates_and_venue_address",
-      "date_evidence": "HiBid lists December 28, 2026–January 4, 2027 at 10262 Baltimore National Pike Suite A, Ellicott City, MD 21042."
+      "date_evidence": "HiBid lists December 28, 2026–January 4, 2027 at 10262 Baltimore National Pike Suite A, Ellicott City, MD 21042.",
+      "venue_detail": "Suite A"
     },
     {
       "id": "verified-2026-12-29-usedtwo-frederick-auction",
@@ -312,7 +313,7 @@
       "event_date": "2027-01-05",
       "start_date": "2026-12-29",
       "end_date": "2027-01-05",
-      "address": "7313 Grove Rd, Warehouse Unit G",
+      "address": "7313 Grove Rd",
       "city": "Frederick",
       "state": "MD",
       "zip": "21704",
@@ -323,7 +324,8 @@
       "historical": false,
       "status": "scheduled",
       "historical_confidence": "source_explicit_auction_dates_and_venue_address",
-      "date_evidence": "HiBid lists December 29, 2026–January 5, 2027 and gives the preview/pickup location as 7313 Grove Road, Warehouse Unit G, Frederick, MD 21704."
+      "date_evidence": "HiBid lists December 29, 2026–January 5, 2027 and gives the preview/pickup location as 7313 Grove Road, Warehouse Unit G, Frederick, MD 21704.",
+      "venue_detail": "Warehouse Unit G"
     },
     {
       "id": "verified-2026-12-26-edward-doub-williamsport-auction",
@@ -378,7 +380,7 @@
       "event_date": "2027-01-05",
       "start_date": "2026-12-29",
       "end_date": "2027-01-05",
-      "address": "2200 York Rd, Mosner Miller Building",
+      "address": "2200 York Rd",
       "city": "Timonium",
       "state": "MD",
       "zip": "21093",
@@ -389,7 +391,8 @@
       "historical": false,
       "status": "scheduled",
       "historical_confidence": "source_explicit_auction_dates_and_pickup_address",
-      "date_evidence": "HiBid lists December 29, 2026–January 5, 2027; lots begin closing January 5 at 6 PM; preview/pickup location is the Mosner Miller Building, 2200 York Road, Timonium, MD 21093."
+      "date_evidence": "HiBid lists December 29, 2026–January 5, 2027; lots begin closing January 5 at 6 PM; preview/pickup location is the Mosner Miller Building, 2200 York Road, Timonium, MD 21093.",
+      "venue_detail": "Mosner Miller Building"
     }
   ]
 }
