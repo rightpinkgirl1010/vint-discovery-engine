@@ -93,10 +93,22 @@ function render(){
  markers.clearLayers();const radius=Number($('radius').value),filter=$('kind').value,from=new Date($('dateFrom').value+'T00:00:00'),to=new Date($('dateTo').value+'T00:00:00');
  if(Number.isNaN(from.getTime())||Number.isNaN(to.getTime())||from>to){$('mapStatus').textContent='Choose a valid date range (From must be on or before Through).';return;}
  const inDate=events.filter(x=>inRange(x,from,to)),selected=inDate.filter(x=>(!filter||filter==='all'||kind(x)===filter)&&!x.address_withheld&&x.latitude!==null&&x.longitude!==null&&x.latitude!==''&&x.longitude!==''&&Number.isFinite(Number(x.latitude))&&Number.isFinite(Number(x.longitude))&&miles(center,{latitude:Number(x.latitude),longitude:Number(x.longitude)})<=radius);
+ const groupedByLocation=new Map();
  selected.forEach(x=>{
-  const st=status(x),approx=x.map_precision==='neighborhood'||x.geocode_status==='neighborhood_approximate'||x.approximate_location===true,lat=Number(x.latitude),lon=Number(x.longitude);
+  const lat=Number(x.latitude),lon=Number(x.longitude),approx=x.map_precision==='neighborhood'||x.geocode_status==='neighborhood_approximate'||x.approximate_location===true;
+  const key=(approx?'approx:':'exact:')+lat.toFixed(5)+','+lon.toFixed(5);
+  if(!groupedByLocation.has(key))groupedByLocation.set(key,[]);
+  groupedByLocation.get(key).push(x);
+ });
+ groupedByLocation.forEach(group=>{
+  const x=group[0],approx=x.map_precision==='neighborhood'||x.geocode_status==='neighborhood_approximate'||x.approximate_location===true,lat=Number(x.latitude),lon=Number(x.longitude);
+  const states=group.map(status),st=states.includes('ongoing')?'ongoing':states.includes('upcoming')?'upcoming':'past';
   const marker=approx?L.marker([lat,lon],{pane:'saleMarkersPane',icon:L.divIcon({className:'',html:'<span class="bullseye" style="border-color:'+color[st]+';box-shadow:0 0 0 4px '+color[st]+'33" aria-label="Approximate '+st+' location"></span>',iconSize:[24,24],iconAnchor:[12,12]})}):L.circleMarker([lat,lon],{pane:'saleMarkersPane',radius:8,color:'#fffdf8',weight:2.5,fillColor:color[st],fillOpacity:.98});
-  marker.addTo(markers);marker.bindPopup((approx?'<b>◎ Approximate location</b><br>':'')+'<b>'+esc(x.title||'Sale event')+'</b><br><b>'+esc(st==='past'?'Completed':st==='ongoing'?'Happening now':'Upcoming')+'</b><br>'+esc(dateLabel(x))+'<br>'+esc(approx?(x.neighborhood||x.matched_neighborhood||x.city||'Neighborhood not named'):(x.address||x.location||'Public address'))+(approx?'<br><i>Approximate area; not an exact address.</i>':'')+(x.historical?'<br><i>Recovered from '+esc(x.source||'a public archive')+'; verify the original listing.</i>':'')+(x.location_note?'<br><i>'+esc(x.location_note)+'</i>':'')+'<br><a href="'+esc(x.archive_url||url(x))+'" target="_blank" rel="noopener">Open source / archived capture ↗</a>');
+  const popup=group.map(item=>{
+   const itemStatus=status(item),itemApprox=item.map_precision==='neighborhood'||item.geocode_status==='neighborhood_approximate'||item.approximate_location===true;
+   return (itemApprox?'<b>◎ Approximate location</b><br>':'')+'<b>'+esc(item.title||'Sale event')+'</b><br><b>'+esc(itemStatus==='past'?'Completed':itemStatus==='ongoing'?'Happening now':'Upcoming')+'</b><br>'+esc(dateLabel(item))+'<br>'+esc(itemApprox?(item.neighborhood||item.matched_neighborhood||item.city||'Neighborhood not named'):(item.address||item.location||'Public address'))+(itemApprox?'<br><i>Approximate area; not an exact address.</i>':'')+(item.historical?'<br><i>Recovered from '+esc(item.source||'a public archive')+'; verify the original listing.</i>':'')+(item.location_note?'<br><i>'+esc(item.location_note)+'</i>':'')+'<br><a href="'+esc(item.archive_url||url(item))+'" target="_blank" rel="noopener">Open source / archived capture ↗</a>';
+  }).join('<hr>');
+  marker.addTo(markers);marker.bindPopup((group.length>1?'<b>'+group.length+' events at this location</b><hr>':'')+popup);
  });
  if(!didInitialFit&&selected.length&&typeof map.fitBounds==='function'){didInitialFit=true;map.fitBounds(selected.map(x=>[Number(x.latitude),Number(x.longitude)]),{paddingTopLeft:[36,36],paddingBottomRight:[36,78],maxZoom:11});}if(heatLayer){map.removeLayer(heatLayer);heatLayer=null}
  if(propertyLayer&&map.hasLayer(propertyLayer)){map.removeLayer(propertyLayer);propertyLayer=null}else if(propertyLayer){propertyLayer=null}
