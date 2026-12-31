@@ -37,5 +37,16 @@ class VisionTests(unittest.TestCase):
         self.assertAlmostEqual(float(encoder.calibrate(0.5)), 0.75)
 
 
+    def test_auxiliary_color_edge_similarity_prefers_matching_color(self):
+        red = Image.new("RGB", (80, 80), (190, 20, 25))
+        same_red = Image.new("RGB", (80, 80), (185, 25, 30))
+        green = Image.new("RGB", (80, 80), (20, 170, 40))
+        scores = vision.auxiliary_similarity([red], [same_red, green])
+        self.assertEqual(scores.shape, (1, 2))
+        self.assertGreater(float(scores[0, 0]), float(scores[0, 1]))
+        self.assertGreaterEqual(float(scores.min()), 0.0)
+        self.assertLessEqual(float(scores.max()), 1.0)
+
+
 if __name__ == "__main__":
     unittest.main()
