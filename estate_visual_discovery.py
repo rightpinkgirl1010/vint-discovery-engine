@@ -16,7 +16,7 @@ import ipaddress
 import socket
 from functools import lru_cache
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qsl, urlparse
 
 import numpy as np
 import requests
@@ -48,6 +48,9 @@ def _is_public_host(host):
 def _is_public_image_url(value):
     try:
         parsed = urlparse(str(value or ""))
+        sensitive = {"token", "access_token", "api_key", "apikey", "key", "sig", "signature", "auth", "authorization"}
+        if any(name.lower() in sensitive for name, _ in parse_qsl(parsed.query, keep_blank_values=True)):
+            return False
         return parsed.scheme in ("http", "https") and bool(parsed.hostname) and _is_public_host(parsed.hostname)
     except ValueError:
         return False
