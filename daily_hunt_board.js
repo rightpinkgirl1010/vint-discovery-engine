@@ -340,3 +340,12 @@
     else if (++tries > 100) clearInterval(timer);
   }, 100);
 })();
+/* Load the broader Marketplace Hunt Studio after the daily bag board. */
+(function(){
+  if(document.getElementById("ar-marketplace-hunt-loader"))return;
+  var script=document.createElement("script");
+  script.id="ar-marketplace-hunt-loader";
+  script.src="marketplace_hunt_studio.js";
+  script.defer=true;
+  document.head.appendChild(script);
+})();
