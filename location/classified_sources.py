@@ -222,7 +222,7 @@ def parse_catoctin_classifieds(html):
     category = ""
     rows, seen = [], set()
     for kind, raw in parser.events:
-        text = re.sub(r"\\s+", " ", raw).strip()
+        text = re.sub(r"\s+", " ", raw).strip()
         if kind == "heading":
             upper = text.upper()
             category = "YARD SALE" if upper.startswith(("YARD SALE", "YARD SALES")) else (
@@ -231,7 +231,7 @@ def parse_catoctin_classifieds(html):
             continue
         if not category or len(text) < 18 or _BLOCKED_ITEM.search(text) or _EXCLUDED_ITEM.search(text):
             continue
-        if re.match(r"^(?:wanted|looking to buy|seeking|we buy|cash buyer)\\b", text, re.I):
+        if re.match(r"^(?:wanted|looking to buy|seeking|we buy|cash buyer)\b", text, re.I):
             continue
         clean = _clean_listing_text(text)
         if len(clean) < 15:
@@ -241,8 +241,8 @@ def parse_catoctin_classifieds(html):
         if key in seen:
             continue
         seen.add(key)
-        price = re.search(r"\\$\\s?\\d[\\d,]*(?:\\.\\d{2})?", text)
-        title = re.split(r"[.!?](?:\\s|$)", clean, maxsplit=1)[0][:100]
+        price = re.search(r"\$\s?\d[\d,]*(?:\.\d{2})?", text)
+        title = re.split(r"[.!?](?:\s|$)", clean, maxsplit=1)[0][:100]
         rows.append({
             "id": "catoctin:" + key,
             "title": title or category.title() + " classified ad",
