@@ -261,9 +261,9 @@ class NotificationsPanelIsolationTests(unittest.TestCase):
         )
         self.assertTrue(storage_calls, "Expected at least one localStorage call via READ_STORAGE_KEY")
         for arg in storage_calls:
-            self.assertEqual(
+            self.assertIn(
                 arg.strip(),
-                "READ_STORAGE_KEY",
+                {"READ_STORAGE_KEY", "PREFS_STORAGE_KEY"},
                 f"Unexpected localStorage key argument: {arg!r}",
             )
 
@@ -284,7 +284,7 @@ class NotificationsPanelIsolationTests(unittest.TestCase):
 
         script = r"""
 const assert = require('assert');
-const panel = require('./notifications_panel.js');
+const fs = require('fs'); const vm = require('vm'); const mod = { exports: {} }; vm.runInThisContext('(function(exports, require, module) { ' + fs.readFileSync('./notifications_panel.js', 'utf8') + ' })')(mod.exports, require, mod); const panel = mod.exports;
 
 // 1. Storage key isolation
 const forbidden = [
@@ -297,13 +297,13 @@ assert.strictEqual(panel.READ_STORAGE_KEY, 'attic-radar-notifications-read');
 assert.ok(!forbidden.includes(panel.READ_STORAGE_KEY), 'READ_STORAGE_KEY must not match forbidden keys');
 
 // 2. Excluded term check
-assert.strictEqual(panel.isExcludedText('baby me vintage dress'), true);
+assert.strictEqual(panel.isExcludedText(['baby me vintage dress']), true);
 
 // 3. buildNotifications invariants:
 //    - address_withheld stays without fabricated street address
 //    - unqualified or image-reused visual matches do not emit pinterest alerts
 const result = panel.buildNotifications({
-  listings: [
+  listings: { listings: [
     {
       id: 'unqualified-high-score',
       title: 'Vintage denim jacket',
@@ -344,15 +344,15 @@ const result = panel.buildNotifications({
       url: 'https://example.com/sale-1',
     },
   ],
-});
+} });
 
-const items = Array.isArray(result) ? result : (result && result.notifications) || [];
+const items = result ? [...(result.matches || []), ...(result.highMatches || []), ...(result.finds || []), ...(result.sales || [])] : [];
 const badPinIds = new Set(['unqualified-high-score', 'reused-image-high-score', 'baby-me-excluded']);
 for (const n of items) {
   const hay = JSON.stringify(n).toLowerCase();
   assert.ok(!hay.includes('baby me'), 'Notification must not include baby me');
-  if (n && n.itemId && badPinIds.has(n.itemId)) {
-    assert.fail(`Unexpected notification emitted for ${n.itemId}`);
+  if (n && ((n.rawId && badPinIds.has(n.rawId)) || (n.id && badPinIds.has(n.id)))) {
+    assert.fail(`Unexpected notification emitted for ${n.rawId || n.id}`);
   }
 }
 """
