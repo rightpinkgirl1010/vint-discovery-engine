@@ -295,7 +295,7 @@ def load_pins():
                 diagnostics["api_error"] = str(e)[:180]
                 if status_code in {401, 403, 423}:
                     diagnostics["api_http_status"] = status_code
-                    print(
+                    status_code != 401 and print(
                         f"Pinterest API returned HTTP {status_code}; skipping API v5 and "
                         "using per-board RSS + local Pins/ fallback.",
                         flush=True,
