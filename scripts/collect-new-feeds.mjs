@@ -6,7 +6,7 @@ const ROOT = process.cwd();
 const SOURCES_PATH = path.join(ROOT, 'sources.json');
 const LISTINGS_PATH = path.join(ROOT, 'data', 'listings.json');
 
-const EXCLUSION_RE = /\bsean\b|\bakademiks\b|\bbaby\s*me\b/i;
+const EXCLUSION_RE = /\b(?:sean(?:\s+john)?|akademiks|baby[\s_-]*me)\b/i; const OPAQUE_BUNDLE_RE = /\b(?:mystery|blind|surprise|random|assorted|unknown|unrevealed|grab[\s-]?bags?)\b/i;
 const GIFT_CARD_RE = /\bgift\s*card\b|\be-?gift\b|\bstore\s*credit\b/i;
 const SHOE_RE = /\b(shoe|shoes|boot|boots|heel|heels|platform|mary jane|loafer|loafers|mule|mules|clog|clogs|sneaker|sneakers|pump|pumps|sandal|sandals|flat|flats|oxford|creeper|wedge|stiletto|kitten heel|bootie|footwear|slide|slingback|tabi|derby|derbies)\b/i;
 
@@ -166,7 +166,7 @@ async function fetchFeed(feed, now) {
         const items = [];
         for (const p of products) {
           const title = stripHtml(p.title || '');
-          if (!title || GIFT_CARD_RE.test(title) || EXCLUSION_RE.test(title)) continue;
+          if (!title || GIFT_CARD_RE.test(title) || (EXCLUSION_RE.test(title) || OPAQUE_BUNDLE_RE.test(title))) continue;
           const variants = Array.isArray(p.variants) ? p.variants : [];
           const availVariants = variants.filter((v) => v && v.available !== false);
           if (variants.length > 0 && availVariants.length === 0) continue; // sold out
@@ -243,7 +243,7 @@ async function fetchFeed(feed, now) {
       const rawPrice = priceMatch ? Number(String(priceMatch[2]).replace(/[^0-9.]/g, '')) : NaN;
       let img = imgMatch ? imgMatch[1].replace(/&amp;/g, '&').trim() : '';
       if (img.startsWith('//')) img = 'https:' + img;
-      if (!title || !url || GIFT_CARD_RE.test(title) || EXCLUSION_RE.test(title)) continue;
+      if (!title || !url || GIFT_CARD_RE.test(title) || (EXCLUSION_RE.test(title) || OPAQUE_BUNDLE_RE.test(title))) continue;
       if (currency !== 'USD' || !Number.isFinite(rawPrice) || rawPrice <= 0) continue;
       if (!/^https?:\/\//i.test(img)) continue;
       const category = guessCategory(title, '', feed.category_hint);
