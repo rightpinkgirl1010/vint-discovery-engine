@@ -1,13 +1,13 @@
 (function(){
 "use strict";
 const $=s=>document.querySelector(s),RAW="https://raw.githubusercontent.com/rightpinkgirl1010/vint-discovery-engine/main/";
-const EXCLUDED=/\\b(?:sean(?:\\s+john)?|akademiks|mystery(?:\\s+bundle)?)\\b/i;
+const EXCLUDED=/\b(?:sean(?:\s+john)?|akademiks|mystery(?:\s+bundle)?)\b/i;
 let all=[],saved=new Set(),backend=null,view="radar",onlySaved=false;
 const safeUrl=u=>{try{const x=new URL(String(u||""),location.href);return /^https?:$/.test(x.protocol)?x.href:""}catch{return""}};
 const image=u=>safeUrl(u);
 const pinImage=x=>{const p=(x.pinMatches||[])[0];if(!p||!p.src)return"";return /^https?:/i.test(p.src)?safeUrl(p.src):safeUrl(RAW+encodeURI(p.src))};
 const money=v=>{const n=Number(String(v??"").replace(/[^0-9.]/g,""));return Number.isFinite(n)&&n>0?"$"+n.toFixed(0):"Price not listed"};
-const category=x=>{const t=((x.title||"")+" "+(x.category||"")).toLowerCase();if(/\\b(bag|purse|tote|satchel|handbag|clutch|hobo)\\b/.test(t))return"bags";if(/\\b(shoe|boot|heel|sneaker|loafer|sandal|pump|mule)\\b/.test(t))return"shoes";if(/\\b(jacket|coat|jean|shirt|dress|skirt|sweater|hoodie|pant|blouse|cardigan|top)\\b/.test(t))return"clothes";return"other"};
+const category=x=>{const t=((x.title||"")+" "+(x.category||"")).toLowerCase();if(/\b(bag|purse|tote|satchel|handbag|clutch|hobo)\b/.test(t))return"bags";if(/\b(shoe|boot|heel|sneaker|loafer|sandal|pump|mule)\b/.test(t))return"shoes";if(/\b(jacket|coat|jean|shirt|dress|skirt|sweater|hoodie|pant|blouse|cardigan|top)\b/.test(t))return"clothes";return"other"};
 function filtered(){const q=$("#search").value.trim().toLowerCase(),cat=$("#category").value,max=Number($("#maxPrice").value)||Infinity;return all.filter(x=>x.active!==false&&!EXCLUDED.test([x.title,x.brand,x.description].filter(Boolean).join(" "))&&(!q||[x.title,x.brand,x.description,x.source].join(" ").toLowerCase().includes(q))&&(!cat||category(x)===cat)&&(!Number(x.price)||Number(x.price)<=max)&&(!onlySaved||saved.has(String(x.id)))).sort((a,b)=>(Number(b.sim)||0)-(Number(a.sim)||0))};
 function node(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n}
 function openDetail(x){const box=$("#detail");box.replaceChildren();const close=node("button","close","Close");close.onclick=()=>box.classList.remove("open");box.append(close);const kicker=node("p","eyebrow",x.platform||x.source||"Vintage find");box.append(kicker);const im=image(x.image);if(im){const photo=node("img");photo.src=im;photo.alt=x.title||"Listing photo";photo.loading="lazy";box.append(photo)}box.append(node("h2","",x.title||"Untitled listing"),node("p","",money(x.price)));
