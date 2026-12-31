@@ -1,0 +1,104 @@
+.nav-sections {
+  display: grid;
+  gap: 18px;
+}
+
+.nav-sections > div > .side-label {
+  margin-bottom: 8px;
+}
+
+.nav-group {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+.nav-group summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 7px 10px;
+  border-radius: 8px;
+  color: #5d5a50;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.nav-group summary::-webkit-details-marker {
+  display: none;
+}
+
+.nav-group summary::after {
+  content: "+";
+  float: right;
+  color: var(--olive-dark);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.nav-group[open] summary::after {
+  content: "−";
+}
+
+.nav-group summary:hover,
+.nav-group summary:focus-visible {
+  background: #e9e5db;
+}
+
+.nav-group .nav {
+  margin-top: 3px;
+}
+
+.nav-group .nav button {
+  font-size: 11px;
+  padding: 8px 10px;
+}
+
+.nav-group .ico {
+  width: 22px;
+}
+
+.nav-count {
+  float: right;
+  margin-right: 8px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.nav-group summary:has(.nav-count)::after {
+  margin-left: 6px;
+}
+
+.pinterest-progress-panel {
+  margin: 0 0 18px;
+}
+
+@media (max-width: 760px) {
+  .nav-sections {
+    gap: 5px;
+  }
+
+  .nav-sections > div:first-child .nav {
+    display: flex;
+    overflow-x: auto;
+  }
+
+  .nav-group {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .nav-group summary {
+    display: inline-block;
+    background: #e9e5db;
+    padding: 7px 10px;
+  }
+
+  .nav-group[open] .nav {
+    display: grid;
+    overflow: visible;
+    padding: 4px 0;
+  }
+
+  .nav-group[open] .nav button {
+    white-space: normal;
+  }
+}

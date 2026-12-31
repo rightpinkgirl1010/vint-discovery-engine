@@ -319,10 +319,39 @@ export async function runTransaction(_db, callback) {
         self.context.close()
 
     def click_view(self, name):
-        self.page.locator(f'button[data-view="{name}"]').click()
+        button = self.page.locator(f'button[data-view="{name}"]')
+        button.evaluate("(node) => { const group = node.closest('details'); if (group) group.open = true; }")
+        button.click()
         self.assertTrue(
             self.page.locator(f"#{name}").evaluate("(node) => node.classList.contains('active')")
         )
+
+    def click_board(self, name):
+        button = self.page.locator(f'button[data-board="{name}"]')
+        button.evaluate("(node) => { const group = node.closest('details'); if (group) group.open = true; }")
+        button.click()
+
+    def test_navigation_groups_keep_all_destinations_and_match_status_together(self):
+        self.assertEqual(self.page.locator('button[data-view]').count(), 7)
+        self.assertEqual(self.page.locator('button[data-board]').count(), 6)
+        self.assertEqual(self.page.locator("#overview .pinterest-progress-panel").count(), 0)
+        self.assertEqual(self.page.locator("#matches .pinterest-progress-panel").count(), 1)
+
+        self.page.locator("details.nav-group summary").filter(has_text="Inspiration & matching").click()
+        self.assertTrue(self.page.locator('button[data-view="matches"]').is_visible())
+        self.assertTrue(self.page.locator('button[data-view="refs"]').is_visible())
+
+        self.page.locator("details.nav-group summary").filter(has_text="Your boards").click()
+        self.click_board("bags")
+        self.assertTrue(self.page.locator("#matches").evaluate("(node) => node.classList.contains('active')"))
+        self.assertTrue(self.page.locator('[data-board-filter="bags"]').evaluate(
+            "(node) => node.classList.contains('active')"
+        ))
+        self.page.set_viewport_size({"width": 390, "height": 844})
+        boards = self.page.locator("details.nav-group").filter(has=self.page.locator(".nav-count"))
+        boards.evaluate("(node) => { node.open = false; }")
+        boards.locator("summary").click()
+        self.assertTrue(self.page.locator('button[data-board="shoes"]').is_visible())
 
     def test_primary_navigation_and_dashboard_actions(self):
         for view in ("overview", "finds", "matches", "saved", "sales", "collection"):
@@ -456,13 +485,13 @@ export async function runTransaction(_db, callback) {
         self.page.locator("#detailModal [data-close-detail]").click()
         self.assertTrue(self.page.locator("#detailModal").evaluate("(node) => node.hidden"))
 
-        self.page.locator('button[data-board="bags"]').click()
+        self.click_board("bags")
         self.assertTrue(self.page.locator("#matches").evaluate("(node) => node.classList.contains('active')"))
         self.page.locator('[data-board-filter="shoes"]').click()
         self.assertTrue(self.page.locator('[data-board-filter="shoes"]').evaluate("(node) => node.classList.contains('active')"))
-        self.page.locator('button[data-board="outfits"]').click()
+        self.click_board("outfits")
         self.assertTrue(self.page.locator('[data-board-filter="outfits"]').evaluate("(node) => node.classList.contains('active')"))
-        self.page.locator('button[data-board="wrightcountryque"]').click()
+        self.click_board("wrightcountryque")
         self.assertTrue(self.page.locator('[data-board-filter="wrightcountryque"]').evaluate("(node) => node.classList.contains('active')"))
         page_errors = []
         self.page.on("pageerror", lambda error: page_errors.append(str(error)))
