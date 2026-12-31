@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from estate_visual_discovery import build_visual_snapshot, infer_visual_tags, rank_estate_photo_matches, run
+from estate_visual_discovery import _is_public_image_url, build_visual_snapshot, infer_visual_tags, rank_estate_photo_matches, run
 from pinterest.archetypes import VISUAL_TAG_PROMPTS
 
 
@@ -45,6 +45,16 @@ class EstateVisualDiscoveryTests(unittest.TestCase):
     def test_rejects_embedding_dimension_mismatch(self):
         with self.assertRaises(ValueError):
             rank_estate_photo_matches([{"vector": [1, 0, 0]}], np.asarray([[1, 0]]), [{"src": "ref"}])
+
+    def test_rejects_private_or_non_http_image_urls(self):
+        for url in (
+            "http://127.0.0.1/image.jpg",
+            "http://10.0.0.4/image.jpg",
+            "http://169.254.169.254/latest/meta-data",
+            "http://localhost/image.jpg",
+            "file:///etc/passwd",
+        ):
+            self.assertFalse(_is_public_image_url(url), url)
 
     def test_final_pass_reads_reference_cache_without_gallery_photos(self):
         with tempfile.TemporaryDirectory() as directory:
