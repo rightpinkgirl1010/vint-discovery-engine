@@ -71,8 +71,8 @@ SEEDS = (
 )
 HEADERS = {"User-Agent": "AtticRadar/1.0 (public archive research; contact via project repository)"}
 MAX_RETRIES = 2
-MAX_PAGES = 3
-MAX_SEEDS_PER_RUN = 6
+MAX_PAGES = 4
+MAX_SEEDS_PER_RUN = 8
 TIMEOUT = 5
 STATE_CODES = {"DC", "MD", "VA", "PA", "WV"}
 
