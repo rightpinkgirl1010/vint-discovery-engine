@@ -198,9 +198,6 @@ jobs:
             git -C "$persist_dir" rebase origin/main
             git -C "$persist_dir" push origin HEAD:main
           fi
-      - name: Build estate intelligence snapshot
-        run: |
-          python -u estate_intelligence.py --input data/local_sales.json --input data/historical_sales.json --input data/geocoded_sales.json --output data/estate_intelligence.json
       - name: Assemble marketplace checkpoint
         run: |
           mkdir -p _site
@@ -380,6 +377,12 @@ jobs:
             git -C "$persist_dir" rebase origin/main
             git -C "$persist_dir" push origin HEAD:main
           fi
+      - name: Build estate intelligence snapshot
+        run: |
+          python -u estate_intelligence.py --input data/local_sales.json --input data/historical_sales.json --input data/geocoded_sales.json --output data/estate_intelligence.json
+      - name: Run Estate Visual Discovery Lab
+        run: python -u estate_visual_discovery.py
+        continue-on-error: true
       - name: Keep these listings for the next run
         uses: actions/cache/save@v6
         with:
