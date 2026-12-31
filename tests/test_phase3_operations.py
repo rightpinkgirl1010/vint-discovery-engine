@@ -21,7 +21,7 @@ class PhaseThreeOperationsTests(unittest.TestCase):
     def test_collector_workbench_uses_official_actions_pages_and_existing_hunt_studio(self):
         html = self.read("index.html")
         js = self.read("collector_workbench.js")
-        self.assertIn("Collector’s Workbench", html)
+        self.assertIn("Collector’s Workbench", js)
         self.assertIn('src="collector_workbench.js"', html)
         self.assertIn("/actions/workflows/collect.yml", js)
         self.assertIn("/actions/workflows/match-pinterest.yml", js)
@@ -32,6 +32,7 @@ class PhaseThreeOperationsTests(unittest.TestCase):
     def test_operational_assets_are_copied_in_all_collection_checkpoints(self):
         workflow = self.read(".github/workflows/collect.yml")
         self.assertEqual(workflow.count("deal_intel.js source_intelligence.js collector_workbench.js phase3_operations.css; do"), 4)
+        self.assertEqual(workflow.count("marketplace_hunt_studio.js marketplace_hunt_studio.css"), 4)
         for path in ('"source_intelligence.js"', '"collector_workbench.js"', '"phase3_operations.css"'):
             self.assertIn(path, workflow)
 
