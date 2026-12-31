@@ -73,7 +73,7 @@
     if(Number(hunt.max)>0&&price!==null&&price>Number(hunt.max))return false;
     var tokens=huntTokens(hunt.query),text=itemText(item);
     if(!tokens.length)return false;
-    var hits=tokens.filter(function(token){return new RegExp("(^| )"+token.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\  function init(){var panel=document.querySelector("#collection .market-panel");")+"( |$)").test(text);}).length;
+    var hits=tokens.filter(function(token){return new RegExp("(^| )"+token.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\  function init(){if(!document.querySelector("link[data-ar-hunt-style]")){var css=document.createElement("link");css.rel="stylesheet";css.href="marketplace_hunt_studio.css";css.setAttribute("data-ar-hunt-style","true");document.head.appendChild(css);}var panel=document.querySelector("#collection .market-panel");")+"( |$)").test(text);}).length;
     return hits>=Math.max(1,Math.ceil(tokens.length*0.5));
   }
   function renderWatchResults(){
@@ -96,7 +96,7 @@
         var matches=listings.filter(function(item){return listingMatchesHunt(item,hunt);}).map(function(item){return {id:itemId(item),title:String(item.title||item.name||"Untitled listing").slice(0,180),url:String(item.url||item.link||item.listing_url||""),image:String(item.image||item.image_url||"")};}).filter(function(item){return item.id;});
         var fresh=previous.checkedAt?matches.filter(function(item){return seen.indexOf(item.id)<0;}):[];
         var nextSeen=Array.from(new Set(seen.concat(matches.map(function(item){return item.id;})))).slice(-1500);
-        watchState[key]={seenIds:nextSeen,matches:matches.slice(0,80),newMatches:fresh.slice(0,20),checkedAt:new Date().toISOString(),snapshotUpdatedAt:String(payload.updated||payload.updated_at||payload.generated_at||"")};
+        watchState[key]={seenIds:nextSeen,matches:matches.slice(0,80),newMatches:Array.from(new Map(fresh.concat(Array.isArray(previous.newMatches)?previous.newMatches:[]).map(function(row){return [row.id,row];})).values()).slice(0,20),checkedAt:new Date().toISOString(),snapshotUpdatedAt:String(payload.updated||payload.updated_at||payload.generated_at||"")};
         changed=true;
       });
       if(changed)writeWatchState();
