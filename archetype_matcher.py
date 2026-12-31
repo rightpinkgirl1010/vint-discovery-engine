@@ -171,8 +171,7 @@ def run():
     listings = data.get("listings") or []
     photo_rows = [row for row in listings if row.get("image")]
     if not photo_rows:
-        print("No listing photos available for archetype matching.", flush=True)
-        return 0
+        print("No marketplace listing photos; preparing Pinterest references for the estate-sale visual pass.", flush=True)
 
     pins = _load_reference_metadata()
     if not pins:
