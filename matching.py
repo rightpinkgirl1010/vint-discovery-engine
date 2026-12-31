@@ -455,7 +455,7 @@ def rank_pin_matches(scores, pins, limit=5, threshold=0.0, listing=None, exact_i
             if auxiliary_scores is not None and index < len(auxiliary_scores)
             else model_raw
         )
-        # Keep CLIP as the primary signal; the independent descriptor is a restrained reranker.
+        # Keep the configured image model as the primary signal; the independent descriptor is a restrained reranker.
         raw = round(0.90 * model_raw + 0.10 * auxiliary_raw, 6)
         reused = index in reused_indices
         if model_raw < threshold and not reused:
