@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Attic Radar · Dropbox Photo Library</title>
+<style>
+:root{color-scheme:light;--ink:#25271f;--muted:#74776b;--line:#deded3;--paper:#f7f6f0;--panel:#fff;--olive:#59634a;--olive2:#e9eddf;--red:#9b493e}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:880px;margin:0 auto;padding:34px 20px 70px}.top{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:26px}.brand{font-size:12px;letter-spacing:.16em;font-weight:800}.back{color:var(--olive);font-size:13px;text-decoration:none;font-weight:700}
+h1{font:600 clamp(28px,5vw,42px)/1.1 Georgia,serif;letter-spacing:-.03em;margin:0 0 12px}.intro{color:var(--muted);max-width:660px;margin:0 0 24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin:14px 0;box-shadow:0 4px 18px #24271b08}
+h2{font-size:15px;margin:0 0 10px}.muted{color:var(--muted);font-size:13px}.status{padding:11px 13px;border-radius:9px;background:var(--olive2);color:#3f4c34;font-size:13px;margin:12px 0}.status.warn{background:#f7ece7;color:var(--red)}.status.neutral{background:#f0f0e9;color:var(--muted)}
+label{display:block;font-weight:700;font-size:12px;margin:14px 0 6px}input[type=password],input[type=text]{width:100%;border:1px solid var(--line);border-radius:8px;padding:11px 12px;font:inherit;background:#fff}
+button,.pick{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:8px;padding:11px 15px;background:var(--olive);color:white;font:700 13px inherit;cursor:pointer;text-decoration:none}
+button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#f0f0e9;color:var(--ink);border:1px solid var(--line)}
+.pick{background:#f0f0e9;color:var(--ink);border:1px dashed #b8bba9;cursor:pointer}.pick input{display:none}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.statrow{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}.stat{border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:12px}.stat b{font-size:16px;display:block}
+progress{width:100%;height:12px;accent-color:var(--olive);margin:12px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f4ee;border-radius:8px;padding:12px;font:12px/1.5 ui-monospace,monospace;max-height:190px;overflow:auto}
+.small{font-size:11px;color:var(--muted)}.boards{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.boards span{padding:5px 9px;border:1px solid var(--line);border-radius:20px;font-size:11px}
+</style>
+</head>
+<body><main>
+<div class="top"><div class="brand">ATTIC RADAR</div><a class="back" href="./index.html">← Back to dashboard</a></div>
+<h1>Dropbox photo library</h1>
+<p class="intro">Connect Dropbox to Attic Radar, then upload only the reference images from your six approved Pinterest boards. Files are copied. Your computer originals are never changed.</p>
+<section class="card">
+<h2>1. Connect Dropbox</h2>
+<p class="muted">Your Dropbox connection is private to the Worker. The import token is used only for this setup and upload page. It is not saved in this browser.</p>
+<div id="connection" class="status neutral">Checking Dropbox connection…</div>
+<label for="adminToken">Dropbox import token</label>
+<input id="adminToken" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the Worker import token">
+<div class="actions"><button id="connect">Connect Dropbox</button><button id="refresh" class="secondary">Check connection</button></div>
+<p class="small">The Dropbox app must be configured in Cloudflare first. See <a href="DROPBOX_SETUP.md">setup instructions</a>.</p>
+</section>
+<section class="card">
+<h2>2. Choose your Pinterest folder</h2>
+<p class="muted">Choose the local <b>Pins</b> folder. The importer recognizes the six board folders and ignores unrelated folders, non-image files, Baby Me, Sean/Sean John, Akademiks, and mystery or surprise bundles.</p>
+<label class="pick" for="folderInput">Choose Pins folder <input id="folderInput" type="file" webkitdirectory directory multiple accept="image/*"></label>
+<div id="selection" class="statrow"><div class="stat"><b>0</b> eligible photos</div></div>
+<div class="boards"><span>Outfits</span><span>Twinkle Toes</span><span>Bags Baby</span><span>On Top</span><span>Bottom Bitches</span><span>WrightCountryQue</span></div>
+<div class="actions"><button id="upload" disabled>Upload selected board photos</button><button id="clear" class="secondary">Clear selection</button></div>
+<progress id="progress" value="0" max="1"></progress>
+<div id="uploadStatus" class="status neutral">No upload started.</div>
+<pre id="log" hidden></pre>
+</section>
+<section class="card">
+<h2>3. Verify Dropbox library</h2>
+<p class="muted">This checks the actual image files stored in the six Dropbox board folders, not just the number selected on your computer.</p>
+<div id="libraryCount" class="status neutral">Not checked yet.</div>
+<button id="verify" class="secondary">Verify uploaded photos</button>
+</section>
+<p class="small">Storage destination: <code>/Attic Radar/Pinterest Photos/</code>. The six board folders are created automatically after the first authorized upload. Only image files are accepted, up to 25 MB each.</p>
+</main>
+<script>
+(()=>{"use strict";
+const API="https://attic-radar-api.attic-radar-feedback.workers.dev";
+const $=id=>document.getElementById(id);
+const allowed=["Outfits","Twinkle Toes","Bags Baby","On Top","Bottom Bitches","WrightCountryQue"];
+const imageExt=/\.(?:jpe?g|png|webp|gif|avif)$/i;
+let selected=[];
+const token=()=>$("adminToken").value.trim();
+function setStatus(id,msg,kind="neutral"){$(id).textContent=msg;$(id).className="status "+kind}
+function auth(){return{"Authorization":"Bearer "+token()}}
+function normalize(s){return String(s||"").toLowerCase().replace(/[_-]+/g," ").replace(/\s+/g," ").trim()}
+function classify(path){
+ const parts=String(path||"").replace(/\\/g,"/").split("/").map(normalize);
+ const all=parts.join(" ");
+ if(/\bsean(?: john)?\b|\bakademiks\b|\bbaby me\b|\bmystery\b|\bsurprise\b|\bgrab bag\b|\bblind box\b/.test(all))return null;
+ const has=(...names)=>parts.some(p=>names.includes(p));
+ if(has("wrightcountryque"))return"WrightCountryQue";
+ if(has("twinkle toes"))return"Twinkle Toes";
+ if(has("bags baby"))return"Bags Baby";
+ if(has("on top"))return"On Top";
+ if(has("bottom bitches"))return"Bottom Bitches";
+ if(has("outfits","outfits web"))return"Outfits";
+ return null;
+}
+function bytes(n){if(n<1024)return n+" B";if(n<1048576)return(n/1024).toFixed(1)+" KB";return(n/1048576).toFixed(1)+" MB"}
+async function refreshStatus(){
+ try{const r=await fetch(API+"/api/dropbox/status",{cache:"no-store"});const d=await r.json();if(!r.ok)throw Error(d.error||"HTTP "+r.status);
+ if(!d.configured)setStatus("connection","Dropbox app credentials are not configured in Cloudflare yet.","warn");
+ else if(!d.connected)setStatus("connection","Dropbox app is configured, but the account has not been authorized yet.","warn");
+ else setStatus("connection","Dropbox is connected. Import access is "+(d.importEnabled?"configured.":"not configured.") ,"");
+ $("connect").disabled=!d.configured||!d.importEnabled;
+ return d;
+ }catch(e){setStatus("connection","Could not check Dropbox: "+e.message,"warn");return null}
+}
+async function connect(){
+ if(!token()){setStatus("connection","Enter the Dropbox import token first.","warn");return}
+ $("connect").disabled=true;
+ try{const r=await fetch(API+"/api/dropbox/connect",{headers:auth(),cache:"no-store"});const d=await r.json();if(!r.ok||!d.url)throw Error(d.error||"Could not start Dropbox authorization.");location.assign(d.url)}
+ catch(e){setStatus("connection",e.message,"warn");$("connect").disabled=false}
+}
+function updateSelection(){
+ const total=selected.length,bytesTotal=selected.reduce((n,x)=>n+x.file.size,0);
+ const counts=Object.fromEntries(allowed.map(x=>[x,0]));selected.forEach(x=>counts[x.board]++);
+ $("selection").innerHTML="";
+ const a=document.createElement("div");a.className="stat";a.innerHTML="<b>"+total.toLocaleString()+"</b> eligible photos";$("selection").append(a);
+ const b=document.createElement("div");b.className="stat";b.innerHTML="<b>"+bytes(bytesTotal)+"</b> total size";$("selection").append(b);
+ for(const board of allowed){if(counts[board]){const e=document.createElement("div");e.className="stat";e.innerHTML="<b>"+counts[board].toLocaleString()+"</b> "+board;$("selection").append(e)}}
+ $("upload").disabled=!total||!token();
+}
+$("folderInput").addEventListener("change",e=>{
+ selected=[];let skipped=0,tooBig=0;
+ for(const file of Array.from(e.target.files||[])){
+  if(!imageExt.test(file.name)){skipped++;continue}
+  const board=classify(file.webkitRelativePath||file.name);
+  if(!board){skipped++;continue}
+  if(file.size>25000000){tooBig++;continue}
+  selected.push({file,board});
+ }
+ selected.sort((a,b)=>a.board.localeCompare(b.board)||a.file.name.localeCompare(b.file.name));
+ updateSelection();
+ setStatus("uploadStatus","Selected "+selected.length.toLocaleString()+" eligible images. Ignored "+skipped.toLocaleString()+" unrelated/non-image files and "+tooBig+" files over 25 MB.");
+});
+$("adminToken").addEventListener("input",updateSelection);
+$("clear").addEventListener("click",()=>{$("folderInput").value="";selected=[];updateSelection();setStatus("uploadStatus","Selection cleared.")});
+$("connect").addEventListener("click",connect);
+$("refresh").addEventListener("click",refreshStatus);
+function hex(buffer){return Array.from(new Uint8Array(buffer),b=>b.toString(16).padStart(2,"0")).join("")}
+async function digest(file){return hex(await crypto.subtle.digest("SHA-256",await file.arrayBuffer()))}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function sendOne(item){
+ const hash=await digest(item.file),url=API+"/api/dropbox/upload?board="+encodeURIComponent(item.board)+"&name="+encodeURIComponent(item.file.name);
+ for(let attempt=0;attempt<4;attempt++){
+  try{
+   const r=await fetch(url,{method:"POST",headers:{...auth(),"X-Content-SHA256":hash,"Content-Type":item.file.type||"application/octet-stream"},body:item.file});
+   const d=await r.json().catch(()=>({}));
+   if(r.ok)return d;
+   if(r.status===429&&attempt<3){await wait((attempt+1)*1800);continue}
+   throw Error(d.error||"HTTP "+r.status);
+  }catch(e){if(attempt===3)throw e;await wait((attempt+1)*900)}
+ }
+ throw Error("Upload retry limit reached.");
+}
+$("upload").addEventListener("click",async()=>{
+ if(!token()||!selected.length)return;
+ $("upload").disabled=true;$("connect").disabled=true;
+ $("progress").max=selected.length;$("progress").value=0;
+ let uploaded=0,skipped=0,failed=0,done=0;const errors=[];
+ setStatus("uploadStatus","Uploading "+selected.length.toLocaleString()+" images. Keep this tab open.","");
+ $("log").hidden=false;$("log").textContent="";
+ for(const item of selected){
+  try{const result=await sendOne(item);if(result.skipped)skipped++;else uploaded++}
+  catch(e){failed++;if(errors.length<20)errors.push(item.board+"/"+item.file.name+": "+e.message)}
+  done++;$("progress").value=done;
+  if(done%10===0||done===selected.length)setStatus("uploadStatus","Processed "+done.toLocaleString()+" / "+selected.length.toLocaleString()+" · Uploaded "+uploaded+" · Already present "+skipped+" · Failed "+failed,"");
+  if(done%20===0)await wait(250);
+ }
+ $("log").textContent=errors.join("\n")||"No upload errors.";
+ setStatus("uploadStatus","Finished. Uploaded "+uploaded.toLocaleString()+", already present "+skipped.toLocaleString()+", failed "+failed.toLocaleString()+".",""+(failed?"warn":""));
+ $("upload").disabled=false;await verify();
+});
+async function verify(){
+ setStatus("libraryCount","Checking Dropbox folders…");
+ try{const r=await fetch(API+"/api/dropbox/pinterest-photos?ts="+Date.now(),{cache:"no-store"});const d=await r.json();if(!r.ok)throw Error(d.error||"HTTP "+r.status);
+ const lines=(d.categories||[]).map(x=>x.label+": "+x.count).join(" · ");
+ setStatus("libraryCount",d.total.toLocaleString()+" image files found in Dropbox. "+lines,"");
+ }catch(e){setStatus("libraryCount","Could not verify: "+e.message,"warn")}
+}
+$("verify").addEventListener("click",verify);
+const result=new URLSearchParams(location.search).get("dropbox");
+if(result==="connected")setStatus("connection","Dropbox authorization succeeded. Re-enter your import token, then choose the Pins folder.","");
+else if(result)setStatus("connection","Dropbox setup returned: "+result+". Check the setup instructions.","warn");
+if(result)history.replaceState({},document.title,location.pathname);
+refreshStatus();
+})();
+</script></body></html>
