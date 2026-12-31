@@ -1,90 +1,210 @@
-/* Plan B: Minimal Sniper Cockpit — additive visual shell preserving all existing DOM IDs & hooks. */
+/* Plan B v2: Streamlined Top-Bar Sniper Cockpit — unmistakable visual overhaul, zero deletions. */
 :root {
+  --pb-canvas: #f4f1eb;
+  --pb-surface: #ffffff;
+  --pb-cream: #ece7dc;
+  --pb-bar: #1e1c1a;
+  --pb-olive: #2f3b26;
+  --pb-olive-hover: #3d4d32;
   --pb-ink: #1e1c1a;
-  --pb-muted: #686158;
-  --pb-line: rgba(30, 28, 26, 0.11);
-  --pb-surface: #fffdf9;
-  --pb-cream: #f7f3ec;
-  --pb-accent: #7a4b3a;
-  --pb-accent-soft: #f2e8e2;
+  --pb-muted: #5c564e;
+  --pb-line: #e4dfd5;
   --pb-radius: 14px;
 }
 
-/* 5-tab Plan B sidebar navigation */
-.pb-nav {
+body {
+  background: var(--pb-canvas) !important;
+  color: var(--pb-ink) !important;
+}
+
+/* Collapse 238px left sidebar into full-width single-column cockpit */
+.app {
+  display: block !important;
+  grid-template-columns: 1fr !important;
+  min-height: 100vh !important;
+  background: var(--pb-canvas) !important;
+}
+
+/* Sleek sticky ~60px dark espresso horizontal top bar */
+aside.sidebar {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 40 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 60px !important;
+  padding: 10px 24px !important;
+  background: var(--pb-bar) !important;
+  color: #f7f3ec !important;
+  border-right: none !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.16) !important;
+  box-sizing: border-box !important;
+}
+aside.sidebar .brand,
+aside.sidebar .side-label {
+  display: none !important;
+}
+aside.sidebar .side-bottom {
+  display: flex !important;
+align-items: center !important;
+gap: 8px !important;
+margin: 0 !important;
+padding: 0 !important;
+border: none !important;
+background: transparent !important;
+font-size: 11px !important;
+color: #c7bfb2 !important;
+white-space: nowrap !important;
+flex: 0 0 auto !important;
+order: 2 !important;
+}
+aside.sidebar .side-bottom #statusText {
+  display: inline !important;
+  color: #c7bfb2 !important;
+  font-size: 11px !important;
+  white-space: nowrap !important;
+}
+
+.pb-brand {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 8px;
+  align-items: center;
+  gap: 8px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #f7f3ec;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.pb-brand-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: #a4b88e;
+  display: inline-block;
+}
+
+/* 5 primary Plan B tabs centered in the top bar */
+.pb-nav {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pb-nav::-webkit-scrollbar {
+  display: none;
 }
 .pb-tab {
   appearance: none;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 10px 13px;
+  gap: 6px;
+  padding: 8px 16px;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: 999px;
   background: transparent;
-  color: inherit;
+  color: #ded7cc;
   font: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
-  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 .pb-tab:hover {
-  background: rgba(122, 75, 58, 0.08);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
 }
 .pb-tab.active {
-  background: var(--pb-accent-soft);
-  border-color: rgba(122, 75, 58, 0.24);
-  color: var(--pb-accent);
-  font-weight: 700;
+  background: var(--pb-olive) !important;
+  color: #ffffff !important;
+  border-color: rgba(164, 184, 142, 0.45) !important;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
 }
-.pb-tab-meta {
+
+.pb-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.pb-bell-btn {
+  appearance: none;
+  padding: 7px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f7f3ec;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 140ms ease;
+}
+.pb-bell-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* Main workspace breathes across the full viewport */
+main {
+  max-width: 1480px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  padding: 18px 24px 36px !important;
+  box-sizing: border-box !important;
+}
+
+/* Compact live 3-4 stat cockpit strip */
+.pb-stat-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 0 0 14px;
+}
+.pb-stat-tile {
+  background: var(--pb-surface);
+  border: 1px solid var(--pb-line);
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-shadow: 0 1px 4px rgba(30, 28, 26, 0.04);
+}
+.pb-stat-label {
   font-size: 11px;
-  opacity: 0.65;
-  font-weight: 500;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pb-muted);
+}
+.pb-stat-val {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--pb-ink);
+  line-height: 1.15;
 }
 
-/* Keep original nav buttons cleanly accessible as a compact, muted bottom strip (unclipped for a11y & Playwright) */
-.pb-legacy-nav-hidden {
-display: flex !important;
-flex-wrap: wrap !important;
-gap: 4px !important;
-margin-top: 14px !important;
-padding-top: 10px !important;
-border-top: 1px solid var(--pb-line) !important;
-opacity: 0.62;
-position: static !important;
-width: auto !important;
-height: auto !important;
-overflow: visible !important;
-clip: auto !important;
-}
-.pb-legacy-nav-hidden:hover {
-opacity: 1;
-}
-.pb-legacy-nav-hidden button {
-padding: 3px 7px !important;
-font-size: 11px !important;
-line-height: 1.25 !important;
-min-height: 0 !important;
-width: auto !important;
-border-radius: 6px !important;
-}
-
-/* Contextual sub-pill bar for multi-view tabs (Feed, Radar, Closet, Tools) */
+/* Contextual sub-pill bar */
 .pb-subnav {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   margin: 0 0 18px;
-  padding: 6px;
+  padding: 5px;
   border: 1px solid var(--pb-line);
   border-radius: 12px;
   background: var(--pb-cream);
@@ -100,52 +220,125 @@ border-radius: 6px !important;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
+  transition: background 140ms ease, color 140ms ease;
 }
 .pb-pill:hover {
   color: var(--pb-ink);
-  background: rgba(255, 253, 249, 0.7);
+  background: rgba(255, 255, 255, 0.6);
 }
 .pb-pill.active {
-  background: var(--pb-surface);
-  color: var(--pb-ink);
-  border-color: var(--pb-line);
-  box-shadow: 0 1px 3px rgba(30, 28, 26, 0.08);
+  background: var(--pb-bar);
+  color: #ffffff;
+  border-color: var(--pb-bar);
 }
 
-/* Editorial Bag Edit card rhythm across Feed, Radar, Local, and Closet */
+/* Crisp gallery-white, photo-forward cards across all views */
 #recentGrid .card,
 #allGrid .card,
 #matchesGrid .card,
 #savedGrid .card,
 #salesGrid .card,
 .ar-v2-card {
-  border-radius: var(--pb-radius);
-  border: 1px solid var(--pb-line);
-  background: var(--pb-surface);
-  box-shadow: 0 2px 10px rgba(30, 28, 26, 0.04);
-  transition: transform 160ms ease, box-shadow 160ms ease;
+  background: var(--pb-surface) !important;
+  border: 1px solid var(--pb-line) !important;
+  border-radius: var(--pb-radius) !important;
+  overflow: hidden !important;
+  box-shadow: 0 2px 10px rgba(30, 28, 26, 0.05) !important;
+  transition: transform 180ms ease, box-shadow 180ms ease !important;
 }
 #recentGrid .card:hover,
 #allGrid .card:hover,
 #matchesGrid .card:hover,
 #savedGrid .card:hover,
 #salesGrid .card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 22px rgba(30, 28, 26, 0.08);
+  transform: translateY(-3px) !important;
+  box-shadow: 0 12px 26px rgba(30, 28, 26, 0.1) !important;
 }
 
-/* Keep Show more pinned cleanly spanning full grid row when present */
+/* Uniform 4:5 editorial photo frames with smooth hover zoom */
+#recentGrid .card img,
+#allGrid .card img,
+#matchesGrid .card img,
+#savedGrid .card img,
+#salesGrid .card img,
+.ar-v2-card img {
+  width: 100% !important;
+  aspect-ratio: 4 / 5 !important;
+  object-fit: cover !important;
+  display: block !important;
+  transition: transform 260ms ease !important;
+}
+#recentGrid .card:hover img,
+#allGrid .card:hover img,
+#matchesGrid .card:hover img,
+#savedGrid .card:hover img,
+#salesGrid .card:hover img {
+  transform: scale(1.035) !important;
+}
+
+/* Full-width Show more button pinned at bottom of grids */
 button[data-more] {
-  grid-column: 1 / -1;
-  justify-self: center;
-  margin-top: 8px;
+  grid-column: 1 / -1 !important;
+  justify-self: center !important;
+  margin-top: 12px !important;
+  padding: 10px 22px !important;
+  border-radius: 999px !important;
+  background: var(--pb-bar) !important;
+  color: #ffffff !important;
+  border: none !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
 }
 
-/* Clean Fit Passport & Closet layout (relocated into Closet hub) */
-#passport {
-  padding-top: 4px;
+/* Radar featured Auction Radar strip & Tools / Closet Phase 3 cards */
+.pb-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+  margin: 0 0 18px;
 }
+.pb-tool-card {
+  border: 1px solid var(--pb-line);
+  border-radius: var(--pb-radius);
+  background: var(--pb-surface);
+  padding: 18px 20px;
+  box-shadow: 0 2px 8px rgba(30, 28, 26, 0.04);
+}
+.pb-tool-card h3 {
+  margin: 6px 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 18px;
+  color: var(--pb-ink);
+}
+.pb-tool-card p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--pb-muted);
+  line-height: 1.45;
+}
+.pb-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--pb-olive);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.pb-link-btn {
+  display: inline-block;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--pb-bar);
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Clean Fit Passport & Closet layout */
 #passport .ar-box {
   background: var(--pb-surface);
   border: 1px solid var(--pb-line);
@@ -169,48 +362,11 @@ button[data-more] {
   margin-top: 4px;
   border: 1px solid var(--pb-line);
   border-radius: 8px;
-  background: var(--pb-cream);
+  background: var(--pb-canvas);
   color: var(--pb-ink);
 }
 
-/* Tools panel: Notion RSS upcoming slot & quick actions */
-.pb-tools-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 14px;
-  margin: 0 0 18px;
-}
-.pb-tool-card {
-  border: 1px solid var(--pb-line);
-  border-radius: var(--pb-radius);
-  background: var(--pb-surface);
-  padding: 16px 18px;
-  box-shadow: 0 2px 8px rgba(30, 28, 26, 0.04);
-}
-.pb-tool-card h3 {
-  margin: 0 0 6px;
-  font-family: "Playfair Display", Georgia, serif;
-  font-size: 17px;
-  color: var(--pb-ink);
-}
-.pb-tool-card p {
-  margin: 0 0 10px;
-  font-size: 13px;
-  color: var(--pb-muted);
-  line-height: 1.45;
-}
-.pb-badge {
-  display: inline-block;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: var(--pb-accent-soft);
-  color: var(--pb-accent);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-
-/* Fix horizontal clipping of tabs inside the 370px Notifications drawer */
+/* Wrapped Notifications drawer tabs (zero clipping inside 370px drawer) */
 #arNotificationsPanel .ar-notif-tabs {
   flex-wrap: wrap !important;
   height: auto !important;
@@ -224,24 +380,169 @@ button[data-more] {
   white-space: nowrap !important;
 }
 
-/* Local sales spatial card polish */
-#salesGrid {
-  gap: 16px;
+/* Quiet, unclipped single-line footer strip preserving all original button[data-view] for tests & a11y */
+.pb-footer-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 28px 0 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--pb-line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.55);
+  font-size: 11px;
+  color: var(--pb-muted);
+}
+.pb-footer-strip-label {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 10px;
+  margin-right: 4px;
+}
+.pb-footer-strip nav.nav {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  flex-direction: row !important;
+  gap: 4px !important;
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  overflow: visible !important;
+  clip: auto !important;
+}
+.pb-footer-strip nav.nav button,
+.pb-footer-strip nav.nav .nav-link {
+  display: inline-flex !important;
+  align-items: center !important;
+  min-height: 0 !important;
+  height: auto !important;
+  width: auto !important;
+  padding: 3px 8px !important;
+  font-size: 11px !important;
+  line-height: 1.3 !important;
+  border-radius: 6px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--pb-muted) !important;
+  box-shadow: none !important;
+}
+.pb-footer-strip nav.nav button:hover,
+.pb-footer-strip nav.nav .nav-link:hover {
+  background: var(--pb-cream) !important;
+  color: var(--pb-ink) !important;
+}
+.pb-footer-strip nav.nav button.active {
+  background: var(--pb-olive) !important;
+  color: #ffffff !important;
+}
+.pb-footer-strip .ico {
+  display: none !important;
 }
 
-/* Ensure floating pills / subnav behave nicely on mobile */
+/* RSS compare side-by-side framing polish */
+.compare-grid {
+  gap: 16px !important;
+}
+.compare-pane {
+  background: var(--pb-surface) !important;
+  border: 1px solid var(--pb-line) !important;
+  border-radius: var(--pb-radius) !important;
+  padding: 14px !important;
+}
+
+/* Local sales grid spacing */
+#salesGrid {
+  gap: 18px !important;
+}
+
+/* Mobile polish */
 @media (max-width: 760px) {
+  aside.sidebar {
+    flex-wrap: wrap !important;
+    padding: 10px 14px !important;
+    gap: 8px !important;
+  }
   .pb-nav {
-    flex-direction: row;
-    overflow-x: auto;
-    padding-bottom: 4px;
+    order: 3;
+    width: 100%;
   }
-  .pb-tab {
-    flex: 0 0 auto;
-    width: auto;
-    white-space: nowrap;
+  main {
+    padding: 14px 14px 28px !important;
   }
-  .pb-tab-meta {
-    display: none;
-  }
+}
+
+/* --- Condensing & Deduplication Pass (keeps all IDs & Playwright inputs clickable) --- */
+/* Hide redundant eyebrows, repeated section titles, and verbose boilerplate subtitles */
+main .eyebrow,
+main .section-sub,
+main .collection-sub,
+main .collection-heading .section-title,
+#overview .section-head .eyebrow,
+#finds .section-head .eyebrow,
+#matches .section-head .eyebrow,
+#sales .section-head .eyebrow,
+#saved .section-head .eyebrow,
+#refs .section-head .eyebrow {
+  display: none !important;
+}
+
+/* Tighten section heads so tabs open straight into the photo grid */
+main .section-head {
+  margin: 0 0 12px !important;
+  padding: 0 !important;
+  gap: 8px !important;
+  border: none !important;
+}
+main .section-title {
+  font-size: 20px !important;
+  margin: 0 !important;
+}
+
+/* Condense topbar into a sleek single-line utility row (no giant repeated page title) */
+main .topbar {
+  padding: 6px 0 10px !important;
+  margin: 0 0 8px !important;
+  gap: 10px !important;
+  min-height: 0 !important;
+  border-bottom: 1px solid var(--pb-line) !important;
+}
+main .topbar h1,
+main .topbar .page-title {
+  font-size: 18px !important;
+  margin: 0 !important;
+}
+
+/* Condense duplicate search/sort controls into one compact inline strip (never clipped, stays Playwright-clickable) */
+.ar-v2-toolbar {
+  padding: 6px 10px !important;
+  margin: 0 0 10px !important;
+  gap: 6px !important;
+  border-radius: 10px !important;
+  background: var(--pb-surface) !important;
+  border: 1px solid var(--pb-line) !important;
+  box-shadow: none !important;
+}
+.ar-v2-toolbar input,
+.ar-v2-toolbar select,
+.ar-v2-toolbar button {
+  min-height: 30px !important;
+  padding: 4px 8px !important;
+  font-size: 12px !important;
+}
+
+/* Hide redundant standalone status/intro note banners inside views */
+#collection .collection-live {
+  display: none !important;
+}
+
+/* Keep the single footer utility strip ultra-compact */
+.pb-footer-strip {
+  padding: 6px 12px !important;
+  margin: 20px 0 6px !important;
+  opacity: 0.72;
+}
+.pb-footer-strip:hover {
+  opacity: 1;
 }
