@@ -68,11 +68,13 @@
       const bv = Number(b.matches && b.matches[0] && b.matches[0].similarity) || 0;
       return bv-av;
     }) : [];
-    lab.querySelector('#ei-visual-summary').textContent =
-      (data.matched_photo_count || rows.length) + ' sale photo(s) compared · ' +
-      (data.reference_count || 0) + ' Pinterest references';
+    lab.querySelector('#ei-visual-summary').textContent = data.status === 'waiting_for_reference_cache'
+      ? 'Waiting for Pinterest reference cache · ' + (data.photo_count || 0) + ' sale photo(s) queued'
+      : (data.matched_photo_count || rows.length) + ' sale photo(s) compared · ' + (data.reference_count || 0) + ' Pinterest references';
     if (!rows.length) {
-      visualResults.innerHTML = '<div class="ei-empty">No source gallery photos could be compared in this run. The text-based Estate Intelligence Scanner remains available above.</div>';
+      visualResults.innerHTML = data.status === 'waiting_for_reference_cache'
+        ? '<div class="ei-empty">Pinterest image references are not ready in this collection run. The scanner will still show text-ranked sale opportunities above.</div>'
+        : '<div class="ei-empty">No source gallery photos could be compared in this run. The text-based Estate Intelligence Scanner remains available above.</div>';
       return;
     }
     visualResults.replaceChildren();
