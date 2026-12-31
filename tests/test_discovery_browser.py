@@ -1,0 +1,86 @@
+import functools
+import http.server
+import json
+import pathlib
+import threading
+import unittest
+
+from playwright.sync_api import sync_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *_args):
+        pass
+
+
+class DiscoveryBrowserTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        handler = functools.partial(QuietHandler, directory=str(ROOT))
+        cls.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+        cls.base = f"http://127.0.0.1:{cls.server.server_port}"
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+        cls.thread.join(timeout=2)
+
+    def test_radar_and_face_off_load_and_use_shared_save_api(self):
+        saved = set()
+        page_errors = []
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page(viewport={"width": 1280, "height": 900})
+            page.on("pageerror", lambda error: page_errors.append(str(error)))
+
+            def worker(route):
+                request = route.request
+                path = request.url.split("/api/", 1)[-1]
+                if path.startswith("favorites/toggle") and request.method == "POST":
+                    payload = json.loads(request.post_data or "{}")
+                    item_id = payload.get("id")
+                    if item_id:
+                        saved.add(item_id)
+                    route.fulfill(json={"ids": sorted(saved), "saved": True})
+                elif path.startswith("favorites"):
+                    route.fulfill(json={"ids": sorted(saved), "updatedAt": "2026-12-31T00:00:00Z"})
+                elif path.startswith("notifications/read"):
+                    route.fulfill(json={"readIds": []})
+                else:
+                    route.fulfill(json={})
+
+            page.route("https://attic-radar-api.attic-radar-feedback.workers.dev/**", worker)
+
+            page.goto(self.base + "/radar.html", wait_until="domcontentloaded")
+            page.wait_for_function("document.querySelector('#count').textContent.includes('finds')", timeout=20000)
+            page.locator("#toggleView").click()
+            self.assertTrue(page.locator("#cards").is_visible())
+            if page.get_by_role("button", name="Details").count():
+                page.get_by_role("button", name="Details").first.click()
+                self.assertTrue(page.locator("#detail.open").count())
+                page.get_by_role("button", name="Close").click()
+                self.assertEqual(page.locator("#detail").get_attribute("aria-hidden"), "true")
+
+            page.goto(self.base + "/face-off.html", wait_until="domcontentloaded")
+            page.wait_for_function(
+                "document.querySelector('#pair').textContent.length > 0",
+                timeout=20000,
+            )
+            if page.locator(".choice").count() == 2:
+                page.locator(".choice").first.click()
+                self.assertIn("Your pick:", page.locator("#winnerTitle").inner_text())
+                page.locator("#keep").click()
+                page.wait_for_function("document.querySelector('#status').textContent.includes('Saved')")
+                self.assertTrue(saved)
+
+            browser.close()
+        self.assertEqual(page_errors, [], "Browser JavaScript errors: " + "; ".join(page_errors))
+
+
+if __name__ == "__main__":
+    unittest.main()
