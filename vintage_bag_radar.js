@@ -264,6 +264,7 @@
       '<div id="arBagStatus" class="ar-bag-status" role="status" aria-live="polite">Connecting to the public shared Saved Finds list. Likes are visible to everyone.</div>';
     var tools = panel.querySelector(".market-tools");
     panel.insertBefore(root, tools || panel.firstChild.nextSibling);
+    if (window.AtticRadarFavoritesError) announce("Shared Saved Finds is unavailable: " + window.AtticRadarFavoritesError);
     root.addEventListener("click", function (event) {
       var scrollButton = event.target.closest("[data-bag-scroll]");
       if (scrollButton) {
