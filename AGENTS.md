@@ -1,6 +1,7 @@
 # AGENTS.md — Read First Before Editing This Repository
 
 > **STOP / READ FIRST**
+> - **ALWAYS STAY UP TO DATE FIRST:** Before planning or making any edits, every AI agent and contributor MUST check the latest `main` branch commits, open PRs, and current CI status (never rely on stale memory, old snapshots, or assumed branch state). Whenever a PR merges or a major feature/status changes (e.g., an item moves from "Still missing" to "In the build"), update the checklist/status in `AGENTS.md` in that same PR so the next agent always has the live truth.
 > - **`attic-radar-two` is the active Attic Radar spec.**
 > - **`auction-radar/` v9 (commit `d7ff109`) is already on `main`.**
 > - **Do NOT overwrite, rename, delete, or regress working features.**
