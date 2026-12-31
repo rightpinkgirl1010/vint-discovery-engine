@@ -9,6 +9,8 @@
   var HUNTS_KEY = "attic-radar-daily-hunts-v1";
   var REVIEW_KEY = "attic-radar-investigation-queue-v1";
   var payload = null;
+  var pinterestManifest = {items:[]};
+  var pinterestManifestLoaded = false;
   var savedHunts = readStore(HUNTS_KEY, []);
   var reviewQueue = readStore(REVIEW_KEY, []);
   var activeLane = "all";
@@ -146,22 +148,26 @@
       return '<div class="ar-hunt-review-row"><b>' + esc(row.title || row.id) + '</b><small>' + esc(row.note || "Requested a closer identification review") + '</small><button type="button" data-review-remove="' + index + '">Clear</button></div>';
     }).join("") : '<p class="ar-hunt-empty">No listings queued. Use Investigate on a listing to keep a closer look list.</p>';
   }
-  function unlistedModels(guide, listings) {
+  function unlistedModels(guide, listings, manifest) {
     var rows = listings.filter(function (item) {
       return String(item.brand || "").toLowerCase() === String(guide.brand || "").toLowerCase();
     });
     var models = guide.models || [];
-    if (!rows.length) return models;
+    var evidence = rows.map(function (item) {
+      return [item.title, item.description].join(" ").toLowerCase();
+    });
+    (manifest.items || []).forEach(function (item) {
+      evidence.push([item.title, item.filename, item.file].join(" ").toLowerCase());
+    });
     var generic = {vintage:1, leather:1, shoulder:1, bag:1, bags:1, purse:1, purses:1,
       handbag:1, handbags:1, hobo:1, hobos:1, satchel:1, satchels:1, crossbody:1,
       crossbodies:1, tote:1, totes:1, made:1, in:1, italy:1, and:1, the:1,
-      early:1, late:1, style:1, styles:1, ordinary:1, vintage:1};
+      early:1, late:1, style:1, styles:1, ordinary:1};
     return models.filter(function (model) {
       var tokens = String(model).toLowerCase().split(/[^a-z0-9]+/)
         .filter(function (token) { return token.length > 2 && !generic[token] && !/^[0-9]/.test(token); });
       if (!tokens.length) return false;
-      return !rows.some(function (item) {
-        var text = [item.title, item.description].join(" ").toLowerCase();
+      return !evidence.some(function (text) {
         return tokens.every(function (token) { return text.indexOf(token) >= 0; });
       });
     });
@@ -184,7 +190,7 @@
     var guides = (payload.price_guides || []).concat(payload.discovery_labels || []);
     var liveBrands = {};
     listings.forEach(function (x) { if (x.brand) liveBrands[String(x.brand).toLowerCase()] = true; });
-    var grails = guides.map(function (g) { var missing = unlistedModels(g, listings); return missing.length ? Object.assign({}, g, {models:missing}) : null; }).filter(Boolean);
+    var grails = guides.map(function (g) { var missing = unlistedModels(g, listings, pinterestManifest); return missing.length ? Object.assign({}, g, {models:missing}) : null; }).filter(Boolean);
     var refs = payload.pinterest_references || [];
     var imageRefs = refs.filter(function (r) { return r && (r.file || safeUrl(r.image_url)); });
     var featuredRefs = dailyOrder(imageRefs, "grail-ref");
@@ -194,7 +200,7 @@
     var featuredCleanout = dailyOrder(liveCleanout, "cleanout-live").slice(0, 8);
     var lanesHtml = lanes.map(laneCard).join("");
     var grailHtml = featuredGrails.length ? featuredGrails.map(function (g, i) {
-      return guideCard(g, featuredRefs[i % Math.max(1, featuredRefs.length)], "Grail model · not found in current feed");
+      return guideCard(g, featuredRefs[i % Math.max(1, featuredRefs.length)], (pinterestManifestLoaded ? "Grail model · not found in feed or Pinterest metadata" : "Grail model · not found in current feed"));
     }).join("") : '<p class="ar-hunt-empty">No unrepresented designer guides in this snapshot. The existing designer guide shelves remain available below.</p>';
     root.innerHTML =
       '<header class="ar-hunt-header"><div><span>THE DAILY HUNT BOARD</span><h3>Find the things other buyers scroll past.</h3><p>Six connected hunting lanes, current feed finds, under-the-radar designers and saved investigations — built from the latest bag intelligence snapshot.</p></div><div class="ar-hunt-update">Research snapshot<br><b>' + esc(payload.updated || "not supplied") + '</b></div></header>' +
@@ -203,7 +209,7 @@
       '<div class="ar-hunt-live-shelf"><h5>Possible cleanout / lot listings already in the feed</h5>' + (featuredCleanout.length ? '<div class="ar-hunt-carousel">' + featuredCleanout.map(function (x) { return listingCard(x, "Seller-language lead"); }).join("") + '</div>' : '<p class="ar-hunt-empty">No current bag-feed titles clearly signal an attic, estate or cleanout listing. The searches above remain available across marketplaces.</p>') + '</div></section>' +
       '<section class="ar-hunt-section"><div class="ar-hunt-section-head"><div><span>02 · DISCOVER THE LABEL</span><h4>Hidden Designer Detector</h4><p>Recognized designer and heritage labels already present in collected listings, separate from unverified brand guesses.</p></div></div>' +
       (topDesigner.length ? '<div class="ar-hunt-carousel">' + topDesigner.map(function (x) { return listingCard(x, "Designer / heritage"); }).join("") + '</div>' : '<p class="ar-hunt-empty">No current designer-labelled bag listings in this snapshot.</p>') + '</section>' +
-      '<section class="ar-hunt-section"><div class="ar-hunt-section-head"><div><span>03 · MODEL DISCOVERY</span><h4>Pinterest Grails Worth Knowing</h4><p>Specific designer/model research not currently represented by a matching live feed listing. Photos below are style references from your archive, not falsely labeled model photographs.</p></div></div><div class="ar-hunt-grail-grid">' + grailHtml + '</div></section>' +
+      '<section class="ar-hunt-section"><div class="ar-hunt-section-head"><div><span>03 · MODEL DISCOVERY</span><h4>Pinterest Grails Worth Knowing</h4><p>Specific designer/model research screened against current bag listings and the indexed Pinterest archive. Photos below are bag-board style references, not falsely labeled model photographs.</p></div></div><div class="ar-hunt-grail-grid">' + grailHtml + '</div></section>' +
       '<section class="ar-hunt-section"><div class="ar-hunt-section-head"><div><span>04 · PRICE INTELLIGENCE</span><h4>Below the researched buy target</h4><p>Asking prices below a directional shopping target. This is not a verified below-market claim unless comparable sold evidence is available.</p></div></div>' +
       (topUnderTarget.length ? '<div class="ar-hunt-carousel">' + topUnderTarget.map(function (x) { return listingCard(x, "Below buy target"); }).join("") + '</div>' : '<p class="ar-hunt-empty">No active listing is currently below its researched buy target. The collector will refresh this shelf with later snapshots.</p>') + '</section>' +
       '<section class="ar-hunt-section"><div class="ar-hunt-section-head"><div><span>05 · INVESTIGATE</span><h4>Listing Investigation Desk</h4><p>Queue listings that need closer model, material or brand identification. Notes are saved locally in this browser.</p></div></div>' +
@@ -308,11 +314,23 @@
       var clear = event.target.closest("[data-review-remove]");
       if (clear) { reviewQueue.splice(Number(clear.getAttribute("data-review-remove")),1); if (writeStore(REVIEW_KEY,reviewQueue)) renderReviewQueue(); }
     });
-    fetch("data/bag_intelligence.json", {cache:"no-store"}).then(function (response) {
-      if (!response.ok) throw new Error("Bag intelligence request failed");
-      return response.json();
-    }).then(function (data) { payload = data; render(); })
-      .catch(function () { board.innerHTML = '<p class="ar-hunt-empty">Daily Hunt Board could not load the latest bag intelligence snapshot. The existing Bags and Shoes radar remains available.</p>'; });
+    Promise.all([
+      fetch("data/bag_intelligence.json", {cache:"no-store"}).then(function (response) {
+        if (!response.ok) throw new Error("Bag intelligence request failed");
+        return response.json();
+      }),
+      fetch("data/pinterest_manifest.json", {cache:"no-store"}).then(function (response) {
+        if (!response.ok) throw new Error("Pinterest manifest request failed");
+        return response.json();
+      }).catch(function () { return {items:[]}; })
+    ]).then(function (data) {
+      payload = data[0];
+      pinterestManifest = data[1] || {items:[]};
+      pinterestManifestLoaded = Array.isArray(pinterestManifest.items) && pinterestManifest.items.length > 0;
+      render();
+    }).catch(function () {
+      board.innerHTML = '<p class="ar-hunt-empty">Daily Hunt Board could not load the latest bag intelligence snapshot. The existing Bags and Shoes radar remains available.</p>';
+    });
   }
   var tries = 0;
   var timer = setInterval(function () {
