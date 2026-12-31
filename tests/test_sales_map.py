@@ -4,6 +4,14 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from location import sales
 
 class SaleMapTests(unittest.TestCase):
+    def test_map_has_upcoming_90_day_and_past_year_presets(self):
+        page = (pathlib.Path(__file__).resolve().parents[1] / "map.html").read_text(encoding="utf-8")
+        self.assertIn('id="upcoming90View"', page)
+        self.assertIn('id="pastYearView"', page)
+        self.assertIn("function setUpcoming90()", page)
+        self.assertIn("function setPastYear()", page)
+        self.assertIn("addDays(n,-365)", page)
+
     def test_default_search_radius_covers_the_broader_corridor(self):
         self.assertEqual(sales.DEFAULT_RADIUS_MILES, 100)
 
