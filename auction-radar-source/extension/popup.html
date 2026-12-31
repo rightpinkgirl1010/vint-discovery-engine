@@ -20,7 +20,7 @@ li{padding:10px;margin-bottom:8px}img{background:#e9e6df;border-radius:12px}opti
 .badge{display:inline-block;padding:1px 6px;border-radius:999px;font-size:10.5px;background:rgba(217,201,163,.16);border:1px solid rgba(217,201,163,.3);color:#efe4c8;margin-left:4px;vertical-align:middle}
 .empty{font-size:12px;color:#a8a39a;text-align:center;padding:14px 8px;border:1px dashed rgba(255,255,255,.16);border-radius:10px}
 details{margin-top:8px}summary{cursor:pointer;color:#cfcac0;font-size:12px}
-label.hint{display:block;font-size:11px;color:#a8a39a;margin-top:6px}
+label.hint{display:block;font-size:11px;color:#a8a39a;margin-top:6px}\n.key-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}.key-actions button{margin-top:6px;font-size:12px}
 </style>
 <button id="openDash" type="button">Open Saved Items ↗</button>
 <img id="img" alt=""><input id="title" aria-label="Title"><input id="price" placeholder="Current bid" aria-label="Current bid">
@@ -39,5 +39,6 @@ label.hint{display:block;font-size:11px;color:#a8a39a;margin-top:6px}
   <label class="hint">Cloudflare Sync URL<input id="server" placeholder="https://your-worker.workers.dev"></label>
   <label class="hint">Dashboard URL (optional)<input id="dashboardUrl" placeholder="https://your-dashboard.example.com"></label>
   <label class="hint">Auto-generated Sync Key<input id="key" type="password" placeholder="Auto-generated 64-hex sync key"></label>
+  <div class="key-actions"><button id="showKey" type="button">Show key</button><button id="copyKey" type="button">Copy sync key</button></div>
 </details>
 <script type="module" src="popup.js"></script>
