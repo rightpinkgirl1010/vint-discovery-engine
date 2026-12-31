@@ -1,7 +1,8 @@
 """Conservative Pinterest reference matching for resale listings.
 
 Pinterest board and section names are organizational labels, never garment evidence.
-Scores combine image-model similarity with explicit listing/reference attributes.
+Scores combine image-model similarity, explicit listing/reference attributes, and
+shared visitor feedback. Feedback adjusts ranking; it does not train the image model.
 """
 import math
 import re
