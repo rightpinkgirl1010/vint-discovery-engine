@@ -10,6 +10,9 @@ on:
       - "estate_visual_discovery.py"
       - "model_recognition.py"
       - "model_recognition.js"
+      - "source_intelligence.js"
+      - "collector_workbench.js"
+      - "phase3_operations.css"
       - "data/model_recognition_library.json"
       - "estate_intelligence.js"
       - "visual_discovery_lab.js"
@@ -97,3 +100,5 @@ jobs:
           node --check estate_intelligence.js
           node --check visual_discovery_lab.js
           node --check model_recognition.js
+          node --check source_intelligence.js
+          node --check collector_workbench.js
