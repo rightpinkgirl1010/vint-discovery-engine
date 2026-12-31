@@ -24,7 +24,6 @@ Open https://www.dropbox.com/developers/apps and create an app with:
 
 In the app's Permissions tab, enable only:
 
-- account_info.read
 - files.metadata.read
 - files.content.read
 - files.content.write
@@ -102,4 +101,4 @@ Dropbox image requests are cached by the browser for a limited period. New uploa
 - Some files ignored: the importer only accepts the six approved board paths and supported image formats.
 - Upload failed: check Dropbox storage quota and retry failed files. SHA-256 duplicate detection skips already uploaded images in the same board.
 
-The four ZIP archive parts in Dropbox remain untouched. The importer copies image files from the local board folders into the organized board directories.
+The four ZIP archive parts in Dropbox remain untouched. The importer copies image files from the local board folders into the organized board directories. Images in these folders are delivered publicly by the website Worker, so upload only images you own or have permission to display publicly. Do not put private or restricted images in the public photo library.
