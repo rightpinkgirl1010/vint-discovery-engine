@@ -21,7 +21,7 @@ class TestSearchConfig(unittest.TestCase):
         self.assertEqual(
             cfg["location"]["postalCodes"], ["21701", "21702", "21703", "21704"]
         )
-        self.assertEqual(cfg["location"]["radiusMiles"], 25)
+        self.assertEqual(cfg["location"]["radiusMiles"], 50)
         self.assertEqual(cfg["keywords"]["include"], [])
         self.assertEqual(cfg["keywords"]["exclude"], ["Sean", "Akademiks"])
         self.assertEqual(cfg["filters"]["categories"], [])

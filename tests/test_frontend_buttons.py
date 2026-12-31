@@ -361,7 +361,7 @@ export async function runTransaction(_db, callback) {
         self.click_view("collection")
         self.assertEqual(self.page.locator("#searchConfigCity").input_value(), "Frederick")
         self.assertEqual(self.page.locator("#searchConfigZips").input_value(), "21701, 21702, 21703, 21704")
-        self.assertEqual(self.page.locator("#searchConfigRadius").input_value(), "25")
+        self.assertEqual(self.page.locator("#searchConfigRadius").input_value(), "50")
 
         self.page.locator("#searchConfigInclude").fill("Coach")
         self.page.locator("#searchConfigCategories").fill("handbag")
@@ -370,7 +370,7 @@ export async function runTransaction(_db, callback) {
         self.page.locator("#searchConfigForm button[type='submit']").click()
         saved_config = self.page.evaluate("JSON.parse(localStorage.getItem('attic-radar-search-config'))")
         self.assertEqual(saved_config["location"]["postalCodes"], ["21701", "21702", "21703", "21704"])
-        self.assertEqual(saved_config["location"]["radiusMiles"], 25)
+        self.assertEqual(saved_config["location"]["radiusMiles"], 50)
         self.assertEqual(saved_config["keywords"]["include"], ["Coach"])
 
         self.click_view("finds")
@@ -418,7 +418,7 @@ export async function runTransaction(_db, callback) {
         self.assertEqual(self.page.locator("#searchConfigCity").input_value(), "Hagerstown")
         self.page.locator("#resetSearchConfig").click()
         self.assertEqual(self.page.locator("#searchConfigCity").input_value(), "Frederick")
-        self.assertEqual(self.page.locator("#searchConfigRadius").input_value(), "25")
+        self.assertEqual(self.page.locator("#searchConfigRadius").input_value(), "50")
 
     def test_search_filters_sort_clear_and_show_more(self):
         self.click_view("finds")

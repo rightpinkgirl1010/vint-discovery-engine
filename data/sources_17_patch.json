@@ -4,7 +4,7 @@
   "defaults": {
     "location": "Frederick, MD",
     "zip_codes": ["21701", "21702", "21703", "21704"],
-    "radius_miles": 25,
+    "radius_miles": 50,
     "requires_paid_api": false
   },
   "policy": {
