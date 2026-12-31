@@ -10,10 +10,10 @@ DEFAULT_OUTPUT = ROOT / "data" / "model_recognition.json"
 
 
 def _alias_pattern(alias: str):
-    words = [re.escape(part) for part in re.split(r"\\s+", str(alias).strip()) if part]
+    words = [re.escape(part) for part in re.split(r"\s+", str(alias).strip()) if part]
     if not words:
         return None
-    return re.compile(r"(?<![a-z0-9])" + r"\\s+".join(words) + r"(?![a-z0-9])", re.I)
+    return re.compile(r"(?<![a-z0-9])" + r"\s+".join(words) + r"(?![a-z0-9])", re.I)
 
 
 def recognize_listing(listing, models):
@@ -91,7 +91,7 @@ def run(listings_path=DEFAULT_LISTINGS, library_path=DEFAULT_LIBRARY, output_pat
     snapshot = build_snapshot(listings, library)
     target = Path(output_path)
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    target.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Model recognition: {snapshot['recognized_listing_count']} listing(s) with explicit model-name evidence from {snapshot['listing_count']} listings.", flush=True)
     return snapshot
 
