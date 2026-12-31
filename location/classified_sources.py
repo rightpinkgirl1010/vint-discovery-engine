@@ -73,7 +73,7 @@ SOURCES = (
 # at collection time rather than being frozen to a particular calendar year.
 SEARCH_PASSES = (
     ("Upcoming 90 days", "upcoming"),
-    ("Past 365 days", "past_year"),
+    ("Past 365 days (published/indexed)", "past_year"),
     ("Yard, garage, estate sales & auctions", "sale_events"),
     ("Antiques, vintage, furniture & household", "vintage_goods"),
 )
@@ -140,7 +140,7 @@ def _robots_allows(url):
     parser.set_url(robots_url)
     try:
         response = requests.get(robots_url, headers=HEADERS, timeout=TIMEOUT)
-        if 400 <= response.status_code < 500:
+        if response.status_code in (404, 410):
             return True
         response.raise_for_status()
         parser.parse(response.text.splitlines())
@@ -231,8 +231,12 @@ def build_search_rounds(source, today=None):
     tomorrow = today + timedelta(days=1)
     upcoming_end = today + timedelta(days=90)
     past_start = today - timedelta(days=365)
+    month_window = " OR ".join(
+        (today + timedelta(days=offset)).strftime("%B %Y")
+        for offset in (0, 31, 62)
+    )
     query_sets = (
-        f'(estate sale OR yard sale OR garage sale OR auction) after:{today.isoformat()} before:{upcoming_end.isoformat()}',
+        f'(estate sale OR yard sale OR garage sale OR auction) ("{today.year}" OR {month_window}) after:{today.isoformat()} before:{upcoming_end.isoformat()}',
         f'(estate sale OR yard sale OR garage sale OR auction OR "public sale") after:{past_start.isoformat()} before:{tomorrow.isoformat()}',
         '(yard sale OR garage sale OR estate sale OR moving sale OR auction OR "public sale")',
         '(antiques OR vintage OR collectibles OR furniture OR "household goods" OR clothing)',
