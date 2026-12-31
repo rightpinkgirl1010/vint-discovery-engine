@@ -51,7 +51,7 @@ Add these as Worker secrets, not plain variables:
 - DROPBOX_APP_SECRET — app secret from Dropbox.
 - DROPBOX_IMPORT_TOKEN — a new random token used to authorize the private import page.
 
-In Cloudflare, open Workers & Pages → attic-radar-api → Settings → Variables and Secrets. Add the app key and the two secrets. Do not put secrets in wrangler.toml or GitHub.
+In Cloudflare, open Workers & Pages → attic-radar-api → Settings → Variables and Secrets. Add the app key and the two secrets. Do not put secrets in wrangler.toml or GitHub. If you later deploy with Wrangler, also add DROPBOX_APP_KEY to the [vars] section of wrangler.toml; a config-based deploy can replace dashboard variables that are not in the file. The app key is not a secret.
 
 To generate a strong import token in Windows PowerShell:
 
