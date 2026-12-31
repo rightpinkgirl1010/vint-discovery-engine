@@ -15,7 +15,7 @@ class EstateVisualDiscoveryTests(unittest.TestCase):
         photos = [{"sale_id": "sale-1", "sale_title": "Estate sale", "photo_url": "https://example.com/photo.jpg", "vector": [0.99, 0.01]}]
         result = rank_estate_photo_matches(photos, refs, pins)
         self.assertEqual(result[0]["sale_id"], "sale-1")
-        self.assertEqual(result[0]["matches"][0]["reference_id"], "bag")
+        self.assertEqual(len(result[0]["matches"][0]["reference_id"]), 12)\n        self.assertNotEqual(result[0]["matches"][0]["reference_id"], "bag")
         self.assertGreater(result[0]["matches"][0]["similarity"], result[0]["matches"][1]["similarity"])
         self.assertIn("not identity", result[0]["matches"][0]["interpretation"])\n        self.assertNotIn("reference_image", result[0]["matches"][0])\n        self.assertNotIn("reference_title", result[0]["matches"][0])
 
