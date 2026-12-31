@@ -15,5 +15,170 @@
     "periods": [],
     "message": "No weather data collected yet."
   },
-  "sources": []
+  "sources": [
+    {
+      "name": "Local newspaper classifieds",
+      "status": "search_ready",
+      "count": 20,
+      "message": "Five local publishers with four targeted live-search passes each. HoCoMo public item listings populate during the next collection refresh."
+    }
+  ],
+  "classified_sources": [
+    {
+      "id": "frederick-news-post",
+      "name": "Frederick News-Post",
+      "url": "https://www.fredericknewspost.com/",
+      "search_domain": "fredericknewspost.com",
+      "coverage": "Frederick County",
+      "note": "Local daily paper. Search indexed classified pages and sale notices; publisher site may restrict automated access.",
+      "result_type": "live_search_links",
+      "search_rounds": [
+        {
+          "label": "Yard & garage sales",
+          "query": "site:fredericknewspost.com (\"yard sale\" OR \"garage sale\") (Frederick OR Maryland)",
+          "url": "https://www.google.com/search?q=site%3Afredericknewspost.com+(%22yard+sale%22+OR+%22garage+sale%22)+(Frederick+OR+Maryland)"
+        },
+        {
+          "label": "Estate sales & auctions",
+          "query": "site:fredericknewspost.com (\"estate sale\" OR auction OR \"public sale\") (Frederick OR Maryland)",
+          "url": "https://www.google.com/search?q=site%3Afredericknewspost.com+(%22estate+sale%22+OR+auction+OR+%22public+sale%22)+(Frederick+OR+Maryland)"
+        },
+        {
+          "label": "Antiques & vintage",
+          "query": "site:fredericknewspost.com (antiques OR collectibles OR vintage OR furniture) (Frederick OR Maryland)",
+          "url": "https://www.google.com/search?q=site%3Afredericknewspost.com+(antiques+OR+collectibles+OR+vintage+OR+furniture)+(Frederick+OR+Maryland)"
+        },
+        {
+          "label": "Household goods & rummage",
+          "query": "site:fredericknewspost.com (\"household goods\" OR rummage OR \"moving sale\" OR \"for sale\") (Frederick OR Maryland)",
+          "url": "https://www.google.com/search?q=site%3Afredericknewspost.com+(%22household+goods%22+OR+rummage+OR+%22moving+sale%22+OR+%22for+sale%22)+(Frederick+OR+Maryland)"
+        }
+      ]
+    },
+    {
+      "id": "herald-mail",
+      "name": "Herald-Mail Classifieds",
+      "url": "https://classifieds.gannettclassifieds.com/marketplace/hag",
+      "search_domain": "classifieds.gannettclassifieds.com/marketplace/hag",
+      "coverage": "Hagerstown, Washington County and nearby western Maryland",
+      "note": "Marketplace categories include Public Sale and Antiques & Collectibles.",
+      "result_type": "live_search_links",
+      "search_rounds": [
+        {
+          "label": "Yard & garage sales",
+          "query": "site:classifieds.gannettclassifieds.com/marketplace/hag (\"yard sale\" OR \"garage sale\") (Frederick OR Maryland)",
+          "url": "https://www.google.com/search?q=site%3Aclassifieds.gannettclassifieds.com%2Fmarketplace%2Fhag+(%22yard+sale%22+OR+%22garage+sale%22)+(Frederick+OR+Maryland)"
+        },
+        {
+          "label": "Estate sales & auctions",
+          "query": "site:classifieds.gannettclassifieds.com/marketplace/hag (\"estate sale\" OR auction OR \"public sale\") (Frederick OR Maryland)",
+          "url": "https://www.google.com/search?q=site%3Aclassifieds.gannettclassifieds.com%2Fmarketplace%2Fhag+(%22estate+sale%22+OR+auction+OR+%22public+sale%22)+(Frederick+OR+Maryland)"
+        },
+        {
+          "label": "Antiques & vintage",
+          "query": "site:classifieds.gannettclassifieds.com/marketplace/hag (antiques OR collectibles OR vintage OR furniture) (Frederick OR Maryland)",
+          "url": "https://www.google.com/search?q=site%3Aclassifieds.gannettclassifieds.com%2Fmarketplace%2Fhag+(antiques+OR+collectibles+OR+vintage+OR+furniture)+(Frederick+OR+Maryland)"
+        },
+        {
+          "label": "Household goods & rummage",
+          "query": "site:classifieds.gannettclassifieds.com/marketplace/hag (\"household goods\" OR rummage OR \"moving sale\" OR \"for sale\") (Frederick OR Maryland)",
+          "url": "https://www.google.com/search?q=site%3Aclassifieds.gannettclassifieds.com%2Fmarketplace%2Fhag+(%22household+goods%22+OR+rummage+OR+%22moving+sale%22+OR+%22for+sale%22)+(Frederick+OR+Maryland)"
+        }
+      ]
+    },
+    {
+      "id": "carroll-county-times",
+      "name": "Carroll County Times",
+      "url": "https://www.carrollcountytimes.com/",
+      "search_domain": "carrollcountytimes.com",
+      "coverage": "Carroll County and the wider Frederick-area search region",
+      "note": "Use indexed classified pages and local sale notices; some historical archive content requires its own search interface.",
+      "result_type": "live_search_links",
+      "search_rounds": [
+        {
+          "label": "Yard & garage sales",
+          "query": "site:carrollcountytimes.com (\"yard sale\" OR \"garage sale\") (Frederick OR Maryland)",
+          "url": "https://www.google.com/search?q=site%3Acarrollcountytimes.com+(%22yard+sale%22+OR+%22garage+sale%22)+(Frederick+OR+Maryland)"
+        },
+        {
+          "label": "Estate sales & auctions",
+          "query": "site:carrollcountytimes.com (\"estate sale\" OR auction OR \"public sale\") (Frederick OR Maryland)",
+          "url": "https://www.google.com/search?q=site%3Acarrollcountytimes.com+(%22estate+sale%22+OR+auction+OR+%22public+sale%22)+(Frederick+OR+Maryland)"
+        },
+        {
+          "label": "Antiques & vintage",
+          "query": "site:carrollcountytimes.com (antiques OR collectibles OR vintage OR furniture) (Frederick OR Maryland)",
+          "url": "https://www.google.com/search?q=site%3Acarrollcountytimes.com+(antiques+OR+collectibles+OR+vintage+OR+furniture)+(Frederick+OR+Maryland)"
+        },
+        {
+          "label": "Household goods & rummage",
+          "query": "site:carrollcountytimes.com (\"household goods\" OR rummage OR \"moving sale\" OR \"for sale\") (Frederick OR Maryland)",
+          "url": "https://www.google.com/search?q=site%3Acarrollcountytimes.com+(%22household+goods%22+OR+rummage+OR+%22moving+sale%22+OR+%22for+sale%22)+(Frederick+OR+Maryland)"
+        }
+      ]
+    },
+    {
+      "id": "hocomo-freddies",
+      "name": "HoCoMo Freddie's Trading Post",
+      "url": "https://www.hocomo.com/classifieds-hocomo",
+      "search_domain": "hocomo.com",
+      "coverage": "Frederick, Howard, Carroll and Montgomery counties",
+      "note": "Public classified page has item-by-item categories including antiques, collectibles, clothing, furniture and household goods.",
+      "result_type": "live_search_links",
+      "search_rounds": [
+        {
+          "label": "Yard & garage sales",
+          "query": "site:hocomo.com (\"yard sale\" OR \"garage sale\") (Frederick OR Maryland)",
+          "url": "https://www.google.com/search?q=site%3Ahocomo.com+(%22yard+sale%22+OR+%22garage+sale%22)+(Frederick+OR+Maryland)"
+        },
+        {
+          "label": "Estate sales & auctions",
+          "query": "site:hocomo.com (\"estate sale\" OR auction OR \"public sale\") (Frederick OR Maryland)",
+          "url": "https://www.google.com/search?q=site%3Ahocomo.com+(%22estate+sale%22+OR+auction+OR+%22public+sale%22)+(Frederick+OR+Maryland)"
+        },
+        {
+          "label": "Antiques & vintage",
+          "query": "site:hocomo.com (antiques OR collectibles OR vintage OR furniture) (Frederick OR Maryland)",
+          "url": "https://www.google.com/search?q=site%3Ahocomo.com+(antiques+OR+collectibles+OR+vintage+OR+furniture)+(Frederick+OR+Maryland)"
+        },
+        {
+          "label": "Household goods & rummage",
+          "query": "site:hocomo.com (\"household goods\" OR rummage OR \"moving sale\" OR \"for sale\") (Frederick OR Maryland)",
+          "url": "https://www.google.com/search?q=site%3Ahocomo.com+(%22household+goods%22+OR+rummage+OR+%22moving+sale%22+OR+%22for+sale%22)+(Frederick+OR+Maryland)"
+        }
+      ]
+    },
+    {
+      "id": "catoctin-banner",
+      "name": "The Catoctin Banner",
+      "url": "https://thecatoctinbanner.com/classifieds/",
+      "search_domain": "thecatoctinbanner.com",
+      "coverage": "Northern Frederick County and nearby communities",
+      "note": "Public classified page includes For Sale and Yard Sales categories.",
+      "result_type": "live_search_links",
+      "search_rounds": [
+        {
+          "label": "Yard & garage sales",
+          "query": "site:thecatoctinbanner.com (\"yard sale\" OR \"garage sale\") (Frederick OR Maryland)",
+          "url": "https://www.google.com/search?q=site%3Athecatoctinbanner.com+(%22yard+sale%22+OR+%22garage+sale%22)+(Frederick+OR+Maryland)"
+        },
+        {
+          "label": "Estate sales & auctions",
+          "query": "site:thecatoctinbanner.com (\"estate sale\" OR auction OR \"public sale\") (Frederick OR Maryland)",
+          "url": "https://www.google.com/search?q=site%3Athecatoctinbanner.com+(%22estate+sale%22+OR+auction+OR+%22public+sale%22)+(Frederick+OR+Maryland)"
+        },
+        {
+          "label": "Antiques & vintage",
+          "query": "site:thecatoctinbanner.com (antiques OR collectibles OR vintage OR furniture) (Frederick OR Maryland)",
+          "url": "https://www.google.com/search?q=site%3Athecatoctinbanner.com+(antiques+OR+collectibles+OR+vintage+OR+furniture)+(Frederick+OR+Maryland)"
+        },
+        {
+          "label": "Household goods & rummage",
+          "query": "site:thecatoctinbanner.com (\"household goods\" OR rummage OR \"moving sale\" OR \"for sale\") (Frederick OR Maryland)",
+          "url": "https://www.google.com/search?q=site%3Athecatoctinbanner.com+(%22household+goods%22+OR+rummage+OR+%22moving+sale%22+OR+%22for+sale%22)+(Frederick+OR+Maryland)"
+        }
+      ]
+    }
+  ],
+  "classified_listings": []
 }
