@@ -52,6 +52,8 @@ class DailyHuntBoardTests(unittest.TestCase):
         self.assertIn("arBagFeatured", self.radar)
         self.assertIn("arShoeRadar", self.radar)
         self.assertIn("data/shoe_intelligence.json", self.radar)
+        self.assertIn("daily_hunt_board.js", (ROOT / ".github/workflows/collect.yml").read_text(encoding="utf-8"))
+        self.assertIn("node --check daily_hunt_board.js", (ROOT / ".github/workflows/feature-tests.yml").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

@@ -109,8 +109,8 @@
       '<h5>' + esc(item.title) + '</h5><div class="ar-hunt-price">' + money(item.price) + '</div>' + range +
       (statusText ? '<span class="ar-hunt-pill ar-hunt-pill--value">' + statusText + '</span>' : "") + match +
       '<div class="ar-hunt-actions"><a href="' + esc(safeUrl(item.url) || "#") + '" target="_blank" rel="noopener noreferrer">Open listing ↗</a>' +
-      '<button type="button" data-hunt-like="' + esc(item.id) + '" aria-pressed="' + (isLiked(item) ? "true" : "false") + '">' + (isLiked(item) ? "♥ Liked" : "♡ Like") + '</button>' +
-      '<button type="button" data-hunt-review="' + esc(item.id) + '">Investigate</button></div></div></article>';
+      '<button type="button" data-hunt-review="' + esc(item.id) + '">Investigate</button>' +
+      '<span class="ar-hunt-liked">' + (isLiked(item) ? "♥ Already in Bag Likes" : "") + '</span></div></div></article>';
   }
   function laneCard(lane) {
     var terms = lane.terms || [];
@@ -188,9 +188,8 @@
       '<section class="ar-hunt-section"><div class="ar-hunt-section-head"><div><span>04 · PRICE INTELLIGENCE</span><h4>Below the researched buy target</h4><p>Asking prices below a directional shopping target. This is not a verified below-market claim unless comparable sold evidence is available.</p></div></div>' +
       (topUnderTarget.length ? '<div class="ar-hunt-carousel">' + topUnderTarget.map(function (x) { return listingCard(x, "Below buy target"); }).join("") + '</div>' : '<p class="ar-hunt-empty">No active listing is currently below its researched buy target. The collector will refresh this shelf with later snapshots.</p>') + '</section>' +
       '<section class="ar-hunt-section"><div class="ar-hunt-section-head"><div><span>05 · INVESTIGATE</span><h4>Listing Investigation Desk</h4><p>Queue listings that need closer model, material or brand identification. Notes are saved locally in this browser.</p></div></div>' +
-      '<div class="ar-hunt-review-layout"><div><label for="arDailyReviewId">Listing ID or URL</label><input id="arDailyReviewId" placeholder="Paste a listing URL or choose Investigate on a card"><label for="arDailyReviewBrand">Possible brand correction (optional)</label><input id="arDailyReviewBrand" placeholder="Brand you suspect"><label for="arDailyReviewNote">What should be checked?</label><input id="arDailyReviewNote" placeholder="Model, hardware, material, authenticity clues…"><button type="button" data-hunt-add-review>Queue investigation</button></div><div id="arDailyReviewQueue"></div></div></section>' +
+      '<div class="ar-hunt-review-layout"><div><label for="arDailyReviewId">Listing ID or URL</label><input id="arDailyReviewId" placeholder="Paste a listing URL or choose Investigate on a card"><label for="arDailyReviewNote">What should be checked?</label><input id="arDailyReviewNote" placeholder="Possible brand, model, hardware, material…"><button type="button" data-hunt-add-review>Queue investigation</button></div><div id="arDailyReviewQueue"></div></div></section>' +
       '<section class="ar-hunt-section"><div class="ar-hunt-section-head"><div><span>06 · KEEP YOUR TRAIL</span><h4>Saved hunts</h4><p>Save a search phrase, then rerun it whenever you revisit the board. Search destinations open manually; no unsupported scraping is implied.</p></div></div><div id="arDailySavedHunts"></div></section>' +
-      '<p id="arDailyHuntStatus" class="ar-hunt-status" role="status" aria-live="polite">Search shortcuts open the original marketplace; live cards refresh with the scheduled collection.</p>' +
       '<p class="ar-hunt-footnote">Updated from the scheduled collector snapshot. Public marketplace search links are manual; live listing cards come only from configured permitted feeds and official APIs. Asking-price history records observed listings, not confirmed sales. Brand identification and price targets are research leads, not authentication or appraisals.</p>';
     renderSavedHunts();
     renderReviewQueue();
@@ -221,7 +220,7 @@
       "#arDailyHuntBoard .ar-hunt-grail-body{min-width:0}#arDailyHuntBoard .ar-hunt-grail h5{font:600 17px 'Playfair Display',Georgia,serif;margin:5px 0}#arDailyHuntBoard .ar-hunt-grail p,#arDailyHuntBoard .ar-hunt-grail-body>small{display:block;font-size:9px;line-height:1.5;color:#777267;margin:4px 0}#arDailyHuntBoard .ar-hunt-grail-body>strong{display:block;font-size:10px;color:#50563d;margin:8px 0}",
       "#arDailyHuntBoard .ar-hunt-grail-body>button{margin-top:8px}#arDailyHuntBoard .ar-hunt-empty{font-size:10px;line-height:1.6;color:#777267;padding:12px;background:#fffefa;border:1px dashed #ddd4c5}",
       "#arDailyHuntBoard .ar-hunt-review-layout{display:grid;grid-template-columns:1fr 1.2fr;gap:12px}#arDailyHuntBoard .ar-hunt-review-layout>div:first-child{display:grid;gap:7px;align-content:start}#arDailyHuntBoard label{font-size:9px;font-weight:700;color:#696456}#arDailyHuntBoard input{min-width:0;padding:10px;border:1px solid #ded5c5;background:#fffefa;font:11px 'DM Sans',Arial}#arDailyHuntBoard .ar-hunt-review-row,#arDailyHuntBoard .ar-hunt-saved-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;background:#fffefa;border:1px solid #e5ddcf;margin-bottom:6px;min-width:0}#arDailyHuntBoard .ar-hunt-review-row b,#arDailyHuntBoard .ar-hunt-saved-row span{font-size:10px;overflow-wrap:anywhere}#arDailyHuntBoard .ar-hunt-review-row small{font-size:8px;color:#777267;display:block}#arDailyHuntBoard .ar-hunt-saved-row>div{display:flex;gap:5px;flex-shrink:0}",
-      "#arDailyHuntBoard .ar-hunt-status{font-size:10px;line-height:1.5;color:#50563d;margin:14px 0 0;min-height:16px}#arDailyHuntBoard .ar-hunt-footnote{font-size:9px;line-height:1.6;color:#827b6e;margin:8px 0 0}",
+      "#arDailyHuntBoard .ar-hunt-footnote{font-size:9px;line-height:1.6;color:#827b6e;margin:15px 0 0}",
       ".ar-shoes-on #arDailyHuntBoard{display:none!important}",
       "@media(max-width:850px){#arDailyHuntBoard .ar-hunt-lanes,#arDailyHuntBoard .ar-hunt-grail-grid{grid-template-columns:1fr}#arDailyHuntBoard .ar-hunt-review-layout{grid-template-columns:1fr}}",
       "@media(max-width:540px){#arDailyHuntBoard .ar-hunt-header{display:block}#arDailyHuntBoard .ar-hunt-update{text-align:left;margin-top:9px}#arDailyHuntBoard .ar-hunt-grail{grid-template-columns:105px minmax(0,1fr)}#arDailyHuntBoard .ar-hunt-grail-image img{height:125px}#arDailyHuntBoard .ar-hunt-card{flex-basis:210px}}",
@@ -252,23 +251,6 @@
       if (rerun) { var hunt = savedHunts[Number(rerun.getAttribute("data-hunt-rerun"))]; if (hunt) runSearch(hunt.query); return; }
       var remove = event.target.closest("[data-hunt-remove]");
       if (remove) { savedHunts.splice(Number(remove.getAttribute("data-hunt-remove")),1); if (writeStore(HUNTS_KEY,savedHunts)) renderSavedHunts(); return; }
-      var huntLike = event.target.closest("[data-hunt-like]");
-      if (huntLike) {
-        var likeId = huntLike.getAttribute("data-hunt-like");
-        var proxy = root.querySelector('[data-bag-like="' + likeId.replace(/["\\]/g, "") + '"]');
-        if (!proxy) {
-          proxy = document.createElement("button");
-          proxy.type = "button";
-          proxy.hidden = true;
-          proxy.setAttribute("data-bag-like", likeId);
-          root.appendChild(proxy);
-        }
-        proxy.click();
-        huntLike.setAttribute("aria-pressed", String(isLiked((payload.tracked_listings || []).find(function (x) { return String(x.id) === likeId; }) || {id:likeId})));
-        huntLike.textContent = isLiked({id:likeId}) ? "♥ Liked" : "♡ Like";
-        status(isLiked({id:likeId}) ? "Added to your existing Bag Likes shelf." : "Removed from your existing Bag Likes shelf.");
-        return;
-      }
       var review = event.target.closest("[data-hunt-review]");
       if (review) {
         var item = (payload.tracked_listings || []).find(function (x) { return String(x.id) === review.getAttribute("data-hunt-review"); });
@@ -280,9 +262,8 @@
       if (addReview) {
         var value = (document.getElementById("arDailyReviewId") || {}).value || "";
         var note = (document.getElementById("arDailyReviewNote") || {}).value || "";
-        var brand = (document.getElementById("arDailyReviewBrand") || {}).value || "";
         if (!value.trim()) { status("Add a listing ID or URL first."); return; }
-        reviewQueue.unshift({id:"manual-" + hash(value),title:value.trim(),url:safeUrl(value.trim()),brand_correction:brand.trim(),note:(brand.trim() ? "Possible brand correction: " + brand.trim() + ". " : "") + (note.trim() || "Manual identification request"),queued_at:new Date().toISOString()});
+        reviewQueue.unshift({id:"manual-" + hash(value),title:value.trim(),url:safeUrl(value.trim()),note:note.trim() || "Manual identification request",queued_at:new Date().toISOString()});
         reviewQueue = reviewQueue.slice(0, 100);
         if (writeStore(REVIEW_KEY,reviewQueue)) { renderReviewQueue(); status("Investigation saved in this browser."); }
         return;
