@@ -1,10 +1,11 @@
-"""Curated local newspaper/classified discovery links for the Frederick region.
-
-These are live, source-restricted search links, not scraped or verified listings.
-Each publisher gets four focused search passes. Visitors open the source/search
-result and verify availability, location, price, and contact details themselves.
-"""
+"""Curated local newspaper/classified discovery for the Frederick region."""
+import datetime
+import hashlib
+import re
+from html.parser import HTMLParser
 from urllib.parse import quote_plus
+
+import requests
 
 
 SEARCH_PASSES = (
@@ -42,10 +43,10 @@ SOURCES = (
     {
         "id": "hocomo-freddies",
         "name": "HoCoMo Freddie's Trading Post",
-        "url": "https://www.hocomo.com/hocomofreddies",
+        "url": "https://www.hocomo.com/classifieds-hocomo",
         "search_domain": "hocomo.com",
         "coverage": "Frederick, Howard, Carroll and Montgomery counties",
-        "note": "Regional free-classified publication; check current issue and online classifieds.",
+        "note": "Public classified page has item-by-item categories including antiques, collectibles, clothing, furniture and household goods.",
     },
     {
         "id": "catoctin-banner",
@@ -74,8 +75,8 @@ def collect_classified_searches():
     return rows
 
 
-# Only categories useful to vintage/home-goods discovery. In particular, firearm,
-# weapon, hunting, and other unrelated categories are never collected.
+# Collect only item categories relevant to vintage and household-goods discovery.
+# Weapon/firearm categories and unrelated regulated goods are deliberately omitted.
 _ALLOWED_CATEGORIES = (
     "ANTIQUES", "COLLECTIBLES", "CLOTHING", "FURNITURE", "HOUSEHOLD ITEMS",
     "JEWELRY", "BOOKS & MAGAZINES", "CHILDREN'S CORNER", "HOBBIES",
@@ -83,112 +84,70 @@ _ALLOWED_CATEGORIES = (
     "SEASONAL HOLIDAY ITEMS", "ARTS & CRAFTS", "BOARD & TABLE GAMES",
     "MISCELLANEOUS", "BICYCLES & ACCESSORIES",
 )
-_BLOCKED_ITEM = __import__("re").compile(
-    r"\\b(?:firearms?|guns?|rifles?|shotguns?|ammunition|knives?|switchblades?|"
-    r"tasers?|pepper spray|vapes?|cigarettes?|alcohol|beer|wine|liquor)\\b",
-    __import__("re").I,
+_BLOCKED_ITEM = re.compile(
+    r"\b(?:firearms?|guns?|rifles?|shotguns?|ammunition|knives?|switchblades?|"
+    r"tasers?|pepper spray|vapes?|cigarettes?|alcohol|beer|wine|liquor)\b",
+    re.I,
 )
-_CONTACT = __import__("re").compile(
-    r"\\b(?:call|text|leave (?:a )?message|email)\\b.*$|"
-    r"\\b[\\w.+-]+@[\\w.-]+\\.[A-Za-z]{2,}\\b|"
-    r"(?<!\\w)(?:\\+?1[ .-]?)?(?:\\(?\\d{3}\\)?[ .-]?)\\d{3}[ .-]\\d{4}(?!\\w)",
-    __import__("re").I,
+_CONTACT = re.compile(
+    r"\b(?:call|text|leave (?:a )?message|email)\b.*$|"
+    r"\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b|"
+    r"(?<!\w)(?:\+?1[ .-]?)?(?:\(?\d{3}\)?[ .-]?)\d{3}[ .-]\d{4}(?!\w)",
+    re.I,
 )
 
 
 def _clean_listing_text(value):
-    import re
     text = re.sub(r"<[^>]+>", " ", str(value or ""))
-    text = re.sub(r"\\s+", " ", text).strip(" •*-")
-    text = _CONTACT.sub("", text).strip(" ,;:-")
-    return text[:650]
+    text = re.sub(r"\s+", " ", text).strip(" •*-")
+    return _CONTACT.sub("", text).strip(" ,;:-")[:650]
+
+
+class _OrderedClassifiedParser(HTMLParser):
+    """Capture category headings and list items in document order."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.capture = None
+        self.depth = 0
+        self.parts = []
+        self.events = []
+
+    def handle_starttag(self, tag, attrs):
+        if self.capture is None and tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
+            self.capture, self.depth, self.parts = "heading", 1, []
+        elif self.capture is None and tag == "li":
+            self.capture, self.depth, self.parts = "item", 1, []
+        elif self.capture is not None:
+            self.depth += 1
+
+    def handle_data(self, data):
+        if self.capture is not None:
+            self.parts.append(data)
+
+    def handle_endtag(self, tag):
+        if self.capture is None:
+            return
+        self.depth -= 1
+        if self.depth <= 0:
+            self.events.append((self.capture, " ".join(self.parts)))
+            self.capture, self.depth, self.parts = None, 0, []
 
 
 def parse_hocomo_classifieds(html):
     """Extract public item ads from allowed HoCoMo categories, excluding contacts."""
-    from html.parser import HTMLParser
-    import hashlib
-    import re
-
-    class Parser(HTMLParser):
-        def __init__(self):
-            super().__init__(convert_charrefs=True)
-            self.heading_depth = 0
-            self.item_depth = 0
-            self.parts = []
-            self.items = []
-            self.headings = []
-
-        def handle_starttag(self, tag, attrs):
-            if tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
-                self.heading_depth += 1
-                if self.heading_depth == 1:
-                    self.parts = []
-            elif tag == "li":
-                self.item_depth += 1
-                if self.item_depth == 1:
-                    self.parts = []
-
-        def handle_data(self, data):
-            if self.heading_depth or self.item_depth:
-                self.parts.append(data)
-
-        def handle_endtag(self, tag):
-            if tag in ("h1", "h2", "h3", "h4", "h5", "h6") and self.heading_depth:
-                self.heading_depth -= 1
-                if self.heading_depth == 0:
-                    self.headings.append(" ".join(self.parts))
-            elif tag == "li" and self.item_depth:
-                self.item_depth -= 1
-                if self.item_depth == 0:
-                    self.items.append(" ".join(self.parts))
-
-    parser = Parser()
+    parser = _OrderedClassifiedParser()
     parser.feed(str(html or ""))
     category = ""
     rows, seen = [], set()
-    for raw in parser.items:
-        clean = re.sub(r"\\s+", " ", raw).strip()
-        # The publisher uses category headings followed by bullet-style item ads.
-        # Track headings in source order by parsing the HTML stream below instead.
-    # Re-parse events in document order so each ad inherits its preceding category.
-    class OrderedParser(HTMLParser):
-        def __init__(self):
-            super().__init__(convert_charrefs=True)
-            self.capture = None
-            self.depth = 0
-            self.parts = []
-            self.events = []
-        def handle_starttag(self, tag, attrs):
-            if self.capture is None and tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
-                self.capture, self.depth, self.parts = "heading", 1, []
-            elif self.capture is None and tag == "li":
-                self.capture, self.depth, self.parts = "item", 1, []
-            elif self.capture is not None:
-                self.depth += 1
-        def handle_data(self, data):
-            if self.capture is not None:
-                self.parts.append(data)
-        def handle_endtag(self, tag):
-            if self.capture is None:
-                return
-            self.depth -= 1
-            if self.depth <= 0:
-                self.events.append((self.capture, " ".join(self.parts)))
-                self.capture, self.depth, self.parts = None, 0, []
-
-    ordered = OrderedParser()
-    ordered.feed(str(html or ""))
-    for kind, raw in ordered.events:
-        text = re.sub(r"\\s+", " ", raw).strip()
+    for kind, raw in parser.events:
+        text = re.sub(r"\s+", " ", raw).strip()
         if kind == "heading":
             upper = text.upper()
-            match = next((name for name in _ALLOWED_CATEGORIES if upper.startswith(name)), None)
-            category = match or ""
+            category = next((name for name in _ALLOWED_CATEGORIES if upper.startswith(name)), "")
             continue
         if not category or len(text) < 18 or _BLOCKED_ITEM.search(text):
             continue
-        if re.match(r"^(?:wanted|looking to buy|seeking|we buy|cash buyer)\\b", text, re.I):
+        if re.match(r"^(?:wanted|looking to buy|seeking|we buy|cash buyer)\b", text, re.I):
             continue
         clean = _clean_listing_text(text)
         if len(clean) < 15:
@@ -198,8 +157,8 @@ def parse_hocomo_classifieds(html):
         if key in seen:
             continue
         seen.add(key)
-        price = re.search(r"\\$\\s?\\d[\\d,]*(?:\\.\\d{2})?", text)
-        title = re.split(r"[.!?](?:\\s|$)", clean, maxsplit=1)[0][:100]
+        price = re.search(r"\$\s?\d[\d,]*(?:\.\d{2})?", text)
+        title = re.split(r"[.!?](?:\s|$)", clean, maxsplit=1)[0][:100]
         rows.append({
             "id": "hocomo:" + key,
             "title": title or category.title() + " classified ad",
@@ -218,9 +177,6 @@ def parse_hocomo_classifieds(html):
 
 def collect_hocomo_classifieds():
     """Fetch the publisher's public classified page; fail closed if unavailable."""
-    import datetime
-    import requests
-
     url = "https://www.hocomo.com/classifieds-hocomo"
     try:
         response = requests.get(
