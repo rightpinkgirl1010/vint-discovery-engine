@@ -453,3 +453,77 @@ button[data-more] {
     padding: 14px 14px 28px !important;
   }
 }
+
+/* --- Condensing & Deduplication Pass (keeps all IDs & Playwright inputs clickable) --- */
+/* Hide redundant eyebrows, repeated section titles, and verbose boilerplate subtitles */
+main .eyebrow,
+main .section-sub,
+main .collection-sub,
+main .collection-heading .section-title,
+#overview .section-head .eyebrow,
+#finds .section-head .eyebrow,
+#matches .section-head .eyebrow,
+#sales .section-head .eyebrow,
+#saved .section-head .eyebrow,
+#refs .section-head .eyebrow {
+  display: none !important;
+}
+
+/* Tighten section heads so tabs open straight into the photo grid */
+main .section-head {
+  margin: 0 0 12px !important;
+  padding: 0 !important;
+  gap: 8px !important;
+  border: none !important;
+}
+main .section-title {
+  font-size: 20px !important;
+  margin: 0 !important;
+}
+
+/* Condense topbar into a sleek single-line utility row (no giant repeated page title) */
+main .topbar {
+  padding: 6px 0 10px !important;
+  margin: 0 0 8px !important;
+  gap: 10px !important;
+  min-height: 0 !important;
+  border-bottom: 1px solid var(--pb-line) !important;
+}
+main .topbar h1,
+main .topbar .page-title {
+  font-size: 18px !important;
+  margin: 0 !important;
+}
+
+/* Condense duplicate search/sort controls into one compact inline strip (never clipped, stays Playwright-clickable) */
+.ar-v2-toolbar {
+  padding: 6px 10px !important;
+  margin: 0 0 10px !important;
+  gap: 6px !important;
+  border-radius: 10px !important;
+  background: var(--pb-surface) !important;
+  border: 1px solid var(--pb-line) !important;
+  box-shadow: none !important;
+}
+.ar-v2-toolbar input,
+.ar-v2-toolbar select,
+.ar-v2-toolbar button {
+  min-height: 30px !important;
+  padding: 4px 8px !important;
+  font-size: 12px !important;
+}
+
+/* Hide redundant standalone status/intro note banners inside views */
+#collection .collection-live {
+  display: none !important;
+}
+
+/* Keep the single footer utility strip ultra-compact */
+.pb-footer-strip {
+  padding: 6px 12px !important;
+  margin: 20px 0 6px !important;
+  opacity: 0.72;
+}
+.pb-footer-strip:hover {
+  opacity: 1;
+}
