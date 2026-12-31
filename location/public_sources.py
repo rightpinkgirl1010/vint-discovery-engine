@@ -12,6 +12,8 @@ import urllib.parse
 
 import requests
 
+from location.classified_sources import collect_classified_searches
+
 CENTER = (39.4143, -77.4105)
 RADIUS = 0.75
 HEADERS = {"User-Agent": "AtticRadar/1.0 (free public-data research; https://github.com/rightpinkgirl1010/vint-discovery-engine)"}
@@ -249,6 +251,7 @@ def collect_public_sources():
         "coverage_note": "Frederick-centered public-data lookup. Parcel values are aggregate sample summaries only.",
         "parcel_summaries": parcels,
         "newspaper_discoveries": newspaper_rows,
+        "classified_sources": collect_classified_searches(),
         "weather": weather,
         "sources": [
             {"name": "Frederick County GIS", "url": "https://gis-fcgmd.opendata.arcgis.com/"},
