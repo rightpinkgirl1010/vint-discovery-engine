@@ -1,4 +1,18 @@
-import { merge } from '../extension/merge.js';
+const uniqueSent = (...lists) => [...new Set(lists.flatMap(l => (Array.isArray(l) ? l : []).filter(Number.isFinite)))];
+function merge(a = {}, b = {}) {
+  const out = {};
+  if (isPlainObject(a)) for (const [k, v] of Object.entries(a)) {
+    if (!DANGEROUS_KEYS.has(k) && isPlainObject(v)) out[k] = { ...v, sent: uniqueSent(v.sent) };
+  }
+  if (isPlainObject(b)) for (const [k, v] of Object.entries(b)) {
+    if (DANGEROUS_KEYS.has(k) || !isPlainObject(v)) continue;
+    const prev = Object.prototype.hasOwnProperty.call(out, k) ? out[k] : undefined;
+    if (!prev) out[k] = { ...v, sent: uniqueSent(v.sent) };
+    else if ((Number(v.updated) || 0) > (Number(prev.updated) || 0)) out[k] = { ...v, sent: prev.end === v.end ? uniqueSent(prev.sent, v.sent) : uniqueSent(v.sent) };
+    else if (prev.end === v.end) out[k] = { ...prev, sent: uniqueSent(prev.sent, v.sent) };
+  }
+  return out;
+}
 
 const MAX_BODY_BYTES = 1_000_000;
 const MAX_ITEMS = 2_000;
@@ -7,17 +21,14 @@ const BEARER_RE = /^Bearer ([0-9a-f]{64})$/;
 
 const isPlainObject = v => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 
-// NOTE: In production, set ALLOWED_ORIGIN in Wrangler vars/secrets to your exact
-// dashboard/extension origin (e.g. "https://auctions.example.com") instead of "*".
-const buildHeaders = (env, isJson = true) => ({
-  'Access-Control-Allow-Origin': env?.ALLOWED_ORIGIN || '*',
+// Public CORS is safe here because every write still requires the per-user sync key.
+const buildHeaders = (isJson = true) => ({
+  'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'Authorization, Content-Type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'X-Content-Type-Options': 'nosniff',
-  'X-Frame-Options': 'DENY',
-  'Referrer-Policy': 'no-referrer',
+  'Access-Control-Max-Age': '86400',
   'Cache-Control': 'no-store',
-  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'X-Content-Type-Options': 'nosniff',
   ...(isJson ? { 'Content-Type': 'application/json; charset=utf-8' } : {})
 });
 
@@ -51,9 +62,9 @@ function validatePayload(body) {
 export default {
   async fetch(req, env) {
     const reply = (body, status = 200) =>
-      new Response(JSON.stringify(body), { status, headers: buildHeaders(env, true) });
+      new Response(JSON.stringify(body), { status, headers: buildHeaders(true) });
 
-    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: buildHeaders(env, false) });
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: buildHeaders(false) });
 
     let pathname;
     try {
