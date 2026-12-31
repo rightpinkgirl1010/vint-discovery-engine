@@ -43,7 +43,7 @@ const RADAR_DATA_URL = RADAR_SITE + 'data/listings.json';
 const WATCH_TERMS_KEY = 'atticRadarWatchTerms';
 const WATCH_SEEN_KEY = 'atticRadarWatchSeen';
 const WATCH_INIT_KEY = 'atticRadarWatchInitialized';
-const RADAR_EXCLUDED = /\\b(?:sean(?:\\s+john)?|akademiks|mystery(?:\\s+bundle)?)\\b/i;
+const RADAR_EXCLUDED = /\b(?:sean(?:\s+john)?|akademiks|mystery(?:\s+bundle)?)\b/i;
 
 async function checkRadarWatches() {
   try {
@@ -63,7 +63,7 @@ async function checkRadarWatches() {
 
     for (const term of terms) {
       const key = term.toLowerCase();
-      const words = key.split(/\\s+/).filter(Boolean);
+      const words = key.split(/\s+/).filter(Boolean);
       const matches = listings.filter(item => {
         if (!item || typeof item !== 'object' || item.active === false || !item.id) return false;
         const text = [item.title, item.brand, item.description, item.category].filter(Boolean).join(' ');
@@ -105,7 +105,7 @@ async function checkRadarWatches() {
         iconUrl: 'icon.png',
         priority: 1,
         title: group.items.length + ' new Attic Radar find' + (group.items.length === 1 ? '' : 's'),
-        message: examples.join('\\n'),
+        message: examples.join('\n'),
         contextMessage: 'Saved search: ' + group.term
       });
     }
