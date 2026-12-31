@@ -257,5 +257,31 @@ class MatchingTests(unittest.TestCase):
         self.assertFalse(result[0]["qualified_visual_match"])
 
 
+    def test_auxiliary_visual_signal_breaks_equal_model_ties_without_replacing_model(self):
+        listing = {"title": "Black leather handbag"}
+        pins = [
+            {"src": "pin-a", "title": "Black leather handbag"},
+            {"src": "pin-b", "title": "Black leather handbag"},
+        ]
+        result = rank_pin_matches(
+            [0.70, 0.70], pins, listing=listing,
+            auxiliary_scores=[0.10, 0.90],
+        )
+        self.assertEqual([item["src"] for item in result], ["pin-b", "pin-a"])
+        self.assertEqual(result[0]["raw_sim"], 0.70)
+        self.assertEqual(result[0]["auxiliary_visual_similarity"], 0.90)
+        self.assertEqual(result[0]["score_breakdown"]["primary_model_similarity"], 0.70)
+        self.assertEqual(result[0]["score_breakdown"]["visual_fusion"],
+                         "90% primary image model + 10% color/edge")
+
+    def test_auxiliary_score_breaks_equal_fused_score_toward_higher_similarity(self):
+        pins = [{"src": "lower-aux"}, {"src": "higher-aux"}]
+        result = rank_pin_matches(
+            [0.70, 0.611111], pins, listing=None,
+            auxiliary_scores=[0.10, 0.90],
+        )
+        self.assertEqual(result[0]["src"], "higher-aux")
+
+
 if __name__ == "__main__":
     unittest.main()

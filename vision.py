@@ -14,6 +14,12 @@ TAGS = {
               "pink", "blue", "green", "gray"],
     "material": ["leather", "suede", "denim", "lace", "knit", "nylon", "satin", "fur"],
     "pattern": ["solid", "floral", "plaid", "striped", "leopard"],
+    # Visual attributes already understood by matching.py. These are inferred
+    # from the photo, not copied from the Pinterest board or section name.
+    "silhouette": ["oversized", "cropped", "fitted", "boxy", "longline",
+                   "wide leg", "flare", "mini", "midi", "maxi", "wrap", "puffer"],
+    "style": ["y2k", "goth", "boho", "grunge", "punk", "western",
+              "preppy", "minimalist"],
 }
 TYPES = {
     "handbag": "a handbag",
@@ -47,6 +53,41 @@ def centre(image):
     width, height = image.size
     return image.crop((int(width * 0.15), int(height * 0.15),
                        int(width * 0.85), int(height * 0.85)))
+
+
+def _auxiliary_descriptor(image):
+    """Cheap, independent color/edge descriptor; uses only existing Pillow/numpy deps."""
+    if not isinstance(image, Image.Image):
+        raise TypeError("visual descriptor expects a PIL image")
+    view = centre(image.convert("RGB")).resize((48, 48))
+    hsv = np.asarray(view.convert("HSV"), dtype=np.uint8)
+    color_parts = []
+    for channel, bins in ((0, 12), (1, 4), (2, 4)):
+        hist = np.histogram(hsv[:, :, channel], bins=bins, range=(0, 256))[0]
+        hist = hist.astype(np.float32)
+        color_parts.append(hist / max(float(hist.sum()), 1.0))
+
+    gray = np.asarray(view.convert("L"), dtype=np.float32) / 255.0
+    gx = np.diff(gray, axis=1, append=gray[:, -1:])
+    gy = np.diff(gray, axis=0, append=gray[-1:, :])
+    magnitude = np.hypot(gx, gy)
+    angle = np.mod(np.arctan2(gy, gx), np.pi)
+    edges = np.histogram(angle, bins=8, range=(0, np.pi), weights=magnitude)[0]
+    edges = edges.astype(np.float32)
+    edges /= max(float(edges.sum()), 1e-12)
+    return np.concatenate((*color_parts, edges))
+
+
+def auxiliary_similarity(listing_images, reference_images):
+    """Return pairwise color/edge similarity in [0, 1], without another ML model."""
+    if not listing_images or not reference_images:
+        return np.zeros((len(listing_images), len(reference_images)), dtype=np.float32)
+    left = np.stack([_auxiliary_descriptor(image) for image in listing_images])
+    right = np.stack([_auxiliary_descriptor(image) for image in reference_images])
+    # Each color histogram is independently normalized; edge histograms sum to one.
+    color = np.minimum(left[:, None, :20], right[None, :, :20]).sum(axis=2) / 3.0
+    edge = np.minimum(left[:, None, 20:], right[None, :, 20:]).sum(axis=2)
+    return np.clip(0.78 * color + 0.22 * edge, 0.0, 1.0).astype(np.float32)
 
 
 class Marqo:
@@ -106,7 +147,10 @@ class Encoder:
             probs /= probs.sum(axis=1, keepdims=True)
             for row, probability in zip(result, probs):
                 best = int(probability.argmax())
-                threshold = 0.7 if name == "type" else 0.5
+                threshold = {
+                    "type": 0.7, "color": 0.5, "material": 0.5,
+                    "pattern": 0.5, "silhouette": 0.52, "style": 0.58,
+                }.get(name, 0.5)
                 if probability[best] >= threshold and words[best] not in ("", "solid"):
                     row[name] = words[best]
         return result
@@ -127,11 +171,26 @@ def fill(record, tags, kind=matching.item_type):
     result = dict(record)
     if tags.get("type") and kind(result) == "unknown":
         result["title"] = f"{result.get('title', '')} {tags['type']}".strip()
-    extra = [tags[name] for name, patterns in (
+
+    extra = []
+    for name, patterns in (
         ("color", matching._COLOR_PATTERNS),
         ("material", matching._MATERIAL_PATTERNS),
         ("pattern", matching._PATTERN_PATTERNS),
-    ) if tags.get(name) and not matching._extract(result, patterns)]
+        ("silhouette", matching._SILHOUETTE_PATTERNS),
+        ("style", matching._STYLE_PATTERNS),
+    ):
+        if not tags.get(name):
+            continue
+        existing = matching._extract(result, patterns)
+        # "Vintage" is a broad age/aesthetic descriptor, not a competing
+        # style. Keep it while still allowing a more specific visual style
+        # such as goth, grunge, or boho to be added.
+        if name == "style":
+            existing.discard("vintage")
+        if not existing:
+            extra.append(tags[name])
+
     if extra:
         result["description"] = " ".join(
             [str(result.get("description") or "").strip(), *extra]

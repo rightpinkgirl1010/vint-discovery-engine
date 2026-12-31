@@ -29,9 +29,24 @@ class VintageBagRadarUiTests(unittest.TestCase):
         for element in ("arBagFeatured", "arBagDaily", "arBagLikes", "arBagDrops", "arBagGuides", "arBagDiscoveryLabels", "arBagRefs", "arBagStyleRefs"):
             self.assertIn('id="' + element + '"', self.ui)
 
-    def test_bag_likes_are_separate_browser_local_storage(self):
-        self.assertIn("attic-radar-bag-likes-v1", self.ui)
-        self.assertIn("not mixed with shared Saved Finds", self.ui)
+    def test_bag_and_shoe_likes_use_the_public_shared_saved_finds_backend(self):
+        self.assertIn("AtticRadarFavoritesBackend", self.ui)
+        self.assertIn("sharedBackend.setSaved", self.ui)
+        self.assertNotIn("attic-radar-bag-likes-v1", self.ui)
+        self.assertNotIn("attic-radar-shoe-likes-v2", self.ui)
+        self.assertIn("shared saves", self.ui)
+        index = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn("window.AtticRadarFavoritesBackend=favoriteBackend", index)
+        self.assertIn("attic-radar:favorites-backend-ready", index)
+
+    def test_bag_and_shoe_saved_ids_are_also_in_the_public_inventory(self):
+        import json
+        listings = json.loads((ROOT / "data" / "listings.json").read_text(encoding="utf-8"))["listings"]
+        listing_ids = {str(item.get("id")) for item in listings}
+        for filename in ("bag_intelligence.json", "shoe_intelligence.json"):
+            payload = json.loads((ROOT / "data" / filename).read_text(encoding="utf-8"))
+            ids = {str(item.get("id")) for item in payload.get("tracked_listings", [])}
+            self.assertTrue(ids.issubset(listing_ids), filename)
 
     def test_carousels_have_controls_and_price_history_visualization(self):
         self.assertIn("featured_today", self.ui)
@@ -40,10 +55,12 @@ class VintageBagRadarUiTests(unittest.TestCase):
         self.assertIn(".ar-bag-nav", self.css)
         self.assertIn(".ar-bag-sparkline", self.css)
 
-    def test_likes_keep_a_snapshot_when_a_listing_disappears_from_the_feed(self):
-        self.assertIn("liked_at:new Date().toISOString()", self.ui)
-        self.assertIn("Not in latest feed", self.ui)
-        self.assertIn("item.stale", self.ui)
+    def test_likes_are_derived_from_shared_ids_not_browser_snapshots(self):
+        self.assertIn("sharedIds.has(String(item.id))", self.ui)
+        self.assertIn("sharedBackend.setSaved", self.ui)
+        self.assertNotIn("liked_at:new Date().toISOString()", self.ui)
+        self.assertNotIn("attic-radar-bag-likes-v1", self.ui)
+        self.assertNotIn("attic-radar-shoe-likes-v2", self.ui)
 
     def test_listing_photos_and_prices_are_loaded_from_generated_data(self):
         self.assertIn('fetch("data/bag_intelligence.json"', self.ui)

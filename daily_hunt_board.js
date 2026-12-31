@@ -93,9 +93,22 @@
     return /\b(?:estate|attic|closet|clean.?out|moving|downsizing|inherited|grandma|grandmother|mom'?s|mother'?s|old purse|purse lot|handbag lot|assorted bags|bundle|collection)\b/.test(text);
   }
   function isLiked(item) {
-    var likes = readStore("attic-radar-bag-likes-v1", []);
-    return likes.some(function (x) { return String(typeof x === "string" ? x : x.id) === String(item.id); });
+    var backend = window.AtticRadarFavoritesBackend;
+    return !!backend && backend.getIds().indexOf(String(item.id)) >= 0;
   }
+  var sharedFavoritesSubscribed = false;
+  var pendingSharedLikes = new Set();
+  function attachSharedFavorites(backend) {
+    if (!backend || sharedFavoritesSubscribed) return;
+    sharedFavoritesSubscribed = true;
+    backend.subscribe(function (_ids, error) {
+      if (!error) render();
+    });
+  }
+  window.addEventListener("attic-radar:favorites-backend-ready", function (event) {
+    attachSharedFavorites(event.detail && event.detail.backend);
+  });
+  if (window.AtticRadarFavoritesBackend) attachSharedFavorites(window.AtticRadarFavoritesBackend);
   function listingCard(item, label) {
     var image = safeUrl(item.image);
     var range = Array.isArray(item.price_target_usd) && item.price_target_usd.length === 2
@@ -279,19 +292,19 @@
       if (remove) { savedHunts.splice(Number(remove.getAttribute("data-hunt-remove")),1); if (writeStore(HUNTS_KEY,savedHunts)) renderSavedHunts(); return; }
       var huntLike = event.target.closest("[data-hunt-like]");
       if (huntLike) {
-        var likeId = huntLike.getAttribute("data-hunt-like");
-        var proxy = root.querySelector('[data-bag-like="' + likeId.replace(/["\\]/g, "") + '"]');
-        if (!proxy) {
-          proxy = document.createElement("button");
-          proxy.type = "button";
-          proxy.hidden = true;
-          proxy.setAttribute("data-bag-like", likeId);
-          root.appendChild(proxy);
-        }
-        proxy.click();
-        huntLike.setAttribute("aria-pressed", String(isLiked({id:likeId})));
-        huntLike.textContent = isLiked({id:likeId}) ? "♥ Liked" : "♡ Like";
-        status(isLiked({id:likeId}) ? "Added to your existing Bag Likes shelf." : "Removed from your existing Bag Likes shelf.");
+        var likeId = String(huntLike.getAttribute("data-hunt-like") || "");
+        var backend = window.AtticRadarFavoritesBackend;
+        if (!backend) { status("Shared Saved Finds is not connected. This heart was not saved."); return; }
+        if (pendingSharedLikes.has(likeId)) return;
+        pendingSharedLikes.add(likeId);
+        var shouldSave = !isLiked({id:likeId});
+        status(shouldSave ? "Saving this find for everyone…" : "Removing this find for everyone…");
+        backend.setSaved(likeId, shouldSave).then(function () {
+          render();
+          status(shouldSave ? "Saved for everyone visiting Attic Radar." : "Removed from shared Saved Finds.");
+        }).catch(function (error) {
+          status("The shared save did not complete: " + String(error.message || error));
+        }).finally(function () { pendingSharedLikes.delete(likeId); });
         return;
       }
       var review = event.target.closest("[data-hunt-review]");
