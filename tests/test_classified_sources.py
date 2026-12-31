@@ -17,6 +17,8 @@ class ClassifiedSourceTests(unittest.TestCase):
         rows = [cs.build_search_rounds(source, today=date(2026, 12, 31)) for source in cs.SOURCES]
         self.assertEqual(len(rows), 5)
         self.assertEqual(sum(len(rounds) for rounds in rows), 20)
+        catoctin = next(source for source in cs.SOURCES if source["id"] == "catoctin-banner")
+        self.assertTrue(catoctin["archive_url"].endswith("/2026-back-issues/"))
         upcoming = rows[0][0]["query"]
         past = rows[0][1]["query"]
         self.assertIn("after:2026-12-31", upcoming)
