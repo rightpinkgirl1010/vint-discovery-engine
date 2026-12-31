@@ -15,7 +15,6 @@ from pathlib import Path
 
 import numpy as np
 import requests
-from PIL import Image, ImageOps
 
 
 
@@ -39,6 +38,7 @@ def _photo_urls(event):
 
 
 def _open_public_image(url):
+    from PIL import Image, ImageOps
     response = requests.get(
         url, timeout=(5, 12), headers={"User-Agent": USER_AGENT, "Accept": "image/*"},
     )
