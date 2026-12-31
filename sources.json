@@ -681,7 +681,7 @@
     {
       "name": "Another Time Vintage — Handbags",
       "url": "https://www.anothertimevintageapparel.com/collections/vintage-handbags.atom",
-      "enabled": true,
+      "enabled": false,
       "trial": true,
       "include": [
         "vintage",
