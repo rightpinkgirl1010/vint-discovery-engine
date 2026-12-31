@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from estate_visual_discovery import build_visual_snapshot, rank_estate_photo_matches
+from estate_visual_discovery import build_visual_snapshot, infer_visual_tags, rank_estate_photo_matches\nfrom pinterest.archetypes import VISUAL_TAG_PROMPTS
 
 
 class EstateVisualDiscoveryTests(unittest.TestCase):
@@ -24,6 +24,15 @@ class EstateVisualDiscoveryTests(unittest.TestCase):
         refs = np.asarray([[1, 0]], dtype=np.float32)
         self.assertEqual(rank_estate_photo_matches([{"vector": [0, 0]}], refs, pins), [])
         self.assertEqual(rank_estate_photo_matches([{"vector": [1, 0]}], np.empty((0, 2)), []), [])
+
+    def test_extracts_conservative_visual_attribute_tags(self):
+        width = len(VISUAL_TAG_PROMPTS)
+        text_vectors = np.eye(width, dtype=np.float32)
+        image_vectors = np.zeros((1, width), dtype=np.float32)
+        image_vectors[0, 0] = 0.95
+        tags = infer_visual_tags(image_vectors, text_vectors)
+        self.assertEqual(len(tags), 1)
+        self.assertIn("black", tags[0])
 
     def test_rejects_embedding_dimension_mismatch(self):
         with self.assertRaises(ValueError):
