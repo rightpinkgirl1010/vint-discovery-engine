@@ -10,7 +10,11 @@ The Visual Discovery Lab has two lanes: it extracts conservative color, material
 - Estate photo comparisons are written to `data/estate_visual_discovery.json`; the snapshot stores public sale-photo URLs, opaque reference IDs, board labels, visual tags and similarity values. Marketplace photo tags are stored on their listing rows in `data/listings.json`. Private Pinterest image URLs, local paths, titles and embeddings are not published.
 - Existing results are reused when the reference key and sale-photo URL remain unchanged.
 
-## Marketplace visual exploration\n\nThe Marketplace Visual Explorer searches collected listing photos by CLIP-inferred colors, materials, silhouettes and style cues. It shows preliminary Pinterest archetype affinity separately from the count of qualified Pinterest matches. These tags are model suggestions, not verified facts, and do not change the existing match qualification or affordability ranking.\n\n## How to read the results
+## Marketplace visual exploration
+
+The Marketplace Visual Explorer searches collected listing photos by CLIP-inferred colors, materials, silhouettes and style cues. It shows preliminary Pinterest archetype affinity separately from the count of qualified Pinterest matches. These tags are model suggestions, not verified facts, and do not change the existing match qualification or affordability ranking.
+
+## How to read the results
 
 The lab shows the top three Pinterest references for each sale photo. The score is a relative CLIP image-embedding similarity value, not a percentage probability. Whole sale-gallery photos may contain multiple objects, so the closest reference may reflect composition, color or general style rather than the same item.
 
