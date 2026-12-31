@@ -75,9 +75,7 @@ export default {
     if (req.method !== 'POST' || pathname !== '/sync') return reply({ error: 'Not found' }, 404);
 
     const authHeader = req.headers.get('Authorization') || '';
-    const match = authHeader.match(BEARER_RE);
-    if (!match) return reply({ error: 'Bad sync key' }, 401);
-    const key = match[1];
+    const headerMatch = authHeader.match(BEARER_RE);
 
     const declaredLength = Number(req.headers.get('Content-Length'));
     if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
@@ -95,6 +93,9 @@ export default {
     } catch {
       return reply({ error: 'Bad JSON' }, 400);
     }
+
+    const key = headerMatch?.[1] || (typeof body.key === 'string' ? body.key : '');
+    if (!/^[0-9a-f]{64}$/.test(key)) return reply({ error: 'Bad sync key' }, 401);
 
     const check = validatePayload(body);
     if (!check.ok) return reply({ error: check.error }, 400);
