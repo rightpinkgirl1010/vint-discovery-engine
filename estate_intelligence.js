@@ -59,7 +59,7 @@
   lab.innerHTML = `
     <div class="ei-head"><div><div style="font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:#69714b;font-weight:700">Attic Radar · Image research</div><h2 id="ei-visual-title">Visual Discovery Lab</h2><p class="ei-sub">Compares public estate-sale gallery photos with your Pinterest reference images. Results are ranked visual resemblance signals, not proof of the same item, brand, or authenticity.</p></div><div id="ei-visual-summary" class="ei-meta">Waiting for visual analysis…</div></div>
     <div id="ei-visual-results" class="ei-grid"><div class="ei-empty">Visual comparisons appear after the CLIP image-analysis pass completes.</div></div>
-    <p class="ei-note">The model compares whole images. A sale photo may show several objects, and a high score does not establish exact-item identity. Source photos are linked back to their public listing; no new image files are republished.</p>`;
+    <p class="ei-note">The model compares whole images. A sale photo may show several objects, and a high score does not establish exact-item identity. Private Pinterest reference images and paths stay out of the published results; source sale photos link back to their public listing.</p>`;
   root.insertAdjacentElement('afterend', lab);
   const visualResults = lab.querySelector('#ei-visual-results');
   function renderVisual(data) {
@@ -91,9 +91,12 @@
         const sourceLabel=document.createElement('div');sourceLabel.className='ei-meta';sourceLabel.textContent='Sale photo';
         sourceWrap.append(sourceImg,sourceLabel);pair.appendChild(sourceWrap);
         const refWrap=document.createElement('div');
-        const first=matches[0]||{};const ref=safeUrl(first.reference_image);
-        if(ref){const refImg=document.createElement('img');refImg.src=ref;refImg.alt='Pinterest reference image';refImg.loading='lazy';refImg.style.cssText='width:100%;height:126px;object-fit:cover;border-radius:8px;border:1px solid #e6dfd2';refWrap.appendChild(refImg);}
-        const refLabel=document.createElement('div');refLabel.className='ei-meta';refLabel.textContent=(first.reference_section||'Pinterest')+' · score '+(Number(first.similarity)||0).toFixed(3);refWrap.appendChild(refLabel);pair.appendChild(refWrap);card.appendChild(pair);
+        const first=matches[0]||{};
+        const refPlaceholder=document.createElement('div');
+        refPlaceholder.style.cssText='height:126px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;border-radius:8px;border:1px dashed #cfc7b8;background:#f8f5ee;color:#625d52;font-size:11px';
+        refPlaceholder.textContent='Private Pinterest reference · '+(first.reference_section||'style board');
+        refWrap.appendChild(refPlaceholder);
+        const refLabel=document.createElement('div');refLabel.className='ei-meta';refLabel.textContent='Relative CLIP score '+(Number(first.similarity)||0).toFixed(3)+' · reference #'+esc(first.reference_id||'private');refWrap.appendChild(refLabel);pair.appendChild(refWrap);card.appendChild(pair);
       }
       const list=document.createElement('ul');list.className='ei-evidence';
       matches.slice(0,3).forEach(match=>{
