@@ -481,7 +481,7 @@ else:
         ":".join((p.get("src", ""), p.get("fingerprint", ""), p.get("title", ""),
                   p.get("description", ""), p.get("section", ""))) for p in pins
     )
-    pin_key = hashlib.sha1(("product-identity-v12-auxvisual|" + vision.signature() + "|" +
+    pin_key = hashlib.sha1(("product-identity-v13-visual-attributes|" + vision.signature() + "|" +
                             pin_identity).encode()).hexdigest()[:12] if pins else (
         prior_pin_progress.get("reference_key") if STAGE == "marketplace" else None
     )
@@ -500,7 +500,7 @@ else:
             import pin_kinds
             from sentence_transformers import util as st_util
             PIN_KINDS.update(pin_kinds.apply(model, pins, PIN_KINDS, st_util))
-            pin_key = hashlib.sha1(("product-identity-v12-auxvisual|" + vision.signature(model.config) + "|" +
+            pin_key = hashlib.sha1(("product-identity-v13-visual-attributes|" + vision.signature(model.config) + "|" +
                                     pin_identity).encode()).hexdigest()[:12]
             pin_vectors = model.encode([p["img"] for p in pins], normalize_embeddings=True)
             vision.tag_pins(model, pins, pin_vectors)
