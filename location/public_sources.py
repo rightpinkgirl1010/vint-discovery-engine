@@ -110,53 +110,105 @@ def collect_parcels():
 
 
 def collect_loc():
-    """Historic newspaper discovery. Publication date is not represented as a sale date."""
-    queries = [
-        '"Frederick" "estate sale" Maryland',
-        '"Frederick County" "public sale" Maryland',
-        '"Frederick" "yard sale" OR "garage sale" Maryland',
-    ]
-    rows, errors = [], []
-    for query in queries:
+    """Search Chronicling America's page-level OCR for historical sale leads.
+
+    These records are deliberately not sale events: publication dates are not
+    sale dates, and no address or map coordinate is inferred from OCR.
+    """
+    import time
+
+    queries = (
+        "public sale Frederick",
+        "estate sale Frederick",
+        "yard sale Frederick",
+        "auction Frederick",
+    )
+    rows, errors, seen = [], [], set()
+    for index, query in enumerate(queries):
         try:
-            data = _get("https://www.loc.gov/newspapers/", {
-                "fo": "json", "q": query, "c": 30,
-                "dates": "1900-2026",
+            data = _get("https://www.loc.gov/collections/chronicling-america/", {
+                "fo": "json",
+                "dl": "page",
+                "qs": query,
+                "ops": "AND",
+                "searchType": "advanced",
+                "c": 30,
+                "start_date": "1900-01-01",
+                "end_date": "1963-12-31",
+                "location_state": "maryland",
             })
             for item in data.get("results", []):
-                title = (item.get("title") or item.get("description") or ["Historic newspaper item"])
+                raw_id = item.get("id") or item.get("url") or ""
+                url = urllib.parse.urljoin("https://www.loc.gov", str(raw_id))
+                parsed = urllib.parse.urlsplit(url)
+                if parsed.hostname not in ("www.loc.gov", "loc.gov") or not parsed.path.startswith("/resource/"):
+                    continue
+                key = "loc:" + parsed.path.rstrip("/")
+                if key in seen:
+                    continue
+
+                title = item.get("title") or item.get("description") or "Historic newspaper page"
                 if isinstance(title, list):
-                    title = title[0] if title else "Historic newspaper item"
+                    title = title[0] if title else "Historic newspaper page"
                 description = item.get("description") or []
                 if isinstance(description, str):
                     description = [description]
-                text = " ".join([str(title)] + [str(x) for x in description])
-                if not re.search(r"estate sale|public sale|yard sale|garage sale|auction|classified", text, re.I):
-                    continue
-                url = item.get("id") or item.get("url") or ""
-                if url and url.startswith("/"):
-                    url = "https://www.loc.gov" + url
-                if not url:
-                    continue
+                full_text = item.get("full_text") or item.get("ocr") or ""
+                if isinstance(full_text, list):
+                    full_text = " ".join(str(part) for part in full_text)
+                # Only expose text as an OCR excerpt when the API actually returned
+                # the page's OCR field. A search hit without that field is still a
+                # useful lead, but its metadata must not be presented as OCR text.
+                excerpt_source = re.sub(r"\s+", " ", str(full_text)).strip()
+                match = re.search(
+                    r".{0,180}\b(?:public sale|estate sale|yard sale|garage sale|auction|classified)\b.{0,220}",
+                    excerpt_source,
+                    re.I,
+                )
+                excerpt = (match.group(0) if match else excerpt_source[:400]).strip()
+                lead_note = (
+                    excerpt[:420]
+                    if excerpt else
+                    "The page was returned by the Library of Congress page-level OCR search for "
+                    + query + ", but the API response did not include its OCR text. Open the original page to inspect it."
+                )
+
                 date = item.get("date") or item.get("date_issued") or ""
                 rows.append({
-                    "id": "loc:" + str(item.get("id") or url),
+                    "id": key,
                     "title": str(title)[:220],
-                    "description": "Historic newspaper discovery. Verify the original issue; publication date is not a sale date.",
+                    "description": lead_note[:420] + " Publication date is not a sale date; verify the original notice.",
+                    "ocr_excerpt": excerpt[:420],
                     "publication_date": str(date)[:40],
-                    "source": "Library of Congress Chronicling America",
+                    "source": "Library of Congress Chronicling America page OCR",
                     "url": url,
                     "image": "",
                     "event_type": "archive_discovery",
+                    "discovery_type": "newspaper_classified_lead",
+                    "matched_query": query,
                     "historical": True,
+                    "sale_date_verified": False,
                 })
+                seen.add(key)
+
+            # LOC asks clients to keep request rates low; space out page searches.
+            if index < len(queries) - 1:
+                time.sleep(3)
         except Exception as exc:
             errors.append(str(exc)[:150])
-    unique = {x["id"]: x for x in rows}
-    result = list(unique.values())[:100]
-    return result, {"name": "Library of Congress newspapers", "status": "ok" if result else "unavailable" if errors else "empty",
-                    "count": len(result), "message": f"{len(result)} newspaper discoveries; publication dates are not sale dates." if result else (errors[-1] if errors else "No matching indexed items." )}
 
+    result = rows[:100]
+    status = "ok" if result else "unavailable" if errors else "empty"
+    message = (
+        f"{len(result)} historic newspaper-page leads found. These are not confirmed sale events; publication dates are not sale dates."
+        if result else (errors[-1] if errors else "No matching Frederick-area newspaper pages were returned.")
+    )
+    return result, {
+        "name": "Library of Congress Chronicling America page OCR",
+        "status": status,
+        "count": len(result),
+        "message": message,
+    }
 
 def collect_weather():
     """Fetch current/near-term Frederick forecast; no historical weather is fabricated."""
