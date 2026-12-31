@@ -101,6 +101,9 @@
   }
 
   $("classifiedRefresh")?.addEventListener("click", refresh);
+  $("classifiedRunCollector")?.addEventListener("click", () => {
+    window.open("https://github.com/rightpinkgirl1010/vint-discovery-engine/actions/workflows/collect.yml", "_blank", "noopener");
+  });
   $("classifiedManualSearch")?.addEventListener("click", manualSearch);
   $("classifiedQuery")?.addEventListener("keydown", (event) => {
     if (event.key === "Enter") manualSearch();
