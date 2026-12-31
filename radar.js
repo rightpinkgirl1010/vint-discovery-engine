@@ -3,6 +3,8 @@
 const $=s=>document.querySelector(s),RAW="https://raw.githubusercontent.com/rightpinkgirl1010/vint-discovery-engine/main/";
 const EXCLUDED=/\b(?:sean(?:\s+john)?|akademiks|mystery(?:\s+bundle)?)\b/i;
 let all=[],saved=new Set(),backend=null,view="radar",onlySaved=false;
+const params=new URLSearchParams(location.search);
+if(params.get("q")) $("#search").value=params.get("q").slice(0,80);
 const safeUrl=u=>{try{const x=new URL(String(u||""),location.href);return /^https?:$/.test(x.protocol)?x.href:""}catch{return""}};
 const image=u=>safeUrl(u);
 const pinImage=x=>{const p=(x.pinMatches||[])[0];if(!p||!p.src)return"";return /^https?:/i.test(p.src)?safeUrl(p.src):safeUrl(RAW+encodeURI(p.src))};
