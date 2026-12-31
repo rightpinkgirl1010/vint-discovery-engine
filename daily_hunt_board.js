@@ -110,7 +110,7 @@
       '<span class="ar-hunt-photo-label">' + esc(label || "Live listing") + '</span></a>' +
       '<div class="ar-hunt-card-body"><div class="ar-hunt-kicker">' + esc(item.brand || "Brand not identified") + ' · ' + esc(item.source || "Collected listing") + '</div>' +
       '<h5>' + esc(item.title) + '</h5><div class="ar-hunt-price">' + money(item.price) + '</div>' + range +
-      (statusText ? '<span class="ar-hunt-pill ar-hunt-pill--value">' + statusText + '</span>' : "") + match +
+      (statusText ? '<span class="ar-hunt-pill ar-hunt-pill--value">' + statusText + '</span>' : "") + brandEvidence + match +
       '<div class="ar-hunt-actions"><a href="' + esc(safeUrl(item.url) || "#") + '" target="_blank" rel="noopener noreferrer">Open listing ↗</a>' +
       '<button type="button" data-hunt-like="' + esc(item.id) + '" aria-pressed="' + (isLiked(item) ? "true" : "false") + '">' + (isLiked(item) ? "♥ Liked" : "♡ Like") + '</button>' +
       '<button type="button" data-hunt-review="' + esc(item.id) + '">Investigate</button></div></div></article>';
