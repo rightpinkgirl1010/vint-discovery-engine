@@ -1,6 +1,6 @@
 # Model Recognition Library
 
-The library is a curated reference catalog for vintage and heritage handbag and footwear model families. It currently includes 32 entries across Coach, Dooney & Bourke, Dior, Fendi, Gucci, Prada, Balenciaga, Chanel, Louis Vuitton, Etro, Ferragamo, Dr. Martens, New Rock, Miu Miu, Tory Burch and Jeffrey Campbell.
+The library is a curated reference catalog for vintage and heritage handbag and footwear model families. It currently includes 31 entries across Coach, Dooney & Bourke, Dior, Fendi, Gucci, Prada, Balenciaga, Chanel, Louis Vuitton, Etro, Ferragamo, Dr. Martens, New Rock, Miu Miu, Tory Burch and Jeffrey Campbell.
 
 ## Recognition method
 
