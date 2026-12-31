@@ -29,6 +29,7 @@ on:
       - "pick_snapshot.py"
       - "location/sales.py"
       - "estate_intelligence.py"
+      - "estate_visual_discovery.py"
       - "estate_intelligence.js"
       - "shop_all.py"
   schedule:
