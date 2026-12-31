@@ -892,6 +892,31 @@
       "status": "scheduled",
       "historical_confidence": "source_explicit_auction_dates_and_venue_address",
       "date_evidence": "HiBid lists December 28, 2026–January 4, 2027 and pickup at 59 West Main Street, Hancock, MD 21750."
+    },
+    {
+      "id": "verified-2026-07-18-lewistown-fire-yard-sale",
+      "title": "Lewistown Volunteer Fire Department community yard sale",
+      "description": "Indoor/outdoor community yard sale at the Lewistown District Volunteer Fire Department. The Frederick News-Post 72 Hours issue lists Saturday July 18, 2026, 8 AM–1 PM; the fire company's published address is 11101 Hessong Bridge Road.",
+      "event_type": "public_sale",
+      "sale_type": "Community yard sale",
+      "event_date": "2026-07-18",
+      "start_date": "2026-07-18",
+      "end_date": "2026-07-18",
+      "address": "11101 Hessong Bridge Rd",
+      "city": "Frederick",
+      "state": "MD",
+      "zip": "21701",
+      "source": "Frederick News-Post · 72 Hours and Lewistown Volunteer Fire Company",
+      "platform": "Newspaper classified",
+      "url": "https://embed-rech-01.dialog.cm/fredericknews-post/docs/72_hours_june_11_2026",
+      "source_url": "https://embed-rech-01.dialog.cm/fredericknews-post/docs/72_hours_june_11_2026",
+      "source_publication": "Frederick News-Post",
+      "source_issue_date": "2026-06-11",
+      "venue_source_url": "https://lewistownfire.org/",
+      "historical": true,
+      "status": "completed",
+      "historical_confidence": "newspaper_notice_explicit_event_date_and_official_venue_address",
+      "date_evidence": "June 11, 2026 issue notice lists Saturday July 18, 2026, 8 AM–1 PM at Lewistown District Volunteer Fire Department; the department's official site gives 11101 Hessong Bridge Rd, Frederick, MD 21701."
     }
   ]
 }
