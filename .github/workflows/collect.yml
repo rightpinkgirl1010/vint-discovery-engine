@@ -30,6 +30,8 @@ on:
       - "pinterest/api.py"
       - "pick_snapshot.py"
       - "location/sales.py"
+      - "location/public_sources.py"
+      - "location/property_context.py"
       - "estate_intelligence.py"
       - "estate_visual_discovery.py"
       - "model_recognition.py"
