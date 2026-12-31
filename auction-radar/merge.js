@@ -52,3 +52,13 @@ export async function sync(server, key, items) {
   if (!isPlainObject(data) || !isPlainObject(data.items)) throw new Error('Sync failed: invalid response');
   return data.items;
 }
+
+
+export async function fetchPublic(server) {
+  if (!isValidSyncServer(server)) throw new Error('Sync server must use https://');
+  const r = await fetch(server.trim().replace(/\/$/, '') + '/public', { method: 'GET', cache: 'no-store' });
+  if (!r.ok) throw new Error('Public auction feed failed: ' + r.status);
+  const data = await r.json();
+  if (!isPlainObject(data) || !isPlainObject(data.items)) throw new Error('Public auction feed returned invalid data');
+  return data.items;
+}
