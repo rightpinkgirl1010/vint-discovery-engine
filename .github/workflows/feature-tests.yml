@@ -102,3 +102,5 @@ jobs:
           node --check model_recognition.js
           node --check source_intelligence.js
           node --check collector_workbench.js
+          node --check passport.js
+          node --test tests/test_passport_fit.js
