@@ -492,10 +492,14 @@ else:
     processed_this_run = 0
     matching_error = None
     shared_feedback = load_shared_feedback() if STAGE == "match" else {}
+    PIN_KINDS = dict(previous_shop_all.get("pin_kinds") or {})
     if pins and with_photo:
         try:
             from sentence_transformers import SentenceTransformer
             model = vision.prepare(SentenceTransformer("clip-ViT-B-32"))
+            import pin_kinds
+            from sentence_transformers import util as st_util
+            PIN_KINDS.update(pin_kinds.apply(model, pins, PIN_KINDS, st_util))
             pin_key = hashlib.sha1(("product-identity-v11|" + vision.signature(model.config) + "|" +
                                     pin_identity).encode()).hexdigest()[:12]
             pin_vectors = model.encode([p["img"] for p in pins], normalize_embeddings=True)
@@ -626,6 +630,10 @@ else:
         print(f"Shared feedback applied to {feedback_rows} cached listing matches.", flush=True)
 
     shop_state = shop_all_progress(listings)
+    if PIN_KINDS:
+        import pin_kinds
+        shop_state["pin_kinds"] = PIN_KINDS
+        shop_state["pin_sections"] = {src: pin_kinds.KINDS[kind][1] for src, kind in PIN_KINDS.items()}
     if previous_shop_all.get("archetype_matching"):
         shop_state["archetype_matching"] = previous_shop_all["archetype_matching"]
     pin_progress = pinterest_match_progress(
