@@ -1,5 +1,5 @@
 import { wallToUtc, left, due } from './time.js';
-import { merge, sync, isValidSyncServer } from './merge.js';
+import { merge, sync, fetchPublic, isValidSyncServer } from './merge.js';
 import { FILTER_CATEGORIES, ITEM_CATEGORIES, categorizeItem, countByCategory, compareAuctions, OWNER_COLORS, OWNER_COLOR_KEYS, pickDefaultOwnerColor, resolveOwnerColor } from './categories.js';
 
 const $ = id => document.getElementById(id);
@@ -18,6 +18,21 @@ const full = t => fmt(t, { month: 'short', day: 'numeric', hour: 'numeric', minu
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const live = () => Object.values(items).filter(a => a && typeof a === 'object' && !a.deleted);
 function change(a, patch) { Object.assign(a, patch, { updated: Date.now() }); set('items', items); draw(); push(); }
+async function pullPublic() {
+  const server = get('server', '') || 'https://auction-radar-sync.attic-radar-feedback.workers.dev';
+  try {
+    const remote = await fetchPublic(server);
+    const combined = merge(remote, items);
+    if (JSON.stringify(combined) !== JSON.stringify(items)) {
+      items = combined;
+      set('items', items);
+      draw();
+    }
+    $('msg').textContent = 'Public auctions loaded · ' + live().length + ' listings';
+  } catch (e) {
+    $('msg').textContent = e.message;
+  }
+}
 async function push() {
   const server = get('server', ''), key = get('key', '');
   if (!server || !key) return;
@@ -246,4 +261,4 @@ $('remove').onclick = () => bulk({ deleted: true });
 $('move').onchange = () => { if ($('move').value.trim()) bulk({ folder: $('move').value.trim() }); $('move').value = ''; };
 $('undo').onclick = () => { if (!undo) return; undo.forEach(a => items[a.url] = { ...a, updated: Date.now() }); undo = null; save(); };
 setInterval(draw, 30000);
-showLog(); draw(); push(); setInterval(tick, 1000); setInterval(push, 60000);
+showLog(); draw(); pullPublic(); push(); setInterval(tick, 1000); setInterval(push, 60000); setInterval(pullPublic, 60000);
