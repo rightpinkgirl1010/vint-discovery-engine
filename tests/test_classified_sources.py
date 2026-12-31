@@ -1,12 +1,15 @@
 import pathlib
 import sys
 import unittest
+import tempfile
 from datetime import date
+from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 from location import classified_sources as cs
+from location import public_sources
 
 
 class ClassifiedSourceTests(unittest.TestCase):
@@ -61,6 +64,22 @@ class ClassifiedSourceTests(unittest.TestCase):
         self.assertTrue(all(len(item["search_rounds"]) == 4 for item in publishers))
         self.assertTrue(all(item["poll_status"] == "blocked_or_unavailable" for item in publishers if item["poll_url"]))
         self.assertTrue(all(item["poll_status"] == "search_links_only" for item in publishers if not item["poll_url"]))
+
+    def test_public_snapshot_contains_separate_classified_leads_and_source_status(self):
+        sample_lead = {"id": "classified:test:1", "event_type": "classified_lead", "map_eligible": False}
+        sample_source = {"id": "test", "search_rounds": [{}, {}, {}, {}]}
+        sample_status = {"name": "Classifieds", "status": "ok", "count": 1, "search_count": 20, "message": "ok", "checked": "2026-12-31T00:00:00Z"}
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(public_sources, "OUT", Path(directory) / "public_sources.json"), \
+                 patch.object(public_sources, "collect_parcels", return_value=[]), \
+                 patch.object(public_sources, "collect_loc", return_value=([], {"name": "LOC", "status": "empty", "count": 0, "message": "none"})), \
+                 patch.object(public_sources, "collect_classified_sources", return_value=([sample_lead], [sample_source], sample_status)), \
+                 patch.object(public_sources, "collect_weather", return_value={"name": "NWS", "status": "ok", "count": 0, "message": "forecast", "checked": "2026-12-31T00:00:00Z"}):
+                result, statuses = public_sources.collect_public_sources()
+            self.assertEqual(result["classified_leads"], [sample_lead])
+            self.assertEqual(result["classified_publishers"], [sample_source])
+            self.assertEqual(result["classified_status"], sample_status)
+            self.assertIn(sample_status, statuses)
 
 
 if __name__ == "__main__":
