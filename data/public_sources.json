@@ -49,25 +49,26 @@
       "search_rounds": [
         {
           "label": "Yard & garage sales",
-          "query": "site:fredericknewspost.com (\"yard sale\" OR \"garage sale\") (Frederick OR Maryland)",
-          "url": "https://www.google.com/search?q=site%3Afredericknewspost.com+(%22yard+sale%22+OR+%22garage+sale%22)+(Frederick+OR+Maryland)"
+          "query": "site:fredericknewspost.com (\"yard sale\" OR \"garage sale\") (Frederick OR \"Frederick County\" OR Thurmont OR Emmitsburg)",
+          "url": "https://www.google.com/search?q=site%3Afredericknewspost.com+(%22yard+sale%22+OR+%22garage+sale%22)+(Frederick+OR+%22Frederick+County%22+OR+Thurmont+OR+Emmitsburg)"
         },
         {
           "label": "Estate sales & auctions",
-          "query": "site:fredericknewspost.com (\"estate sale\" OR auction OR \"public sale\") (Frederick OR Maryland)",
-          "url": "https://www.google.com/search?q=site%3Afredericknewspost.com+(%22estate+sale%22+OR+auction+OR+%22public+sale%22)+(Frederick+OR+Maryland)"
+          "query": "site:fredericknewspost.com (\"estate sale\" OR auction OR \"public sale\") (Frederick OR \"Frederick County\" OR Thurmont OR Emmitsburg)",
+          "url": "https://www.google.com/search?q=site%3Afredericknewspost.com+(%22estate+sale%22+OR+auction+OR+%22public+sale%22)+(Frederick+OR+%22Frederick+County%22+OR+Thurmont+OR+Emmitsburg)"
         },
         {
           "label": "Antiques & vintage",
-          "query": "site:fredericknewspost.com (antiques OR collectibles OR vintage OR furniture) (Frederick OR Maryland)",
-          "url": "https://www.google.com/search?q=site%3Afredericknewspost.com+(antiques+OR+collectibles+OR+vintage+OR+furniture)+(Frederick+OR+Maryland)"
+          "query": "site:fredericknewspost.com (antiques OR collectibles OR vintage OR furniture) (Frederick OR \"Frederick County\" OR Thurmont OR Emmitsburg)",
+          "url": "https://www.google.com/search?q=site%3Afredericknewspost.com+(antiques+OR+collectibles+OR+vintage+OR+furniture)+(Frederick+OR+%22Frederick+County%22+OR+Thurmont+OR+Emmitsburg)"
         },
         {
           "label": "Household goods & rummage",
-          "query": "site:fredericknewspost.com (\"household goods\" OR rummage OR \"moving sale\" OR \"for sale\") (Frederick OR Maryland)",
-          "url": "https://www.google.com/search?q=site%3Afredericknewspost.com+(%22household+goods%22+OR+rummage+OR+%22moving+sale%22+OR+%22for+sale%22)+(Frederick+OR+Maryland)"
+          "query": "site:fredericknewspost.com (\"household goods\" OR rummage OR \"moving sale\" OR \"for sale\") (Frederick OR \"Frederick County\" OR Thurmont OR Emmitsburg)",
+          "url": "https://www.google.com/search?q=site%3Afredericknewspost.com+(%22household+goods%22+OR+rummage+OR+%22moving+sale%22+OR+%22for+sale%22)+(Frederick+OR+%22Frederick+County%22+OR+Thurmont+OR+Emmitsburg)"
         }
-      ]
+      ],
+      "region_query": "(Frederick OR \"Frederick County\" OR Thurmont OR Emmitsburg)"
     },
     {
       "id": "herald-mail",
@@ -80,25 +81,26 @@
       "search_rounds": [
         {
           "label": "Yard & garage sales",
-          "query": "site:classifieds.gannettclassifieds.com/marketplace/hag (\"yard sale\" OR \"garage sale\") (Frederick OR Maryland)",
-          "url": "https://www.google.com/search?q=site%3Aclassifieds.gannettclassifieds.com%2Fmarketplace%2Fhag+(%22yard+sale%22+OR+%22garage+sale%22)+(Frederick+OR+Maryland)"
+          "query": "site:classifieds.gannettclassifieds.com/marketplace/hag (\"yard sale\" OR \"garage sale\") (Hagerstown OR \"Washington County\" OR Smithsburg OR Boonsboro)",
+          "url": "https://www.google.com/search?q=site%3Aclassifieds.gannettclassifieds.com%2Fmarketplace%2Fhag+(%22yard+sale%22+OR+%22garage+sale%22)+(Hagerstown+OR+%22Washington+County%22+OR+Smithsburg+OR+Boonsboro)"
         },
         {
           "label": "Estate sales & auctions",
-          "query": "site:classifieds.gannettclassifieds.com/marketplace/hag (\"estate sale\" OR auction OR \"public sale\") (Frederick OR Maryland)",
-          "url": "https://www.google.com/search?q=site%3Aclassifieds.gannettclassifieds.com%2Fmarketplace%2Fhag+(%22estate+sale%22+OR+auction+OR+%22public+sale%22)+(Frederick+OR+Maryland)"
+          "query": "site:classifieds.gannettclassifieds.com/marketplace/hag (\"estate sale\" OR auction OR \"public sale\") (Hagerstown OR \"Washington County\" OR Smithsburg OR Boonsboro)",
+          "url": "https://www.google.com/search?q=site%3Aclassifieds.gannettclassifieds.com%2Fmarketplace%2Fhag+(%22estate+sale%22+OR+auction+OR+%22public+sale%22)+(Hagerstown+OR+%22Washington+County%22+OR+Smithsburg+OR+Boonsboro)"
         },
         {
           "label": "Antiques & vintage",
-          "query": "site:classifieds.gannettclassifieds.com/marketplace/hag (antiques OR collectibles OR vintage OR furniture) (Frederick OR Maryland)",
-          "url": "https://www.google.com/search?q=site%3Aclassifieds.gannettclassifieds.com%2Fmarketplace%2Fhag+(antiques+OR+collectibles+OR+vintage+OR+furniture)+(Frederick+OR+Maryland)"
+          "query": "site:classifieds.gannettclassifieds.com/marketplace/hag (antiques OR collectibles OR vintage OR furniture) (Hagerstown OR \"Washington County\" OR Smithsburg OR Boonsboro)",
+          "url": "https://www.google.com/search?q=site%3Aclassifieds.gannettclassifieds.com%2Fmarketplace%2Fhag+(antiques+OR+collectibles+OR+vintage+OR+furniture)+(Hagerstown+OR+%22Washington+County%22+OR+Smithsburg+OR+Boonsboro)"
         },
         {
           "label": "Household goods & rummage",
-          "query": "site:classifieds.gannettclassifieds.com/marketplace/hag (\"household goods\" OR rummage OR \"moving sale\" OR \"for sale\") (Frederick OR Maryland)",
-          "url": "https://www.google.com/search?q=site%3Aclassifieds.gannettclassifieds.com%2Fmarketplace%2Fhag+(%22household+goods%22+OR+rummage+OR+%22moving+sale%22+OR+%22for+sale%22)+(Frederick+OR+Maryland)"
+          "query": "site:classifieds.gannettclassifieds.com/marketplace/hag (\"household goods\" OR rummage OR \"moving sale\" OR \"for sale\") (Hagerstown OR \"Washington County\" OR Smithsburg OR Boonsboro)",
+          "url": "https://www.google.com/search?q=site%3Aclassifieds.gannettclassifieds.com%2Fmarketplace%2Fhag+(%22household+goods%22+OR+rummage+OR+%22moving+sale%22+OR+%22for+sale%22)+(Hagerstown+OR+%22Washington+County%22+OR+Smithsburg+OR+Boonsboro)"
         }
-      ]
+      ],
+      "region_query": "(Hagerstown OR \"Washington County\" OR Smithsburg OR Boonsboro)"
     },
     {
       "id": "carroll-county-times",
@@ -111,25 +113,26 @@
       "search_rounds": [
         {
           "label": "Yard & garage sales",
-          "query": "site:carrollcountytimes.com (\"yard sale\" OR \"garage sale\") (Frederick OR Maryland)",
-          "url": "https://www.google.com/search?q=site%3Acarrollcountytimes.com+(%22yard+sale%22+OR+%22garage+sale%22)+(Frederick+OR+Maryland)"
+          "query": "site:carrollcountytimes.com (\"yard sale\" OR \"garage sale\") (\"Carroll County\" OR Westminster OR Taneytown OR Manchester)",
+          "url": "https://www.google.com/search?q=site%3Acarrollcountytimes.com+(%22yard+sale%22+OR+%22garage+sale%22)+(%22Carroll+County%22+OR+Westminster+OR+Taneytown+OR+Manchester)"
         },
         {
           "label": "Estate sales & auctions",
-          "query": "site:carrollcountytimes.com (\"estate sale\" OR auction OR \"public sale\") (Frederick OR Maryland)",
-          "url": "https://www.google.com/search?q=site%3Acarrollcountytimes.com+(%22estate+sale%22+OR+auction+OR+%22public+sale%22)+(Frederick+OR+Maryland)"
+          "query": "site:carrollcountytimes.com (\"estate sale\" OR auction OR \"public sale\") (\"Carroll County\" OR Westminster OR Taneytown OR Manchester)",
+          "url": "https://www.google.com/search?q=site%3Acarrollcountytimes.com+(%22estate+sale%22+OR+auction+OR+%22public+sale%22)+(%22Carroll+County%22+OR+Westminster+OR+Taneytown+OR+Manchester)"
         },
         {
           "label": "Antiques & vintage",
-          "query": "site:carrollcountytimes.com (antiques OR collectibles OR vintage OR furniture) (Frederick OR Maryland)",
-          "url": "https://www.google.com/search?q=site%3Acarrollcountytimes.com+(antiques+OR+collectibles+OR+vintage+OR+furniture)+(Frederick+OR+Maryland)"
+          "query": "site:carrollcountytimes.com (antiques OR collectibles OR vintage OR furniture) (\"Carroll County\" OR Westminster OR Taneytown OR Manchester)",
+          "url": "https://www.google.com/search?q=site%3Acarrollcountytimes.com+(antiques+OR+collectibles+OR+vintage+OR+furniture)+(%22Carroll+County%22+OR+Westminster+OR+Taneytown+OR+Manchester)"
         },
         {
           "label": "Household goods & rummage",
-          "query": "site:carrollcountytimes.com (\"household goods\" OR rummage OR \"moving sale\" OR \"for sale\") (Frederick OR Maryland)",
-          "url": "https://www.google.com/search?q=site%3Acarrollcountytimes.com+(%22household+goods%22+OR+rummage+OR+%22moving+sale%22+OR+%22for+sale%22)+(Frederick+OR+Maryland)"
+          "query": "site:carrollcountytimes.com (\"household goods\" OR rummage OR \"moving sale\" OR \"for sale\") (\"Carroll County\" OR Westminster OR Taneytown OR Manchester)",
+          "url": "https://www.google.com/search?q=site%3Acarrollcountytimes.com+(%22household+goods%22+OR+rummage+OR+%22moving+sale%22+OR+%22for+sale%22)+(%22Carroll+County%22+OR+Westminster+OR+Taneytown+OR+Manchester)"
         }
-      ]
+      ],
+      "region_query": "(\"Carroll County\" OR Westminster OR Taneytown OR Manchester)"
     },
     {
       "id": "hocomo-freddies",
@@ -142,25 +145,26 @@
       "search_rounds": [
         {
           "label": "Yard & garage sales",
-          "query": "site:hocomo.com (\"yard sale\" OR \"garage sale\") (Frederick OR Maryland)",
-          "url": "https://www.google.com/search?q=site%3Ahocomo.com+(%22yard+sale%22+OR+%22garage+sale%22)+(Frederick+OR+Maryland)"
+          "query": "site:hocomo.com (\"yard sale\" OR \"garage sale\") (Frederick OR Howard OR Carroll OR Montgomery OR \"Mt. Airy\" OR Sykesville)",
+          "url": "https://www.google.com/search?q=site%3Ahocomo.com+(%22yard+sale%22+OR+%22garage+sale%22)+(Frederick+OR+Howard+OR+Carroll+OR+Montgomery+OR+%22Mt.+Airy%22+OR+Sykesville)"
         },
         {
           "label": "Estate sales & auctions",
-          "query": "site:hocomo.com (\"estate sale\" OR auction OR \"public sale\") (Frederick OR Maryland)",
-          "url": "https://www.google.com/search?q=site%3Ahocomo.com+(%22estate+sale%22+OR+auction+OR+%22public+sale%22)+(Frederick+OR+Maryland)"
+          "query": "site:hocomo.com (\"estate sale\" OR auction OR \"public sale\") (Frederick OR Howard OR Carroll OR Montgomery OR \"Mt. Airy\" OR Sykesville)",
+          "url": "https://www.google.com/search?q=site%3Ahocomo.com+(%22estate+sale%22+OR+auction+OR+%22public+sale%22)+(Frederick+OR+Howard+OR+Carroll+OR+Montgomery+OR+%22Mt.+Airy%22+OR+Sykesville)"
         },
         {
           "label": "Antiques & vintage",
-          "query": "site:hocomo.com (antiques OR collectibles OR vintage OR furniture) (Frederick OR Maryland)",
-          "url": "https://www.google.com/search?q=site%3Ahocomo.com+(antiques+OR+collectibles+OR+vintage+OR+furniture)+(Frederick+OR+Maryland)"
+          "query": "site:hocomo.com (antiques OR collectibles OR vintage OR furniture) (Frederick OR Howard OR Carroll OR Montgomery OR \"Mt. Airy\" OR Sykesville)",
+          "url": "https://www.google.com/search?q=site%3Ahocomo.com+(antiques+OR+collectibles+OR+vintage+OR+furniture)+(Frederick+OR+Howard+OR+Carroll+OR+Montgomery+OR+%22Mt.+Airy%22+OR+Sykesville)"
         },
         {
           "label": "Household goods & rummage",
-          "query": "site:hocomo.com (\"household goods\" OR rummage OR \"moving sale\" OR \"for sale\") (Frederick OR Maryland)",
-          "url": "https://www.google.com/search?q=site%3Ahocomo.com+(%22household+goods%22+OR+rummage+OR+%22moving+sale%22+OR+%22for+sale%22)+(Frederick+OR+Maryland)"
+          "query": "site:hocomo.com (\"household goods\" OR rummage OR \"moving sale\" OR \"for sale\") (Frederick OR Howard OR Carroll OR Montgomery OR \"Mt. Airy\" OR Sykesville)",
+          "url": "https://www.google.com/search?q=site%3Ahocomo.com+(%22household+goods%22+OR+rummage+OR+%22moving+sale%22+OR+%22for+sale%22)+(Frederick+OR+Howard+OR+Carroll+OR+Montgomery+OR+%22Mt.+Airy%22+OR+Sykesville)"
         }
-      ]
+      ],
+      "region_query": "(Frederick OR Howard OR Carroll OR Montgomery OR \"Mt. Airy\" OR Sykesville)"
     },
     {
       "id": "catoctin-banner",
@@ -173,25 +177,26 @@
       "search_rounds": [
         {
           "label": "Yard & garage sales",
-          "query": "site:thecatoctinbanner.com (\"yard sale\" OR \"garage sale\") (Frederick OR Maryland)",
-          "url": "https://www.google.com/search?q=site%3Athecatoctinbanner.com+(%22yard+sale%22+OR+%22garage+sale%22)+(Frederick+OR+Maryland)"
+          "query": "site:thecatoctinbanner.com (\"yard sale\" OR \"garage sale\") (Thurmont OR Emmitsburg OR Cascade OR Sabillasville OR \"Frederick County\")",
+          "url": "https://www.google.com/search?q=site%3Athecatoctinbanner.com+(%22yard+sale%22+OR+%22garage+sale%22)+(Thurmont+OR+Emmitsburg+OR+Cascade+OR+Sabillasville+OR+%22Frederick+County%22)"
         },
         {
           "label": "Estate sales & auctions",
-          "query": "site:thecatoctinbanner.com (\"estate sale\" OR auction OR \"public sale\") (Frederick OR Maryland)",
-          "url": "https://www.google.com/search?q=site%3Athecatoctinbanner.com+(%22estate+sale%22+OR+auction+OR+%22public+sale%22)+(Frederick+OR+Maryland)"
+          "query": "site:thecatoctinbanner.com (\"estate sale\" OR auction OR \"public sale\") (Thurmont OR Emmitsburg OR Cascade OR Sabillasville OR \"Frederick County\")",
+          "url": "https://www.google.com/search?q=site%3Athecatoctinbanner.com+(%22estate+sale%22+OR+auction+OR+%22public+sale%22)+(Thurmont+OR+Emmitsburg+OR+Cascade+OR+Sabillasville+OR+%22Frederick+County%22)"
         },
         {
           "label": "Antiques & vintage",
-          "query": "site:thecatoctinbanner.com (antiques OR collectibles OR vintage OR furniture) (Frederick OR Maryland)",
-          "url": "https://www.google.com/search?q=site%3Athecatoctinbanner.com+(antiques+OR+collectibles+OR+vintage+OR+furniture)+(Frederick+OR+Maryland)"
+          "query": "site:thecatoctinbanner.com (antiques OR collectibles OR vintage OR furniture) (Thurmont OR Emmitsburg OR Cascade OR Sabillasville OR \"Frederick County\")",
+          "url": "https://www.google.com/search?q=site%3Athecatoctinbanner.com+(antiques+OR+collectibles+OR+vintage+OR+furniture)+(Thurmont+OR+Emmitsburg+OR+Cascade+OR+Sabillasville+OR+%22Frederick+County%22)"
         },
         {
           "label": "Household goods & rummage",
-          "query": "site:thecatoctinbanner.com (\"household goods\" OR rummage OR \"moving sale\" OR \"for sale\") (Frederick OR Maryland)",
-          "url": "https://www.google.com/search?q=site%3Athecatoctinbanner.com+(%22household+goods%22+OR+rummage+OR+%22moving+sale%22+OR+%22for+sale%22)+(Frederick+OR+Maryland)"
+          "query": "site:thecatoctinbanner.com (\"household goods\" OR rummage OR \"moving sale\" OR \"for sale\") (Thurmont OR Emmitsburg OR Cascade OR Sabillasville OR \"Frederick County\")",
+          "url": "https://www.google.com/search?q=site%3Athecatoctinbanner.com+(%22household+goods%22+OR+rummage+OR+%22moving+sale%22+OR+%22for+sale%22)+(Thurmont+OR+Emmitsburg+OR+Cascade+OR+Sabillasville+OR+%22Frederick+County%22)"
         }
-      ]
+      ],
+      "region_query": "(Thurmont OR Emmitsburg OR Cascade OR Sabillasville OR \"Frederick County\")"
     }
   ],
   "classified_listings": [
