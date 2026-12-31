@@ -157,6 +157,11 @@ def collect(config, previous, now):
     statuses.append(ebay_status)
     all_rows.extend(ebay_rows)
     print(f"eBay: {ebay_status['status']} — {ebay_status['message']}", flush=True)
+    import etsy_api
+    etsy_rows, etsy_status = etsy_api.collect((config or {}).get("etsy", {}), previous, now)
+    statuses.append(etsy_status)
+    all_rows.extend(etsy_rows)
+    print(f"Etsy: {etsy_status['status']} — {etsy_status['message']}", flush=True)
     for platform, details in PLATFORMS.items():
         old = [{**row, "active": False, "availability_status": "unverified"}
                for row in previous if row.get("source") == platform]

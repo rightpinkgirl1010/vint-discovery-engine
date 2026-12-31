@@ -5,7 +5,7 @@ const ROOT = process.cwd();
 const LISTINGS_PATH = path.join(ROOT, 'data', 'listings.json');
 const RSS_CACHE_PATH = path.join(ROOT, 'data', 'pinterest_rss_cache.json');
 
-const EXCLUSION_RE = /\bsean\b|\bakademiks\b|\bbaby\s*me\b/i;
+const EXCLUSION_RE = /\b(?:sean(?:\s+john)?|akademiks|baby[\s_-]*me)\b/i; const OPAQUE_BUNDLE_RE = /\b(?:mystery|blind|surprise|random|assorted|unknown|unrevealed|grab[\s-]?bags?)\b/i;
 
 function norm(value) {
   return String(value || '')
@@ -21,7 +21,7 @@ function isExcludedText(value) {
 
 function isExcludedListing(listing) {
   if (!listing || typeof listing !== 'object') return false;
-  return isExcludedText([
+  return ((t) => isExcludedText(t) || OPAQUE_BUNDLE_RE.test(t))([
     listing.title,
     listing.name,
     listing.description,

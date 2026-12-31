@@ -74,6 +74,41 @@ def _rotate(queries, limit, now):
     return [queries[(start + index) % len(queries)] for index in range(limit)]
 
 
+def _select_queries(settings, now):
+    """Reserve most hourly Browse API slots for priority queries while rotating general coverage."""
+    settings = settings if isinstance(settings, dict) else {}
+    queries = settings.get("queries", [])
+    priority = settings.get("priority_queries", [])
+    if not isinstance(queries, list) or not all(isinstance(q, str) and q.strip() for q in queries):
+        raise ValueError("Search queries must be a list of non-empty strings")
+    if not isinstance(priority, list) or not all(isinstance(q, str) and q.strip() for q in priority):
+        raise ValueError("Priority search queries must be a list of non-empty strings")
+    if not priority:
+        configured_limit = settings.get("max_total_searches_per_run", settings.get("max_searches_per_run", MAX_QUERIES))
+        limit = min(MAX_QUERIES, max(1, int(configured_limit)))
+        return _rotate([q.strip() for q in queries], limit, now), 0
+
+    total_limit = min(MAX_QUERIES, max(1, int(settings.get("max_total_searches_per_run", MAX_QUERIES))))
+    priority_limit = min(total_limit, max(0, int(settings.get("priority_searches_per_run", total_limit // 2))))
+    general_limit = total_limit - priority_limit
+    if "max_searches_per_run" in settings:
+        general_limit = min(general_limit, max(0, int(settings.get("max_searches_per_run", general_limit))))
+    if not queries:
+        priority_limit = total_limit
+        general_limit = 0
+
+    priority_selected = _rotate([q.strip() for q in priority], priority_limit, now)
+    general_selected = _rotate([q.strip() for q in queries], general_limit, now)
+    selected = []
+    seen = set()
+    for query in priority_selected + general_selected:
+        key = query.casefold()
+        if key not in seen:
+            seen.add(key)
+            selected.append(query)
+    return selected[:total_limit], len([q for q in selected if q in priority_selected])
+
+
 def _listing(item, checked, query):
     if not isinstance(item, dict):
         return None
@@ -119,6 +154,8 @@ def _listing(item, checked, query):
         "checked": checked,
         "active": True,
         "availability_status": "active",
+        "us_shipping_status": "ships_to_us",  # guaranteed by deliveryCountry:US
+        "api_verified": True,
         "search_fit": True,
         "search_queries": [query],
     }
@@ -160,17 +197,23 @@ def collect(settings, previous, now, environ=None):
                      "message": "Sandbox eBay credentials detected (-SBX-). Switch to Production App ID and Cert ID to pull live active listings.",
                      "checked": now}
     queries = settings.get("queries", [])
-    if not isinstance(queries, list) or not queries or not all(isinstance(q, str) and q.strip() for q in queries):
+    priority_queries = settings.get("priority_queries", [])
+    if (not isinstance(queries, list) or not all(isinstance(q, str) and q.strip() for q in queries)
+            or not isinstance(priority_queries, list)
+            or not all(isinstance(q, str) and q.strip() for q in priority_queries)
+            or (not queries and not priority_queries)):
         return old, {"name": "eBay", "status": "error", "count": len(old),
-                     "message": "Search queries must be a non-empty list", "checked": now}
+                     "message": "Search and priority queries must be lists of non-empty strings", "checked": now}
     try:
-        max_queries = min(MAX_QUERIES, max(1, int(settings.get("max_searches_per_run", MAX_QUERIES))))
-        selected = _rotate([q.strip() for q in queries], max_queries, now)
+        selected, priority_count = _select_queries(settings, now)
+        if not selected:
+            raise ValueError("No search queries selected")
         token = _token(client_id, client_secret)
         found = {}
         errors = []
         for query in selected:
-            params = urllib.parse.urlencode({"q": query, "limit": "50"})
+            params = urllib.parse.urlencode({"q": query, "limit": "50",
+                                             "filter": "deliveryCountry:US"})
             page_url = SEARCH_URL + "?" + params
             seen_pages = set()
             for _page in range(4):
@@ -184,7 +227,7 @@ def collect(settings, previous, now, environ=None):
                         "Accept": "application/json",
                     })
                 except EbayApiError as exc:
-                    if exc.status in (401, 403, 429):
+                    if exc.status in (401, 403, 423, 429):
                         raise
                     errors.append(f"{query}: {str(exc)[:80]}")
                     break
@@ -224,13 +267,15 @@ def collect(settings, previous, now, environ=None):
         # expose incomplete coverage in the message instead of hiding valid rows.
         status = "ok"
         msg = f"{len(fresh)} listings from {len(selected) - len(errors)}/{len(selected)} official Browse API searches"
+        if priority_count:
+            msg += f" ({priority_count} priority handbag / {len(selected) - priority_count} general)"
         if errors:
             msg += f" (partial error: {len(errors)} failed; {errors[0][:100]})"
         return merged, {"name": "eBay", "status": status, "count": len(merged),
                         "message": msg,
                         "checked": now}
     except EbayApiError as exc:
-        status = "blocked" if exc.status in (401, 403, 429) else "unavailable"
+        status = "blocked" if exc.status in (401, 403, 423, 429) else "unavailable"
         return old, {"name": "eBay", "status": status, "count": len(old),
                      "message": str(exc)[:220], "checked": now}
     except (TypeError, ValueError, OverflowError) as exc:

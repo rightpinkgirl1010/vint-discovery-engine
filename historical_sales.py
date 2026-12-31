@@ -328,6 +328,9 @@ def select_seed_batch(urls, now=None, limit=MAX_SEEDS_PER_RUN):
 
 
 def collect_historical_sales(now=None):
+    """Collect from both public archives concurrently to avoid doubling archive wait time."""
+    from concurrent.futures import ThreadPoolExecutor
+
     now = now or dt.datetime.now(dt.timezone.utc).isoformat()
     events, status = [], []
     seen = set()
@@ -337,46 +340,56 @@ def collect_historical_sales(now=None):
         f"Historical archive lookup: {len(selected_seeds)} of {len(all_seeds)} seed URLs this run.",
         flush=True,
     )
+    archive_sources = (
+        ("Internet Archive Wayback Machine", _wayback_urls),
+        ("Common Crawl", _commoncrawl_urls),
+    )
     for seed in selected_seeds:
         host = urlparse(seed).netloc
         print(f"Historical archive check: {host}", flush=True)
-        for source_name, getter in (("Internet Archive Wayback Machine", _wayback_urls),
-                                    ("Common Crawl", _commoncrawl_urls)):
-            count, errors = 0, []
-            try:
-                print(f"  Checking {source_name}...", flush=True)
-                records = getter(seed)
-                for record in records:
-                    try:
-                        if source_name == "Internet Archive Wayback Machine":
-                            captured, url = record
-                            replay = f"https://web.archive.org/web/{captured}id_/{url}"
-                            page = _get_retry(replay, headers=HEADERS, timeout=TIMEOUT)
-                            if not page.ok:
-                                continue
-                            row = _extract(url, page.text, source_name, captured, seed_url=seed)
-                        else:
-                            captured, url, filename, offset, length = record
-                            if not (url and filename and length):
-                                continue
-                            if len(captured) < 8 or not captured[:8].isdigit() or not (START <= captured[:8] <= END):
-                                continue
-                            page = _commoncrawl_page(filename, offset, length)
-                            row = _extract(url, page, source_name, captured, seed_url=seed)
-                        if row and row["id"] not in seen:
-                            seen.add(row["id"])
-                            events.append(row)
-                            count += 1
-                    except Exception as exc:
-                        errors.append(str(exc)[:160])
-                        continue
-            except Exception as exc:
-                errors.append(str(exc)[:160])
-            print(f"  {source_name}: {count} dated events", flush=True)
-            is_degraded = any(code in err for err in errors for code in ("503", "502", "504", "429"))
-            status.append({"name": source_name + " · " + host,
-                "status": "ok" if count else "empty" if not errors else "degraded" if is_degraded else "unavailable",
-                "count": count, "message": (f"{count} dated historical event(s) recovered; archive captures are not sale dates."
-                    if count else ("Archive temporarily rate-limited or unavailable; retry on the next scheduled collection. Previously recovered events are retained." if is_degraded else errors[-1] if errors else "No dated sale pages were recoverable for this archive path.")),
-                "checked": now})
+        # The two independent archive indexes are the slow part. Run their
+        # lookups together; keep extraction and event ordering deterministic.
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            jobs = [
+                (source_name, pool.submit(getter, seed))
+                for source_name, getter in archive_sources
+            ]
+            for source_name, job in jobs:
+                count, errors = 0, []
+                try:
+                    print(f"  Checking {source_name}...", flush=True)
+                    records = job.result()
+                    for record in records:
+                        try:
+                            if source_name == "Internet Archive Wayback Machine":
+                                captured, url = record
+                                replay = f"https://web.archive.org/web/{captured}id_/{url}"
+                                page = _get_retry(replay, headers=HEADERS, timeout=TIMEOUT)
+                                if not page.ok:
+                                    continue
+                                row = _extract(url, page.text, source_name, captured, seed_url=seed)
+                            else:
+                                captured, url, filename, offset, length = record
+                                if not (url and filename and length):
+                                    continue
+                                if len(captured) < 8 or not captured[:8].isdigit() or not (START <= captured[:8] <= END):
+                                    continue
+                                page = _commoncrawl_page(filename, offset, length)
+                                row = _extract(url, page, source_name, captured, seed_url=seed)
+                            if row and row["id"] not in seen:
+                                seen.add(row["id"])
+                                events.append(row)
+                                count += 1
+                        except Exception as exc:
+                            errors.append(str(exc)[:160])
+                            continue
+                except Exception as exc:
+                    errors.append(str(exc)[:160])
+                print(f"  {source_name}: {count} dated events", flush=True)
+                is_degraded = any(code in err for err in errors for code in ("503", "502", "504", "429"))
+                status.append({"name": source_name + " · " + host,
+                    "status": "ok" if count else "empty" if not errors else "degraded" if is_degraded else "unavailable",
+                    "count": count, "message": (f"{count} dated historical event(s) recovered; archive captures are not sale dates."
+                        if count else ("Archive temporarily rate-limited or unavailable; retry on the next scheduled collection. Previously recovered events are retained." if is_degraded else errors[-1] if errors else "No dated sale pages were recoverable for this archive path.")),
+                    "checked": now})
     return events, status

@@ -14,17 +14,18 @@ The original product requirements and completion criteria are in [docs/PRODUCT_V
 | **Shop all** | Searches and filters the collected inventory by text, category, brand, marketplace, condition, price range, and photo availability. Listings can be sorted by match, deal, date, price, or score. |
 | **Board matches** | Groups inventory by the five named style boards and the WrightCountryQue reference group. Preliminary style affinity is labeled separately from confirmed image-to-image matches. |
 | **Pinterest refs** | Shows the reference-image library available to the published build. |
-| **Saved finds** | Uses one public shared list stored in `data/favorites.json`. |
-| **Local sales** | Shows public sale events and local source directories, with a separate full map at `map.html`. |
-| **Collection control** | Shows source states, manual marketplace shortcuts, import/export tools, and collection diagnostics. The marketplace radar contains 305 curated terms and 915 direct live-search links across eBay, Mercari, and Depop. |
+| **Saved finds** | One live public list backed by the Cloudflare Worker + KV; heart clicks sync for everyone without visitor GitHub accounts. |
+| **Local sales** | Shows public sale events and local source directories, with a separate full map at `map.html`. The map includes an Estate Intelligence Scanner that ranks public sales by category evidence, under-described cleanout language, lot signals, source photos and logistics. See [Estate Intelligence](docs/ESTATE-INTELLIGENCE.md). |
+| **Collection control** | Shows source states, manual marketplace shortcuts, import/export tools, and collection diagnostics. The marketplace radar contains 529 curated search phrases and 4,494 direct live-search links across twelve resale destinations. |
+| **Vintage Bag Edit** | Pinterest-led daily handbag carousels, a separate browser-local likes shelf, researched designer buy bands, active RSS/API listing cross-references, and observed asking-price history. See [Bag Intelligence](docs/BAG-INTELLIGENCE.md). |
 
-The dashboard's counts come from the loaded data files; they are not fixed promises about how many new listings a provider will return. The marketplace radar's 915 links are live search shortcuts (305 terms × 3 marketplaces), not scraped inventory.
+The dashboard's counts come from the loaded data files; they are not fixed promises about how many new listings a provider will return. The marketplace radar's 4,494 links are live search shortcuts across twelve resale destinations, not scraped inventory.
 
 ## Main workflows
 
 ### Marketplace search directory
 
-The collection workspace provides 311 curated vintage/resale search terms and 933 live links across **eBay, Mercari, and Depop**. The directory can be filtered by term/platform, expanded from its first 48 results, and used with a custom search box that opens the same query on all three sites. These links are manual destinations, not collected product cards. Automated Depop collection remains disabled pending verifiable permission; eBay collection remains official Browse API only and requires approved credentials.
+The collection workspace provides 529 curated vintage/resale search phrases and 4,494 live links across **eBay, Mercari, Depop, Poshmark, Grailed, Etsy, The RealReal, ShopGoodwill, GoodwillFinds, OfferUp, Facebook Marketplace, and Craigslist DC/MD**. The directory can be filtered by term/platform, expanded from its first 48 results, and used with a custom search box that opens the same query across all twelve destinations. These links are manual destinations, not collected product cards. Automated Depop collection remains disabled pending verifiable permission. eBay uses the official Browse API only and requires approved credentials. Etsy uses the official Open API v3 only; cross-shop public listing discovery requires Etsy Commercial Access and the `ETSY_API_KEY` repository secret.
 
 ### Collection and publishing
 
@@ -49,11 +50,17 @@ The read-only Pinterest API importer reads only the five explicitly allowlisted 
 
 Only the full image-to-image lane creates qualified `pinMatches`. Preliminary archetype/style suggestions are shown separately and must not be counted as confirmed visual matches. Similarity is a discovery signal, not proof of brand, authenticity, or exact product identity.
 
+### Dropbox-hosted Pinterest photo library
+
+The optional Dropbox photo library connects through the existing free Cloudflare Worker using a Dropbox App folder, so the integration cannot access the rest of the account. It stores the six approved reference boards under `/Attic Radar/Pinterest Photos/` inside that app folder, provides a private browser-based folder importer, and serves approved images back into the Pinterest refs gallery. The import tool is available at [Dropbox Photo Library](dropbox-import.html); setup and OAuth permissions are documented in [DROPBOX_SETUP.md](DROPBOX_SETUP.md).
+
+The integration uses the existing `ATTIC_KV` namespace for OAuth state and the private Dropbox refresh token. Dropbox app secrets and the import token must be configured as Cloudflare Worker secrets. The browser never receives Dropbox credentials. The importer copies images from the local `Pins` directory and never deletes originals. Only Outfits, Twinkle Toes, Bags Baby, On Top, Bottom Bitches, and WrightCountryQue are accepted. R2 remains disabled.
+
 ### Shared saved finds
 
-The public list is `data/favorites.json`. When a visitor clicks a heart, the site opens a pre-filled GitHub issue. The visitor must sign in to GitHub (if necessary) and confirm **Create issue**. The `update-favorites.yml` workflow validates the listing ID, commits the shared file, and republishes the site.
+Saved Finds uses the free Cloudflare Worker `attic-radar-api` and its `ATTIC_KV` namespace. A visitor clicks a heart once; the browser calls the Worker and the shared list is available to everyone. Visitors do not need GitHub accounts, do not see an issue form, and are not asked to sign in. The existing Firebase shared-favorites document is read once by the browser adapter when the KV list is first initialized, then new saves use Cloudflare. Firebase is not used for ongoing writes. Browser-only manual listings remain local to that browser and cannot be saved to the public shared list.
 
-This is one list shared by everyone, not separate browser lists. Visitors need a GitHub account to submit a save/remove request because GitHub Pages is static and cannot securely write to the repository for anonymous visitors. Browser-only manual listings remain local to that browser and cannot be saved to the public shared list. See [docs/shared-favorites-setup.md](docs/shared-favorites-setup.md).
+The Worker endpoints, KV binding, Cron Trigger, deployment steps, and smoke tests are documented in [CLOUDFLARE_DEPLOY.md](CLOUDFLARE_DEPLOY.md). KV is eventually consistent; simultaneous writes to the same key are not transactional.
 
 ### Local sale map
 
@@ -73,7 +80,7 @@ Current capability boundaries:
 - **eBay:** official Browse API only. Production access is approval-based. Without approved credentials, eBay is reported as not configured or blocked; rendered search pages are not scraped.
 - **Pinterest:** optional read-only API token and scoped public/local reference sources.
 - **Depop:** do not treat direct search links or manual URLs as permission for automated crawling. Automated access remains subject to documented authorization and provider limits.
-- **Etsy:** automated collection is disabled unless verifiable written authorization and a permitted API/feed are available.
+- **Etsy:** the official Open API v3 is the only automated collection path. Cross-shop public listing discovery requires Etsy Commercial Access and the `ETSY_API_KEY` repository secret (`keystring:shared_secret`). Without both, automated collection cannot run. No Etsy page scraping or access-control bypass is used.
 - **Estate-sale directories and classifieds:** direct search links are available where an automated feed/API is not authorized or reliable. A link is not counted as a collected sale event.
 
 A source being listed in the dashboard does not mean it returned listings in the latest run. Check the source status, last checked time, and message.
@@ -81,9 +88,10 @@ A source being listed in the dashboard does not mean it returned listings in the
 ## Setup
 
 1. In the repository, open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**.
-2. Keep the repository public if using the public GitHub Pages site and the Git-backed shared favorites workflow.
-3. Open **Actions** to inspect the latest `tests`, `feature-tests`, `collect`, and `match-pinterest` runs.
-4. Add optional credentials only as repository Actions secrets. Never commit a key or paste it into a public file or log.
+2. The Cloudflare Worker is deployed at `https://attic-radar-api.attic-radar-feedback.workers.dev`; its `ATTIC_KV` namespace is already created and bound. Do not create a duplicate namespace.
+3. Keep the repository public if using the public GitHub Pages site.
+4. Open **Actions** to inspect the latest `tests`, `feature-tests`, `collect`, and `match-pinterest` runs.
+5. Add optional credentials only as repository Actions secrets. Never commit a key or paste it into a public file or log.
 
 Optional secrets:
 
@@ -92,6 +100,7 @@ Optional secrets:
 | `PINTEREST_ACCESS_TOKEN` | Read-only OAuth access for the five allowlisted boards on the account that owns them. |
 | `PINTEREST_API_KEY_TOKEN` / `PINTREST_API_KEY_TOKEN` | Accepted legacy names for the Pinterest access token. |
 | `EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET` | Official Browse API application credentials; production approval may be required. |
+| `ETSY_API_KEY` | Etsy Open API v3 keystring and shared secret, formatted `keystring:shared_secret`; cross-shop discovery requires Commercial Access. |
 | `GEOAPIFY_API_KEY` | Optional fallback when the U.S. Census geocoder cannot resolve a full public street address. |
 | `CENSUS_API_KEY` | Optional Census API credential; public data is also available without it. |
 
@@ -118,7 +127,7 @@ The browser tests use deterministic local fixtures. They exercise navigation, fi
 
 ## Important implementation limits
 
-- The site is static. It cannot provide anonymous, direct writes to the shared Git-backed favorites file.
+- The site is static. Shared saves and notification read state are written through the Cloudflare Worker; the static site itself does not contain Cloudflare credentials.
 - Search-area settings saved in the browser are local preferences/export data; they do not silently rewrite `sources.json` or change scheduled collector queries.
 - A local image folder that has not been committed to the repository is not available to GitHub Actions or the public Pages deployment.
 - Automatic collection is limited to currently configured and permitted sources. The map's direct directory links are manual destinations, not crawled event feeds.
