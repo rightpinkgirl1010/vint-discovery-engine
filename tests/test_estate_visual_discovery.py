@@ -13,9 +13,10 @@ class EstateVisualDiscoveryTests(unittest.TestCase):
             {"id": "shoe", "src": "Pins/Shoes/shoe.jpg", "section": "Twinkle Toes", "title": "Black boots"},
         ]
         refs = np.asarray([[1, 0], [0, 1]], dtype=np.float32)
-        photos = [{"sale_id": "sale-1", "sale_title": "Estate sale", "photo_url": "https://example.com/photo.jpg", "vector": [0.99, 0.01]}]
+        photos = [{"sale_id": "sale-1", "sale_title": "Estate sale", "photo_url": "https://example.com/photo.jpg", "vector": [0.99, 0.01], "visual_tags": ["black", "leather"]}]
         result = rank_estate_photo_matches(photos, refs, pins)
         self.assertEqual(result[0]["sale_id"], "sale-1")
+        self.assertEqual(result[0]["visual_tags"], ["black", "leather"])
         self.assertEqual(len(result[0]["matches"][0]["reference_id"]), 12)
         self.assertNotEqual(result[0]["matches"][0]["reference_id"], "bag")
         self.assertGreater(result[0]["matches"][0]["similarity"], result[0]["matches"][1]["similarity"])
