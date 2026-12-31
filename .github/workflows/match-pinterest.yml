@@ -176,6 +176,7 @@ jobs:
             [ "${file#./}" = "worker.js" ] && continue
             cp "$file" _site/
           done
+          if [ -d "auction-radar" ]; then cp -r auction-radar _site/auction-radar; fi
           rm -f _site/data/geocode_cache.json
           for d in pins Pins; do if [ -d "$d" ]; then cp -r "$d" _site/; fi; done
       - name: Upload refreshed website
