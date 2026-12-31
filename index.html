@@ -1151,5 +1151,5 @@ let queued=false;
 new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;run()})}).observe(document.body,{childList:true,subtree:true});run();
 })();
 </script>
-<script src="notifications_panel.js" defer></script><script src="quick_ux.js" defer></script>
+<script src="notifications_panel.js" defer></script><script src="quick_ux.js" defer></script><script src="deal_intel.js" defer></script>
 </body></html>
