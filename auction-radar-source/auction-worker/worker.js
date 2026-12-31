@@ -15,6 +15,7 @@ function merge(a = {}, b = {}) {
 }
 
 const MAX_BODY_BYTES = 1_000_000;
+const PUBLIC_KEY = 'public:auctions';
 const MAX_ITEMS = 2_000;
 const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const BEARER_RE = /^Bearer ([0-9a-f]{64})$/;
@@ -25,7 +26,7 @@ const isPlainObject = v => Boolean(v) && typeof v === 'object' && !Array.isArray
 const buildHeaders = (isJson = true) => ({
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'Authorization, Content-Type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Access-Control-Max-Age': '86400',
   'Cache-Control': 'no-store',
   'X-Content-Type-Options': 'nosniff',
@@ -72,6 +73,10 @@ export default {
     } catch {
       return reply({ error: 'Bad URL' }, 400);
     }
+    if (req.method === 'GET' && pathname === '/public') {
+      const items = (await env.AUCTIONS.get(PUBLIC_KEY, 'json')) || {};
+      return reply({ items });
+    }
     if (req.method !== 'POST' || pathname !== '/sync') return reply({ error: 'Not found' }, 404);
 
     const authHeader = req.headers.get('Authorization') || '';
@@ -107,6 +112,9 @@ export default {
     const items = merge(old, check.items);
     const nextJson = JSON.stringify(items);
     if (nextJson !== JSON.stringify(old)) await env.AUCTIONS.put(id, nextJson);
-    return reply({ items });
+    const publicOld = (await env.AUCTIONS.get(PUBLIC_KEY, 'json')) || {};
+    const publicItems = merge(publicOld, check.items);
+    await env.AUCTIONS.put(PUBLIC_KEY, JSON.stringify(publicItems));
+    return reply({ items: merge(items, publicItems) });
   }
 };
