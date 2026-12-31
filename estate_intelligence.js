@@ -57,9 +57,9 @@
   lab.className = 'estate-intelligence ei-visual-lab';
   lab.setAttribute('aria-labelledby', 'ei-visual-title');
   lab.innerHTML = `
-    <div class="ei-head"><div><div style="font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:#69714b;font-weight:700">Attic Radar · Image research</div><h2 id="ei-visual-title">Visual Discovery Lab</h2><p class="ei-sub">Compares public estate-sale gallery photos with your Pinterest reference images. Results are ranked visual resemblance signals, not proof of the same item, brand, or authenticity.</p></div><div id="ei-visual-summary" class="ei-meta">Waiting for visual analysis…</div></div>
+    <div class="ei-head"><div><div style="font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:#69714b;font-weight:700">Attic Radar · Image research</div><h2 id="ei-visual-title">Visual Discovery Lab</h2><p class="ei-sub">Compares source-provided public estate-sale gallery photos with Pinterest reference embeddings. Results are relative resemblance signals, not proof of the same item, brand, or authenticity.</p></div><div id="ei-visual-summary" class="ei-meta">Waiting for visual analysis…</div></div>
     <div id="ei-visual-results" class="ei-grid"><div class="ei-empty">Visual comparisons appear after the CLIP image-analysis pass completes.</div></div>
-    <p class="ei-note">The model compares whole images. A sale photo may show several objects, and a high score does not establish exact-item identity. Private Pinterest reference images and paths stay out of the published results; source sale photos link back to their public listing.</p>`;
+    <p class="ei-note">The model compares whole images. A sale photo may show several objects, and a high score does not establish exact-item identity. Private Pinterest reference images and paths are omitted from the public results; source sale photos link back to their public listing.</p>`;
   root.insertAdjacentElement('afterend', lab);
   const visualResults = lab.querySelector('#ei-visual-results');
   function renderVisual(data) {
@@ -80,7 +80,7 @@
     visualResults.replaceChildren();
     rows.slice(0,24).forEach(row => {
       const card=document.createElement('article');card.className='ei-card';
-      const title=document.createElement('h3');title.textContent=esc(row.sale_title||'Public sale');card.appendChild(title);
+      const title=document.createElement('h3');title.textContent=row.sale_title||'Public sale';card.appendChild(title);
       const meta=document.createElement('div');meta.className='ei-meta';meta.textContent='Top visual reference comparisons · relative CLIP similarity';card.appendChild(meta);
       const source=safeUrl(row.photo_url);
       const matches=Array.isArray(row.matches)?row.matches:[];
@@ -92,11 +92,11 @@
         sourceWrap.append(sourceImg,sourceLabel);pair.appendChild(sourceWrap);
         const refWrap=document.createElement('div');
         const first=matches[0]||{};
-        const refPlaceholder=document.createElement('div');
-        refPlaceholder.style.cssText='height:126px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;border-radius:8px;border:1px dashed #cfc7b8;background:#f8f5ee;color:#625d52;font-size:11px';
-        refPlaceholder.textContent='Private Pinterest reference · '+(first.reference_section||'style board');
-        refWrap.appendChild(refPlaceholder);
-        const refLabel=document.createElement('div');refLabel.className='ei-meta';refLabel.textContent='Relative CLIP score '+(Number(first.similarity)||0).toFixed(3)+' · reference #'+esc(first.reference_id||'private');refWrap.appendChild(refLabel);pair.appendChild(refWrap);card.appendChild(pair);
+        const placeholder=document.createElement('div');placeholder.style.cssText='height:126px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;border-radius:8px;border:1px dashed #cfc7b8;background:#f8f5ee;color:#625d52;font-size:11px';
+        placeholder.textContent='Pinterest reference · '+(first.reference_section||'style board');
+        refWrap.appendChild(placeholder);
+        const refLabel=document.createElement('div');refLabel.className='ei-meta';refLabel.textContent='Relative CLIP score '+(Number(first.similarity)||0).toFixed(3)+' · reference #'+esc(first.reference_id||'private');refWrap.appendChild(refLabel);
+        pair.appendChild(refWrap);card.appendChild(pair);
       }
       if(Array.isArray(row.visual_tags)&&row.visual_tags.length){
         const tags=document.createElement('div');tags.className='ei-tags';
@@ -106,7 +106,7 @@
       const list=document.createElement('ul');list.className='ei-evidence';
       matches.slice(0,3).forEach(match=>{
         const li=document.createElement('li');
-        li.textContent=(match.reference_title||match.reference_section||'Pinterest reference')+' — '+(match.reference_section||'')+' · '+(Number(match.similarity)||0).toFixed(3);
+        li.textContent='Pinterest reference #'+esc(match.reference_id||'private')+' — '+(match.reference_section||'')+' · '+(Number(match.similarity)||0).toFixed(3);
         list.appendChild(li);
       });
       card.appendChild(list);
@@ -118,13 +118,14 @@
     .then(r=>r.ok?r.json():Promise.reject(new Error('Visual analysis is not available yet')))
     .then(renderVisual)
     .catch(()=>{lab.querySelector('#ei-visual-summary').textContent='No visual snapshot yet';visualResults.innerHTML='<div class="ei-empty">Visual analysis will appear after the next successful collection and image-matching pass.</div>';});
+
   const marketLab=document.createElement('section');
   marketLab.className='estate-intelligence ei-market-lab';
   marketLab.innerHTML=`
     <div class="ei-head"><div><div style="font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:#69714b;font-weight:700">Attic Radar · Marketplace images</div><h2>Marketplace Visual Explorer</h2><p class="ei-sub">Explore collected listing photos by CLIP-inferred color, material, silhouette and style cues. Pinterest archetype affinity is preliminary; it does not count as a qualified match.</p></div><div id="ei-market-summary" class="ei-meta">Loading listing photos…</div></div>
     <div class="ei-controls"><input id="ei-market-search" type="search" placeholder="Search color, material, silhouette, style or listing…" aria-label="Search visual attributes" style="min-width:min(100%,340px);padding:8px 11px;border:1px solid #d7d0c3;border-radius:18px;background:#fffdf8;color:#302c25;font:12px 'DM Sans',sans-serif"></div>
     <div id="ei-market-results" class="ei-grid"><div class="ei-empty">Preparing image attributes from collected listings…</div></div>
-    <p class="ei-note">Visual tags are model suggestions from listing photos, not verified material or brand facts. Preliminary archetype affinity is kept separate from qualified Pinterest matches. Private reference images and paths are not displayed.</p>`;
+    <p class="ei-note">Visual tags are model suggestions from listing photos, not verified material or brand facts. Preliminary archetype affinity is kept separate from qualified Pinterest matches. Listing availability is not guaranteed; private reference images and paths are not displayed.</p>`;
   lab.insertAdjacentElement('afterend',marketLab);
   const marketResults=marketLab.querySelector('#ei-market-results');
   const marketSearch=marketLab.querySelector('#ei-market-search');
@@ -135,6 +136,7 @@
       if(row.is_active===false||row.active===false||String(row.status||'').toLowerCase()==='inactive')return false;
       const tags=Array.isArray(row.pinVisualTags)?row.pinVisualTags:[];
       const archetypes=Array.isArray(row.pinArchetypeMatches)?row.pinArchetypeMatches:[];
+      if(!row.image && !tags.length && !archetypes.length)return false;
       const hay=[row.title,row.description,row.source,row.brand,...tags,...archetypes.map(x=>x.label+' '+x.section+' '+x.descriptor)].join(' ').toLowerCase();
       return !query||hay.includes(query);
     }).sort((a,b)=>{
@@ -149,7 +151,7 @@
       const card=document.createElement('article');card.className='ei-card';
       const imgUrl=safeUrl(row.image);
       if(imgUrl){const img=document.createElement('img');img.src=imgUrl;img.alt='Public marketplace listing photo';img.loading='lazy';img.style.cssText='width:100%;height:180px;object-fit:cover;border-radius:8px;margin-bottom:8px';card.appendChild(img);}
-      const title=document.createElement('h3');title.textContent=esc(row.title||'Vintage listing');card.appendChild(title);
+      const title=document.createElement('h3');title.textContent=row.title||'Vintage listing';card.appendChild(title);
       const meta=document.createElement('div');meta.className='ei-meta';meta.textContent=[row.price?('  let active = 'all';
   const results = root.querySelector('#ei-results');
   function render() {
@@ -219,6 +221,7 @@
     .then(r=>r.ok?r.json():Promise.reject(new Error('Listings snapshot is not available')))
     .then(data=>{marketRows=Array.isArray(data.listings)?data.listings:[];renderMarket();})
     .catch(()=>{marketLab.querySelector('#ei-market-summary').textContent='No listing snapshot';marketResults.innerHTML='<div class="ei-empty">Marketplace visual exploration will appear when the public listing snapshot is available.</div>';});
+
   let events = [];
   let active = 'all';
   const results = root.querySelector('#ei-results');
