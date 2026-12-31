@@ -102,9 +102,9 @@ KEEP_CATEGORIES = {
     "Arts & crafts", "Electronics & entertainment", "Miscellaneous",
     "For sale", "Yard sales",
 }
-PHONE_RE = re.compile(r"(?<!\\w)(?:\\+?1[ .-]?)?(?:\\(?\\d{3}\\)?[ .-]?)\\d{3}[ .-]\\d{4}(?!\\w)")
-EMAIL_RE = re.compile(r"\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b", re.I)
-SPACE_RE = re.compile(r"\\s+")
+PHONE_RE = re.compile(r"(?<!\w)(?:\+?1[ .-]?)?(?:\(?\d{3}\)?[ .-]?)\d{3}[ .-]\d{4}(?!\w)")
+EMAIL_RE = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.I)
+SPACE_RE = re.compile(r"\s+")
 
 
 class _VisibleText(HTMLParser):
@@ -117,17 +117,17 @@ class _VisibleText(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         if tag in self.BLOCKS:
-            self.parts.append("\\n")
+            self.parts.append("\n")
 
     def handle_endtag(self, tag):
         if tag in self.BLOCKS:
-            self.parts.append("\\n")
+            self.parts.append("\n")
 
     def handle_data(self, data):
         self.parts.append(data)
 
     def text(self):
-        return "\\n".join(
+        return "\n".join(
             line.strip() for line in "".join(self.parts).splitlines() if line.strip()
         )
 
@@ -173,8 +173,8 @@ def _clean_ad(text):
 
 
 def _category(line):
-    normalized = re.sub(r"\\s+", " ", line).strip(" :#*-").upper()
-    normalized = re.sub(r"\\s+-\\s+SEE .+$", "", normalized)
+    normalized = re.sub(r"\s+", " ", line).strip(" :#*-").upper()
+    normalized = re.sub(r"\s+-\s+SEE .+$", "", normalized)
     return CATEGORY_ALIASES.get(normalized)
 
 
