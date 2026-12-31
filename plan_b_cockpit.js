@@ -149,12 +149,6 @@
       '<p>Side-by-side RSS and local reference pin matching lives below. Use Compare on any listing card to inspect attributes.</p>' +
       '</div>' +
       '<div class="pb-tool-card">' +
-      '<span class="pb-badge">NOTIFICATIONS</span>' +
-      '<h3>Alerts &amp; Collector Status</h3>' +
-      '<p>Review 80%+ matches, local sales, and collector health with wrapped, non-clipped drawer tabs.</p>' +
-      '<button type="button" class="pb-link-btn" id="pbOpenNotifs" style="border:none;cursor:pointer;">Open notifications</button>' +
-      '</div>' +
-      '<div class="pb-tool-card">' +
       '<span class="pb-badge">PLANNED · PHASE 3</span>' +
       '<h3>Notion RSS Feed</h3>' +
       '<p>Reserved slot for the upcoming Notion RSS sync feed. Discord remains intentionally unimplemented until last.</p>' +
