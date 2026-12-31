@@ -46,6 +46,13 @@ For the intended product and the acceptance standard, see [PRODUCT_VISION.md](PR
 - Optional aggregate Census/ACS neighborhood context, a public parcel-boundary overlay, Library of Congress newspaper discoveries, and National Weather Service forecast context.
 - Sale source links and historical archive provenance are presented separately from confirmed sale-event fields.
 
+### Source intelligence and collector operations
+- Source Intelligence Dashboard summarizes source-reported eligible counts, discovered rows, retained unverified rows, exclusions, status messages, and last-check/last-success timestamps; source records can be searched, filtered, and sorted.
+- Collector's Workbench centralizes official collection/matching workflow links, run history, source configuration, and published snapshot diagnostics.
+- The existing Marketplace Hunt Studio is mounted inside the workbench with browser-local saved hunts and twelve direct marketplace search destinations.
+- GitHub Actions manual runs remain an explicit user action on GitHub; the static site does not contain a privileged dispatch token or pretend to start a run.
+- See [Phase 3 Operations](PHASE-3-OPERATIONS.md).
+
 ### Workflows and safeguards
 - Scheduled collection saves valid marketplace inventory before slower matching/research work.
 - Empty collection output must not replace a previously saved non-empty inventory checkpoint.
