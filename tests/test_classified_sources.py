@@ -19,6 +19,30 @@ class ClassifiedSearchTests(unittest.TestCase):
                 self.assertIn(row["search_domain"], search["query"])
                 self.assertTrue(search["url"].startswith("https://www.google.com/search?q="))
 
+    def test_hocomo_parser_keeps_relevant_item_ads_and_removes_contacts(self):
+        from location.classified_sources import parse_hocomo_classifieds
+
+        page = """
+        <h2>ANTIQUES</h2><ul>
+          <li>Antique china set, circa 1905, $250, call 240-876-7849.</li>
+          <li>Wanted: old records, seeking collection.</li>
+        </ul>
+        <h2>FURNITURE - SEE HOUSEHOLD CATEGORY ALSO!</h2><ul>
+          <li>Mid-century teak coffee table, Eldersburg, $50 obo, text 301-606-5036.</li>
+        </ul>
+        <h2>HUNTING &amp; FISHING</h2><ul>
+          <li>Vintage shotgun, $300, call 410-000-0000.</li>
+        </ul>
+        """
+        rows = parse_hocomo_classifieds(page)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["category"], "Antiques")
+        self.assertEqual(rows[1]["category"], "Furniture")
+        self.assertIn("$250", rows[0]["price_text"])
+        self.assertNotIn("240-876-7849", rows[0]["description"])
+        self.assertNotIn("301-606-5036", rows[1]["description"])
+        self.assertTrue(all(row["verified_active"] is False for row in rows))
+
 
 if __name__ == "__main__":
     unittest.main()
