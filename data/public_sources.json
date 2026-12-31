@@ -21,6 +21,20 @@
       "status": "search_ready",
       "count": 20,
       "message": "Five local publishers with four targeted live-search passes each. HoCoMo public item listings populate during the next collection refresh."
+    },
+    {
+      "name": "HoCoMo Freddie's Trading Post classifieds",
+      "status": "source_page_reviewed",
+      "count": 5,
+      "message": "Five paraphrased item leads reviewed on the public classifieds page. No ad dates were supplied; availability is unverified.",
+      "checked": "2026-12-31"
+    },
+    {
+      "name": "The Catoctin Banner classifieds",
+      "status": "source_page_reviewed",
+      "count": 0,
+      "message": "The current public page was reviewed; no current For Sale/Yard Sale item leads were identified.",
+      "checked": "2026-12-31"
     }
   ],
   "classified_sources": [
@@ -180,5 +194,86 @@
       ]
     }
   ],
-  "classified_listings": []
+  "classified_listings": [
+    {
+      "id": "hocomo:seed:antique-china",
+      "title": "Antique Czechoslovakian china set",
+      "description": "Complete china set with plates, cups, saucers and serving pieces; described as circa 1905.",
+      "category": "Antiques",
+      "price_text": "$250",
+      "source": "HoCoMo Freddie's Trading Post",
+      "url": "https://www.hocomo.com/classifieds-hocomo",
+      "lead_type": "classified_item",
+      "verified_active": false,
+      "location_verified": false,
+      "contact_details_removed": true,
+      "source_checked": "2026-12-31",
+      "ad_date_verified": false,
+      "seed_snapshot": true
+    },
+    {
+      "id": "hocomo:seed:singer-sewing-machine",
+      "title": "Antique Singer sewing machine",
+      "description": "Early-1900s Singer sewing machine with decorative detailing and original accessories.",
+      "category": "Antiques",
+      "price_text": "$1,500",
+      "source": "HoCoMo Freddie's Trading Post",
+      "url": "https://www.hocomo.com/classifieds-hocomo",
+      "lead_type": "classified_item",
+      "verified_active": false,
+      "location_verified": false,
+      "contact_details_removed": true,
+      "source_checked": "2026-12-31",
+      "ad_date_verified": false,
+      "seed_snapshot": true
+    },
+    {
+      "id": "hocomo:seed:oak-farmhouse-table",
+      "title": "1930s oak farmhouse kitchen table",
+      "description": "Oak farmhouse table with a metal top and four chairs.",
+      "category": "Antiques",
+      "price_text": "$170",
+      "source": "HoCoMo Freddie's Trading Post",
+      "url": "https://www.hocomo.com/classifieds-hocomo",
+      "lead_type": "classified_item",
+      "verified_active": false,
+      "location_verified": false,
+      "contact_details_removed": true,
+      "source_checked": "2026-12-31",
+      "ad_date_verified": false,
+      "seed_snapshot": true
+    },
+    {
+      "id": "hocomo:seed:teak-coffee-table",
+      "title": "Mid-century teak coffee table",
+      "description": "Square teak coffee table, listed by the publisher in its furniture category.",
+      "category": "Furniture",
+      "price_text": "$50",
+      "source": "HoCoMo Freddie's Trading Post",
+      "url": "https://www.hocomo.com/classifieds-hocomo",
+      "lead_type": "classified_item",
+      "verified_active": false,
+      "location_verified": false,
+      "contact_details_removed": true,
+      "source_checked": "2026-12-31",
+      "ad_date_verified": false,
+      "seed_snapshot": true
+    },
+    {
+      "id": "hocomo:seed:vintage-clothing",
+      "title": "Vintage clothing pieces",
+      "description": "A dress, skirt and silk jacket/blouse are listed as separate vintage clothing pieces.",
+      "category": "Clothing",
+      "price_text": "$10–$30",
+      "source": "HoCoMo Freddie's Trading Post",
+      "url": "https://www.hocomo.com/classifieds-hocomo",
+      "lead_type": "classified_item",
+      "verified_active": false,
+      "location_verified": false,
+      "contact_details_removed": true,
+      "source_checked": "2026-12-31",
+      "ad_date_verified": false,
+      "seed_snapshot": true
+    }
+  ]
 }
