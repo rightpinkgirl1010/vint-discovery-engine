@@ -28,6 +28,7 @@
         '<p>' + esc(source.coverage || "") + '</p><p class="status">' + esc(pollState) +
         (source.lead_count ? " · " + Number(source.lead_count) + " leads" : "") + '</p>' +
         '<a href="' + esc(source.url) + '" target="_blank" rel="noopener noreferrer">Open publisher ↗</a>' +
+        (source.archive_url ? '<p><a href="' + esc(source.archive_url) + '" target="_blank" rel="noopener noreferrer">' + esc(source.archive_label || "Open newspaper archives") + ' ↗</a></p>' : '') +
         '<div style="margin-top:8px">' + rounds.map((round) =>
           '<div style="margin:5px 0"><a href="' + esc(round.url) +
           '" target="_blank" rel="noopener noreferrer">' + esc(round.label) + ' ↗</a></div>'
