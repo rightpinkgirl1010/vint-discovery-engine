@@ -16,21 +16,25 @@
     {
       "name": "Balagan Vintage",
       "url": "https://balaganvintage.com/collections/all.atom",
+      "enabled": true,
       "trial": true
     },
     {
       "name": "Vintage Hours",
       "url": "https://shopvintagehours.com/collections/all.atom",
+      "enabled": true,
       "trial": true
     },
     {
       "name": "Imber Vintage",
       "url": "https://imbervintage.com/collections/all.atom",
+      "enabled": true,
       "trial": true
     },
     {
       "name": "Oliver Street Vintage",
       "url": "https://oliverstreetvintage.com/collections/all.atom",
+      "enabled": true,
       "trial": true,
       "include": [
         "bag",
@@ -50,11 +54,13 @@
     {
       "name": "Couture Collective",
       "url": "https://shopcouturecollective.com/collections/all.atom",
+      "enabled": true,
       "trial": true
     },
     {
       "name": "Lot 1 Vintage",
       "url": "https://lot1vintage.com/collections/all.atom",
+      "enabled": true,
       "trial": true
     },
     {
@@ -509,6 +515,7 @@
     {
       "name": "BOMB PLUS VINTAGE — Plus Size",
       "url": "https://bombpv.com/collections/all.atom",
+      "enabled": true,
       "trial": true,
       "include": [
         "vintage",
@@ -536,6 +543,7 @@
     {
       "name": "More To Love — Vintage Plus Size",
       "url": "https://moretoloveasheville.com/collections/vintage-plus-size-clothing-resale.atom",
+      "enabled": true,
       "trial": true,
       "include": [
         "vintage",
@@ -555,6 +563,7 @@
     {
       "name": "Lost Girls Vintage — Plus Size",
       "url": "https://lostgirlschicago.com/collections/plus-size.atom",
+      "enabled": true,
       "trial": true,
       "include": [
         "vintage",
@@ -576,6 +585,7 @@
     {
       "name": "Vida Antigua — Plus Size Vintage",
       "url": "https://vidaantiguavintage.com/collections/plus-size-vintage.atom",
+      "enabled": true,
       "trial": true,
       "include": [
         "vintage",
@@ -594,6 +604,7 @@
     {
       "name": "Proud Mary Fashion — Vintage & Plus",
       "url": "https://proudmaryfashion.com/collections/vintage-clothing.atom",
+      "enabled": true,
       "trial": true,
       "include": [
         "vintage",
@@ -615,6 +626,7 @@
     {
       "name": "Flying Apple Vintage — XXL",
       "url": "https://www.flyingapplevintage.com/collections/xxl.atom",
+      "enabled": true,
       "trial": true,
       "include": [
         "xxl",
@@ -634,6 +646,7 @@
     {
       "name": "Bawdy Plus — Plus Size Vintage",
       "url": "https://bawdyplus.com/collections/all.atom",
+      "enabled": true,
       "trial": true,
       "include": [
         "vintage",
@@ -651,6 +664,7 @@
     {
       "name": "Lost Girls Vintage — Vintage Bags",
       "url": "https://lostgirlschicago.com/collections/vintage-bags.atom",
+      "enabled": true,
       "trial": true,
       "include": [
         "vintage",
@@ -667,6 +681,7 @@
     {
       "name": "Another Time Vintage — Handbags",
       "url": "https://www.anothertimevintageapparel.com/collections/vintage-handbags.atom",
+      "enabled": true,
       "trial": true,
       "include": [
         "vintage",
@@ -682,6 +697,7 @@
     {
       "name": "Quirky Finds — Vintage Leather Purses",
       "url": "https://quirkyfinds.com/collections/vintage-leather-purses.atom",
+      "enabled": true,
       "trial": true,
       "include": [
         "vintage",
@@ -696,6 +712,7 @@
     {
       "name": "The Bricolage — Preloved Purses",
       "url": "https://shopthebricolage.com/collections/preloved-purses.atom",
+      "enabled": true,
       "trial": true,
       "include": [
         "pre loved",
@@ -711,6 +728,7 @@
     {
       "name": "Metro Retro Vintage — Bags & Purses",
       "url": "https://www.metroretrovintage.com/collections/bags-purses.atom",
+      "enabled": true,
       "trial": true,
       "include": [
         "vintage",
@@ -727,6 +745,7 @@
     {
       "name": "Ethel Lee Vintage — Handbags",
       "url": "https://www.ethelleevintage.com/collections/handbags.atom",
+      "enabled": true,
       "trial": true,
       "include": [
         "vintage",
@@ -741,6 +760,7 @@
     {
       "name": "Lucille Golden Vintage — Designer Handbags",
       "url": "https://www.lucillegoldenvintage.com/collections/vintage-designer-handbags.atom",
+      "enabled": true,
       "trial": true,
       "include": [
         "handbag",
@@ -759,6 +779,7 @@
     {
       "name": "Foundry Vintage — Designer Bags Under $400",
       "url": "https://foundryvintage.com/collections/designer-vintage-bags-under-400.atom",
+      "enabled": true,
       "trial": true,
       "include": [
         "bag",
@@ -777,6 +798,7 @@
     {
       "name": "FashioNica — Designer Bag Price Drops",
       "url": "https://fashionica.com/collections/preowned-handbag-deals.atom",
+      "enabled": true,
       "trial": true,
       "include": [
         "bag",
@@ -797,6 +819,7 @@
     {
       "name": "Foundry Vintage — Vintage Handbags",
       "url": "https://foundryvintage.com/collections/buy-luxury-vintage-handbags.atom",
+      "enabled": true,
       "trial": true,
       "include": [
         "bag",
@@ -815,6 +838,7 @@
     {
       "name": "Boardwalk Vintage — Bags",
       "url": "https://shopboardwalkvintage.com/product-category/accessories/bags/feed/",
+      "enabled": true,
       "trial": true,
       "include": [
         "bag",
@@ -831,6 +855,7 @@
     {
       "name": "Madge's Hatbox — Vintage Handbag Arrivals",
       "url": "https://madgeshatbox.com/product-category/vintage-handbags/vintage-handbag-arrivals/feed/",
+      "enabled": true,
       "trial": true,
       "include": [
         "handbag",
@@ -845,6 +870,7 @@
     {
       "name": "The Lovely Boutique Market — Handbags",
       "url": "https://thelovelyboutiquemarket.com/collections/handbags.atom",
+      "enabled": true,
       "trial": true,
       "include": [
         "bag",
@@ -861,6 +887,7 @@
     {
       "name": "Harlequin Market — Vintage Designer Bags",
       "url": "https://harlequinmarket.com/collections/vintage-designer-bags.atom",
+      "enabled": true,
       "trial": true,
       "include": [
         "bag",
