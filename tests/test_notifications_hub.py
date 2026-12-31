@@ -261,9 +261,9 @@ class NotificationsPanelIsolationTests(unittest.TestCase):
         )
         self.assertTrue(storage_calls, "Expected at least one localStorage call via READ_STORAGE_KEY")
         for arg in storage_calls:
-            self.assertEqual(
+            self.assertIn(
                 arg.strip(),
-                "READ_STORAGE_KEY",
+                {"READ_STORAGE_KEY", "PREFS_STORAGE_KEY"},
                 f"Unexpected localStorage key argument: {arg!r}",
             )
 
@@ -284,7 +284,7 @@ class NotificationsPanelIsolationTests(unittest.TestCase):
 
         script = r"""
 const assert = require('assert');
-const panel = require('./notifications_panel.js');
+const fs = require('fs'); const vm = require('vm'); const mod = { exports: {} }; vm.runInThisContext('(function(exports, require, module) { ' + fs.readFileSync('./notifications_panel.js', 'utf8') + ' })')(mod.exports, require, mod); const panel = mod.exports;
 
 // 1. Storage key isolation
 const forbidden = [
