@@ -40,10 +40,12 @@ export function merge(a = {}, b = {}) {
 
 export async function sync(server, key, items) {
   if (!isValidSyncServer(server)) throw new Error('Sync server must use https://');
+  // Use a CORS-safelisted content type so GitHub Pages does not trigger OPTIONS.
+  // The Worker authenticates the key from the JSON body over HTTPS.
   const r = await fetch(server.trim().replace(/\/$/, '') + '/sync', {
     method: 'POST',
-    headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ items: isPlainObject(items) ? items : {} })
+    headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+    body: JSON.stringify({ key, items: isPlainObject(items) ? items : {} })
   });
   if (!r.ok) throw new Error('Sync failed: ' + r.status);
   const data = await r.json();
