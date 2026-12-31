@@ -1,0 +1,46 @@
+import unittest
+
+import numpy as np
+
+from estate_visual_discovery import build_visual_snapshot, rank_estate_photo_matches
+
+
+class EstateVisualDiscoveryTests(unittest.TestCase):
+    def test_ranks_sale_photos_against_reference_images(self):
+        pins = [
+            {"id": "bag", "src": "Pins/Bags/bag.jpg", "section": "Bags Baby", "title": "Brown shoulder bag"},
+            {"id": "shoe", "src": "Pins/Shoes/shoe.jpg", "section": "Twinkle Toes", "title": "Black boots"},
+        ]
+        refs = np.asarray([[1, 0], [0, 1]], dtype=np.float32)
+        photos = [{"sale_id": "sale-1", "sale_title": "Estate sale", "photo_url": "https://example.com/photo.jpg", "vector": [0.99, 0.01]}]
+        result = rank_estate_photo_matches(photos, refs, pins)
+        self.assertEqual(result[0]["sale_id"], "sale-1")
+        self.assertEqual(result[0]["matches"][0]["reference_id"], "bag")
+        self.assertGreater(result[0]["matches"][0]["similarity"], result[0]["matches"][1]["similarity"])
+        self.assertIn("not identity", result[0]["matches"][0]["interpretation"])
+
+    def test_skips_zero_vectors_and_empty_references(self):
+        pins = [{"id": "ref", "src": "Pins/ref.jpg"}]
+        refs = np.asarray([[1, 0]], dtype=np.float32)
+        self.assertEqual(rank_estate_photo_matches([{"vector": [0, 0]}], refs, pins), [])
+        self.assertEqual(rank_estate_photo_matches([{"vector": [1, 0]}], np.empty((0, 2)), []), [])
+
+    def test_rejects_embedding_dimension_mismatch(self):
+        with self.assertRaises(ValueError):
+            rank_estate_photo_matches([{"vector": [1, 0, 0]}], np.asarray([[1, 0]]), [{"src": "ref"}])
+
+    def test_snapshot_disclaims_identity_and_probability(self):
+        snapshot = build_visual_snapshot(
+            [{"sale_id": "s", "photo_url": "https://example.com/a.jpg", "vector": [1, 0]}],
+            np.asarray([[1, 0]], dtype=np.float32),
+            [{"id": "r", "src": "Pins/ref.jpg"}],
+            "ref-key",
+            updated="2026-12-30T00:00:00Z",
+        )
+        self.assertEqual(snapshot["method"], "clip-image-to-image-v1")
+        self.assertEqual(snapshot["matched_photo_count"], 1)
+        self.assertIn("not a probability", snapshot["caveat"])
+
+
+if __name__ == "__main__":
+    unittest.main()
