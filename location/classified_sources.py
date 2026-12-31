@@ -23,7 +23,7 @@ USER_AGENT = "AtticRadar/1.0 (public classified discovery; https://github.com/ri
 HEADERS = {"User-Agent": USER_AGENT, "Accept": "text/html,application/xhtml+xml"}
 TIMEOUT = 18
 MAX_PAGE_BYTES = 4_000_000
-MAX_LEADS_PER_SOURCE = 250
+MAX_LEADS_PER_SOURCE = 400
 
 SOURCES = (
     {
@@ -80,6 +80,13 @@ SEARCH_PASSES = (
 
 CATEGORY_ALIASES = {
     "ANTIQUES": "Antiques",
+    "APPLIANCES": "Appliances",
+    "ARTS & CRAFTS": "Arts & crafts",
+    "ATHLETIC & EXERCISE EQUIPMENT": "Athletic & exercise equipment",
+    "BICYCLES & ACCESSORIES": "Bicycles & accessories",
+    "BOARD & TABLE GAMES": "Board & table games",
+    "BOOKS & MAGAZINES": "Books & magazines",
+    "CHILDREN'S CORNER": "Children's corner",
     "COLLECTIBLES": "Collectibles",
     "CLOTHING": "Clothing",
     "FURNITURE": "Furniture",
@@ -90,6 +97,13 @@ CATEGORY_ALIASES = {
     "BOOKS & MAGAZINES": "Books & magazines",
     "ARTS & CRAFTS": "Arts & crafts",
     "ELECTRONICS & ENTERTAINMENT": "Electronics & entertainment",
+    "FARM & GARDEN": "Farm & garden",
+    "FIREPLACES & STOVES": "Fireplaces & stoves",
+    "HOBBIES": "Hobbies",
+    "MUSICAL INSTRUMENTS": "Musical instruments",
+    "POOL & PATIO": "Pool & patio",
+    "SEASONAL HOLIDAY ITEMS": "Seasonal holiday items",
+    "TOOLS & EQUIPMENT": "Tools & equipment",
     "MISCELLANEOUS": "Miscellaneous",
     "FOR SALE": "For sale",
     "YARD SALES": "Yard sales",
@@ -97,9 +111,12 @@ CATEGORY_ALIASES = {
     "WANTED": "Wanted",
 }
 KEEP_CATEGORIES = {
-    "Antiques", "Collectibles", "Clothing", "Furniture", "Household items",
-    "Moving, garage & yard sales", "Jewelry", "Books & magazines",
-    "Arts & crafts", "Electronics & entertainment", "Miscellaneous",
+    "Antiques", "Appliances", "Arts & crafts", "Athletic & exercise equipment",
+    "Bicycles & accessories", "Board & table games", "Books & magazines",
+    "Children's corner", "Collectibles", "Clothing", "Furniture", "Household items",
+    "Moving, garage & yard sales", "Jewelry", "Electronics & entertainment",
+    "Farm & garden", "Fireplaces & stoves", "Hobbies", "Musical instruments",
+    "Pool & patio", "Seasonal holiday items", "Tools & equipment", "Miscellaneous",
     "For sale", "Yard sales",
 }
 PHONE_RE = re.compile(r"(?<!\w)(?:\+?1[ .-]?)?(?:\(?\d{3}\)?[ .-]?)\d{3}[ .-]\d{4}(?!\w)")
@@ -180,7 +197,7 @@ def _clean_ad(text):
 
 def _category(line):
     normalized = re.sub(r"\s+", " ", line).strip(" :#*-").upper()
-    normalized = re.sub(r"\s+-\s+SEE .+$", "", normalized)
+    normalized = re.sub(r"\s+-\s+(?:SEE .+|PREPAYMENT NOTICE.*|PREPAID CATEGORY.*)$", "", normalized)
     return CATEGORY_ALIASES.get(normalized)
 
 
