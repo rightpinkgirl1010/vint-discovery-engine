@@ -21,7 +21,7 @@ class PhaseThreeOperationsTests(unittest.TestCase):
     def test_collector_workbench_uses_official_actions_pages_and_existing_hunt_studio(self):
         html = self.read("index.html")
         js = self.read("collector_workbench.js")
-        self.assertIn("Collector’s Workbench", html)
+        self.assertIn("Collector’s Workbench", js)
         self.assertIn('src="collector_workbench.js"', html)
         self.assertIn("/actions/workflows/collect.yml", js)
         self.assertIn("/actions/workflows/match-pinterest.yml", js)
