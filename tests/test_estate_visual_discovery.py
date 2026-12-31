@@ -2,7 +2,8 @@ import unittest
 
 import numpy as np
 
-from estate_visual_discovery import build_visual_snapshot, infer_visual_tags, rank_estate_photo_matches\nfrom pinterest.archetypes import VISUAL_TAG_PROMPTS
+from estate_visual_discovery import build_visual_snapshot, infer_visual_tags, rank_estate_photo_matches
+from pinterest.archetypes import VISUAL_TAG_PROMPTS
 
 
 class EstateVisualDiscoveryTests(unittest.TestCase):
