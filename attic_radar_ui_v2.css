@@ -459,6 +459,29 @@ img {
   object-fit: cover;
 }
 
+@keyframes ar-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.ar-v2-media.is-img-loading,
+.listing-card > .photo.is-img-loading,
+.item-card > .photo.is-img-loading,
+.card > .photo.is-img-loading {
+  background: linear-gradient(90deg, var(--ar-matte, #ede6d8) 25%, #f5f0e6 50%, var(--ar-matte, #ede6d8) 75%);
+  background-size: 200% 100%;
+  animation: ar-shimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ar-v2-media.is-img-loading,
+  .listing-card > .photo.is-img-loading,
+  .item-card > .photo.is-img-loading,
+  .card > .photo.is-img-loading {
+    animation: none;
+  }
+}
+
 .card .pin-match img {
   width: 58px;
   height: 58px;
@@ -662,7 +685,7 @@ body.ar-has-primary-map .ar-map-pill {
   position: absolute;
   top: 10px;
   left: 10px;
-  max-width: calc(100% - 56px);
+  max-width: calc(100% - 44px); white-space: nowrap; line-height: 1.1; overflow: hidden; text-overflow: ellipsis;
   padding: 5px 8px;
   border-radius: 5px;
   background: #fffdf0ed;

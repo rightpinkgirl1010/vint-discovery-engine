@@ -69,6 +69,28 @@
     });
   }
 
+  function prettifyPinLabel(raw) {
+    if (!raw) return "";
+    var ACRONYMS = {
+      USA: 1, UK: 1, EU: 1, NY: 1, LA: 1,
+      XL: 1, XS: 1, XXL: 1, LV: 1, CDG: 1, DIY: 1
+    };
+    var s = String(raw).replace(/\s+/g, " ").trim();
+    if (!s) return "";
+    s = s
+      .replace(/([a-z])([A-Z])/g, "$1 $2")
+      .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2");
+    return s.replace(/\b([A-Za-z0-9'\u2019]+)\b/g, function (token) {
+      var key = token.toLowerCase();
+      if (PRESERVED_BRANDS[key]) return PRESERVED_BRANDS[key];
+      if (token.indexOf("'") !== -1 || token.indexOf("\u2019") !== -1) return token;
+      if (/\d/.test(token)) return token;
+      var upper = token.toUpperCase();
+      if (ACRONYMS[upper]) return upper;
+      return token.charAt(0).toUpperCase() + token.slice(1).toLowerCase();
+    });
+  }
+  
   function isEmbedMode(search) {
     var qs = typeof search === "string"
       ? search
@@ -186,6 +208,27 @@
     }
   }
 
+  function enhancePinLabels() {
+    if (typeof document === "undefined") return;
+    var nodes = document.querySelectorAll(".pin-match b");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      var raw = el.getAttribute("data-raw-label");
+      if (raw === null) {
+        raw = (el.textContent || "").trim();
+        if (!raw) continue;
+        el.setAttribute("data-raw-label", raw);
+        el.setAttribute("title", raw);
+      } else if (!raw) {
+        continue;
+      }
+      var pretty = prettifyPinLabel(raw);
+      if (pretty && el.textContent !== pretty) {
+        el.textContent = pretty;
+      }
+    }
+  }
+  
   function reconcileCardBadges() {
     if (typeof document === "undefined") return;
     var cards = document.querySelectorAll("[data-listing-card], .listing-card, .item-card, .card, .ar-v2-card");
@@ -239,6 +282,36 @@
 
   function enhanceImages() {
     if (typeof document === "undefined") return;
+    var cardImgs = document.querySelectorAll(
+      ".ar-v2-media img, .listing-card > .photo > img, .item-card > .photo > img, .card > .photo > img"
+    );
+    for (var c = 0; c < cardImgs.length; c++) {
+      var cImg = cardImgs[c];
+      if (c < 6) {
+        cImg.setAttribute("loading", "eager");
+        if (cImg.getAttribute("fetchpriority") !== "high") {
+          cImg.setAttribute("fetchpriority", "high");
+        }
+      } else if (!cImg.getAttribute("loading")) {
+        cImg.setAttribute("loading", "lazy");
+      }
+      if (!cImg.getAttribute("decoding")) cImg.setAttribute("decoding", "async");
+      var container = cImg.closest ? cImg.closest(".ar-v2-media, .photo") : null;
+      if (container) {
+        if (cImg.complete && cImg.naturalWidth > 0) {
+          container.classList.remove("is-img-loading");
+        } else if (!cImg.getAttribute("data-ar-shimmer-bound")) {
+          cImg.setAttribute("data-ar-shimmer-bound", "1");
+          container.classList.add("is-img-loading");
+          (function (box) {
+            var done = function () { box.classList.remove("is-img-loading"); };
+            cImg.addEventListener("load", done, { once: true });
+            cImg.addEventListener("error", done, { once: true });
+          })(container);
+        }
+      }
+    }
+    
     var imgs = document.querySelectorAll("img");
     for (var i = 0; i < imgs.length; i++) {
       if (!imgs[i].getAttribute("loading")) imgs[i].setAttribute("loading", "lazy");
@@ -474,7 +547,7 @@
     });
     if (typeof MutationObserver !== "undefined") {
       var grids = ["recentGrid", "allGrid", "matchesGrid", "savedGrid", "salesGrid"];
-      observer = new MutationObserver(function () { if (isApplyingSort) return; applyCardSort(); filterCards(); }); observeGrids();
+      var gridEnhancePending = false; observer = new MutationObserver(function () { if (isApplyingSort) return; applyCardSort(); filterCards(); if (gridEnhancePending) return; gridEnhancePending = true; setTimeout(function () { gridEnhancePending = false; enhancePinLabels(); enhanceImages(); }, 0); }); observeGrids();
       grids.forEach(function (id) {
         var grid = document.getElementById(id);
         /* handled by observeGrids() */
@@ -520,7 +593,7 @@
     if (isEmbedMode()) document.body.classList.add("ar-embed-mode");
     applyFitMode(readJson(STORAGE_KEYS.fitMode, "contain"));
     collapseDuplicateChrome();
-    enhanceCardTitles();
+    enhanceCardTitles(); enhancePinLabels();
     reconcileCardBadges();
     replaceMissingGlyphs();
     enhanceImages();
