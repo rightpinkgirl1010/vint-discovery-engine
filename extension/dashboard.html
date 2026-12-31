@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auction Radar — Saved Auctions</title>
+<style>
+  :root{--bg:#0b0b0e;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--ink:#eeebe4;--mute:#9e9a92;--ivory:#d9c9a3;--soon:#d99a45;--now:#d9695e}
+  *{box-sizing:border-box}
+  body{
+    margin:0;min-height:100vh;color:var(--ink);font:14px/1.45 system-ui,-apple-system,sans-serif;
+    background:radial-gradient(60vw 50vh at 85% 0,#4a3b2a 0,transparent 70%),
+               radial-gradient(55vw 60vh at 10% 100%,#23303f 0,transparent 70%),var(--bg) fixed;
+  }
+  main{max-width:1280px;margin:0 auto;padding:24px 28px 48px}
+  header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+  h1{margin:0;font-size:26px;font-weight:600;letter-spacing:-.01em}
+  small,.sub{color:var(--mute)}
+  .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7bc48a;margin-right:6px;vertical-align:middle}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+  input,select,button{
+    background:var(--card);color:var(--ink);border:1px solid var(--line);
+    border-radius:10px;padding:7px 11px;font:inherit;min-height:38px;
+  }
+  button{cursor:pointer}
+  button:hover{background:rgba(255,255,255,.13);border-color:rgba(217,201,163,.45)}
+  button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--ivory);outline-offset:1px}
+  option{background:#1b1b1f}
+  a{color:var(--ink)}
+  #q{min-width:220px;flex:1 1 220px}
+  #cats{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 18px}
+  #cats button{min-height:31px;padding:4px 12px;border-radius:999px;font-size:12.5px;color:var(--mute);background:rgba(255,255,255,.05)}
+  #cats button[aria-pressed=true]{background:var(--ivory);color:#141210;border-color:var(--ivory);font-weight:600}
+  #bulk{
+    display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 8px;
+  }
+  [hidden]{display:none!important}
+  #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
+  article{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:10px 10px 14px;display:grid;gap:6px;align-content:start;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 28px rgba(0,0,0,.28);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  }
+  article.urgent{border-color:var(--now)}
+  .photo{aspect-ratio:4/5;background:#e9e6df;border-radius:12px;display:grid;place-items:center;overflow:hidden;position:relative}
+  .photo img{width:100%;height:100%;object-fit:contain}
+  .photo small{color:#5c5952}
+  .pick{position:absolute;top:8px;left:8px;width:18px;height:18px;min-height:0;margin:0;accent-color:var(--ivory)}
+  .line{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .count{font-size:18px;font-variant-numeric:tabular-nums}
+  .soon{color:var(--soon)}
+  .now{color:var(--now);font-weight:700}
+  .price{font-size:15px;color:var(--ivory);font-weight:600}
+  article>a{text-decoration:none;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .owner-dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+  .swatches{display:inline-flex;gap:7px;align-items:center;padding:0 4px}
+  .swatch{width:18px;height:18px;min-height:18px;padding:0;border-radius:50%;border:2px solid transparent;cursor:pointer}
+  .swatch[aria-pressed=true]{border-color:#fff;transform:scale(1.12)}
+  .badges{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+  .badge{display:inline-block;width:fit-content;padding:2px 8px;border-radius:999px;font-size:11px;background:rgba(217,201,163,.16);border:1px solid rgba(217,201,163,.3);color:#efe4c8}
+  details summary{cursor:pointer;color:var(--mute);font-size:12.5px}
+  details label{display:grid;gap:3px;font-size:11.5px;color:var(--mute);margin-top:6px}
+  details input,details select,details button{width:100%;min-height:34px;font-size:13px}
+  .empty{grid-column:1/-1;text-align:center;padding:42px 18px;border:1px dashed var(--line);border-radius:16px;color:var(--mute)}
+  details#settings{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+  #msg{font-size:12.5px;color:#91c99b;min-height:18px;margin:6px 0 0}
+  @media(max-width:640px){main{padding:16px 14px 36px}#cards{grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Auction Radar</h1>
+      <span class="sub"><span class="live-dot" aria-hidden="true"></span><span id="liveStatus">Saved locally · live updates active</span></span>
+    </div>
+    <div class="row" style="margin:0">
+      <button id="exportJson" type="button">Export JSON</button>
+      <button id="exportCsv" type="button">Export CSV</button>
+      <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 11px;min-height:38px">
+        Import JSON <input id="importFile" type="file" accept=".json" style="display:none">
+      </label>
+    </div>
+  </header>
+
+  <div class="row">
+    <input id="q" type="search" placeholder="Search title, URL, category, notes">
+    <select id="sort" aria-label="Sort">
+      <option>Ending soonest</option>
+      <option>Total price: Low → High</option>
+      <option>Total price: High → Low</option>
+      <option>Bid price: Low → High</option>
+      <option>Recently saved</option>
+      <option>Category A→Z</option>
+    </select>
+    <button id="totalToggle" type="button" aria-pressed="true">Shipping included</button>
+    <button id="upcomingOnly" type="button" aria-pressed="false">Upcoming only</button>
+  </div>
+
+  <div id="cats" role="group" aria-label="Filter by category"></div>
+
+  <div class="row">
+    <span id="bulk">
+      <button id="selectAll" type="button">Select all</button>
+      <small id="pickedCount">0 selected</small>
+      <button id="bulkPass" type="button">Pass</button>
+      <button id="bulkRemove" type="button">Remove</button>
+      <button id="undoBtn" type="button" hidden>Undo</button>
+    </span>
+    <span id="msg" role="status"></span>
+  </div>
+
+  <section id="cards" aria-live="polite"></section>
+
+  <details id="settings">
+    <summary>Cloud sync &amp; time zone (optional)</summary>
+    <div class="row">
+      <select id="zone" aria-label="Display time zone"></select>
+      <div class="swatches" id="swatches" role="group" aria-label="Your tag color"></div>
+      <input id="server" placeholder="Cloudflare Sync URL (https://...)" style="flex:1 1 240px">
+      <input id="key" type="password" placeholder="Auto-generated 64-hex sync key" style="flex:1 1 240px">
+      <button id="syncNow" type="button">Sync now</button>
+    </div>
+    <small>Everything saves immediately in Chrome local storage even without a Cloudflare Worker configured.</small>
+  </details>
+</main>
+<script type="module" src="dashboard.js"></script>
+</body>
+</html>
