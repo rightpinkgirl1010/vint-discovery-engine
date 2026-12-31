@@ -234,8 +234,9 @@ def build_search_rounds(source, today=None):
     upcoming_end = today + timedelta(days=90)
     past_start = today - timedelta(days=365)
     month_window = " OR ".join(
-        (today + timedelta(days=offset)).strftime("%B %Y")
-        for offset in (0, 31, 62)
+        date(today.year + (today.month - 1 + offset) // 12,
+             (today.month - 1 + offset) % 12 + 1, 1).strftime("%B %Y")
+        for offset in range(3)
     )
     query_sets = (
         f'(estate sale OR yard sale OR garage sale OR auction) ("{today.year}" OR {month_window}) after:{today.isoformat()} before:{upcoming_end.isoformat()}',
