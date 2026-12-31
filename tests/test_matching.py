@@ -257,5 +257,22 @@ class MatchingTests(unittest.TestCase):
         self.assertFalse(result[0]["qualified_visual_match"])
 
 
+    def test_auxiliary_visual_signal_breaks_equal_clip_ties_without_replacing_clip(self):
+        listing = {"title": "Black leather handbag"}
+        pins = [
+            {"src": "pin-a", "title": "Black leather handbag"},
+            {"src": "pin-b", "title": "Black leather handbag"},
+        ]
+        result = rank_pin_matches(
+            [0.70, 0.70], pins, listing=listing,
+            auxiliary_scores=[0.10, 0.90],
+        )
+        self.assertEqual([item["src"] for item in result], ["pin-b", "pin-a"])
+        self.assertEqual(result[0]["raw_sim"], 0.70)
+        self.assertEqual(result[0]["auxiliary_visual_similarity"], 0.90)
+        self.assertEqual(result[0]["score_breakdown"]["visual_fusion"],
+                         "90% CLIP + 10% color/edge")
+
+
 if __name__ == "__main__":
     unittest.main()
