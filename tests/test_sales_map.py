@@ -19,6 +19,8 @@ class SaleMapTests(unittest.TestCase):
         self.assertIn('id="classifiedRefresh"', page)
         self.assertIn('id="classifiedRunCollector"', page)
         self.assertIn("actions/workflows/collect.yml", script)
+        workflow = (root / ".github/workflows/collect.yml").read_text(encoding="utf-8")
+        self.assertIn("cp -r index.html map.html classified_discovery.js privacy.html", workflow)
 
     def test_default_search_radius_covers_the_broader_corridor(self):
         self.assertEqual(sales.DEFAULT_RADIUS_MILES, 100)
