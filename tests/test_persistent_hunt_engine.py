@@ -33,6 +33,8 @@ class PersistentHuntEngineTests(unittest.TestCase):
     def test_manual_marketplace_links_are_not_misrepresented_as_collected_inventory(self):
         self.assertIn('does not pretend these links are collected inventory', self.engine)
         self.assertIn('does not run in the background while the browser is closed', self.engine)
+        self.assertNotIn("details.appendChild(el)", self.engine)
+        self.assertIn("marketSearchFilter", (ROOT / "index.html").read_text(encoding="utf-8"))
         self.assertIn('currently eBay and Etsy', self.engine)
 
     def test_collection_and_feature_workflows_publish_and_check_assets(self):
