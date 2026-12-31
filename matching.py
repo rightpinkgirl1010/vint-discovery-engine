@@ -487,7 +487,7 @@ def rank_pin_matches(scores, pins, limit=5, threshold=0.0, listing=None, exact_i
                 breakdown["visitor_feedback_adjustment"] = round(adjustment, 4)
                 breakdown["visitor_marked_wrong"] = wrong_dimensions
         ranked.append((similarity, model_raw, auxiliary_raw, index, reused, breakdown))
-    ranked.sort(key=lambda item: (-item[0], -item[1], -item[2]))
+    ranked.sort(key=lambda item: (-item[0], -item[2], -item[1]))
     matches, seen = [], set()
     for similarity, raw, auxiliary_raw, index, reused, breakdown in ranked:
         pin = pins[index]
