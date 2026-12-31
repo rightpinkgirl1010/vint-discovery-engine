@@ -71,16 +71,28 @@ def _open_public_image(url):
     from PIL import Image, ImageOps
     if not _is_public_image_url(url):
         raise ValueError("Only public HTTP(S) image hosts may be fetched")
-    response = requests.get(
-        url, timeout=(5, 12), allow_redirects=False,
+    limit = 15 * 1024 * 1024
+    with requests.get(
+        url, timeout=(5, 12), allow_redirects=False, stream=True,
         headers={"User-Agent": USER_AGENT, "Accept": "image/*"},
-    )
-    if 300 <= response.status_code < 400:
-        raise ValueError("Image redirects are not followed")
-    response.raise_for_status()
-    payload = response.content
-    if not payload or len(payload) > 15 * 1024 * 1024:
-        raise ValueError("Image payload is empty or exceeds the 15 MB processing limit")
+    ) as response:
+        if 300 <= response.status_code < 400:
+            raise ValueError("Image redirects are not followed")
+        response.raise_for_status()
+        declared_size = response.headers.get("Content-Length")
+        if declared_size and int(declared_size) > limit:
+            raise ValueError("Image payload exceeds the 15 MB processing limit")
+        chunks, total = [], 0
+        for chunk in response.iter_content(chunk_size=64 * 1024):
+            if not chunk:
+                continue
+            total += len(chunk)
+            if total > limit:
+                raise ValueError("Image payload exceeds the 15 MB processing limit")
+            chunks.append(chunk)
+        payload = b"".join(chunks)
+    if not payload:
+        raise ValueError("Image payload is empty")
     with Image.open(io.BytesIO(payload)) as image:
         return ImageOps.contain(image.convert("RGB"), (512, 512)).copy()
 
