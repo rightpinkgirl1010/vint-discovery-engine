@@ -12,6 +12,14 @@ class SaleMapTests(unittest.TestCase):
         self.assertIn("function setPastYear()", page)
         self.assertIn("addDays(n,-365)", page)
 
+    def test_map_exposes_latest_poll_and_authorized_full_run_controls(self):
+        root = pathlib.Path(__file__).resolve().parents[1]
+        page = (root / "map.html").read_text(encoding="utf-8")
+        script = (root / "classified_discovery.js").read_text(encoding="utf-8")
+        self.assertIn('id="classifiedRefresh"', page)
+        self.assertIn('id="classifiedRunCollector"', page)
+        self.assertIn("actions/workflows/collect.yml", script)
+
     def test_default_search_radius_covers_the_broader_corridor(self):
         self.assertEqual(sales.DEFAULT_RADIUS_MILES, 100)
 
