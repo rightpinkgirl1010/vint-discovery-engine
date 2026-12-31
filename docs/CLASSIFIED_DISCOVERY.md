@@ -7,7 +7,7 @@ Attic Radar treats newspaper/classified discovery as a separate research stream 
 The hourly collection workflow polls the public classified pages for:
 
 - HoCoMo Freddie's Trading Post: its public category page includes antiques, collectibles, clothing, furniture, household items, and moving/garage/yard sales.
-- The Catoctin Banner: its public classifieds page and category text.
+- The Catoctin Banner: its public classifieds page and category text, plus a direct link to its 2026 monthly back-issue archive.
 
 The Frederick News-Post, Herald-Mail, and Carroll County Times are included as publisher-specific search targets. Their public pages do not expose a stable, clearly documented feed in this implementation, so Attic Radar provides direct publisher links and four targeted search-engine passes rather than pretending it can automatically collect their private or restricted marketplace data.
 
