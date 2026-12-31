@@ -131,7 +131,8 @@ $('openDash').onclick = async () => {
     chrome.tabs.create({ url: dashboardUrl });
     return;
   }
-  chrome.tabs.create({ url: chrome.runtime.getURL('dashboard.html') });
+  // Never send users to the extension's internal dashboard. Open the public Auction Radar page.
+  chrome.tabs.create({ url: 'https://rightpinkgirl1010.github.io/vint-discovery-engine/auction-radar/' });
 };
 
 function setTab(next) {
