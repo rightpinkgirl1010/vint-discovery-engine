@@ -53,6 +53,7 @@ class EstateVisualDiscoveryTests(unittest.TestCase):
             "http://169.254.169.254/latest/meta-data",
             "http://localhost/image.jpg",
             "file:///etc/passwd",
+            "https://images.example.com/item.jpg?token=secret",
         ):
             self.assertFalse(_is_public_image_url(url), url)
 
