@@ -32,6 +32,7 @@ class PhaseThreeOperationsTests(unittest.TestCase):
     def test_operational_assets_are_copied_in_all_collection_checkpoints(self):
         workflow = self.read(".github/workflows/collect.yml")
         self.assertEqual(workflow.count("deal_intel.js source_intelligence.js collector_workbench.js phase3_operations.css; do"), 4)
+        self.assertEqual(workflow.count("marketplace_hunt_studio.js marketplace_hunt_studio.css"), 4)
         for path in ('"source_intelligence.js"', '"collector_workbench.js"', '"phase3_operations.css"'):
             self.assertIn(path, workflow)
 
