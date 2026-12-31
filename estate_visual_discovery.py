@@ -91,7 +91,7 @@ def run(input_path="data/estate_intelligence.json",
     with np.load(cache_file, allow_pickle=False) as cached:
         reference_vectors = np.asarray(cached["reference_vectors"], dtype=np.float32)
         reference_pins = json.loads(str(cached["reference_pins_json"].item()))
-        reference_key = str(cached["reference_key"].item())
+        reference_key = str(cached["reference_key"].item())\n        visual_prompt_vectors = np.asarray(cached["visual_prompt_vectors"], dtype=np.float32)
 
     previous = {}
     try:
