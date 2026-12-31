@@ -36,7 +36,7 @@
 ## Priority Missing Items (In Order)
 
 1. Automatic syncing between sisters
-2. Easy size & fit settings
+2. Easy size & fit settings — **actively in progress** (Passport apparel fit intelligence, FORMA/ClosetLint size matching profiles, regex fixes, and fit tests; check latest `main`/PRs before touching `passport.js`, `pin_kinds.py`, `tests/test_passport.py`, or any size/fit code)
 3. Price drops & history
 4. Photo/link matching & model recognition
 5. Background/desktop alerts
