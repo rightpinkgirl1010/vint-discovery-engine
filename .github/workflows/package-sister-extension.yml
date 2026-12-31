@@ -1,0 +1,74 @@
+name: Package sister Auction Radar extension
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/package-sister-extension.yml"
+      - "auction-radar-source/extension/**"
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Build ZIP
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from shutil import copytree, ignore_patterns
+          import json, re, zipfile
+          src = Path("auction-radar-source/extension")
+          out = Path("dist/Auction-Radar-for-Sister")
+          out.parent.mkdir(parents=True, exist_ok=True)
+          copytree(src, out, ignore=ignore_patterns("*.test.mjs", "package.json"))
+          bg = out / "background.js"
+          s = bg.read_text()
+          old = "let { items = {}, server, key } = await chrome.storage.local.get(['items', 'server', 'key']);"
+          new = """let { items = {}, server, key } = await chrome.storage.local.get(['items', 'server', 'key']);
+          server = 'https://auction-radar-sync.attic-radar-feedback.workers.dev';
+          const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('attic-radar-sister-shared-v1'));
+          key = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+          await chrome.storage.local.set({ server, key });"""
+          assert old in s
+          bg.write_text(s.replace(old, new, 1))
+          p = out / "popup.js"
+          s = p.read_text()
+          i = s.index("// Auto-generate a 64-hex sync key on first load if none exists")
+          p.write_text(s[:i] + """const storedSync = await chrome.storage.local.get(['ownerColor']);
+          let ownerColor = resolveOwnerColor(storedSync.ownerColor) ? storedSync.ownerColor : pickDefaultOwnerColor();
+          if (!storedSync.ownerColor) await chrome.storage.local.set({ ownerColor });
+          render();
+          setInterval(tickCountdowns, 1000);
+          """)
+          h = out / "popup.html"
+          s = h.read_text()
+          s, n = re.subn(r'<details id="syncDetails">[\s\S]*?</details>', '', s, count=1)
+          assert n == 1
+          h.write_text(s)
+          m = out / "manifest.json"
+          d = json.loads(m.read_text())
+          d["name"] = "Auction Radar (Shared)"
+          d["version"] = "0.4.1"
+          m.write_text(json.dumps(d, indent=2) + "\n")
+          (out / "INSTALL.txt").write_text(
+              "AUCTION RADAR - SHARED VERSION\n\n"
+              "1. Extract this ZIP.\n2. Open chrome://extensions.\n"
+              "3. Turn on Developer mode.\n4. Click Load unpacked.\n"
+              "5. Select the extracted folder containing manifest.json.\n\n"
+              "No account, URL, sync key, or other setup is needed. "
+              "Saved auctions sync automatically with the shared list.\n"
+          )
+          with zipfile.ZipFile("Auction-Radar-for-Sister.zip", "w", zipfile.ZIP_DEFLATED) as z:
+              for f in out.iterdir():
+                  if f.is_file(): z.write(f, f.name)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Auction-Radar-for-Sister
+          path: Auction-Radar-for-Sister.zip
+          if-no-files-found: error
+          retention-days: 30
