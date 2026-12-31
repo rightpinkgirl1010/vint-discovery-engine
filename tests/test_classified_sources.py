@@ -48,6 +48,26 @@ class ClassifiedSearchTests(unittest.TestCase):
         self.assertNotIn("301-606-5036", rows[2]["description"])
         self.assertTrue(all(row["verified_active"] is False for row in rows))
 
+    def test_catoctin_parser_only_keeps_for_sale_and_yard_sale_ads(self):
+        from location.classified_sources import parse_catoctin_classifieds
+
+        page = """
+        <h3>For Sale</h3>
+        <p>Vintage Coach leather bag, good condition, $40, call 240-111-2222.</p>
+        <h3>Yard Sales</h3>
+        <p>Community yard sale in Emmitsburg, Saturday morning, household items.</p>
+        <h3>Wanted</h3>
+        <p>Wanted: antique dolls and old postcards.</p>
+        <h3>Services</h3>
+        <p>Home repair and lawn service.</p>
+        """
+        rows = parse_catoctin_classifieds(page)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["category"], "For Sale")
+        self.assertEqual(rows[1]["category"], "Yard Sale")
+        self.assertNotIn("240-111-2222", rows[0]["description"])
+        self.assertTrue(all(row["verified_active"] is False for row in rows))
+
 
 if __name__ == "__main__":
     unittest.main()
