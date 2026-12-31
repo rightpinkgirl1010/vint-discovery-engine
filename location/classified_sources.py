@@ -65,6 +65,8 @@ SOURCES = (
         "search_domain": "thecatoctinbanner.com",
         "coverage": "Northern Frederick County and nearby communities",
         "poll_url": "https://thecatoctinbanner.com/classifieds/",
+        "archive_url": "https://thecatoctinbanner.com/2026-back-issues/",
+        "archive_label": "Open all 2026 monthly back issues",
     },
 )
 
