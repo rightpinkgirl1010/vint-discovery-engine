@@ -78,8 +78,8 @@ class HistoricalSalesTests(unittest.TestCase):
         ):
             with self.subTest(location=location):
                 self.assertTrue(any(location in seed for seed in seeds))
-        self.assertEqual(historical_sales.MAX_PAGES, 3)
-        self.assertEqual(historical_sales.MAX_SEEDS_PER_RUN, 6)
+        self.assertEqual(historical_sales.MAX_PAGES, 4)
+        self.assertEqual(historical_sales.MAX_SEEDS_PER_RUN, 8)
 
     def test_seed_batch_rotates_in_bounded_deterministic_batches(self):
         urls = tuple(f"https://example.test/seed-{i}" for i in range(12))
