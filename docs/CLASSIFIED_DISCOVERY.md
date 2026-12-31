@@ -20,7 +20,7 @@ Each of the five publishers receives four searches:
 
 The map page also has a manual search box with upcoming, past-year, and all-indexed-date modes.
 
-A separate verified-event seed file now adds 39 source-backed public sale/auction records across 2026 and the New Year window: 27 completed 2026 events and 12 ongoing/upcoming auctions, sourced from Frederick News-Post notices, local sale listings, Reddit public event posts, and regional auction calendars. Records are only eligible for a map pin when the source provides an explicit event date and a public event/venue address; the existing geocoder still has to resolve the address before a coordinate appears.
+A separate verified-event seed file now adds 40 source-backed public sale/auction records across 2026 and the New Year window: 28 completed 2026 events and 12 ongoing/upcoming auctions, sourced from Frederick News-Post notices, local sale listings, Reddit public event posts, and regional auction calendars. Records are only eligible for a map pin when the source provides an explicit event date and a public event/venue address; the existing geocoder still has to resolve the address before a coordinate appears.
 
 ## Poll button
 
