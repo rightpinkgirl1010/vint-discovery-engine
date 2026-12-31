@@ -1,8 +1,11 @@
+import json
+import tempfile
 import unittest
+from pathlib import Path
 
 import numpy as np
 
-from estate_visual_discovery import build_visual_snapshot, infer_visual_tags, rank_estate_photo_matches
+from estate_visual_discovery import build_visual_snapshot, infer_visual_tags, rank_estate_photo_matches, run
 from pinterest.archetypes import VISUAL_TAG_PROMPTS
 
 
@@ -42,6 +45,25 @@ class EstateVisualDiscoveryTests(unittest.TestCase):
     def test_rejects_embedding_dimension_mismatch(self):
         with self.assertRaises(ValueError):
             rank_estate_photo_matches([{"vector": [1, 0, 0]}], np.asarray([[1, 0]]), [{"src": "ref"}])
+
+    def test_final_pass_reads_reference_cache_without_gallery_photos(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            input_path = root / "estate.json"
+            input_path.write_text(json.dumps({"events": []}), encoding="utf-8")
+            cache_path = root / "references.npz"
+            np.savez_compressed(
+                cache_path,
+                reference_vectors=np.asarray([[1, 0]], dtype=np.float32),
+                visual_prompt_vectors=np.asarray([[1, 0]], dtype=np.float32),
+                reference_pins_json=np.asarray(json.dumps([{"id": "r", "src": "Pins/ref.jpg"}])),
+                reference_key=np.asarray("test-key"),
+            )
+            output_path = root / "visual.json"
+            run(str(input_path), str(cache_path), str(output_path))
+            payload = json.loads(output_path.read_text(encoding="utf-8"))
+            self.assertEqual(payload["status"], "no_comparable_photos")
+            self.assertEqual(payload["reference_count"], 1)
 
     def test_snapshot_disclaims_identity_and_probability(self):
         snapshot = build_visual_snapshot(
