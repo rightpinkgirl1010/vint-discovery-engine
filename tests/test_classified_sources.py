@@ -21,6 +21,7 @@ class ClassifiedSourceTests(unittest.TestCase):
         past = rows[0][1]["query"]
         self.assertIn("after:2026-12-31", upcoming)
         self.assertIn("before:2027-03-31", upcoming)
+        self.assertIn("February 2027", upcoming)
         self.assertIn("after:2025-12-31", past)
         self.assertIn("before:2027-01-01", past)
         self.assertTrue(all(item["url"].startswith("https://www.google.com/search?q=") for group in rows for item in group))
