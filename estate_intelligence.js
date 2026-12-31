@@ -53,6 +53,61 @@
   const layout = document.querySelector('main .layout');
   if (layout) layout.insertAdjacentElement('afterend', root);
   else document.querySelector('main')?.appendChild(root);
+  const lab = document.createElement('section');
+  lab.className = 'estate-intelligence ei-visual-lab';
+  lab.setAttribute('aria-labelledby', 'ei-visual-title');
+  lab.innerHTML = `
+    <div class="ei-head"><div><div style="font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:#69714b;font-weight:700">Attic Radar · Image research</div><h2 id="ei-visual-title">Visual Discovery Lab</h2><p class="ei-sub">Compares public estate-sale gallery photos with your Pinterest reference images. Results are ranked visual resemblance signals, not proof of the same item, brand, or authenticity.</p></div><div id="ei-visual-summary" class="ei-meta">Waiting for visual analysis…</div></div>
+    <div id="ei-visual-results" class="ei-grid"><div class="ei-empty">Visual comparisons appear after the CLIP image-analysis pass completes.</div></div>
+    <p class="ei-note">The model compares whole images. A sale photo may show several objects, and a high score does not establish exact-item identity. Source photos are linked back to their public listing; no new image files are republished.</p>`;
+  root.insertAdjacentElement('afterend', lab);
+  const visualResults = lab.querySelector('#ei-visual-results');
+  function renderVisual(data) {
+    const rows = Array.isArray(data.matches) ? data.matches.slice().sort((a,b) => {
+      const av = Number(a.matches && a.matches[0] && a.matches[0].similarity) || 0;
+      const bv = Number(b.matches && b.matches[0] && b.matches[0].similarity) || 0;
+      return bv-av;
+    }) : [];
+    lab.querySelector('#ei-visual-summary').textContent =
+      (data.matched_photo_count || rows.length) + ' sale photo(s) compared · ' +
+      (data.reference_count || 0) + ' Pinterest references';
+    if (!rows.length) {
+      visualResults.innerHTML = '<div class="ei-empty">No source gallery photos could be compared in this run. The text-based Estate Intelligence Scanner remains available above.</div>';
+      return;
+    }
+    visualResults.replaceChildren();
+    rows.slice(0,24).forEach(row => {
+      const card=document.createElement('article');card.className='ei-card';
+      const title=document.createElement('h3');title.textContent=esc(row.sale_title||'Public sale');card.appendChild(title);
+      const meta=document.createElement('div');meta.className='ei-meta';meta.textContent='Top visual reference comparisons · relative CLIP similarity';card.appendChild(meta);
+      const source=safeUrl(row.photo_url);
+      const matches=Array.isArray(row.matches)?row.matches:[];
+      if(source){
+        const pair=document.createElement('div');pair.style.display='grid';pair.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';pair.style.gap='8px';
+        const sourceWrap=document.createElement('div');
+        const sourceImg=document.createElement('img');sourceImg.src=source;sourceImg.alt='Public estate sale gallery photo';sourceImg.loading='lazy';sourceImg.style.cssText='width:100%;height:126px;object-fit:cover;border-radius:8px;border:1px solid #e6dfd2';
+        const sourceLabel=document.createElement('div');sourceLabel.className='ei-meta';sourceLabel.textContent='Sale photo';
+        sourceWrap.append(sourceImg,sourceLabel);pair.appendChild(sourceWrap);
+        const refWrap=document.createElement('div');
+        const first=matches[0]||{};const ref=safeUrl(first.reference_image);
+        if(ref){const refImg=document.createElement('img');refImg.src=ref;refImg.alt='Pinterest reference image';refImg.loading='lazy';refImg.style.cssText='width:100%;height:126px;object-fit:cover;border-radius:8px;border:1px solid #e6dfd2';refWrap.appendChild(refImg);}
+        const refLabel=document.createElement('div');refLabel.className='ei-meta';refLabel.textContent=(first.reference_section||'Pinterest')+' · score '+(Number(first.similarity)||0).toFixed(3);refWrap.appendChild(refLabel);pair.appendChild(refWrap);card.appendChild(pair);
+      }
+      const list=document.createElement('ul');list.className='ei-evidence';
+      matches.slice(0,3).forEach(match=>{
+        const li=document.createElement('li');
+        li.textContent=(match.reference_title||match.reference_section||'Pinterest reference')+' — '+(match.reference_section||'')+' · '+(Number(match.similarity)||0).toFixed(3);
+        list.appendChild(li);
+      });
+      card.appendChild(list);
+      const href=safeUrl(row.sale_url);if(href){const link=document.createElement('a');link.className='ei-open';link.href=href;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open original sale listing ↗';card.appendChild(link);}
+      visualResults.appendChild(card);
+    });
+  }
+  fetch('./data/estate_visual_discovery.json?t='+Date.now(),{cache:'no-store'})
+    .then(r=>r.ok?r.json():Promise.reject(new Error('Visual analysis is not available yet')))
+    .then(renderVisual)
+    .catch(()=>{lab.querySelector('#ei-visual-summary').textContent='No visual snapshot yet';visualResults.innerHTML='<div class="ei-empty">Visual analysis will appear after the next successful collection and image-matching pass.</div>';});
   let events = [];
   let active = 'all';
   const results = root.querySelector('#ei-results');
