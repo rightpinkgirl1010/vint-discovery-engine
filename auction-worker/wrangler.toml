@@ -1,0 +1,6 @@
+name = "auction-radar-api"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+[[kv_namespaces]]
+binding = "AUCTIONS"
+id = "PASTE_KV_NAMESPACE_ID"
