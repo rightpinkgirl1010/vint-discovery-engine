@@ -173,7 +173,7 @@ def parse_hocomo_classifieds(html):
         if key in seen:
             continue
         seen.add(key)
-        price = re.search(r"\$\s?\d[\d,]*(?:\.\d{2})?", text)
+        price = re.search(r"\$\s?\d+(?:,\d{3})*(?:\.\d{2})?", text)
         title = re.split(r"[.!?](?:\s|$)", clean, maxsplit=1)[0][:100]
         rows.append({
             "id": "hocomo:" + key,
@@ -246,7 +246,7 @@ def parse_catoctin_classifieds(html):
         if key in seen:
             continue
         seen.add(key)
-        price = re.search(r"\$\s?\d[\d,]*(?:\.\d{2})?", text)
+        price = re.search(r"\$\s?\d+(?:,\d{3})*(?:\.\d{2})?", text)
         title = re.split(r"[.!?](?:\s|$)", clean, maxsplit=1)[0][:100]
         rows.append({
             "id": "catoctin:" + key,
