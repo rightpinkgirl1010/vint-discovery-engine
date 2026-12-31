@@ -83,7 +83,11 @@
     if (period === "upcoming") {
       const end = new Date(today);
       end.setDate(end.getDate() + 90);
-      dateFilter = " after:" + iso(today) + " before:" + iso(end);
+      const monthTerms = [0, 1, 2].map((offset) => {
+        const month = new Date(today.getFullYear(), today.getMonth() + offset, 1);
+        return '"' + month.toLocaleString("en-US", { month: "long" }) + " " + month.getFullYear() + '"';
+      }).join(" OR ");
+      dateFilter = " (" + monthTerms + ") after:" + iso(today) + " before:" + iso(end);
     } else if (period === "past_year") {
       const start = new Date(today);
       start.setDate(start.getDate() - 365);
