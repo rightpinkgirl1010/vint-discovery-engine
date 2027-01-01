@@ -89,7 +89,61 @@ The goal is to reuse ideas and only reuse code when the license and technical fi
 4. **Offline/background notifications:** the Auction Radar extension uses a Manifest V3 service worker, alarms, and Chrome notifications for auction deadlines and now supports saved Attic Radar searches. It checks the public listing and price-drop snapshots every 15 minutes, establishes baselines before alerting, deduplicates listing/drop IDs, and opens Visual Radar or Price Watch with the search prefilled. Chrome must still be running; a website tab alone cannot reliably notify after it is closed.
 5. **Closet intelligence:** outfit planning, wear history, packing lists, and "what goes with what" are good future directions, but should not become a second giant app before discovery, fit, and saving are reliable.
 
-### Uploaded attic-radar-two prototype review
+### Full product contract and current status
+
+### Discovery and shopping
+
+- Collect vintage listings from authorized feeds, public APIs, RSS, and permitted sources.
+- Show listing photos, prices, source names, and direct seller links.
+- Rank listings against Pinterest reference images with visual similarity and attribute evidence.
+- Offer both a visual radar and a readable list.
+- Support search, brand, category, price, and Fit Passport-aware fit filters.
+- Keep the configured visual model score authoritative; Face-Off preferences are only a small reranking signal.
+- Exclude Sean, Sean John, Akademiks, and mystery listings throughout collection and discovery.
+
+### Personalization and decisions
+
+- Fit Passport stores each person's clothing and shoe sizes and gives approximate fit guidance.
+- Face-Off compares two finds, learns brand preferences locally, and can save the winner to shared finds or the personal trunk.
+- The personal trunk separates Me and Sister and supports Wanted, Watching, Bought, Passed, and Not for me.
+- Trunks can be exported/imported as JSON and exported as CSV.
+- Swipe right adds to Wanted; swipe left marks Not for me; both can be undone immediately.
+- Saved hunts preserve query, brand, category, maximum price, and fit mode. New matches are flagged when Radar opens.
+
+### Local sales and research
+
+- Near Frederick mode shows upcoming geocoded sales by distance and compass direction from downtown Frederick, with an adjustable radius.
+- The full Sale Map supports date/type/radius filters, route planning, and public property context.
+- Estate-photo discovery, vintage bag intelligence, model recognition, historical newspaper OCR leads, and property-context research remain separate from confirmed sale events.
+- Newspaper publication dates are never represented as sale dates; OCR leads do not receive inferred addresses or map pins.
+
+### Alerts, exports, and operations
+
+- Shared favorites are stored centrally so visitors see the same saved-find list.
+- The Chrome extension supports background search/price alerts and computer notifications while Chrome is running.
+- CSV exports support Notion import.
+- Source health and collection status should remain visible.
+- Price-watch and price-drop logic are implemented; the first general price-history baseline still depends on a successful collection run.
+
+### Explicitly incomplete
+
+- Personal trunks do not yet auto-sync between devices. Fit Passport family-code sync is separate and runs while the site is open.
+- Discord notifications need a server-side Worker secret and authenticated endpoint. A webhook must never be stored in browser local storage.
+- A true arbitrary-photo or pasted-link search flow with crop-region selection is not yet built. Existing visual matching uses collected listings and Pinterest references.
+- Goodwill/marketplace automation is limited to authorized APIs, feeds, and manual search links. No anti-bot bypass or restricted scraping.
+- The extension's saved searches still need structured size/category/brand/price filters; Visual Radar's own saved hunts already support these.
+- Notion export is CSV, not direct Notion API sync.
+- Browser notifications cannot run when the browser/extension process is fully closed.
+- Fit estimates remain approximate until seller measurements are available.
+
+### Product constraints
+
+- Keep hosting and required services free where possible; do not introduce mandatory paid APIs.
+- Respect robots.txt, terms, rate limits, and source permissions.
+- Never invent sale dates, addresses, coordinates, prices, or fit certainty.
+- Keep the interface mobile-friendly, calm, readable, and free of emoji.
+
+## Uploaded attic-radar-two prototype review
 
 The supplied `attic-radar-two.zip` was inspected. It contains the Radar and Face-Off HTML prototypes with an embedded listing snapshot. The useful interaction patterns were ported into the live-feed application rather than copying the stale embedded listing dump:
 
