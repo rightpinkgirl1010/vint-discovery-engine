@@ -11,6 +11,7 @@ on:
       - "*.js"
       - "auction-radar/**"
       - "attic-radar-two/**"
+      - "attic-radar-full-site.zip"
       - ".github/workflows/ui-deploy.yml"
   workflow_dispatch:
 permissions:
@@ -33,6 +34,25 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p _site
+          # If a complete-site ZIP was pushed, extract it into the Pages artifact.
+          # The archive is published as website files, not served as a download.
+          if [ -f "attic-radar-full-site.zip" ]; then
+            mkdir -p /tmp/attic-radar-zip
+            unzip -q -o "attic-radar-full-site.zip" -d /tmp/attic-radar-zip
+            if [ -f /tmp/attic-radar-zip/index.html ]; then
+              cp -a /tmp/attic-radar-zip/. _site/
+            else
+              candidate="$(find /tmp/attic-radar-zip -mindepth 2 -maxdepth 3 -type f -name index.html -print -quit)"
+              if [ -n "$candidate" ]; then
+                root="${candidate%/index.html}"
+                cp -a "$root"/. _site/
+              else
+                echo "ZIP does not contain an index.html at its root or in a single site folder" >&2
+                find /tmp/attic-radar-zip -maxdepth 3 -type f | head -80
+                exit 1
+              fi
+            fi
+          fi
           # Publish every root-level page and browser asset so a UI-only release
           # cannot accidentally omit an existing feature's supporting file.
           for file in ./*.html ./*.css ./*.js; do
