@@ -89,7 +89,21 @@ The goal is to reuse ideas and only reuse code when the license and technical fi
 4. **Offline/background notifications:** the Auction Radar extension uses a Manifest V3 service worker, alarms, and Chrome notifications for auction deadlines and now supports saved Attic Radar searches. It checks the public listing and price-drop snapshots every 15 minutes, establishes baselines before alerting, deduplicates listing/drop IDs, and opens Visual Radar or Price Watch with the search prefilled. Chrome must still be running; a website tab alone cannot reliably notify after it is closed.
 5. **Closet intelligence:** outfit planning, wear history, packing lists, and "what goes with what" are good future directions, but should not become a second giant app before discovery, fit, and saving are reliable.
 
-### Marketplace UX references
+### Uploaded attic-radar-two prototype review
+
+The supplied `attic-radar-two.zip` was inspected. It contains the Radar and Face-Off HTML prototypes with an embedded listing snapshot. The useful interaction patterns were ported into the live-feed application rather than copying the stale embedded listing dump:
+
+- Personal Me/Sister trunks with Wanted, Watching, Bought, Passed, and Not for me statuses.
+- JSON file export/import, plus CSV export.
+- Saved hunts with a baseline of already-seen matches and new-match notices when Radar opens.
+- Swipe right to Wanted and swipe left to Not for me, both undoable.
+- Near Frederick mode using the current geocoded sale feed, not the prototype's hard-coded sale array.
+- Face-Off brand choices now provide a small reranking signal in My taste.
+- Fit Passport profile selection is aligned with the selected trunk person.
+
+The prototype stores a Discord webhook directly in browser local storage and sends to it from the page. That part was intentionally not copied: a webhook URL is a secret and needs a server-side Worker secret and authenticated notification endpoint.
+
+## Marketplace UX references
 
 These are product patterns, not code copied from the services:
 
