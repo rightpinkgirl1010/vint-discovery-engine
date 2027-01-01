@@ -86,3 +86,41 @@ test('structured hunts enforce brand, category and maximum price', async () => {
   assert.deepEqual(trunk.checkNewMatches([baseline, good, expensive, wrongBrand, wrongCategory]).map(x => x.id), ['good']);
   assert.deepEqual(trunk.hunts(), [{ query: 'Coach', brand: 'Coach', category: 'bags', maxPrice: '100', fitMode: '' }]);
 });
+
+test('family-code sync merges remote trunk statuses and hunts without losing local state', async () => {
+  globalThis.window = { ATTIC_RADAR_API_URL: 'https://attic-radar-api.example.workers.dev' };
+  globalThis.localStorage = storage();
+  globalThis.localStorage.setItem('ar-family-code', 'shared-family-code-2027');
+  const previousFetch = globalThis.fetch;
+  let requestBody;
+  globalThis.fetch = async (url, options) => {
+    assert.equal(url, 'https://attic-radar-api.example.workers.dev/api/trunk');
+    requestBody = JSON.parse(options.body);
+    return {
+      ok: true,
+      json: async () => ({
+        ok: true,
+        doc: {
+          changes: { Me: { 'remote-bag': { status: 'Watching', t: 20 } }, Sister: {} },
+          items: { 'remote-bag': { id: 'remote-bag', title: 'Vintage bag', _t: 20 } },
+          hunts: { Me: [{ query: 'Coach', brand: 'Coach' }], Sister: [] },
+          huntUpdated: { Me: 20, Sister: 0 },
+          seen: { Me: ['already-seen'], Sister: [] }
+        }
+      })
+    };
+  };
+  try {
+    const trunk = (await import('../attic_radar_trunk.js?trunk-family-sync')).default || globalThis.window.AtticRadarTrunk;
+    trunk.setStatus({ id: 'local-shoe', title: 'Vintage boots' }, 'Wanted');
+    assert.equal(await trunk.syncNow(), true);
+    assert.equal(requestBody.code, 'shared-family-code-2027');
+    assert.equal(requestBody.doc.changes.Me['local-shoe'].status, 'Wanted');
+    assert.equal(trunk.status('remote-bag'), 'Watching');
+    assert.equal(trunk.getItem('remote-bag').title, 'Vintage bag');
+    assert.equal(trunk.hunts()[0].query, 'Coach');
+    assert.match(trunk.syncStatus(), /Trunk synced/);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
