@@ -188,6 +188,19 @@
       document.querySelectorAll(".view,aside nav button").forEach(function (el) { el.classList.remove("active"); });
       view.classList.add("active"); button.classList.add("active"); collectLikes(); draw(); sync();
     });
+    var topActions = document.querySelector(".top-actions");
+    if (topActions && !document.getElementById("arQuickSize")) {
+      var quickSize = document.createElement("button");
+      quickSize.type = "button";
+      quickSize.id = "arQuickSize";
+      quickSize.className = "pill-btn";
+      quickSize.textContent = "Set my sizes";
+      quickSize.addEventListener("click", function () {
+        button.click();
+        view.scrollIntoView({behavior:"smooth", block:"start"});
+      });
+      topActions.insertBefore(quickSize, topActions.firstChild);
+    }
     nav.addEventListener("click", function (e) { if (!button.contains(e.target)) button.classList.remove("active"); });
     /* Refresh the shared closet while this page is open; reconcile again when returning to the tab. */
     if (!syncPoll) syncPoll = setInterval(function () {
