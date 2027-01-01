@@ -59,7 +59,7 @@ The prototype is a useful interaction reference, not a production-ready data lay
 | Property context | Collector, public parcel/Census context | Implemented with privacy limits |
 | Historical newspaper leads | `location/public_sources.py`, `map.html`, `tests/test_public_sources.py` | Implemented through Library of Congress page-level OCR; leads remain unverified and separate from confirmed sales |
 | Source/feed health | Source intelligence and collection status UI | Implemented |
-| Visual Radar | `radar.html`, `radar.js` | Added; reads live `data/listings.json`, shared saves, and exports a Notion-ready CSV |
+| Visual Radar | `radar.html`, `radar.js` | Added; reads live `data/listings.json`, supports radar/list, search, category/price filters, clear filters, local hide/undo, shared saves, and Notion-ready CSV export |
 | Price Watch | `price-watch.html`, `price-watch.js` | Added; displays observed price drops and tracked price histories |
 | Face-Off | `face-off.html`, `face-off.js` | Added; local preference learning, shared winner saves |
 
