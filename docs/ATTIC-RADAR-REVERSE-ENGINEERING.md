@@ -161,11 +161,12 @@ The prototype stores a Discord webhook directly in browser local storage and sen
 
 These are product patterns, not code copied from the services:
 
-| Reference | Observed pattern | Attic Radar implication |\n| [Gem](https://apps.apple.com/us/app/gem-search-vintage/id1459900557) | Unified secondhand search, saved searches, image search, and size/location/decade filters | Keep one inventory view but expose useful structured filters and saved-hunt alerts. |
+| Reference | Observed pattern | Attic Radar implication |
+|---|---|---|
+| [Gem](https://apps.apple.com/us/app/gem-search-vintage/id1459900557) | Unified secondhand search, saved searches, image search, and size/location/decade filters | Keep one inventory view but expose useful structured filters and saved-hunt alerts. |
 | [Beni](https://shopbeni.com/) | Import Pinterest boards and camera-roll folders, then search resale inventory against those references; browser extension saves | Improve pin ingestion and arbitrary-image search without copying its service or scraping restricted marketplaces. |
 | [Sellpy](https://www.sellpy.com/blog/sellpy-shopping-guide-6-hacks) | Granular measurements, saved-search alerts, price-drop favourites, and similar-item discovery | Add evidence-aware measurements and clear alerts; do not promise a fit from a label alone. |
 | [Outfind](https://play.google.com/store/apps/details?id=app.outfind) | Private wardrobe, duplicate avoidance, price tracking, and back-in-stock alerts | Future closet should identify possible duplicates and track watched listing changes while keeping personal wardrobe data private. |
-|---|---|---|
 | [Depop saved searches](https://depophelp.zendesk.com/hc/en-gb/articles/360019648117-Saved-Searches) | Save searches with size, brand, and price; weekly alerts; saved searches cannot be edited | Next alert upgrade: structured, editable size/category/brand/maximum-price filters instead of phrase-only searches |
 | [eBay saved searches](https://www.ebay.com/help/buying/finding-items-managing-purchases/save-search?id=4051&ra=true) | Saved searches can be edited with price, color, and listing-type filters; new-listing alerts | Preserve editable searches and let one search combine text with hard filters |
 | [Pinterest visual search](https://help.pinterest.com/en/article/use-visual-search-features) | Select and resize a region of a Pin, search that object, then refine with keywords | Future visual-search upgrade: crop a bag/shoe/clothing region from a Pin and rerank on that region rather than the full image |
