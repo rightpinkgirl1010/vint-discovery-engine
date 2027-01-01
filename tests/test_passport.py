@@ -28,6 +28,7 @@ class PassportTests(unittest.TestCase):
         self.assertIn('["quickSize","Usual clothing size"]', source)
         self.assertIn('usual = p[group] || p.quickSize', source)
         self.assertIn('Start with one usual clothing size', source)
+        self.assertIn('quickSize.id = "arQuickSize"', source)
         radar = (ROOT / "radar.js").read_text(encoding="utf-8")
         self.assertIn('"quickSize","topSize","bottomSize","dressSize"', radar)
 
