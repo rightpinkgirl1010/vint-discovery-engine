@@ -131,6 +131,12 @@ class DiscoveryBrowserTests(unittest.TestCase):
                 page.locator("#openTrunk").click()
                 self.assertIn("Saved hunts (1)", page.locator("#detail").inner_text())
                 self.assertIn("Coach", page.locator("#detail").inner_text())
+                page.get_by_role("button", name="Close").click()
+                page.get_by_role("button", name="Details").first.click()
+                page.get_by_role("button", name="Not for me").click()
+                page.locator("#openTrunk").click()
+                self.assertIn("Not for me (1)", page.locator("#detail").inner_text())
+                page.get_by_role("button", name="Restore to Radar").click()
 
             page.goto(self.base + "/face-off.html", wait_until="domcontentloaded")
             page.wait_for_function(
