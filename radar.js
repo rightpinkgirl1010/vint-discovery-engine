@@ -29,6 +29,7 @@ else items.forEach(x=>{const card=node("article","card"),im=node("img");im.src=i
 }
 $("#search").addEventListener("input",render);$("#category").addEventListener("change",render);$("#maxPrice").addEventListener("input",render);$("#savedOnly").addEventListener("click",()=>{onlySaved=!onlySaved;$("#savedOnly").setAttribute("aria-pressed",String(onlySaved));render()});
 $("#showHidden").addEventListener("click",()=>{showHidden=!showHidden;$("#showHidden").textContent=showHidden?"Hide hidden":"Show hidden";$("#showHidden").setAttribute("aria-pressed",String(showHidden));render()});
+$("#clearFilters").addEventListener("click",()=>{$("#search").value="";$("#category").value="";$("#maxPrice").value="500";onlySaved=false;showHidden=false;$("#savedOnly").setAttribute("aria-pressed","false");$("#showHidden").textContent="Show hidden";$("#showHidden").setAttribute("aria-pressed","false");render()});
 $("#undoHide").addEventListener("click",()=>{if(!undoId)return;hidden.delete(undoId);try{localStorage.setItem(HIDDEN_KEY,JSON.stringify([...hidden]))}catch{}undoId=null;$("#hideToast").hidden=true;render()});
 $("#exportSaved").addEventListener("click",()=>{
   const rows=all.filter(x=>saved.has(String(x.id)));
