@@ -48,6 +48,22 @@ jobs:
           curl -fsS "$API/api/notifications/read" | jq -e --arg id "$TEST_ID" '.readIds | index($id) != null'
           sleep 1.2
           curl -fsS -X POST "$API/api/notifications/read" -H 'Content-Type: application/json' --data '{"clear":true}' | jq -e '.readIds == []'
+      - name: Check family trunk sync and timestamp conflict handling
+        env:
+          API: https://attic-radar-api.attic-radar-feedback.workers.dev
+        run: |
+          set -euo pipefail
+          TEST_CODE="smoke-family-code-${GITHUB_RUN_ID}-trunk"
+          TEST_ID="smoke-trunk-${GITHUB_RUN_ID}"
+          first="$(curl -fsS -X POST "$API/api/trunk" -H 'Content-Type: application/json' --data "$(jq -nc --arg code "$TEST_CODE" --arg id "$TEST_ID" '{code:$code,doc:{changes:{Me:{($id):{status:"Wanted",t:100}},Sister:{}},items:{($id):{id:$id,title:"Smoke test trunk item",_t:100}},hunts:{Me:[],Sister:[]},huntUpdated:{Me:0,Sister:0},seen:{Me:[],Sister:[]}}}')")"
+          echo "$first" | jq -e --arg id "$TEST_ID" '.ok == true and .doc.changes.Me[$id].status == "Wanted"'
+          sleep 1
+          second="$(curl -fsS -X POST "$API/api/trunk" -H 'Content-Type: application/json' --data "$(jq -nc --arg code "$TEST_CODE" --arg id "$TEST_ID" '{code:$code,doc:{changes:{Me:{($id):{status:"Watching",t:200}},Sister:{("sister-"+$id):{status:"Bought",t:150}}},items:{("sister-"+$id):{id:("sister-"+$id),title:"Smoke test boots",_t:150}},hunts:{Me:[],Sister:[]},huntUpdated:{Me:0,Sister:0},seen:{Me:[],Sister:[]}}}')")"
+          echo "$second" | jq -e --arg id "$TEST_ID" '.ok == true and .doc.changes.Me[$id].status == "Watching" and .doc.changes.Sister[("sister-"+$id)].status == "Bought"'
+          stale="$(curl -fsS -X POST "$API/api/trunk" -H 'Content-Type: application/json' --data "$(jq -nc --arg code "$TEST_CODE" --arg id "$TEST_ID" '{code:$code,doc:{changes:{Me:{($id):{status:"Passed",t:99}}}}}')")"
+          echo "$stale" | jq -e --arg id "$TEST_ID" '.doc.changes.Me[$id].status == "Watching"'
+          code="$(curl -sS -o /tmp/trunk-invalid.json -w '%{http_code}' -X POST "$API/api/trunk" -H 'Content-Type: application/json' --data '{"code":"short","doc":{}}')"
+          test "$code" = "400"
       - name: Check Pinterest RSS endpoints and origin policy
         env:
           API: https://attic-radar-api.attic-radar-feedback.workers.dev
