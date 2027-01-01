@@ -3,7 +3,7 @@
 const KEY="arx",STATUSES=["Wanted","Watching","Bought","Passed","No"],EXCLUDED=/\b(?:sean(?:\s+john)?|akademiks|baby[\s_-]*me|mystery(?:\s+bundle)?)\b/i,DANGEROUS=new Set(["__proto__","constructor","prototype"]);
 const defaults=()=>({who:"Me",p:{Me:{},Sister:{}},items:{},hunts:{Me:[],Sister:[]},seen:{Me:[],Sister:[]},changes:{Me:{},Sister:{}},huntUpdated:{Me:0,Sister:0}});
 function read(){try{const raw=JSON.parse(localStorage.getItem(KEY)||"{}"),base=defaults(),hunts=Array.isArray(raw.hunts)?{Me:raw.hunts,Sister:[]}:{Me:Array.isArray(raw.hunts&&raw.hunts.Me)?raw.hunts.Me:[],Sister:Array.isArray(raw.hunts&&raw.hunts.Sister)?raw.hunts.Sister:[]},seen=Array.isArray(raw.seen)?{Me:raw.seen,Sister:[]}:{Me:Array.isArray(raw.seen&&raw.seen.Me)?raw.seen.Me:[],Sister:Array.isArray(raw.seen&&raw.seen.Sister)?raw.seen.Sister:[]};return {...base,...raw,p:{Me:{...(raw.p&&raw.p.Me||{})},Sister:{...(raw.p&&raw.p.Sister||{})}},items:{...(raw.items||{})},hunts,seen,changes:{Me:{...(raw.changes&&raw.changes.Me||{})},Sister:{...(raw.changes&&raw.changes.Sister||{})}},huntUpdated:{Me:Number(raw.huntUpdated&&raw.huntUpdated.Me)||0,Sister:Number(raw.huntUpdated&&raw.huntUpdated.Sister)||0}}}catch{return defaults()}}
-let state=read(),syncTimer=null,syncPromise=null,syncMessage="Set the same family code in Fit Passport on both devices to sync trunks.";
+let state=read(),syncTimer=null,syncPromise=null,syncAgain=false,syncMessage="Set the same family code in Fit Passport on both devices to sync trunks.";
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
 function who(){return state.who==="Sister"?"Sister":"Me"}
 function setWho(value){state.who=value==="Sister"?"Sister":"Me";save();scheduleSync();return who()}
@@ -51,7 +51,7 @@ function mergeRemote(remote){
 }
 async function syncNow(){
  if(syncTimer){clearTimeout(syncTimer);syncTimer=null}
- if(syncPromise)return syncPromise;
+ if(syncPromise){syncAgain=true;return syncPromise}
  syncPromise=(async()=>{
   const code=familyCode(),api=String(window.ATTIC_RADAR_API_URL||"").replace(/\/+$/,"");
   if(!code){syncMessage="Add the same family code in Fit Passport on both devices to sync trunks.";return false}
@@ -64,9 +64,9 @@ async function syncNow(){
    mergeRemote(data.doc||{});save();syncMessage="Trunk synced "+new Date().toLocaleTimeString();return true;
   }catch(error){syncMessage="Sync unavailable; your local trunk is safe. "+String(error.message||"");return false}
  })();
- try{return await syncPromise}finally{syncPromise=null}
+ try{return await syncPromise}finally{syncPromise=null;if(syncAgain){syncAgain=false;scheduleSync()}}
 }
-function scheduleSync(){if(!familyCode())return;if(syncTimer)clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow(),900)}
+function scheduleSync(){if(!familyCode())return;if(syncPromise){syncAgain=true;return}if(syncTimer)clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow(),900)}
 function syncStatus(){return syncMessage}
 
 if(typeof window!=="undefined"&&window.addEventListener){window.addEventListener("focus",()=>syncNow());window.addEventListener("storage",e=>{if(e.key==="ar-family-code")syncNow()});setInterval(()=>{if(typeof document!=="undefined"&&document.visibilityState!=="hidden")syncNow()},30000)}
