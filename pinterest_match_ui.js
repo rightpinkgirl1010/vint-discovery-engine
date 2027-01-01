@@ -1,7 +1,11 @@
 /* Zero-key per-listing Pinterest match UI for Attic Radar (vint-discovery-engine). Zero Depop scraping. */
 (function (root) {
   "use strict";
-  var STYLE_ID = "ar-pm-styles", FAB_ID = "arPmFab", MODAL_ID = "arPmModal", ENDPOINT = "/api/pinterest-match", BTN_ATTR = "data-ar-pm-btn";
+  function getEndpoint() {
+    var base = (typeof window !== "undefined" && window.ATTIC_RADAR_API_URL ? String(window.ATTIC_RADAR_API_URL) : "").trim().replace(/\/+$/, "");
+    return base + "/api/pinterest-match";
+  }
+  var STYLE_ID = "ar-pm-styles", FAB_ID = "arPmFab", MODAL_ID = "arPmModal", ENDPOINT = (typeof window !== "undefined" && window.ATTIC_RADAR_API_URL ? String(window.ATTIC_RADAR_API_URL).trim().replace(/\/+$/, "") : "") + "/api/pinterest-match", BTN_ATTR = "data-ar-pm-btn";
   var state = { init: false, obs: null, queued: false, ctrl: null, listing: null, dataUrl: "" };
   function safeUrl(v) {
     if (!v || typeof v !== "string") return "";
@@ -18,8 +22,8 @@
     s.textContent =
       ".ar-pm-btn{appearance:none;border:1px solid rgba(190,18,60,.3);background:#fff5f6;color:#9f1239;border-radius:999px;padding:6px 11px;font:600 12px/1.2 system-ui,sans-serif;cursor:pointer}" +
       ".ar-pm-btn:hover{background:#ffe4e6}" +
-      ".ar-pm-fab{position:fixed;right:20px;bottom:20px;z-index:9990;border:0;border-radius:999px;padding:11px 16px;background:#be123c;color:#fff;font:600 13px/1.2 system-ui,sans-serif;box-shadow:0 10px 26px rgba(190,18,60,.32);cursor:pointer}" +
-      ".ar-pm-fab:hover{background:#9f1239}" +
+      ".ar-pm-fab{position:fixed;right:16px;bottom:16px;z-index:900;border:0;border-radius:999px;padding:9px 14px;background:#be123c;color:#fff;font:600 12px/1.2 system-ui,sans-serif;box-shadow:0 6px 18px rgba(190,18,60,.28);opacity:.94;cursor:pointer}" +
+      ".ar-pm-fab:hover{background:#9f1239;opacity:1}" +
       ".ar-pm-bd{position:fixed;inset:0;z-index:10020;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.52)}" +
       ".ar-pm-bd[hidden]{display:none!important}" +
       ".ar-pm-dlg{width:min(660px,100%);max-height:88vh;display:flex;flex-direction:column;background:#fff;color:#18181b;border-radius:16px;box-shadow:0 24px 60px rgba(15,23,42,.28);overflow:hidden;font:400 14px/1.45 system-ui,sans-serif}" +
@@ -87,12 +91,15 @@
     if (inp.imageDataUrl) p.imageDataUrl = inp.imageDataUrl;
     var fb = d.getElementById("arPmFb"); if (fb) fb.href = searchUrl(p.title || p.brand || "");
     if (!p.url && !p.imageUrl && !p.imageDataUrl && !p.title) { setStatus(d, "Paste a URL, add a title hint, or upload a photo.", true); return; }
+    var apiBase = (typeof window !== "undefined" && window.ATTIC_RADAR_API_URL ? String(window.ATTIC_RADAR_API_URL) : "").trim().replace(/\/+$/, "");
+    if (!apiBase) { setStatus(d, "Pinterest matching API URL isn't configured (set window.ATTIC_RADAR_API_URL). You can still search Pinterest directly.", true); return; }
+    var endpoint = apiBase + "/api/pinterest-match";
     if (state.ctrl) state.ctrl.abort();
     var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null; state.ctrl = ctrl;
     var go = d.getElementById("arPmGo"); if (go) go.disabled = true;
     render(d, []); setStatus(d, "Finding Pinterest matches...", false);
-    fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p), signal: ctrl ? ctrl.signal : undefined })
-      .then(function (r) { return r.text().then(function (t) { var j = null; try { j = t ? JSON.parse(t) : null; } catch (_) {} if (!r.ok) throw new Error((j && (j.error || j.message)) || ("HTTP " + r.status + " from " + ENDPOINT)); return j; }); })
+    fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p), signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { return r.text().then(function (t) { var j = null; try { j = t ? JSON.parse(t) : null; } catch (_) {} if (!r.ok) throw new Error((j && (j.error || j.message)) || ("Pinterest matching service returned HTTP " + r.status)); return j; }); })
       .then(function (j) {
         var list = normalize(j);
         if (!list.length) { setStatus(d, "No matches returned yet. Try Search Pinterest directly.", false); return; }
@@ -135,7 +142,7 @@
     var st = el(d, "div", "ar-pm-st"); st.id = "arPmStatus"; st.hidden = true; st.setAttribute("role", "status"); st.setAttribute("aria-live", "polite");
     var res = el(d, "div", "ar-pm-grid"); res.id = "arPmResults";
     body.appendChild(form); body.appendChild(st); body.appendChild(res);
-    body.appendChild(el(d, "p", "ar-pm-note", "Calls POST " + ENDPOINT + " directly — zero API keys, zero Depop scraping."));
+    body.appendChild(el(d, "p", "ar-pm-note", "Calls POST " + getEndpoint() + " directly — zero API keys, zero Depop scraping."));
     dlg.appendChild(hd); dlg.appendChild(body); bd.appendChild(dlg);
     bd.onclick = function (ev) { if (ev.target === bd) closeModal(); };
     d.body.appendChild(bd); return bd;
