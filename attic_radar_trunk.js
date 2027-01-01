@@ -8,7 +8,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
 function who(){return state.who==="Sister"?"Sister":"Me"}
 function setWho(value){state.who=value==="Sister"?"Sister":"Me";save();return who()}
 function switchWho(){return setWho(who()==="Me"?"Sister":"Me")}
-function snapshot(item){if(!item||!item.id)return;state.items[String(item.id)]={id:String(item.id),title:String(item.title||"Untitled find"),price:item.price??"",url:String(item.url||item.link||""),image:String(item.image||""),platform:String(item.platform||item.source||""),brand:String(item.brand||""),category:String(item.category||"")}}
+function snapshot(item){if(!item||!item.id)return;state.items[String(item.id)]={id:String(item.id),title:String(item.title||"Untitled find"),price:item.price??"",url:String(item.url||item.link||item.source_url||""),image:String(item.image||item.photo||""),platform:String(item.platform||item.source||""),brand:String(item.brand||""),category:String(item.category||""),description:String(item.description||""),address:String(item.address||""),city:String(item.city||""),state:String(item.state||""),event_date:String(item.event_date||item.start_date||item.date||""),end_date:String(item.end_date||item.endDate||""),latitude:item.latitude??item.lat??null,longitude:item.longitude??item.lon??item.lng??null}}
 function status(id){return state.p[who()][String(id)]||""}
 function setStatus(item,value){const id=String(typeof item==="object"?item.id:item||"");if(!id||!STATUSES.includes(value))return false;if(typeof item==="object")snapshot(item);state.p[who()][id]=value;save();return true}
 function clearStatus(id){delete state.p[who()][String(id)];save()}
