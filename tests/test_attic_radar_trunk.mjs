@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+function storage() {
+  const values = new Map();
+  return {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { values.set(key, String(value)); },
+    removeItem(key) { values.delete(key); },
+  };
+}
+
+test('Me and Sister trunks stay separate and preserve status snapshots', async () => {
+  globalThis.window = {};
+  globalThis.localStorage = storage();
+  const trunk = (await import('../attic_radar_trunk.js?trunk-separation')).default || globalThis.window.AtticRadarTrunk;
+  const coach = { id: 'coach-1', title: 'Vintage Coach Soho bag', price: '80', url: 'https://example.test/coach', image: 'https://example.test/coach.jpg' };
+  trunk.setStatus(coach, 'Wanted');
+  assert.equal(trunk.who(), 'Me');
+  assert.equal(trunk.status('coach-1'), 'Wanted');
+  assert.equal(trunk.count(), 1);
+  trunk.setWho('Sister');
+  assert.equal(trunk.status('coach-1'), '');
+  trunk.setStatus({ id: 'shoe-1', title: 'Vintage boots', price: '50' }, 'Watching');
+  assert.equal(trunk.count(), 1);
+  assert.equal(trunk.list()[0].item.id, 'shoe-1');
+});
+
+test('trunk JSON export imports into Sister when Me imports Me, and CSV is safe', async () => {
+  globalThis.window = {};
+  globalThis.localStorage = storage();
+  const trunk = (await import('../attic_radar_trunk.js?trunk-share')).default || globalThis.window.AtticRadarTrunk;
+  trunk.setStatus({ id: 'item-1', title: '=SUM(1,1)', price: '10', url: 'https://example.test' }, 'Bought');
+  const file = trunk.exportObject();
+  assert.equal(file.who, 'Me');
+  const target = trunk.importObject(file);
+  assert.equal(target, 'Sister');
+  trunk.setWho('Sister');
+  assert.equal(trunk.status('item-1'), 'Bought');
+  assert.match(trunk.csv(), /'=SUM/);
+});
+
+test('saved hunts baseline existing listings and only return new permitted matches', async () => {
+  globalThis.window = {};
+  globalThis.localStorage = storage();
+  const trunk = (await import('../attic_radar_trunk.js?trunk-hunts')).default || globalThis.window.AtticRadarTrunk;
+  const old = { id: 'old', title: 'Coach Soho shoulder bag', brand: 'Coach' };
+  const fresh = { id: 'new', title: 'Vintage Coach Soho leather bag', brand: 'Coach' };
+  const blocked = { id: 'bad', title: 'Sean John Coach Soho bag', brand: 'Sean John' };
+  const mystery = { id: 'mystery', title: 'Coach Soho mystery bag', brand: 'Coach' };
+  trunk.addHunt('Coach Soho', [old]);
+  assert.deepEqual(trunk.checkNewMatches([old, fresh, blocked, mystery]).map(x => x.id), ['new']);
+  assert.deepEqual(trunk.checkNewMatches([old, fresh, blocked, mystery]), []);
+  assert.deepEqual(trunk.hunts(), ['Coach Soho']);
+  trunk.removeHunt(0);
+  assert.deepEqual(trunk.hunts(), []);
+});
