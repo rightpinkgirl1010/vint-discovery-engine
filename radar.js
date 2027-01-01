@@ -55,7 +55,7 @@ function openTrunk(){
   const group=node("section","trunk-section"),rows=items.filter(x=>x.status===status);
   group.append(node("h3","",status+" ("+rows.length+")"));
   if(!rows.length)group.append(node("small","muted","Nothing here yet."));
-  rows.forEach(entry=>{const row=node("div","trunk-item");row.append(node("strong","",entry.item.title||"Untitled find"),node("small","",money(entry.item.price)+" · "+(entry.item.platform||"Listing")));const buttons=node("div","trunk-actions"),details=node("button","","Details"),remove=node("button","","Remove");details.onclick=()=>openDetail(entry.item);remove.onclick=()=>{t.clearStatus(entry.item.id);updateTrunkButton();openTrunk();render()};buttons.append(details,remove);row.append(buttons);group.append(row)});
+  rows.forEach(entry=>{const row=node("div","trunk-item");row.append(node("strong","",entry.item.title||"Untitled find"),node("small","",[money(entry.item.price),entry.item.platform||"Listing",entry.item.event_date,entry.item.end_date,entry.item.address||[entry.item.city,entry.item.state].filter(Boolean).join(", ")].filter(Boolean).join(" · ")));const buttons=node("div","trunk-actions"),details=node("button","","Details"),remove=node("button","","Remove");details.onclick=()=>openDetail(entry.item);remove.onclick=()=>{t.clearStatus(entry.item.id);updateTrunkButton();openTrunk();render()};buttons.append(details,remove);row.append(buttons);group.append(row)});
   columns.append(group);
  });
  box.append(columns);
