@@ -22,6 +22,9 @@ on:
       - "marketplace_collectors.py"
       - "ebay_api.py"
       - "build_bag_intelligence.py"
+      - "price_history.py"
+      - "price-watch.html"
+      - "price-watch.js"
       - "attic_radar_ui_v2.js"
       - "quick_ux.js"
       - "vintage_bag_radar.js"
@@ -75,7 +78,7 @@ jobs:
       - name: Run offline tests only (does not collect or deploy listings)
         run: python -m unittest discover -s tests -v
       - name: Compile Python modules
-        run: python -m compileall -q archetype_matcher.py collector.py depop.py connectors.py marketplace_collectors.py ebay_api.py matching.py build_bag_intelligence.py estate_intelligence.py estate_visual_discovery.py model_recognition.py location pinterest resale_live_app tests
+        run: python -m compileall -q archetype_matcher.py collector.py depop.py connectors.py marketplace_collectors.py ebay_api.py matching.py build_bag_intelligence.py price_history.py estate_intelligence.py estate_visual_discovery.py model_recognition.py location pinterest resale_live_app tests
       - name: Check website JavaScript syntax
         run: |
           python - <<'PY'
@@ -111,3 +114,4 @@ jobs:
           node --test tests/test_passport_fit.mjs
           node --check radar.js
           node --check face-off.js
+          node --check price-watch.js
