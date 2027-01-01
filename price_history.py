@@ -34,11 +34,13 @@ def parse_price(value: Any) -> Decimal | None:
         except InvalidOperation:
             return None
     else:
-        match = PRICE_RE.search(str(value).strip())
-        if not match:
+        raw = str(value).strip()
+        matches = list(PRICE_RE.finditer(raw))
+        # Ranges, bundles with multiple amounts, and "was/now" strings are ambiguous.
+        if len(matches) != 1:
             return None
         try:
-            amount = Decimal(match.group(1).replace(",", ""))
+            amount = Decimal(matches[0].group(1).replace(",", ""))
         except InvalidOperation:
             return None
     if amount <= 0:
