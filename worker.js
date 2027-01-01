@@ -65,7 +65,37 @@ if(m==="GET"&&p==="/api/pinterest-match"){const input={url:u.searchParams.get("u
 if(m==="POST"&&p==="/api/pinterest-match"){let b;try{b=await read(q)}catch(x){return err(q,e,x.message)}return pmHandle(q,e,b&&typeof b==="object"?b:{})}
 if(m==="GET"&&p.startsWith("/pins/")){if(!e.PINS_R2)return err(q,e,"PINS_R2 is not configured.",404);const a=p.slice(6).split("/");if(a.length!==2)return err(q,e,"Expected /pins/:board/:file.");let b,f;try{b=decodeURIComponent(a[0]);f=decodeURIComponent(a[1])}catch{return err(q,e,"Invalid image path.")}if(!/^[a-z0-9][a-z0-9 -]{0,60}$/i.test(b)||!/^[a-z0-9][a-z0-9._-]{0,180}$/i.test(f)||f.includes(".."))return err(q,e,"Invalid image path.");const o=await e.PINS_R2.get(b+"/"+f);if(!o)return new Response("Not found",{status:404,headers:ch(q,e)});const h=new Headers(ch(q,e));h.set("Content-Type",o.httpMetadata?.contentType||"application/octet-stream");h.set("Cache-Control","public, max-age=86400");if(o.httpEtag)h.set("ETag",o.httpEtag);return new Response(o.body,{headers:h})}
 if(m==="POST"&&p==="/api/closet")return closet(q,e);
+if(m==="POST"&&p==="/api/trunk")return trunk(q,e);
 return err(q,e,"Not found.",404)}
+
+/* Personal Me/Sister trunks share through the same opt-in family code as Fit Passport. */
+async function trunk(q,e){
+ const raw=await q.text();
+ if(new TextEncoder().encode(raw).length>524288)return err(q,e,"Trunk data exceeds 512 KiB.",413);
+ let b;try{b=JSON.parse(raw||"{}")}catch{return err(q,e,"Invalid JSON body.")}
+ if(typeof b.code!=="string"||b.code.trim().length<12||b.code.length>256)return err(q,e,"Family code must be 12–256 characters.");
+ const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(b.code.trim()));
+ const key="trunk:"+[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
+ const old=await get(e.ATTIC_KV,key,{changes:{Me:{},Sister:{}},items:{},hunts:{Me:[],Sister:[]},seen:{Me:[],Sister:[]}});
+ const incoming=b.doc&&typeof b.doc==="object"?b.doc:{};
+ const merged={changes:{Me:{...(old.changes?.Me||{})},Sister:{...(old.changes?.Sister||{})}},items:{...(old.items||{})},hunts:{Me:Array.isArray(old.hunts?.Me)?old.hunts.Me:[],Sister:Array.isArray(old.hunts?.Sister)?old.hunts.Sister:[]},seen:{Me:Array.isArray(old.seen?.Me)?old.seen.Me:[],Sister:Array.isArray(old.seen?.Sister)?old.seen.Sister:[]}};
+ for(const person of ["Me","Sister"]){
+  for(const [id,change] of Object.entries(incoming.changes?.[person]||{})){
+   if(!id||id.length>200||!change||typeof change!=="object"||!Number.isFinite(Number(change.t)))continue;
+   if(change.status!==null&&!["Wanted","Watching","Bought","Passed","No"].includes(change.status))continue;
+   if(!merged.changes[person][id]||Number(change.t)>Number(merged.changes[person][id].t||0))merged.changes[person][id]={status:change.status,t:Number(change.t)};
+  }
+  const hunts=merged.hunts[person],seenHunts=new Set(hunts.map(x=>JSON.stringify(x)));
+  for(const h of Array.isArray(incoming.hunts?.[person])?incoming.hunts[person].slice(-100):[]){if(!h||typeof h!=="object")continue;const v={query:String(h.query||"").slice(0,100),brand:String(h.brand||"").slice(0,60),category:String(h.category||""),maxPrice:String(h.maxPrice||""),fitMode:String(h.fitMode||"")},sig=JSON.stringify(v);if(!seenHunts.has(sig)){seenHunts.add(sig);hunts.push(v)}}
+  merged.hunts[person]=hunts.slice(-100);
+  merged.seen[person]=[...new Set([...merged.seen[person],...(Array.isArray(incoming.seen?.[person])?incoming.seen[person].filter(x=>typeof x==="string"&&x.length<=200):[])])].slice(-5000);
+ }
+ for(const [id,item] of Object.entries(incoming.items||{})){if(!id||id.length>200||!item||typeof item!=="object")continue;if(Number(item._t||0)>Number(merged.items[id]?._t||0))merged.items[id]=item}
+ const encoded=JSON.stringify(merged);if(new TextEncoder().encode(encoded).length>524288)return err(q,e,"Merged trunk data exceeds 512 KiB.",413);
+ await e.ATTIC_KV.put(key,encoded);
+ return out(q,e,{ok:true,doc:merged,updatedAt:now(),consistency:"eventual"});
+}
+
 // Fit passports and closet, stored under a hash of the family code; newest entry per key wins.
 async function closet(q,e){const t=await q.text();if(t.length>524288)return err(q,e,"Body too large.");let b;try{b=JSON.parse(t)}catch{return err(q,e,"Invalid JSON body.")}if(typeof b.code!=="string"||b.code.length<12)return err(q,e,"Family code must be at least 12 characters.");const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(b.code)),key="closet:"+[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join(""),old=await get(e.ATTIC_KV,key,{}),doc={};for(const m of["profiles","passes","bought","likes"]){doc[m]={...(old[m]||{})};for(const[k,v]of Object.entries(b.doc?.[m]||{}))if(v&&typeof v.t==="number"&&!(doc[m][k]?.t>=v.t))doc[m][k]=v}await e.ATTIC_KV.put(key,JSON.stringify(doc));return out(q,e,{ok:true,doc})}
 export default{async fetch(q,e){try{return await route(q,e)}catch(x){console.error("Attic Radar Worker",x?.stack||x);return err(q,e,"Internal Worker error.",500)}},async scheduled(c,e,ctx){ctx.waitUntil(pull(e,false).then(x=>console.log("Pinterest refresh",JSON.stringify({ok:x.ok,count:x.count,errors:x.errors}))).catch(x=>console.error("Scheduled RSS failure",x?.stack||x)))}};
