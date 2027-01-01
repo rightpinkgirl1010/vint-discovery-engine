@@ -15,5 +15,6 @@ test('main site links the working trunk UI and exposes trunk status controls', a
   assert.match(page, /id="syncTrunk"/);
   assert.match(page, /id="exportTrunkCsv"/);
   assert.match(ui, /data-trunk-status/);
+  assert.match(ui, /Claimed/);
   assert.match(ui, /api\.syncNow\(\)/);
 });
