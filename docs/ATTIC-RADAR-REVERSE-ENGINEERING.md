@@ -57,7 +57,7 @@ The prototype is a useful interaction reference, not a production-ready data lay
 | Model recognition | `model_recognition.py`, `model_recognition.js`, data library | Implemented conservatively from text aliases |
 | Estate-photo discovery | `estate_visual_discovery.py`, visual discovery UI | Implemented |
 | Property context | Collector, public parcel/Census context | Implemented with privacy limits |
-| Historical newspaper leads | Historical archive collector and map panel | Separate leads; OCR discovery is still being expanded |
+| Historical newspaper leads | `location/public_sources.py`, `map.html`, `tests/test_public_sources.py` | Implemented through Library of Congress page-level OCR; leads remain unverified and separate from confirmed sales |
 | Source/feed health | Source intelligence and collection status UI | Implemented |
 | Visual Radar | `radar.html`, `radar.js` | Added; reads live `data/listings.json`, shared saves, and exports a Notion-ready CSV |
 | Price Watch | `price-watch.html`, `price-watch.js` | Added; displays observed price drops and tracked price histories |
@@ -91,7 +91,7 @@ The goal is to reuse ideas and only reuse code when the license and technical fi
 3. Validate general price history after the next successful collection run. The tracker starts with a baseline and only reports a drop after a later lower USD observation; it is not sold-price research.
 4. Test the extension's new-listing alerts on a real installed browser with saved searches, and tune the 15-minute polling cadence/deduplication. Do not store Discord webhook secrets in browser storage.
 5. Make family closet sync conflict handling observable and test it with two devices. The current polling works only while a page is open; it is not real-time push.
-6. Review the remaining reverse-Pinterest and historical-newspaper branch diffs as small, tested ports, not whole-branch merges.
+6. Review the remaining reverse-Pinterest branch diff as a small, tested port, not a whole-branch merge. The Frederick newspaper OCR feature is already merged into `main`.
 7. Add end-to-end browser tests for mobile layout, empty states, failed image loads, and shared save/un-save behavior.
 
 ## Validation rules
