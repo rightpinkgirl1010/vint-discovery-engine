@@ -174,6 +174,7 @@
   function start() {
     var nav = document.querySelector("aside nav"), main = document.querySelector("main");
     if (!nav || !main) return;
+    var initialProfile=me(); if(window.AtticRadarTrunk&&initialProfile)window.AtticRadarTrunk.setWho(initialProfile.name==="Sister"?"Sister":"Me");
     var style = document.createElement("style");
     style.textContent = ".ar-pp{display:flex;flex-wrap:wrap;gap:6px;padding:8px;font-size:12px}.ar-pp button,.ar-pp select{font-size:12px}.ar-box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}.ar-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}.ar-fields input{display:block;width:100%;box-sizing:border-box;padding:8px}.ar-box li{margin:6px 0}";
     document.head.appendChild(style);
