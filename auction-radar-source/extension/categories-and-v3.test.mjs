@@ -118,7 +118,7 @@ test('v3/v8 static integration and shared-module sync checks', () => {
   assert.match(popupHtml, /tabUpcoming/);
   assert.match(popupHtml, /Cloudflare Sync URL/);
 
-  const dashHtml = fs.readFileSync(path.join(rootDir, 'auction/index.html'), 'utf8');
+  const dashHtml = fs.readFileSync(path.resolve(rootDir, '..', 'auction-radar/index.html'), 'utf8');
   assert.match(dashHtml, /id="cats"/);
   assert.match(dashHtml, /Total price: Low → High/);
   assert.match(dashHtml, /Category A→Z/);
@@ -132,6 +132,6 @@ test('v3/v8 static integration and shared-module sync checks', () => {
 
   assert.equal(
     fs.readFileSync(path.join(rootDir, 'extension/categories.js'), 'utf8'),
-    fs.readFileSync(path.join(rootDir, 'auction/categories.js'), 'utf8')
+    fs.readFileSync(path.resolve(rootDir, '..', 'auction-radar/categories.js'), 'utf8')
   );
 });
