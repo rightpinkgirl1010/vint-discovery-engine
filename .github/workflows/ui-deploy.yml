@@ -10,6 +10,7 @@ on:
       - "*.css"
       - "*.js"
       - "auction-radar/**"
+      - "attic-radar-two/**"
       - ".github/workflows/ui-deploy.yml"
   workflow_dispatch:
 permissions:
@@ -42,6 +43,7 @@ jobs:
           done
           cp -r data _site/data
           if [ -d "auction-radar" ]; then cp -r auction-radar _site/auction-radar; fi
+          if [ -d "attic-radar-two" ]; then cp -r attic-radar-two _site/attic-radar-two; fi
           rm -f _site/data/geocode_cache.json
           for d in pins Pins; do
             if [ -d "$d" ]; then cp -r "$d" "_site/$d"; fi
