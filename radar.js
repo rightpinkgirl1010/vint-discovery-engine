@@ -59,4 +59,5 @@ $("#detail").addEventListener("click",e=>{if(e.target.id==="detail")$("#detail")
   render();
   window.addEventListener("focus",syncFitProfile);
   setInterval(syncFitProfile,60000);
-})();;
+})();
+})();
