@@ -87,15 +87,27 @@ The goal is to reuse ideas and only reuse code when the license and technical fi
 4. **Offline/background notifications:** the Auction Radar extension uses a Manifest V3 service worker, alarms, and Chrome notifications for auction deadlines and now supports saved Attic Radar searches. It checks the public listing and price-drop snapshots every 15 minutes, establishes baselines before alerting, deduplicates listing/drop IDs, and opens Visual Radar or Price Watch with the search prefilled. Chrome must still be running; a website tab alone cannot reliably notify after it is closed.
 5. **Closet intelligence:** outfit planning, wear history, packing lists, and "what goes with what" are good future directions, but should not become a second giant app before discovery, fit, and saving are reliable.
 
+### Marketplace UX references
+
+These are product patterns, not code copied from the services:
+
+| Reference | Observed pattern | Attic Radar implication |
+|---|---|---|
+| [Depop saved searches](https://depophelp.zendesk.com/hc/en-gb/articles/360019648117-Saved-Searches) | Save searches with size, brand, and price; weekly alerts; saved searches cannot be edited | Next alert upgrade: structured, editable size/category/brand/maximum-price filters instead of phrase-only searches |
+| [eBay saved searches](https://www.ebay.com/help/buying/finding-items-managing-purchases/save-search?id=4051&ra=true) | Saved searches can be edited with price, color, and listing-type filters; new-listing alerts | Preserve editable searches and let one search combine text with hard filters |
+| [Pinterest visual search](https://help.pinterest.com/en/article/use-visual-search-features) | Select and resize a region of a Pin, search that object, then refine with keywords | Future visual-search upgrade: crop a bag/shoe/clothing region from a Pin and rerank on that region rather than the full image |
+| [Google Lens shopping](https://blog.google/products-and-platforms/products/shopping/visual-search-lens-shopping/) | Image search can identify products and surface price, deals, reviews, and retailers | Price Watch now tracks observed prices in our own feed; cross-retailer price comparison is a separate future feature |
+| [Depop ranking explanation](https://depophelp.zendesk.com/hc/en-gb/articles/9422984899985-How-Depop-ranks-search-results-and-recommends-listings) | Relevance, popularity, seller location, shopping habits, sizes, prices, and recency all contribute | Our current ranker uses visual/attribute evidence, user feedback reranking, and listing metadata; it does not train model weights or have reliable cross-marketplace popularity signals |
+
 ## Remaining work, in priority order
 
 1. Validate the new Radar and Face-Off pages against real production data and mobile browsers; test shared-save failures and retry behavior.
-2. Make size matching category-aware and evidence-rich using seller measurements where available. Collect "fit great / ran small / ran large" feedback without claiming universal brand sizing.
+2. Improve fit confidence using seller measurements where available. The active Fit Passport now informs Radar labels and filters; collect "fit great / ran small / ran large" feedback without claiming universal brand sizing.
 3. Validate general price history after the next successful collection run. The tracker starts with a baseline and only reports a drop after a later lower USD observation; it is not sold-price research.
-4. Test the extension's new-listing alerts on a real installed browser with saved searches, and tune the 15-minute polling cadence/deduplication. Do not store Discord webhook secrets in browser storage.
+4. Test the extension's new-listing and price-drop alerts on a real installed browser. Add structured size/category/brand/max-price filters to saved searches. Do not store Discord webhook secrets in browser storage.
 5. Make family closet sync conflict handling observable and test it with two devices. The current polling works only while a page is open; it is not real-time push.
-6. Review the remaining reverse-Pinterest branch diff as a small, tested port, not a whole-branch merge. The Frederick newspaper OCR feature is already merged into `main`.
-7. Add end-to-end browser tests for mobile layout, empty states, failed image loads, and shared save/un-save behavior.
+6. The reverse-Pinterest branch has been reviewed; its exact-reference filter and documentation are already on `main`. The Frederick newspaper OCR feature is also merged into `main`.
+7. Extend browser coverage to failed image loads, more mobile breakpoints, and two-device family-sync conflict handling.
 
 ## Validation rules
 
