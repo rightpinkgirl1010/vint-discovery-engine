@@ -184,7 +184,7 @@ test('Generic fallback: <time datetime> and visible countdown text', () => {
 
 test('manifest.json and content.js enforce minimal matches and closed Shadow DOM', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, 'manifest.json'), 'utf8'));
-  assert.equal(manifest.version, '0.4.0');
+  assert.equal(manifest.version, '0.5.0');
   assert.equal(manifest.content_scripts.length, 1);
   const cs = manifest.content_scripts[0];
   assert.deepEqual(cs.matches, [
