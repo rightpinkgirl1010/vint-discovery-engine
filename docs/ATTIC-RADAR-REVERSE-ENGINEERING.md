@@ -117,13 +117,16 @@ These are product patterns, not code copied from the services:
 
 ## Remaining work, in priority order
 
-1. Validate the new Radar and Face-Off pages against real production data and mobile browsers; test shared-save failures and retry behavior.
-2. Improve fit confidence using seller measurements where available. The active Fit Passport now informs Radar labels and filters; collect "fit great / ran small / ran large" feedback without claiming universal brand sizing.
-3. Validate general price history after the next successful collection run. The tracker starts with a baseline and only reports a drop after a later lower USD observation; it is not sold-price research.
-4. Test the extension's new-listing and price-drop alerts on a real installed browser. Add structured size/category/brand/max-price filters to saved searches. Do not store Discord webhook secrets in browser storage.
-5. Make family closet sync conflict handling observable and test it with two devices. The current polling works only while a page is open; it is not real-time push.
-6. The reverse-Pinterest branch has been reviewed; its exact-reference filter and documentation are already on `main`. The Frederick newspaper OCR feature is also merged into `main`.
-7. Extend browser coverage to failed image loads, more mobile breakpoints, and two-device family-sync conflict handling.
+1. Finish full browser regression testing against the production listing feed, especially mobile swipes, image failures, shared-save retry behavior, and the Near Frederick sale mode.
+2. Improve fit confidence with seller measurements and category-specific size parsing. Current Fit Passport guidance is a heuristic, not a fit guarantee.
+3. Wait for the next successful collection to establish the first general-price baseline; verify the price history and price-drop files afterward.
+4. Test the packaged extension in an actually installed Chrome profile. Add structured saved-search filters for size, category, brand, and maximum price. Current page-level hunts are phrase-based.
+5. Add Discord alerts through a server-side Worker secret and authenticated notification endpoint. Do not store webhook URLs in browser local storage.
+6. Build a true user-photo or pasted-link visual search flow with object-region cropping and text refinements. Current visual matching ranks the collected inventory against existing Pinterest references; it does not yet accept arbitrary new photos as live queries.
+7. Expand Goodwill and marketplace coverage only through official APIs, feeds, or permitted manual search links. Do not bypass anti-bot controls or scrape restricted pages.
+8. Trunk sharing currently uses JSON file export/import. Fit Passport profiles sync through the family-code Worker while a page is open, but the personal trunk itself does not yet sync automatically between devices.
+9. The reverse-Pinterest branch has been reviewed; its exact-reference filter and documentation are already on `main`. The Frederick newspaper OCR feature is also merged into `main`.
+
 
 ## Validation rules
 
