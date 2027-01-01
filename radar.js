@@ -11,7 +11,7 @@ const safeUrl=u=>{try{const x=new URL(String(u||""),location.href);return /^http
 const image=u=>safeUrl(u);
 function fitVerdict(x){try{return window.ArPassport&&typeof window.ArPassport.fit==="function"?window.ArPassport.fit(x):""}catch{return""}}
 function fitPasses(x,mode){const v=fitVerdict(x).toLowerCase();if(mode==="likely")return /likely fits|usual size range|measurement is close/.test(v);if(mode==="avoid")return !/wrong size|too small|may be tight|smaller than your usual size|measured waist appears smaller|waist may feel snug/.test(v);return true}
-function updateFitStatus(){const p=window.ArPassport&&typeof window.ArPassport.profile==="function"?window.ArPassport.profile():null;const has=p&&["topSize","bottomSize","dressSize","shoe","foot","waist","hips","bust","inseam"].some(k=>String(p[k]||"").trim());$("#fitFilter").disabled=!has;$("#fitStatus").textContent=has?"Fit guidance uses "+(p.name||"your active profile")+". Labels are approximate; check seller measurements.":"Add your sizes in Fit Passport to enable fit-aware filtering."}
+function updateFitStatus(){const p=window.ArPassport&&typeof window.ArPassport.profile==="function"?window.ArPassport.profile():null;if(p&&window.AtticRadarTrunk)window.AtticRadarTrunk.setWho(p.name==="Sister"?"Sister":"Me");const has=p&&["topSize","bottomSize","dressSize","shoe","foot","waist","hips","bust","inseam"].some(k=>String(p[k]||"").trim());$("#fitFilter").disabled=!has;$("#fitStatus").textContent=has?"Fit guidance uses "+(p.name||"your active profile")+". Labels are approximate; check seller measurements.":"Add your sizes in Fit Passport to enable fit-aware filtering."}
 let profileSyncBusy=false;
 async function syncFitProfile(){if(profileSyncBusy||document.visibilityState==="hidden"||!window.ArPassport||!window.ArPassport.syncForDiscovery)return;profileSyncBusy=true;try{await window.ArPassport.syncForDiscovery();window.ArPassport.refresh();updateFitStatus();render()}finally{profileSyncBusy=false}}
 const pinImage=x=>{const p=(x.pinMatches||[])[0];if(!p||!p.src)return"";return /^https?:/i.test(p.src)?safeUrl(p.src):safeUrl(RAW+encodeURI(p.src))};
@@ -37,7 +37,7 @@ function openTrunk(){
  const box=$("#detail");box.replaceChildren();
  const close=node("button","close","Close");close.onclick=closeDetail;
  box.append(close,node("p","eyebrow",t.who()+" · personal trunk"),node("h2","",t.who()==="Me"?"My trunk":"Sister’s trunk"));
- const switcher=node("button","", "Switch to "+(t.who()==="Me"?"Sister":"Me"));switcher.onclick=()=>{t.switchWho();updateTrunkButton();openTrunk()};box.append(switcher);
+ const switcher=node("button","", "Switch to "+(t.who()==="Me"?"Sister":"Me"));switcher.onclick=()=>{t.switchWho();if(window.ArPassport&&window.ArPassport.selectProfile)window.ArPassport.selectProfile(t.who());updateFitStatus();updateTrunkButton();openTrunk()};box.append(switcher);
  const actions=node("div","trunk-actions");
  const exportJson=node("button","","Share trunk JSON");exportJson.onclick=()=>downloadFile("attic-radar-"+t.who().toLowerCase()+"-trunk.json",JSON.stringify(t.exportObject(),null,2),"application/json");
  const exportCsv=node("button","","Export trunk CSV");exportCsv.onclick=()=>downloadFile("attic-radar-"+t.who().toLowerCase()+"-trunk.csv",t.csv(),"text/csv;charset=utf-8");
