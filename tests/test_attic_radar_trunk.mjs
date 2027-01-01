@@ -38,7 +38,7 @@ test('trunk JSON export imports into Sister when Me imports Me, and CSV is safe'
   assert.equal(target, 'Sister');
   trunk.setWho('Sister');
   assert.equal(trunk.status('item-1'), 'Bought');
-  assert.deepEqual(trunk.hunts(), ['Coach']);
+  assert.deepEqual(trunk.hunts(), [{ query: 'Coach', brand: '', category: '', maxPrice: '', fitMode: '' }]);
   assert.match(trunk.csv(), /'=SUM/);
   assert.match(trunk.csv(), /Event date/);
   assert.match(trunk.csv(), /Frederick, Maryland/);
@@ -55,7 +55,7 @@ test('saved hunts baseline existing listings and only return new permitted match
   trunk.addHunt('Coach Soho', [old]);
   assert.deepEqual(trunk.checkNewMatches([old, fresh, blocked, mystery]).map(x => x.id), ['new']);
   assert.deepEqual(trunk.checkNewMatches([old, fresh, blocked, mystery]), []);
-  assert.deepEqual(trunk.hunts(), ['Coach Soho']);
+  assert.deepEqual(trunk.hunts(), [{ query: 'Coach Soho', brand: '', category: '', maxPrice: '', fitMode: '' }]);
   trunk.setWho('Sister');
   assert.deepEqual(trunk.hunts(), []);
   trunk.setWho('Me');
@@ -71,4 +71,18 @@ test('importing a different person’s file while Sister is selected targets Sis
   const target = trunk.importObject({ who: 'Me', marks: { 'bag-2': 'Watching' }, items: { 'bag-2': { id: 'bag-2', title: 'Vintage bag' } } });
   assert.equal(target, 'Sister');
   assert.equal(trunk.status('bag-2'), 'Watching');
+});
+
+test('structured hunts enforce brand, category and maximum price', async () => {
+  globalThis.window = {};
+  globalThis.localStorage = storage();
+  const trunk = (await import('../attic_radar_trunk.js?trunk-structured-hunts')).default || globalThis.window.AtticRadarTrunk;
+  const baseline = { id: 'baseline', title: 'Coach shoulder bag', brand: 'Coach', category: 'handbag', price: '90' };
+  const good = { id: 'good', title: 'Vintage Coach tote bag', brand: 'Coach', category: 'handbag', price: '80' };
+  const expensive = { id: 'expensive', title: 'Vintage Coach tote bag', brand: 'Coach', category: 'handbag', price: '180' };
+  const wrongBrand = { id: 'wrong-brand', title: 'Vintage Dooney tote bag', brand: 'Dooney', category: 'handbag', price: '80' };
+  const wrongCategory = { id: 'wrong-category', title: 'Coach boots', brand: 'Coach', category: 'shoes', price: '80' };
+  trunk.addHunt({ query: 'Coach', brand: 'Coach', category: 'bags', maxPrice: '100' }, [baseline]);
+  assert.deepEqual(trunk.checkNewMatches([baseline, good, expensive, wrongBrand, wrongCategory]).map(x => x.id), ['good']);
+  assert.deepEqual(trunk.hunts(), [{ query: 'Coach', brand: 'Coach', category: 'bags', maxPrice: '100', fitMode: '' }]);
 });
