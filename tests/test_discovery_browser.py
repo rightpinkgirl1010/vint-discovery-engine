@@ -78,6 +78,11 @@ class DiscoveryBrowserTests(unittest.TestCase):
                 page.wait_for_function("document.querySelector('#status').textContent.includes('Saved')")
                 self.assertTrue(saved)
 
+            page.goto(self.base + "/price-watch.html", wait_until="domcontentloaded")
+            page.wait_for_function("document.querySelector('#tracked').textContent !== '—'", timeout=10000)
+            self.assertEqual(page.locator("#tracked").inner_text(), "0")
+            self.assertIn("asking prices", page.locator(".intro").inner_text().lower())
+
             browser.close()
         self.assertEqual(page_errors, [], "Browser JavaScript errors: " + "; ".join(page_errors))
 
