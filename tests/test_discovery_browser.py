@@ -121,6 +121,7 @@ class DiscoveryBrowserTests(unittest.TestCase):
                 self.assertEqual(int(page.locator("#count").inner_text().split(" finds")[0]), before_hide)
                 page.get_by_role("button", name="Details").first.click()
                 page.get_by_role("button", name="Wanted").click()
+                page.get_by_role("button", name="Close").click()
                 page.wait_for_function("document.querySelector('#openTrunk').textContent.includes('(1)')")
                 page.locator("#openTrunk").click()
                 self.assertIn("My trunk", page.locator("#detail").inner_text())
