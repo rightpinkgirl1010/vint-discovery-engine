@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - "build_bag_intelligence.py"
+      - "price_history.py"
       - "data/bag_research.json"
       - "data/shoe_guide.json"
       - "data/featured.json"
@@ -91,6 +92,8 @@ jobs:
       - name: Set aside the committed snapshot
         run: |
           cp data/listings.json "$RUNNER_TEMP/committed-listings.json" || true
+          cp data/price_history.json "$RUNNER_TEMP/committed-price-history.json" || true
+          cp data/price_drops.json "$RUNNER_TEMP/committed-price-drops.json" || true
           cp data/property_context.json "$RUNNER_TEMP/committed-property-context.json" || true
       - name: Restore the last collected listings
         uses: actions/cache/restore@v6
@@ -99,14 +102,35 @@ jobs:
             data/listings.json
             data/bag_price_history.json
             data/shoe_price_history.json
+            data/price_history.json
+            data/price_drops.json
             data/depop_rate_state.json
             data/historical_sales.json
             data/property_context.json
             data/research.json
             data/public_sources.json
+            data/price_history.json
+            data/price_drops.json
             .cache/geocode_cache.json
           key: listings-${{ github.run_id }}
           restore-keys: listings-
+      - name: Keep the newest committed or cached price history
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, shutil
+          for name in ("price_history.json", "price_drops.json"):
+              committed = pathlib.Path("${{ runner.temp }}/committed-" + name.replace(".json", "-" + name))
+              # Use explicit fallback names from the committed snapshot step.
+              committed = pathlib.Path("${{ runner.temp }}/committed-price-history.json" if name == "price_history.json" else "${{ runner.temp }}/committed-price-drops.json")
+              current = pathlib.Path("data") / name
+              def stamp(path):
+                  try: return str(json.loads(path.read_text(encoding="utf-8")).get("updated") or "")
+                  except Exception: return ""
+              if committed.exists() and (not current.exists() or stamp(committed) > stamp(current)):
+                  current.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copy2(committed, current)
+              print(name, "updated:", stamp(current))
+          PY
       - name: Keep whichever snapshot has the newest matching progress
         run: python3 pick_snapshot.py "$RUNNER_TEMP/committed-listings.json" data/listings.json
       - name: Keep whichever property context has more Census tracts
@@ -165,6 +189,9 @@ jobs:
           CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
           EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID || secrets.EBAY_ID || secrets.EBAY_APP_ID }}
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET || secrets.EBAY_SECRET || secrets.EBAY_CERT_ID }}
+      - name: Record general listing price history and price drops
+        if: steps.collect.outcome == 'success'
+        run: python -u price_history.py
       - name: Build Pinterest-led vintage bag radar and record observed prices
         if: steps.collect.outcome == 'success'
         run: python -u build_bag_intelligence.py
@@ -197,9 +224,11 @@ jobs:
           cp data/bag_price_history.json "$persist_dir/data/bag_price_history.json"
           cp data/shoe_intelligence.json "$persist_dir/data/shoe_intelligence.json"
           cp data/shoe_price_history.json "$persist_dir/data/shoe_price_history.json"
+          cp data/price_history.json "$persist_dir/data/price_history.json"
+          cp data/price_drops.json "$persist_dir/data/price_drops.json"
           git -C "$persist_dir" config user.name "github-actions[bot]"
           git -C "$persist_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C "$persist_dir" add data/listings.json data/bag_intelligence.json data/bag_price_history.json data/shoe_intelligence.json data/shoe_price_history.json
+          git -C "$persist_dir" add data/listings.json data/bag_intelligence.json data/bag_price_history.json data/shoe_intelligence.json data/shoe_price_history.json data/price_history.json data/price_drops.json
           if git -C "$persist_dir" diff --cached --quiet; then
             echo "Saved listings are already current; no commit needed."
             exit 0
