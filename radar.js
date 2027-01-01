@@ -33,6 +33,7 @@ function setTrunkStatus(x,value){const t=window.AtticRadarTrunk;if(!t)return;con
 function addSwipe(card,x){card.classList.add("swipe-card");let start=null;card.addEventListener("pointerdown",e=>{if(e.target.closest("button,a,input,select"))return;start={x:e.clientX,y:e.clientY};try{card.setPointerCapture(e.pointerId)}catch{}});card.addEventListener("pointerup",e=>{if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;start=null;if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.25)return;if(dx>0)setTrunkStatus(x,"Wanted");else setTrunkStatus(x,"No")});card.addEventListener("pointercancel",()=>{start=null})}
 function updateTrunkButton(){if(!window.AtticRadarTrunk)return;$("#openTrunk").textContent=(window.AtticRadarTrunk.who()==="Me"?"My trunk":"Sister’s trunk")+" ("+window.AtticRadarTrunk.count()+")"}
 function closeDetail(){const box=$("#detail");box.classList.remove("open");box.setAttribute("aria-hidden","true")}
+function formatHunt(h){const x=typeof h==="string"?{query:h}:h||{},parts=[];if(x.query)parts.push(x.query);if(x.brand)parts.push("Brand: "+x.brand);if(x.category)parts.push(x.category);if(x.maxPrice)parts.push("≤ $"+x.maxPrice);if(x.fitMode)parts.push(x.fitMode==="likely"?"Likely fit":"Hide likely mismatches");return parts.join(" · ")||"Filtered hunt"}
 function downloadFile(name,content,type){const blob=new Blob([content],{type:type||"application/octet-stream"}),href=URL.createObjectURL(blob),a=document.createElement("a");a.href=href;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),1000)}
 function openTrunk(){
  const t=window.AtticRadarTrunk;if(!t)return;
@@ -66,7 +67,7 @@ function openTrunk(){
  box.append(noSection);
  const huntSection=node("section","trunk-section"),hunts=t.hunts();huntSection.append(node("h3","","Saved hunts ("+hunts.length+")"));
  if(!hunts.length)huntSection.append(node("small","muted","Use Keep listening to watch a search for new matches when you open Radar."));
- hunts.forEach((q,i)=>{const row=node("div","trunk-item"),label=node("strong","",q),remove=node("button","","Remove");remove.onclick=()=>{t.removeHunt(i);openTrunk()};row.append(label,remove);huntSection.append(row)});
+ hunts.forEach((hunt,i)=>{const row=node("div","trunk-item"),label=node("strong","",formatHunt(hunt)),run=node("button","","Run"),remove=node("button","","Remove"),h=typeof hunt==="string"?{query:hunt}:hunt;run.onclick=()=>{$("#search").value=h.query||"";$("#brandFilter").value=h.brand||"";$("#category").value=h.category||"";$("#maxPrice").value=h.maxPrice||"500";$("#fitFilter").value=h.fitMode||"";nearMode=false;updateModeControls();closeDetail();render()};remove.onclick=()=>{t.removeHunt(i);openTrunk()};row.append(label,run,remove);huntSection.append(row)});
  box.append(huntSection);
  box.classList.add("open");box.setAttribute("aria-hidden","false");
 }
