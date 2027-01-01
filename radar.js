@@ -12,6 +12,8 @@ const image=u=>safeUrl(u);
 function fitVerdict(x){try{return window.ArPassport&&typeof window.ArPassport.fit==="function"?window.ArPassport.fit(x):""}catch{return""}}
 function fitPasses(x,mode){const v=fitVerdict(x).toLowerCase();if(mode==="likely")return /likely fits|usual size range|measurement is close/.test(v);if(mode==="avoid")return !/wrong size|too small|may be tight|smaller than your usual size|measured waist appears smaller|waist may feel snug/.test(v);return true}
 function updateFitStatus(){const p=window.ArPassport&&typeof window.ArPassport.profile==="function"?window.ArPassport.profile():null;const has=p&&["topSize","bottomSize","dressSize","shoe","foot","waist","hips","bust","inseam"].some(k=>String(p[k]||"").trim());$("#fitFilter").disabled=!has;$("#fitStatus").textContent=has?"Fit guidance uses "+(p.name||"your active profile")+". Labels are approximate; check seller measurements.":"Add your sizes in Fit Passport to enable fit-aware filtering."}
+let profileSyncBusy=false;
+async function syncFitProfile(){if(profileSyncBusy||document.visibilityState==="hidden"||!window.ArPassport||!window.ArPassport.syncForDiscovery)return;profileSyncBusy=true;try{await window.ArPassport.syncForDiscovery();window.ArPassport.refresh();updateFitStatus();render()}finally{profileSyncBusy=false}}
 const pinImage=x=>{const p=(x.pinMatches||[])[0];if(!p||!p.src)return"";return /^https?:/i.test(p.src)?safeUrl(p.src):safeUrl(RAW+encodeURI(p.src))};
 const money=v=>{const n=Number(String(v??"").replace(/[^0-9.]/g,""));return Number.isFinite(n)&&n>0?"$"+n.toFixed(0):"Price not listed"};
 const category=x=>{const t=((x.title||"")+" "+(x.category||"")).toLowerCase();if(/\b(bag|bags|purse|purses|tote|totes|satchel|satchels|handbag|handbags|clutch|clutches|hobo)\b/.test(t))return"bags";if(/\b(shoe|shoes|boot|boots|heel|heels|sneaker|sneakers|loafer|loafers|sandal|sandals|pump|pumps|mule|mules)\b/.test(t))return"shoes";if(/\b(clothing|apparel|jacket|jackets|coat|coats|jean|jeans|shirt|shirts|dress|dresses|skirt|skirts|sweater|sweaters|hoodie|hoodies|pant|pants|blouse|blouses|cardigan|cardigans|top|tops)\b/.test(t))return"clothes";return"other"};
@@ -44,6 +46,17 @@ $("#exportSaved").addEventListener("click",()=>{
   a.href=href;a.download="attic-radar-saved-finds.csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),1000);
 });$("#toggleView").addEventListener("click",()=>{view=view==="radar"?"list":"radar";$("#toggleView").textContent=view==="radar"?"Show list":"Show radar";render()});
 $("#detail").addEventListener("click",e=>{if(e.target.id==="detail")$("#detail").classList.remove("open")});
-(async function start(){updateFitStatus();window.addEventListener("storage",e=>{if(e.key==="ar-passport-v1"||e.key==="ar-profile"){if(window.ArPassport&&window.ArPassport.refresh)window.ArPassport.refresh();updateFitStatus();render()}});try{const response=await fetch("data/listings.json",{cache:"no-store"});if(!response.ok)throw Error("Listings feed returned HTTP "+response.status);const data=await response.json();all=(data.listings||data||[]).filter(x=>x&&x.id);$("#count").textContent=all.length+" listings loaded"}catch(e){$("#count").textContent="Could not load data/listings.json: "+e.message;return}
-try{if(window.AtticRadarSharedFavorites){backend=await window.AtticRadarSharedFavorites.connect();backend.subscribe(ids=>{saved=new Set(ids||[]);render()})}}catch(e){$("#count").textContent+=" · shared saving unavailable";console.warn(e)}render()})();
-})();
+(async function start(){
+  window.addEventListener("storage",e=>{if(e.key==="ar-passport-v1"||e.key==="ar-profile"){if(window.ArPassport&&window.ArPassport.refresh)window.ArPassport.refresh();updateFitStatus();render()}});
+  try{
+    const response=await fetch("data/listings.json",{cache:"no-store"});
+    if(!response.ok)throw Error("Listings feed returned HTTP "+response.status);
+    const data=await response.json();all=(data.listings||data||[]).filter(x=>x&&x.id);
+    $("#count").textContent=all.length+" listings loaded";
+  }catch(e){$("#count").textContent="Could not load data/listings.json: "+e.message;return}
+  await syncFitProfile();
+  try{if(window.AtticRadarSharedFavorites){backend=await window.AtticRadarSharedFavorites.connect();backend.subscribe(ids=>{saved=new Set(ids||[]);render()})}}catch(e){$("#count").textContent+=" · shared saving unavailable";console.warn(e)}
+  render();
+  window.addEventListener("focus",syncFitProfile);
+  setInterval(syncFitProfile,60000);
+})();;
