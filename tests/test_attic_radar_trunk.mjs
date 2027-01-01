@@ -60,3 +60,13 @@ test('saved hunts baseline existing listings and only return new permitted match
   trunk.removeHunt(0);
   assert.deepEqual(trunk.hunts(), []);
 });
+
+test('importing a different person’s file while Sister is selected targets Sister', async () => {
+  globalThis.window = {};
+  globalThis.localStorage = storage();
+  const trunk = (await import('../attic_radar_trunk.js?trunk-import-target')).default || globalThis.window.AtticRadarTrunk;
+  trunk.setWho('Sister');
+  const target = trunk.importObject({ who: 'Me', marks: { 'bag-2': 'Watching' }, items: { 'bag-2': { id: 'bag-2', title: 'Vintage bag' } } });
+  assert.equal(target, 'Sister');
+  assert.equal(trunk.status('bag-2'), 'Watching');
+});
