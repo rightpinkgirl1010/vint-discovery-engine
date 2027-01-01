@@ -21,6 +21,14 @@ class DiscoveryExperiencePageTests(unittest.TestCase):
         self.assertIn("your Face-Off taste", js)
         self.assertIn("Math.min(.08", js)
 
+    def test_sale_map_exposes_date_presets_and_date_inputs(self):
+        html = (ROOT / "map.html").read_text(encoding="utf-8")
+        self.assertIn('id="dateFrom"', html)
+        self.assertIn('id="dateTo"', html)
+        self.assertIn("function setFiveYears()", html)
+        self.assertIn("function setToday()", html)
+        self.assertIn("addYears(n,-5)", html)
+
     def test_visual_radar_has_dynamic_near_frederick_mode(self):
         html = (ROOT / "radar.html").read_text(encoding="utf-8")
         js = (ROOT / "radar.js").read_text(encoding="utf-8")
