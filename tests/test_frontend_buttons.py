@@ -857,6 +857,7 @@ export async function runTransaction(_db, callback) {
             self.assertRegex(self.page.locator("#mapStatus").inner_text(), r"\b1\s+mapped\s+events?\b")
             self.page.locator("#kind").select_option("yard")
             self.assertRegex(self.page.locator("#mapStatus").inner_text(), r"\b0\s+mapped\s+events?\b")
+            self.page.locator("#kind").select_option("estate")
 
             self.page.locator("#fiveYearView").click()
             self.assertRegex(self.page.locator("#mapStatus").inner_text(), r"\b1\s+dated\s+events?\b")
