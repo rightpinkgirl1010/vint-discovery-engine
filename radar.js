@@ -35,7 +35,7 @@ function updateTrunkButton(){if(!window.AtticRadarTrunk)return;$("#openTrunk").t
 function closeDetail(){const box=$("#detail");box.classList.remove("open");box.setAttribute("aria-hidden","true")}
 function formatHunt(h){const x=typeof h==="string"?{query:h}:h||{},parts=[];if(x.query)parts.push(x.query);if(x.brand)parts.push("Brand: "+x.brand);if(x.category)parts.push(x.category);if(x.maxPrice)parts.push("≤ $"+x.maxPrice);if(x.fitMode)parts.push(x.fitMode==="likely"?"Likely fit":"Hide likely mismatches");return parts.join(" · ")||"Filtered hunt"}
 function downloadFile(name,content,type){const blob=new Blob([content],{type:type||"application/octet-stream"}),href=URL.createObjectURL(blob),a=document.createElement("a");a.href=href;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),1000)}
-function openTrunk(){
+function openTrunk(skipSync){
  const t=window.AtticRadarTrunk;if(!t)return;
  const box=$("#detail");box.replaceChildren();
  const close=node("button","close","Close");close.onclick=closeDetail;
@@ -47,7 +47,7 @@ function openTrunk(){
  const importBtn=node("button","","Import trunk file");
  const file=node("input","");file.type="file";file.accept=".json,application/json";file.hidden=true;
  file.onchange=()=>{const chosen=file.files&&file.files[0];if(!chosen)return;if(chosen.size>5*1024*1024){alert("That trunk file is larger than 5 MB.");return}const reader=new FileReader();reader.onload=()=>{try{const target=t.importObject(JSON.parse(String(reader.result||"{}")));t.refresh();updateTrunkButton();openTrunk();$("#huntStatus").hidden=false;$("#huntStatus").textContent="Imported trunk into "+target+"."}catch(e){alert(e.message||"Could not import that trunk file.")}};reader.readAsText(chosen)};
- importBtn.onclick=()=>file.click();const syncBtn=node("button","","Sync now"),syncNote=node("p","muted",t.syncStatus());syncBtn.onclick=async()=>{syncBtn.disabled=true;await t.syncNow();syncNote.textContent=t.syncStatus();syncBtn.disabled=false};actions.append(exportJson,exportCsv,importBtn,syncBtn);box.append(actions,file,syncNote);t.syncNow().then(()=>{syncNote.textContent=t.syncStatus()});
+ importBtn.onclick=()=>file.click();const syncBtn=node("button","","Sync now"),syncNote=node("p","muted",t.syncStatus());syncBtn.onclick=async()=>{syncBtn.disabled=true;await t.syncNow();syncBtn.disabled=false;openTrunk(true)};actions.append(exportJson,exportCsv,importBtn,syncBtn);box.append(actions,file,syncNote);if(!skipSync)t.syncNow().then(()=>{syncNote.textContent=t.syncStatus();if(t.syncStatus().startsWith("Trunk synced")){updateTrunkButton();openTrunk(true)}});
  const state=t.getState(),marks=state.p[t.who()]||{},items=t.list(all);
  const noCount=Object.values(marks).filter(v=>v==="No").length;
  box.append(node("p","muted",items.length+" trunk finds · "+noCount+" marked Not for me. Use the same family code in Fit Passport on both devices to sync this trunk automatically. JSON export remains available as a backup."));
