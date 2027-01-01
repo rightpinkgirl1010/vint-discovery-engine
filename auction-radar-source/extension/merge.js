@@ -40,8 +40,8 @@ export function merge(a = {}, b = {}) {
 
 export async function sync(server, key, items) {
   if (!isValidSyncServer(server)) throw new Error('Sync server must use https://');
-  // text/plain is a CORS-safelisted content type, so Chrome does not send
-  // an OPTIONS preflight. The Worker still authenticates every sync with this key.
+  // Use a CORS-safelisted content type so GitHub Pages does not trigger OPTIONS.
+  // The Worker authenticates the key from the JSON body over HTTPS.
   const r = await fetch(server.trim().replace(/\/$/, '') + '/sync', {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
