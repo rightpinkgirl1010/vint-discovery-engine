@@ -43,7 +43,8 @@ The prototype is a useful interaction reference, not a production-ready data lay
 | Basic fit guidance | Size label, shoe size/insole, waist and purchase feedback | Heuristic; not a fit guarantee |
 | New size profile fields | Top, bottoms and dress sizes; preferred fit; approximate size comparison | Added |
 | Shared claimed/watching/pass states | `deal_intel.js`, Worker `/api/deal-status` | Implemented |
-| Bag price history and observed drops | `build_bag_intelligence.py`, `vintage_bag_radar.js` | Partial; requires repeated snapshots |
+| Bag price history and observed drops | `build_bag_intelligence.py`, `vintage_bag_radar.js` | Existing specialized tracker |
+| General listing price history | `price_history.py`, `data/price_history.json`, `data/price_drops.json` | Added; records USD asking-price snapshots, daily unchanged observations, and detected reductions after repeated hourly collection |
 | Auction bid history/reminders | Auction Radar extension, Chrome alarms and notifications | Works for saved auctions while extension is installed |
 | Browser notifications on site | `notifications_panel.js` | Only while the site is open; not background push |
 | Saved-search background alerts | Auction Radar extension service worker, `radar_watch.js`, Chrome alarms | Added; checks the public feed every 15 minutes while Chrome and the extension are running |
@@ -59,6 +60,7 @@ The prototype is a useful interaction reference, not a production-ready data lay
 | Historical newspaper leads | Historical archive collector and map panel | Separate leads; OCR discovery is still being expanded |
 | Source/feed health | Source intelligence and collection status UI | Implemented |
 | Visual Radar | `radar.html`, `radar.js` | Added; reads live `data/listings.json`, shared saves, and exports a Notion-ready CSV |
+| Price Watch | `price-watch.html`, `price-watch.js` | Added; displays observed price drops and tracked price histories |
 | Face-Off | `face-off.html`, `face-off.js` | Added; local preference learning, shared winner saves |
 
 ## Open-source research and reuse policy
@@ -86,7 +88,7 @@ The goal is to reuse ideas and only reuse code when the license and technical fi
 
 1. Validate the new Radar and Face-Off pages against real production data and mobile browsers; test shared-save failures and retry behavior.
 2. Make size matching category-aware and evidence-rich using seller measurements where available. Collect "fit great / ran small / ran large" feedback without claiming universal brand sizing.
-3. Extend price-history coverage beyond the bag feed and auction extension. Require multiple snapshots before calling something a price drop.
+3. Validate general price history after the next successful collection run. The tracker starts with a baseline and only reports a drop after a later lower USD observation; it is not sold-price research.
 4. Test the extension's new-listing alerts on a real installed browser with saved searches, and tune the 15-minute polling cadence/deduplication. Do not store Discord webhook secrets in browser storage.
 5. Make family closet sync conflict handling observable and test it with two devices. The current polling works only while a page is open; it is not real-time push.
 6. Review the remaining reverse-Pinterest and historical-newspaper branch diffs as small, tested ports, not whole-branch merges.
