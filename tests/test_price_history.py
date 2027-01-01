@@ -14,6 +14,8 @@ class PriceHistoryTests(unittest.TestCase):
         self.assertEqual(parse_price("155.00"), Decimal("155.00"))
         self.assertEqual(parse_price(None), None)
         self.assertEqual(parse_price("Make an offer"), None)
+        self.assertEqual(parse_price("$20-$30"), None)
+        self.assertEqual(parse_price("$20 was $35"), None)
         self.assertEqual(parse_price(-5), None)
 
     def test_first_observation_establishes_history_without_fake_drop(self):
