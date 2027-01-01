@@ -30,7 +30,7 @@ test('trunk JSON export imports into Sister when Me imports Me, and CSV is safe'
   globalThis.window = {};
   globalThis.localStorage = storage();
   const trunk = (await import('../attic_radar_trunk.js?trunk-share')).default || globalThis.window.AtticRadarTrunk;
-  trunk.setStatus({ id: 'item-1', title: '=SUM(1,1)', price: '10', url: 'https://example.test' }, 'Bought');
+  trunk.setStatus({ id: 'item-1', title: '=SUM(1,1)', price: '10', url: 'https://example.test', address: 'Frederick, Maryland', event_date: '2027-01-05' }, 'Bought');
   trunk.addHunt('Coach', []);
   const file = trunk.exportObject();
   assert.equal(file.who, 'Me');
@@ -40,6 +40,8 @@ test('trunk JSON export imports into Sister when Me imports Me, and CSV is safe'
   assert.equal(trunk.status('item-1'), 'Bought');
   assert.deepEqual(trunk.hunts(), ['Coach']);
   assert.match(trunk.csv(), /'=SUM/);
+  assert.match(trunk.csv(), /Event date/);
+  assert.match(trunk.csv(), /Frederick, Maryland/);
 });
 
 test('saved hunts baseline existing listings and only return new permitted matches', async () => {
