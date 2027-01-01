@@ -50,6 +50,7 @@ function mergeRemote(remote){
  for(const [id,item] of Object.entries(remote.items||{})){if(item&&typeof item==="object"&&Number(item._t||0)>Number(state.items[id]?._t||0))state.items[id]=item}
 }
 async function syncNow(){
+ if(syncTimer){clearTimeout(syncTimer);syncTimer=null}
  const code=familyCode(),api=String(window.ATTIC_RADAR_API_URL||"").replace(/\/+$/,"");
  if(!code){syncMessage="Add the same family code in Fit Passport on both devices. Trunk remains local until then.";return false}
  if(code.length<12){syncMessage="Family code must be at least 12 characters.";return false}
