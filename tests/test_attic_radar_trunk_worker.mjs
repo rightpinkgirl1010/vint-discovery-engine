@@ -43,8 +43,8 @@ test('Cloudflare trunk endpoint merges both people and keeps the newest status',
   assert.equal(first.body.doc.changes.Me.bag.status, 'Wanted');
 
   const second = await post(env, code, {
-    changes: { Me: { bag: { status: 'Watching', t: 200 } }, Sister: { boots: { status: 'Bought', t: 150 } } },
-    items: { boots: { id: 'boots', title: 'Vintage boots', _t: 150 } },
+    changes: { Me: { bag: { status: 'Watching', t: 200 } }, Sister: { boots: { status: 'Bought', t: 150 }, purse: { status: 'Claimed', t: 160 } } },
+    items: { boots: { id: 'boots', title: 'Vintage boots', _t: 150 }, purse: { id: 'purse', title: 'Local pickup purse', _t: 160 } },
     hunts: { Me: [], Sister: [{ query: 'boots' }] },
     huntUpdated: { Me: 0, Sister: 150 },
     seen: { Me: [], Sister: ['sister-seen'] }
@@ -52,6 +52,7 @@ test('Cloudflare trunk endpoint merges both people and keeps the newest status',
   assert.equal(second.response.status, 200);
   assert.equal(second.body.doc.changes.Me.bag.status, 'Watching');
   assert.equal(second.body.doc.changes.Sister.boots.status, 'Bought');
+  assert.equal(second.body.doc.changes.Sister.purse.status, 'Claimed');
   assert.equal(second.body.doc.items.bag.title, 'Vintage Coach bag');
   assert.equal(second.body.doc.items.boots.title, 'Vintage boots');
   assert.deepEqual(second.body.doc.seen.Me, ['old-listing']);
