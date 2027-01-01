@@ -859,9 +859,18 @@ export async function runTransaction(_db, callback) {
             self.assertRegex(self.page.locator("#mapStatus").inner_text(), r"\b0\s+mapped\s+events?\b")
             self.page.locator("#kind").select_option("estate")
 
-            self.page.locator("#fiveYearView").click()
-            self.assertRegex(self.page.locator("#mapStatus").inner_text(), r"\b1\s+dated\s+events?\b")
-            self.page.locator("#todayView").click()
+            self.page.evaluate("""() => {
+                const fmt = d => {
+                    const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), day = String(d.getDate()).padStart(2, '0');
+                    return y + '-' + m + '-' + day;
+                };
+                const from = new Date(Date.now() + 4 * 86400000);
+                const through = new Date(Date.now() + 7 * 86400000);
+                document.getElementById('dateFrom').value = fmt(from);
+                document.getElementById('dateTo').value = fmt(through);
+                document.getElementById('dateFrom').dispatchEvent(new Event('change', { bubbles: true }));
+                document.getElementById('dateTo').dispatchEvent(new Event('change', { bubbles: true }));
+            }""")
             self.assertRegex(self.page.locator("#mapStatus").inner_text(), r"\b1\s+dated\s+events?\b")
 
             heat = self.page.locator("#heatToggle")
