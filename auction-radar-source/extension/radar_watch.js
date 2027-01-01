@@ -1,4 +1,4 @@
-const EXCLUDED = /\b(?:sean(?:\s+john)?|akademiks|mystery(?:\s+bundle)?)\b/i;
+const EXCLUDED = /\b(?:sean(?:\s+john)?|akademiks|mystery\s*(?:box|bag|bundle|lot|pack|parcel|crate)?|surprise\s*(?:box|bag|bundle|lot|pack|parcel|crate)?|grab[\s-]?bag|blind\s*(?:box|bag|bundle|lot|pack)|unknown\s*(?:bundle|lot|bag|box)|unopened\s*(?:mystery|surprise|grab))\b/i;
 
 export function isExcludedWatchTerm(value) {
   return EXCLUDED.test(String(value || ""));
