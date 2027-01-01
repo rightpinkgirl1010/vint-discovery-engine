@@ -59,6 +59,11 @@ function openTrunk(){
   columns.append(group);
  });
  box.append(columns);
+ const notForMe=Object.entries(marks).filter(([,v])=>v==="No").map(([id])=>({id,item:t.getItem(id,all)})).filter(x=>x.item);
+ const noSection=node("section","trunk-section");noSection.append(node("h3","","Not for me ("+notForMe.length+")"));
+ if(!notForMe.length)noSection.append(node("small","muted","Nothing hidden in this profile."));
+ notForMe.forEach(entry=>{const row=node("div","trunk-item"),restore=node("button","","Restore to Radar");row.append(node("strong","",entry.item.title||"Hidden find"),restore);restore.onclick=()=>{t.clearStatus(entry.id);updateTrunkButton();openTrunk();render()};noSection.append(row)});
+ box.append(noSection);
  const huntSection=node("section","trunk-section"),hunts=t.hunts();huntSection.append(node("h3","","Saved hunts ("+hunts.length+")"));
  if(!hunts.length)huntSection.append(node("small","muted","Use Keep listening to watch a search for new matches when you open Radar."));
  hunts.forEach((q,i)=>{const row=node("div","trunk-item"),label=node("strong","",q),remove=node("button","","Remove");remove.onclick=()=>{t.removeHunt(i);openTrunk()};row.append(label,remove);huntSection.append(row)});
