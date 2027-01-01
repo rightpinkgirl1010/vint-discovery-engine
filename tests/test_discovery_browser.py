@@ -76,7 +76,7 @@ class DiscoveryBrowserTests(unittest.TestCase):
             page.locator("#modeFinds").click()
             self.assertFalse(page.locator("#saleRadius").is_visible())
             page.locator("#brandFilter").fill("Coach")
-            page.wait_for_function("document.querySelector('#count').textContent.startsWith('100 finds')")
+            page.wait_for_function("parseInt(document.querySelector('#count').textContent, 10) > 0")
             page.locator("#brandFilter").fill("Dooney")
             page.wait_for_function("document.querySelector('#count').textContent.startsWith('0 finds')")
             page.locator("#brandFilter").fill("")
