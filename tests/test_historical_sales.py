@@ -118,7 +118,7 @@ class HistoricalSalesTests(unittest.TestCase):
     def test_map_search_expands_across_local_classifieds_and_radius(self):
         root = pathlib.Path(__file__).resolve().parent.parent
         page = (root / "map.html").read_text(encoding="utf-8")
-        self.assertRegex(page, r'(?is)<option\b(?=[^>]*\bvalue\s*=\s*["\x27]75["\x27])(?=[^>]*\bselected\b)[^>]*>[^<]*75\s+miles[^<]*</option>')
+        self.assertRegex(page, r'(?is)<option\b(?=[^>]*\bvalue\s*=\s*["\x27]50["\x27])(?=[^>]*\bselected\b)[^>]*>[^<]*50\s+miles[^<]*</option>')
         self.assertIn('<option value="100">100 miles</option>', page)
         for host in ("baltimore.craigslist.org", "washingtondc.craigslist.org",
                      "frederick.craigslist.org", "hagerstown.craigslist.org"):
