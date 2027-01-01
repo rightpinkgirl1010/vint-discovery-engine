@@ -60,6 +60,13 @@ class DiscoveryBrowserTests(unittest.TestCase):
             page.wait_for_function("document.querySelector('#count').textContent.includes('finds')", timeout=20000)
             page.locator("#toggleView").click()
             self.assertTrue(page.locator("#cards").is_visible())
+            page.locator("#search").fill("Coach")
+            page.locator("#category").select_option("bags")
+            page.locator("#maxPrice").fill("50")
+            page.get_by_role("button", name="Clear filters").click()
+            self.assertEqual(page.locator("#search").input_value(), "")
+            self.assertEqual(page.locator("#category").input_value(), "")
+            self.assertEqual(page.locator("#maxPrice").input_value(), "500")
             if page.get_by_role("button", name="Details").count():
                 page.get_by_role("button", name="Details").first.click()
                 self.assertTrue(page.locator("#detail.open").count())
