@@ -76,18 +76,17 @@ async function trunk(q,e){
  if(typeof b.code!=="string"||b.code.trim().length<12||b.code.length>256)return err(q,e,"Family code must be 12–256 characters.");
  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(b.code.trim()));
  const key="trunk:"+[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
- const old=await get(e.ATTIC_KV,key,{changes:{Me:{},Sister:{}},items:{},hunts:{Me:[],Sister:[]},seen:{Me:[],Sister:[]}});
+ const old=await get(e.ATTIC_KV,key,{changes:{Me:{},Sister:{}},items:{},hunts:{Me:[],Sister:[]},huntUpdated:{Me:0,Sister:0},seen:{Me:[],Sister:[]}});
  const incoming=b.doc&&typeof b.doc==="object"?b.doc:{};
- const merged={changes:{Me:{...(old.changes?.Me||{})},Sister:{...(old.changes?.Sister||{})}},items:{...(old.items||{})},hunts:{Me:Array.isArray(old.hunts?.Me)?old.hunts.Me:[],Sister:Array.isArray(old.hunts?.Sister)?old.hunts.Sister:[]},seen:{Me:Array.isArray(old.seen?.Me)?old.seen.Me:[],Sister:Array.isArray(old.seen?.Sister)?old.seen.Sister:[]}};
+ const merged={changes:{Me:{...(old.changes?.Me||{})},Sister:{...(old.changes?.Sister||{})}},items:{...(old.items||{})},hunts:{Me:Array.isArray(old.hunts?.Me)?old.hunts.Me:[],Sister:Array.isArray(old.hunts?.Sister)?old.hunts.Sister:[]},huntUpdated:{Me:Number(old.huntUpdated?.Me)||0,Sister:Number(old.huntUpdated?.Sister)||0},seen:{Me:Array.isArray(old.seen?.Me)?old.seen.Me:[],Sister:Array.isArray(old.seen?.Sister)?old.seen.Sister:[]}};
  for(const person of ["Me","Sister"]){
   for(const [id,change] of Object.entries(incoming.changes?.[person]||{})){
    if(!id||id.length>200||!change||typeof change!=="object"||!Number.isFinite(Number(change.t)))continue;
    if(change.status!==null&&!["Wanted","Watching","Bought","Passed","No"].includes(change.status))continue;
    if(!merged.changes[person][id]||Number(change.t)>Number(merged.changes[person][id].t||0))merged.changes[person][id]={status:change.status,t:Number(change.t)};
   }
-  const hunts=merged.hunts[person],seenHunts=new Set(hunts.map(x=>JSON.stringify(x)));
-  for(const h of Array.isArray(incoming.hunts?.[person])?incoming.hunts[person].slice(-100):[]){if(!h||typeof h!=="object")continue;const v={query:String(h.query||"").slice(0,100),brand:String(h.brand||"").slice(0,60),category:String(h.category||""),maxPrice:String(h.maxPrice||""),fitMode:String(h.fitMode||"")},sig=JSON.stringify(v);if(!seenHunts.has(sig)){seenHunts.add(sig);hunts.push(v)}}
-  merged.hunts[person]=hunts.slice(-100);
+  const huntTime=Number(incoming.huntUpdated?.[person])||0;
+  if(huntTime>merged.huntUpdated[person]){merged.hunts[person]=(Array.isArray(incoming.hunts?.[person])?incoming.hunts[person].slice(-100):[]).filter(h=>h&&typeof h==="object").map(h=>({query:String(h.query||"").slice(0,100),brand:String(h.brand||"").slice(0,60),category:String(h.category||""),maxPrice:String(h.maxPrice||""),fitMode:String(h.fitMode||"")}));merged.huntUpdated[person]=huntTime}
   merged.seen[person]=[...new Set([...merged.seen[person],...(Array.isArray(incoming.seen?.[person])?incoming.seen[person].filter(x=>typeof x==="string"&&x.length<=200):[])])].slice(-5000);
  }
  for(const [id,item] of Object.entries(incoming.items||{})){if(!id||id.length>200||!item||typeof item!=="object")continue;if(Number(item._t||0)>Number(merged.items[id]?._t||0))merged.items[id]=item}
