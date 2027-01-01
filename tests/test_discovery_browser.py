@@ -63,8 +63,14 @@ class DiscoveryBrowserTests(unittest.TestCase):
             if page.get_by_role("button", name="Details").count():
                 page.get_by_role("button", name="Details").first.click()
                 self.assertTrue(page.locator("#detail.open").count())
-                page.get_by_role("button", name="Close").click()
-                self.assertEqual(page.locator("#detail").get_attribute("aria-hidden"), "true")
+                before_hide = int(page.locator("#count").inner_text().split(" finds")[0])
+                page.get_by_role("button", name="Hide this find").click()
+                page.wait_for_function("document.querySelector('#hideToast').hidden === false")
+                after_hide = int(page.locator("#count").inner_text().split(" finds")[0])
+                self.assertLess(after_hide, before_hide)
+                page.get_by_role("button", name="Undo").click()
+                page.wait_for_function("document.querySelector('#hideToast').hidden === true")
+                self.assertEqual(int(page.locator("#count").inner_text().split(" finds")[0]), before_hide)
 
             page.goto(self.base + "/face-off.html", wait_until="domcontentloaded")
             page.wait_for_function(
