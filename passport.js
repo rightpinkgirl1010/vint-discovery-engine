@@ -201,6 +201,6 @@
       var wait; new MutationObserver(function () { clearTimeout(wait); wait = setTimeout(function () { decorate(); sink(); }, 150); }).observe(main, {childList:true, subtree:true});
     });
   }
-  window.ArPassport = {penalty:penalty, fit:fit, profile:function(){var p=me();return p?Object.assign({},p):null;}, sizeRank:sizeRank, extractSize:extractSize, sizeComparison:sizeComparison, apparelField:apparelField};
+  window.ArPassport = {penalty:penalty, fit:fit, profile:function(){doc=read();var p=me();return p?Object.assign({},p):null;}, refresh:function(){doc=read();return true;}, sizeRank:sizeRank, extractSize:extractSize, sizeComparison:sizeComparison, apparelField:apparelField};
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
