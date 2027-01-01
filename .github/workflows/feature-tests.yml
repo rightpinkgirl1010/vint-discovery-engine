@@ -48,6 +48,9 @@ on:
       - "face-off.js"
       - "attic_radar_shared_favorites.js"
       - "attic_radar_cloudflare_client.js"
+      - "attic_radar_trunk.js"
+      - "attic_radar_trunk_ui.js"
+      - "trunk.html"
       - "notifications_panel.js"
       - "worker.js"
       - "wrangler.toml"
@@ -111,8 +114,9 @@ jobs:
           node --check source_intelligence.js
           node --check collector_workbench.js
           node --check passport.js
-          node --test tests/test_passport_fit.mjs tests/test_attic_radar_trunk.mjs
+          node --test tests/test_passport_fit.mjs tests/test_attic_radar_trunk.mjs tests/test_attic_radar_trunk_worker.mjs tests/test_attic_radar_trunk_ui.mjs
           node --check radar.js
           node --check face-off.js
           node --check price-watch.js
           node --check attic_radar_trunk.js
+          node --check attic_radar_trunk_ui.js
