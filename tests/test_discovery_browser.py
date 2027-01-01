@@ -84,6 +84,19 @@ class DiscoveryBrowserTests(unittest.TestCase):
             self.assertEqual(page.locator("#search").input_value(), "")
             self.assertEqual(page.locator("#category").input_value(), "")
             self.assertEqual(page.locator("#maxPrice").input_value(), "500")
+            self.assertTrue(page.locator("#swipeHint").is_visible())
+            swipe_card = page.locator("#cards .card").first
+            swipe_box = swipe_card.bounding_box()
+            if swipe_box:
+                swipe_id = swipe_card.get_attribute("data-id")
+                y = swipe_box["y"] + swipe_box["height"] / 2
+                page.mouse.move(swipe_box["x"] + 20, y)
+                page.mouse.down()
+                page.mouse.move(swipe_box["x"] + 130, y, steps=5)
+                page.mouse.up()
+                page.wait_for_function("(id) => JSON.parse(localStorage.getItem('arx') || '{}').p?.Me?.[id] === 'Wanted'", arg=swipe_id)
+                page.get_by_role("button", name="Undo").click()
+                page.wait_for_function("(id) => !JSON.parse(localStorage.getItem('arx') || '{}').p?.Me?.[id]", arg=swipe_id)
             if page.get_by_role("button", name="Details").count():
                 page.get_by_role("button", name="Details").first.click()
                 self.assertTrue(page.locator("#detail.open").count())
