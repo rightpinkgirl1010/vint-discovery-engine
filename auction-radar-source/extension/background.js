@@ -1,6 +1,6 @@
 import { due, left, show } from './time.js';
 import { merge, sync } from './merge.js';
-import { normalizeWatchTerm, scanWatch } from './radar_watch.js';
+import { normalizeWatchTerm, scanWatch, scanPriceDrops } from './radar_watch.js';
 
 const isSafeHttpUrl = url => {
   if (typeof url !== 'string') return false;
@@ -41,12 +41,15 @@ const tick = () => queue = queue.then(async () => {
 
 const RADAR_SITE = 'https://rightpinkgirl1010.github.io/vint-discovery-engine/';
 const RADAR_DATA_URL = RADAR_SITE + 'data/listings.json';
+const RADAR_DROPS_URL = RADAR_SITE + 'data/price_drops.json';
 const WATCH_TERMS_KEY = 'atticRadarWatchTerms';
 const WATCH_SEEN_KEY = 'atticRadarWatchSeen';
 const WATCH_INIT_KEY = 'atticRadarWatchInitialized';
+const WATCH_DROP_SEEN_KEY = 'atticRadarPriceDropSeen';
+const WATCH_DROP_INIT_KEY = 'atticRadarPriceDropInitialized';
 async function checkRadarWatches() {
   try {
-    const stored = await chrome.storage.local.get([WATCH_TERMS_KEY, WATCH_SEEN_KEY, WATCH_INIT_KEY]);
+    const stored = await chrome.storage.local.get([WATCH_TERMS_KEY, WATCH_SEEN_KEY, WATCH_INIT_KEY, WATCH_DROP_SEEN_KEY, WATCH_DROP_INIT_KEY]);
     const terms = Array.isArray(stored[WATCH_TERMS_KEY])
       ? [...new Set(stored[WATCH_TERMS_KEY].map(normalizeWatchTerm).filter(Boolean))]
       : [];
@@ -59,6 +62,19 @@ async function checkRadarWatches() {
     const seen = stored[WATCH_SEEN_KEY] && typeof stored[WATCH_SEEN_KEY] === 'object' ? { ...stored[WATCH_SEEN_KEY] } : {};
     const initialized = stored[WATCH_INIT_KEY] && typeof stored[WATCH_INIT_KEY] === 'object' ? { ...stored[WATCH_INIT_KEY] } : {};
     const notifications = [];
+    const priceDropNotifications = [];
+    let priceDrops = null;
+    try {
+      const dropResponse = await fetch(RADAR_DROPS_URL, { cache: 'no-store' });
+      if (dropResponse.ok) {
+        const dropPayload = await dropResponse.json();
+        priceDrops = Array.isArray(dropPayload.drops) ? dropPayload.drops : [];
+      }
+    } catch (error) {
+      console.warn('Attic Radar price-drop feed unavailable:', error);
+    }
+    const seenDrops = stored[WATCH_DROP_SEEN_KEY] && typeof stored[WATCH_DROP_SEEN_KEY] === 'object' ? { ...stored[WATCH_DROP_SEEN_KEY] } : {};
+    const initializedDrops = stored[WATCH_DROP_INIT_KEY] && typeof stored[WATCH_DROP_INIT_KEY] === 'object' ? { ...stored[WATCH_DROP_INIT_KEY] } : {};
 
     for (const term of terms) {
       const key = term.toLowerCase();
@@ -66,12 +82,20 @@ async function checkRadarWatches() {
       seen[key] = result.seen;
       initialized[key] = result.initialized;
       if (result.fresh.length) notifications.push({ term, items: result.fresh });
+      if (priceDrops !== null) {
+        const priceResult = scanPriceDrops(priceDrops, term, seenDrops[key], Boolean(initializedDrops[key]));
+        seenDrops[key] = priceResult.seen;
+        initializedDrops[key] = priceResult.initialized;
+        if (priceResult.fresh.length) priceDropNotifications.push({ term, items: priceResult.fresh });
+      }
     }
 
-    await chrome.storage.local.set({
-      [WATCH_SEEN_KEY]: seen,
-      [WATCH_INIT_KEY]: initialized
-    });
+    const savedState = { [WATCH_SEEN_KEY]: seen, [WATCH_INIT_KEY]: initialized };
+    if (priceDrops !== null) {
+      savedState[WATCH_DROP_SEEN_KEY] = seenDrops;
+      savedState[WATCH_DROP_INIT_KEY] = initializedDrops;
+    }
+    await chrome.storage.local.set(savedState);
 
     for (const group of notifications) {
       const target = new URL('radar.html', RADAR_SITE);
@@ -88,6 +112,22 @@ async function checkRadarWatches() {
         title: group.items.length + ' new Attic Radar find' + (group.items.length === 1 ? '' : 's'),
         message: examples.join('\n'),
         contextMessage: 'Saved search: ' + group.term
+      });
+    }
+    for (const group of priceDropNotifications) {
+      const target = new URL('price-watch.html', RADAR_SITE);
+      target.searchParams.set('q', group.term);
+      const notificationId = target.toString();
+      const examples = group.items.slice(0, 3).map(item =>
+        safeTitle(item) + ' · ' + item.old_price + ' → ' + item.new_price + ' (' + item.drop_percent + '% lower)'
+      );
+      chrome.notifications.create(notificationId, {
+        type: 'basic',
+        iconUrl: 'icon.png',
+        priority: 2,
+        title: group.items.length + ' Attic Radar price drop' + (group.items.length === 1 ? '' : 's'),
+        message: examples.join('\n'),
+        contextMessage: 'Price drop for: ' + group.term
       });
     }
   } catch (error) {
