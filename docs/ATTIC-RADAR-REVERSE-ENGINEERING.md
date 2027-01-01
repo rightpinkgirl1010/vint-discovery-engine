@@ -46,6 +46,7 @@ The prototype is a useful interaction reference, not a production-ready data lay
 | Bag price history and observed drops | `build_bag_intelligence.py`, `vintage_bag_radar.js` | Partial; requires repeated snapshots |
 | Auction bid history/reminders | Auction Radar extension, Chrome alarms and notifications | Works for saved auctions while extension is installed |
 | Browser notifications on site | `notifications_panel.js` | Only while the site is open; not background push |
+| Saved-search background alerts | Auction Radar extension service worker, `radar_watch.js`, Chrome alarms | Added; checks the public feed every 15 minutes while Chrome and the extension are running |
 | Local sale map and area filters | `map.html`, `map_ui_v2.js` | Implemented |
 | Weekend route planning | `route_planner.py`, map UI | Implemented for events with published coordinates/addresses |
 | Marketplace search links | `marketplace_hunt_studio.js` and dashboard links | Manual search destinations; not automated scraping |
@@ -78,7 +79,7 @@ The goal is to reuse ideas and only reuse code when the license and technical fi
 1. **Fit evidence, not size guessing:** combine a person's usual size, optional measurements, preferred cut, item label, seller measurements, and their own purchase feedback. When evidence is weak, say "can't tell" and ask the seller for measurements.
 2. **Confidence-aware visual matching:** show the reference pin, matched listing, score, and corroborating attributes. Do not present a visual score as an exact product identity.
 3. **A real wishlist/trunk:** shared saved items should be backed by the Cloudflare API. Local-only taste preferences are acceptable if clearly labeled as local.
-4. **Offline/background notifications:** the Auction Radar extension already uses a Manifest V3 service worker, alarms, and Chrome notifications for auction deadlines. New-listing alerts require a separate saved-search feed and careful deduplication; a website tab cannot reliably notify after it is closed without push infrastructure or an installed extension.
+4. **Offline/background notifications:** the Auction Radar extension uses a Manifest V3 service worker, alarms, and Chrome notifications for auction deadlines and now supports saved Attic Radar searches. It checks the public listing snapshot every 15 minutes, establishes a baseline before alerting, deduplicates listing IDs, and opens Visual Radar with the search prefilled. Chrome must still be running; a website tab alone cannot reliably notify after it is closed.
 5. **Closet intelligence:** outfit planning, wear history, packing lists, and "what goes with what" are good future directions, but should not become a second giant app before discovery, fit, and saving are reliable.
 
 ## Remaining work, in priority order
@@ -86,7 +87,7 @@ The goal is to reuse ideas and only reuse code when the license and technical fi
 1. Validate the new Radar and Face-Off pages against real production data and mobile browsers; test shared-save failures and retry behavior.
 2. Make size matching category-aware and evidence-rich using seller measurements where available. Collect "fit great / ran small / ran large" feedback without claiming universal brand sizing.
 3. Extend price-history coverage beyond the bag feed and auction extension. Require multiple snapshots before calling something a price drop.
-4. Add new-listing alerts to the existing extension using saved searches, the published listing snapshot, and Chrome alarms. Do not store Discord webhook secrets in browser storage.
+4. Test the extension's new-listing alerts on a real installed browser with saved searches, and tune the 15-minute polling cadence/deduplication. Do not store Discord webhook secrets in browser storage.
 5. Make family closet sync conflict handling observable and test it with two devices. The current polling works only while a page is open; it is not real-time push.
 6. Review the remaining reverse-Pinterest and historical-newspaper branch diffs as small, tested ports, not whole-branch merges.
 7. Add end-to-end browser tests for mobile layout, empty states, failed image loads, and shared save/un-save behavior.
