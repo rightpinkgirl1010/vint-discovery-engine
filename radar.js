@@ -115,11 +115,11 @@ $("#detail").addEventListener("click",e=>{if(e.target.id==="detail")$("#detail")
     if(!response.ok)throw Error("Listings feed returned HTTP "+response.status);
     const data=await response.json();all=(data.listings||data||[]).filter(x=>x&&x.id);
     try{const sr=await fetch("data/geocoded_sales.json",{cache:"no-store"});if(sr.ok){const sd=await sr.json();sales=Array.isArray(sd.events)?sd.events:Array.isArray(sd.sales)?sd.sales:[]}}catch(e){console.warn("Geocoded local sale feed unavailable",e)}
-    const newHunts=window.AtticRadarTrunk?window.AtticRadarTrunk.checkNewMatches(all):[];if(newHunts.length){$("#huntStatus").hidden=false;$("#huntStatus").textContent=newHunts.length+" new matches for your saved hunts."}
     $("#count").textContent=all.length+" listings loaded";
   }catch(e){$("#count").textContent="Could not load data/listings.json: "+e.message;return}
   updateModeControls();
   await syncFitProfile();
+  const newHunts=window.AtticRadarTrunk?window.AtticRadarTrunk.checkNewMatches(all):[];if(newHunts.length){$("#huntStatus").hidden=false;$("#huntStatus").textContent=newHunts.length+" new matches for your saved hunts."}
   try{if(window.AtticRadarSharedFavorites){backend=await window.AtticRadarSharedFavorites.connect();backend.subscribe(ids=>{saved=new Set(ids||[]);render()})}}catch(e){$("#count").textContent+=" · shared saving unavailable";console.warn(e)}
   render();
   window.addEventListener("focus",syncFitProfile);
