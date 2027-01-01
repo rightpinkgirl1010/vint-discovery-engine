@@ -120,3 +120,21 @@ jobs:
           node --check price-watch.js
           node --check attic_radar_trunk.js
           node --check attic_radar_trunk_ui.js
+
+  trunk-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Check trunk and Worker JavaScript syntax
+        run: |
+          node --check attic_radar_trunk.js
+          node --check attic_radar_trunk_ui.js
+          node --input-type=module --check < worker.js
+      - name: Test trunk merge, conflict handling, and UI wiring
+        run: node --test tests/test_attic_radar_trunk.mjs tests/test_attic_radar_trunk_worker.mjs tests/test_attic_radar_trunk_ui.mjs
