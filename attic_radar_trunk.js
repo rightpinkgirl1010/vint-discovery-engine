@@ -53,7 +53,7 @@ async function syncNow(){
  if(syncTimer){clearTimeout(syncTimer);syncTimer=null}
  if(syncPromise)return syncPromise;
  syncPromise=(async()=>{
-  const code=familyCode(),api=String(window.ATTIC_RADAR_API_URL||"").replace(/\\/+$/,"");
+  const code=familyCode(),api=String(window.ATTIC_RADAR_API_URL||"").replace(/\/+$/,"");
   if(!code){syncMessage="Add the same family code in Fit Passport on both devices to sync trunks.";return false}
   if(code.length<12){syncMessage="Family code must be at least 12 characters.";return false}
   if(!api){syncMessage="Sync service is not configured on this page.";return false}
