@@ -168,7 +168,7 @@ class DiscoveryBrowserTests(unittest.TestCase):
                 page.locator("#openTrunk").click()
                 self.assertIn("Saved hunts (1)", page.locator("#detail").inner_text())
                 self.assertIn("Coach", page.locator("#detail").inner_text())
-                page.get_by_role("button", name="Run").click()
+                page.locator("#detail").get_by_role("button", name="Run").first.click()
                 self.assertEqual(page.locator("#search").input_value(), "Coach")
                 page.get_by_role("button", name="Details").first.click()
                 page.get_by_role("button", name="Not for me").click()
