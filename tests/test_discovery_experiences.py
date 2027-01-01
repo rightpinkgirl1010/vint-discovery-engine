@@ -15,6 +15,14 @@ class DiscoveryExperiencePageTests(unittest.TestCase):
         self.assertIn('id="exportSaved"', html)
         self.assertIn("URL.createObjectURL", js)
 
+    def test_price_watch_uses_observed_history_and_drop_feed(self):
+        html = (ROOT / "price-watch.html").read_text(encoding="utf-8")
+        js = (ROOT / "price-watch.js").read_text(encoding="utf-8")
+        self.assertIn('fetch("data/price_history.json"', js)
+        self.assertIn('fetch("data/price_drops.json"', js)
+        self.assertIn("asking prices, not sold comps", html)
+        self.assertIn('href="price-watch.html"', (ROOT / "index.html").read_text(encoding="utf-8"))
+
     def test_face_off_uses_live_data_and_shared_saves(self):
         html = (ROOT / "face-off.html").read_text(encoding="utf-8")
         js = (ROOT / "face-off.js").read_text(encoding="utf-8")
