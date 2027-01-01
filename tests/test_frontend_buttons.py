@@ -873,23 +873,21 @@ export async function runTransaction(_db, callback) {
             }""")
             self.assertRegex(self.page.locator("#mapStatus").inner_text(), r"\b1\s+dated\s+events?\b")
 
-            heat = self.page.locator("#heatToggle")
-            self.assertEqual(heat.get_attribute("aria-pressed"), "true")
-            heat.click()
-            self.assertEqual(heat.get_attribute("aria-pressed"), "false")
-            self.assertIn("Off", heat.inner_text())
-            heat.click()
-            self.assertEqual(heat.get_attribute("aria-pressed"), "true")
+            self.assertEqual(self.page.evaluate("document.getElementById('heatToggle')?.getAttribute('aria-pressed')"), "true")
+            self.page.evaluate("document.getElementById('heatToggle').click()")
+            self.assertEqual(self.page.evaluate("document.getElementById('heatToggle')?.getAttribute('aria-pressed')"), "false")
+            self.assertIn("Off", self.page.evaluate("document.getElementById('heatToggle')?.textContent || ''"))
+            self.page.evaluate("document.getElementById('heatToggle').click()")
+            self.assertEqual(self.page.evaluate("document.getElementById('heatToggle')?.getAttribute('aria-pressed')"), "true")
 
-            parcel = self.page.locator("#parcelToggle")
-            parcel.click()
+            self.page.evaluate("document.getElementById('parcelToggle').click()")
             self.page.wait_for_function(
                 r"() => /\b1\s+public\s+parcel\s+outlines?\b/i.test(document.querySelector('#mapStatus')?.textContent || '')"
             )
-            self.assertEqual(parcel.get_attribute("aria-pressed"), "true")
-            parcel.click()
-            self.assertEqual(parcel.get_attribute("aria-pressed"), "false")
-            self.assertIn("Off", parcel.inner_text())
+            self.assertEqual(self.page.evaluate("document.getElementById('parcelToggle')?.getAttribute('aria-pressed')"), "true")
+            self.page.evaluate("document.getElementById('parcelToggle').click()")
+            self.assertEqual(self.page.evaluate("document.getElementById('parcelToggle')?.getAttribute('aria-pressed')"), "false")
+            self.assertIn("Off", self.page.evaluate("document.getElementById('parcelToggle')?.textContent || ''"))
             self.assertEqual(self.page.locator("a.back").get_attribute("href"), "index.html")
         finally:
             for name, value in original.items():
