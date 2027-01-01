@@ -70,7 +70,7 @@
       radiusPill.classList.toggle('is-active', only25Mi);
       const radiusSelect = document.getElementById('radius');
       if (radiusSelect) {
-        radiusSelect.value = only25Mi ? '25' : '75';
+        radiusSelect.value = only25Mi ? '25' : '50';
         radiusSelect.dispatchEvent(new Event('change', { bubbles: true }));
       }
       applyCardFilters();
@@ -149,7 +149,7 @@
           row.innerHTML += '<span class="v2-badge upcoming">Upcoming</span>';
         }
         if (isWithheld) {
-          row.innerHTML += '<span class="v2-badge withheld">address_withheld</span>';
+          row.innerHTML += '<span class="v2-badge withheld">Address pending</span>';
         }
         if (row.children.length > 0) {
           card.insertBefore(row, card.firstChild);
@@ -207,7 +207,7 @@
       // Never turn the date/source paragraph into a Google Maps waypoint.
       const paragraphs = Array.from(c.querySelectorAll('p'));
       const addr = String(c.dataset.routeAddress || paragraphs[1]?.textContent || '').trim();
-      if (!addr || /^(address not published|not provided|unknown)$/i.test(addr)) return null;
+      if (!addr || /^(address not published|not provided|unknown|area not listed)$/i.test(addr)) return null;
       const li = document.createElement('li');
       li.textContent = title + ' · ' + addr;
       stopsEl.appendChild(li);
