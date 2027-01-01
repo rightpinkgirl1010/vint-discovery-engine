@@ -108,6 +108,6 @@ jobs:
           node --check source_intelligence.js
           node --check collector_workbench.js
           node --check passport.js
-          node --test tests/test_passport_fit.js
+          node --test tests/test_passport_fit.mjs
           node --check radar.js
           node --check face-off.js
