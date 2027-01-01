@@ -201,6 +201,17 @@
       var wait; new MutationObserver(function () { clearTimeout(wait); wait = setTimeout(function () { decorate(); sink(); }, 150); }).observe(main, {childList:true, subtree:true});
     });
   }
-  window.ArPassport = {penalty:penalty, fit:fit, profile:function(){doc=read();var p=me();return p?Object.assign({},p):null;}, refresh:function(){doc=read();return true;}, sizeRank:sizeRank, extractSize:extractSize, sizeComparison:sizeComparison, apparelField:apparelField};
+  function syncForDiscovery() {
+    var code = localStorage.getItem(CODE);
+    if (!code || !API) return Promise.resolve(false);
+    return fetch(API, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({code:code, doc:doc})})
+      .then(function (r) { if (!r.ok) throw Error(); return r.json(); })
+      .then(function (r) {
+        Object.keys(doc).forEach(function (m) { Object.keys((r.doc || {})[m] || {}).forEach(function (k) { if (!doc[m][k] || r.doc[m][k].t > doc[m][k].t) doc[m][k] = r.doc[m][k]; }); });
+        localStorage.setItem(KEY, JSON.stringify(doc));
+        return true;
+      }).catch(function () { return false; });
+  }
+  window.ArPassport = {penalty:penalty, fit:fit, profile:function(){doc=read();var p=me();return p?Object.assign({},p):null;}, refresh:function(){doc=read();return true;}, syncForDiscovery:syncForDiscovery, sizeRank:sizeRank, extractSize:extractSize, sizeComparison:sizeComparison, apparelField:apparelField};
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
