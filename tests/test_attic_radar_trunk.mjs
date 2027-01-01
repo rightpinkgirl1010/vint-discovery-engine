@@ -31,12 +31,14 @@ test('trunk JSON export imports into Sister when Me imports Me, and CSV is safe'
   globalThis.localStorage = storage();
   const trunk = (await import('../attic_radar_trunk.js?trunk-share')).default || globalThis.window.AtticRadarTrunk;
   trunk.setStatus({ id: 'item-1', title: '=SUM(1,1)', price: '10', url: 'https://example.test' }, 'Bought');
+  trunk.addHunt('Coach', []);
   const file = trunk.exportObject();
   assert.equal(file.who, 'Me');
   const target = trunk.importObject(file);
   assert.equal(target, 'Sister');
   trunk.setWho('Sister');
   assert.equal(trunk.status('item-1'), 'Bought');
+  assert.deepEqual(trunk.hunts(), ['Coach']);
   assert.match(trunk.csv(), /'=SUM/);
 });
 
