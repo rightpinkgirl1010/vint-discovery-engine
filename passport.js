@@ -47,6 +47,7 @@
   /* Size labels are approximate cross-brand evidence, never a promise that a garment fits. */
   function sizeRank(value) {
     var s = String(value || "").toUpperCase().replace(/\s+/g, "").replace(/W$/, "");
+    if (!s) return null;
     var ranks = {"XXS":2,"XS":3,"S":4,"SMALL":4,"M":6,"MEDIUM":6,"L":8,"LARGE":8,"XL":9,"X-LARGE":9,"1X":9,"XXL":10,"2XL":10,"2X":10,"XXXL":11,"3XL":11,"3X":11,"XXXXL":12,"4XL":12,"4X":12,"5XL":13,"5X":13};
     if (Object.prototype.hasOwnProperty.call(ranks,s)) return ranks[s];
     var n = Number(s);
