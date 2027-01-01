@@ -1,6 +1,8 @@
 (function(){
 "use strict";
 const $=s=>document.querySelector(s);
+const params=new URLSearchParams(location.search);
+if(params.get("q")) $("#search").value=params.get("q").slice(0,80);
 let historyRows=[],drops=[],mode="drops";
 const safeUrl=u=>{try{const x=new URL(String(u||""),location.href);return /^https?:$/.test(x.protocol)?x.href:""}catch{return""}};
 const price=v=>{const n=Number(v);return Number.isFinite(n)&&n>0?"$"+n.toFixed(2):"Price unknown"};
