@@ -39,7 +39,7 @@ The prototype is a useful interaction reference, not a production-ready data lay
 |---|---|---|
 | Main discovery dashboard | `index.html`, `attic_radar_ui_v2.js` | Live |
 | Public shared Saved Finds | Cloudflare Worker `/api/favorites` through `attic_radar_shared_favorites.js` | Live; global list |
-| Fit Passport and closet | `passport.js`, Worker `/api/closet` | Live; family-code sync is opt-in |
+| Fit Passport and closet | `passport.js`, Worker `/api/closet` | Live; family-code sync is opt-in; dashboard and Visual Radar refresh the shared profile while open |
 | Basic fit guidance | Size label, shoe size/insole, waist and purchase feedback | Heuristic; not a fit guarantee |
 | New size profile fields | Top, bottoms and dress sizes; preferred fit; approximate size comparison | Added |
 | Shared claimed/watching/pass states | `deal_intel.js`, Worker `/api/deal-status` | Implemented |
@@ -59,7 +59,7 @@ The prototype is a useful interaction reference, not a production-ready data lay
 | Property context | Collector, public parcel/Census context | Implemented with privacy limits |
 | Historical newspaper leads | `location/public_sources.py`, `map.html`, `tests/test_public_sources.py` | Implemented through Library of Congress page-level OCR; leads remain unverified and separate from confirmed sales |
 | Source/feed health | Source intelligence and collection status UI | Implemented |
-| Visual Radar | `radar.html`, `radar.js` | Added; reads live `data/listings.json`, supports radar/list, search, category/price filters, clear filters, local hide/undo, shared saves, and Notion-ready CSV export |
+| Visual Radar | `radar.html`, `radar.js` | Added; reads live `data/listings.json`, supports radar/list, search, category/price filters, Fit Passport-aware fit filtering, clear filters, local hide/undo, shared saves, and Notion-ready CSV export |
 | Price Watch | `price-watch.html`, `price-watch.js` | Added; displays observed price drops and tracked price histories |
 | Face-Off | `face-off.html`, `face-off.js` | Added; local preference learning, shared winner saves |
 
