@@ -20,6 +20,8 @@ class PassportTests(unittest.TestCase):
     def test_page_and_worker_are_wired(self):
         self.assertIn('src="passport.js"', (ROOT / "index.html").read_text(encoding="utf-8"))
         self.assertIn('"/api/closet"', (ROOT / "worker.js").read_text(encoding="utf-8"))
+        self.assertIn('p==="/api/trunk"', (ROOT / "worker.js").read_text(encoding="utf-8"))
+        self.assertIn('family code must be 12', (ROOT / "worker.js").read_text(encoding="utf-8").lower())
 
     def test_closet_imports_public_saved_finds_not_browser_local_bag_likes(self):
         source = (ROOT / "passport.js").read_text(encoding="utf-8")
