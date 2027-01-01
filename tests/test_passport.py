@@ -23,6 +23,14 @@ class PassportTests(unittest.TestCase):
         self.assertIn('p==="/api/trunk"', (ROOT / "worker.js").read_text(encoding="utf-8"))
         self.assertIn('family code must be 12', (ROOT / "worker.js").read_text(encoding="utf-8").lower())
 
+    def test_quick_clothing_size_is_a_fallback_for_all_apparel_categories(self):
+        source = (ROOT / "passport.js").read_text(encoding="utf-8")
+        self.assertIn('["quickSize","Usual clothing size"]', source)
+        self.assertIn('usual = p[group] || p.quickSize', source)
+        self.assertIn('Start with one usual clothing size', source)
+        radar = (ROOT / "radar.js").read_text(encoding="utf-8")
+        self.assertIn('"quickSize","topSize","bottomSize","dressSize"', radar)
+
     def test_closet_imports_public_saved_finds_not_browser_local_bag_likes(self):
         source = (ROOT / "passport.js").read_text(encoding="utf-8")
         self.assertIn('"/api/favorites"', source)
