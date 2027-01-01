@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 const $=(s,r=document)=>r.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const STATUSES=["Wanted","Watching","Bought","Passed","No"];
+const STATUSES=["Wanted","Watching","Claimed","Bought","Passed","No"];
 function itemFromDetail(){
  const modal=$("#detailModal"),content=$("#detailContent"),actions=content&&$(".detail-actions",content);
  if(!modal||modal.hidden||!content||!actions||$(".ar-trunk-control",content))return;
