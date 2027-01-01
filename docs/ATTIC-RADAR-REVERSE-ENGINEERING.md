@@ -60,7 +60,7 @@ The prototype is a useful interaction reference, not a production-ready data lay
 | Historical newspaper leads | `location/public_sources.py`, `map.html`, `tests/test_public_sources.py` | Implemented through Library of Congress page-level OCR; leads remain unverified and separate from confirmed sales |
 | Source/feed health | Source intelligence and collection status UI | Implemented |
 | Visual Radar | `radar.html`, `radar.js` | Added; radar/list, search, category/price/fit filters, clear filters, swipe right to Wanted, swipe left to hide with Undo, shared saves, and Notion-ready CSV export |
-| Personal trunk | `attic_radar_trunk.js` | Added; separate Me/Sister Wanted, Watching, Bought, Passed and Not for me statuses; JSON file share/import, CSV export, saved hunts, and new-match notices when Radar opens |
+| Personal trunk | `attic_radar_trunk.js` | Added; separate Me/Sister Wanted, Watching, Bought, Passed and Not for me statuses; JSON file share/import, CSV export, structured per-person hunts (query, brand, category, max price, fit mode), and new-match notices when Radar opens |
 | Near Frederick | `radar.html`, `radar.js`, `data/geocoded_sales.json` | Added; dynamic upcoming-sale radar with 10–100 mile radius, distance and compass direction from downtown Frederick; full Sale Map remains available |
 | Price Watch | `price-watch.html`, `price-watch.js` | Added; displays observed price drops and tracked price histories |
 | Face-Off | `face-off.html`, `face-off.js` | Added; local preference learning, shared winner saves |
@@ -120,7 +120,7 @@ These are product patterns, not code copied from the services:
 1. Finish full browser regression testing against the production listing feed, especially mobile swipes, image failures, shared-save retry behavior, and the Near Frederick sale mode.
 2. Improve fit confidence with seller measurements and category-specific size parsing. Current Fit Passport guidance is a heuristic, not a fit guarantee.
 3. Wait for the next successful collection to establish the first general-price baseline; verify the price history and price-drop files afterward.
-4. Test the packaged extension in an actually installed Chrome profile. Add structured saved-search filters for size, category, brand, and maximum price. Current page-level hunts are phrase-based.
+4. Test the packaged extension in an actually installed Chrome profile. Add structured saved-search filters to the Chrome extension watcher. Visual Radar's page-level hunts now save query, brand, category, maximum price, and Fit Passport fit mode.
 5. Add Discord alerts through a server-side Worker secret and authenticated notification endpoint. Do not store webhook URLs in browser local storage.
 6. Build a true user-photo or pasted-link visual search flow with object-region cropping and text refinements. Current visual matching ranks the collected inventory against existing Pinterest references; it does not yet accept arbitrary new photos as live queries.
 7. Expand Goodwill and marketplace coverage only through official APIs, feeds, or permitted manual search links. Do not bypass anti-bot controls or scrape restricted pages.
