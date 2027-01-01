@@ -52,6 +52,9 @@ test('saved hunts baseline existing listings and only return new permitted match
   assert.deepEqual(trunk.checkNewMatches([old, fresh, blocked, mystery]).map(x => x.id), ['new']);
   assert.deepEqual(trunk.checkNewMatches([old, fresh, blocked, mystery]), []);
   assert.deepEqual(trunk.hunts(), ['Coach Soho']);
+  trunk.setWho('Sister');
+  assert.deepEqual(trunk.hunts(), []);
+  trunk.setWho('Me');
   trunk.removeHunt(0);
   assert.deepEqual(trunk.hunts(), []);
 });
