@@ -1,6 +1,6 @@
 (function(){
 "use strict";
-const KEY="arx",STATUSES=["Wanted","Watching","Bought","Passed","No"],EXCLUDED=/\b(?:sean(?:\s+john)?|akademiks|mystery(?:\s+bundle)?)\b/i;
+const KEY="arx",STATUSES=["Wanted","Watching","Bought","Passed","No"],EXCLUDED=/\\b(?:sean(?:\\s+john)?|akademiks|baby[\\s_-]*me|mystery(?:\\s+bundle)?)\\b/i,DANGEROUS=new Set(["__proto__","constructor","prototype"]);
 const defaults=()=>({who:"Me",p:{Me:{},Sister:{}},items:{},hunts:{Me:[],Sister:[]},seen:{Me:[],Sister:[]},changes:{Me:{},Sister:{}},huntUpdated:{Me:0,Sister:0}});
 function read(){try{const raw=JSON.parse(localStorage.getItem(KEY)||"{}"),base=defaults(),hunts=Array.isArray(raw.hunts)?{Me:raw.hunts,Sister:[]}:{Me:Array.isArray(raw.hunts&&raw.hunts.Me)?raw.hunts.Me:[],Sister:Array.isArray(raw.hunts&&raw.hunts.Sister)?raw.hunts.Sister:[]},seen=Array.isArray(raw.seen)?{Me:raw.seen,Sister:[]}:{Me:Array.isArray(raw.seen&&raw.seen.Me)?raw.seen.Me:[],Sister:Array.isArray(raw.seen&&raw.seen.Sister)?raw.seen.Sister:[]};return {...base,...raw,p:{Me:{...(raw.p&&raw.p.Me||{})},Sister:{...(raw.p&&raw.p.Sister||{})}},items:{...(raw.items||{})},hunts,seen,changes:{Me:{...(raw.changes&&raw.changes.Me||{})},Sister:{...(raw.changes&&raw.changes.Sister||{})}},huntUpdated:{Me:Number(raw.huntUpdated&&raw.huntUpdated.Me)||0,Sister:Number(raw.huntUpdated&&raw.huntUpdated.Sister)||0}}}catch{return defaults()}}
 let state=read(),syncTimer=null,syncPromise=null,syncMessage="Set the same family code in Fit Passport on both devices to sync trunks.";
@@ -35,7 +35,7 @@ function mergeRemote(remote){
  for(const person of ["Me","Sister"]){
   const incoming=remote.changes&&remote.changes[person]||{};
   for(const [id,change] of Object.entries(incoming)){
-   if(!change||typeof change!=="object"||!Number.isFinite(Number(change.t)))continue;
+   if(DANGEROUS.has(id)||!change||typeof change!=="object"||!Number.isFinite(Number(change.t)))continue;
    const local=state.changes[person][id];
    if(!local||Number(change.t)>Number(local.t||0)){
     state.changes[person][id]=change;
