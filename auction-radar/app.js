@@ -122,7 +122,7 @@ function draw() {
   $('hello').textContent = `Good ${hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'}`;
   $('page').textContent = view; $('date').textContent = fmt(Date.now(), { weekday: 'long', month: 'long', day: 'numeric' });
   $('nav').replaceChildren(...menu.map(v => el('button', { textContent: v, ariaCurrent: v === view ? 'page' : 'false', onclick: () => go(v) })));
-  $('stats').hidden = true; $('sort').hidden = $('folder').hidden = over; $('feed').hidden = !over; $('help').hidden = view !== 'Help'; $('settings').hidden = view !== 'Settings'; $('notes').hidden = view !== 'Notifications';
+  $('sort').hidden = $('folder').hidden = over; $('feed').hidden = !over; $('help').hidden = view !== 'Help'; $('settings').hidden = view !== 'Settings'; $('notes').hidden = view !== 'Notifications';
   $('stats').replaceChildren(...[['Total saved', 'All auctions'], ['Ending today', 'Ending today'], ['Ending within 1 hour', 'Within 1 hour'], ['Ending within 10 minutes', 'Within 10 minutes'], ['Active auctions', 'Active'], ['Recently updated', 'Recently updated']]
     .map(([label, v]) => el('button', { onclick: () => go(v) }, el('b', { textContent: all.filter(views[v]).length }), el('small', { textContent: label }))));
 
@@ -174,7 +174,7 @@ function draw() {
 function tick() {
   for (const b of document.querySelectorAll('[data-end]')) {
     const ms = Number(b.dataset.end) - Date.now();
-    b.textContent = b.dataset.end ? left(+b.dataset.end) : '';
+    const urgency = ms > 0 && ms < 6e5 ? 'Ending now · ' : ms > 0 && ms < 36e5 ? 'Ending soon · ' : ''; b.textContent = b.dataset.end ? urgency + left(+b.dataset.end) : '';
     b.className = ms > 0 && ms < 6e5 ? 'now' : ms > 0 && ms < 36e5 ? 'soon' : '';
   }
   const { alerts } = due(live().filter(a => !['Won', 'Lost', 'Passed'].includes(a.status)), Date.now());
@@ -185,7 +185,7 @@ function tick() {
 }
 function showLog() {
   const log = get('log', []); $('bell').textContent = `Alerts ${log.length}`;
-  $('notes').replaceChildren(...log.map(t => el('p', { textContent: t })), el('button', { textContent: 'Clear', onclick: () => { set('log', []); showLog(); } }));
+  $('notes').replaceChildren(...(log.length ? [...log.map(t => el('p', { textContent: t })), el('button', { textContent: 'Clear', onclick: () => { set('log', []); showLog(); } })] : [el('p', { textContent: 'All quiet — no ending-soon alerts yet.' })]));
 }
 for (const id of ['q', 'sort', 'folder']) $(id).oninput = draw;
 $('add').onclick = () => {
