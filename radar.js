@@ -47,10 +47,10 @@ function openTrunk(){
  const importBtn=node("button","","Import trunk file");
  const file=node("input","");file.type="file";file.accept=".json,application/json";file.hidden=true;
  file.onchange=()=>{const chosen=file.files&&file.files[0];if(!chosen)return;if(chosen.size>5*1024*1024){alert("That trunk file is larger than 5 MB.");return}const reader=new FileReader();reader.onload=()=>{try{const target=t.importObject(JSON.parse(String(reader.result||"{}")));t.refresh();updateTrunkButton();openTrunk();$("#huntStatus").hidden=false;$("#huntStatus").textContent="Imported trunk into "+target+"."}catch(e){alert(e.message||"Could not import that trunk file.")}};reader.readAsText(chosen)};
- importBtn.onclick=()=>file.click();actions.append(exportJson,exportCsv,importBtn);box.append(actions,file);
+ importBtn.onclick=()=>file.click();const syncBtn=node("button","","Sync now"),syncNote=node("p","muted",t.syncStatus());syncBtn.onclick=async()=>{syncBtn.disabled=true;await t.syncNow();syncNote.textContent=t.syncStatus();syncBtn.disabled=false};actions.append(exportJson,exportCsv,importBtn,syncBtn);box.append(actions,file,syncNote);
  const state=t.getState(),marks=state.p[t.who()]||{},items=t.list(all);
  const noCount=Object.values(marks).filter(v=>v==="No").length;
- box.append(node("p","muted",items.length+" trunk finds · "+noCount+" marked Not for me. Your trunk is stored in this browser; share it with the JSON file."));
+ box.append(node("p","muted",items.length+" trunk finds · "+noCount+" marked Not for me. Use the same family code in Fit Passport on both devices to sync this trunk automatically. JSON export remains available as a backup."));
  const columns=node("div","trunk-columns");
  ["Wanted","Watching","Bought","Passed"].forEach(status=>{
   const group=node("section","trunk-section"),rows=items.filter(x=>x.status===status);
