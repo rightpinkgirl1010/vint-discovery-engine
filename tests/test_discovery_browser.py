@@ -63,6 +63,7 @@ class DiscoveryBrowserTests(unittest.TestCase):
 
             page.route("https://attic-radar-api.attic-radar-feedback.workers.dev/**", worker)
 
+            # Keep Radar filter/swipe tests independent of the changing production inventory.
             fixture_listings = [
                 {
                     "id": f"browser-coach-{i}",
