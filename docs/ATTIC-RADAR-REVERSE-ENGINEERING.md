@@ -58,7 +58,7 @@ The prototype is a useful interaction reference, not a production-ready data lay
 | Property context | Collector, public parcel/Census context | Implemented with privacy limits |
 | Historical newspaper leads | Historical archive collector and map panel | Separate leads; OCR discovery is still being expanded |
 | Source/feed health | Source intelligence and collection status UI | Implemented |
-| Visual Radar | `radar.html`, `radar.js` | Added; reads live `data/listings.json` and shared saves |
+| Visual Radar | `radar.html`, `radar.js` | Added; reads live `data/listings.json`, shared saves, and exports a Notion-ready CSV |
 | Face-Off | `face-off.html`, `face-off.js` | Added; local preference learning, shared winner saves |
 
 ## Open-source research and reuse policy
