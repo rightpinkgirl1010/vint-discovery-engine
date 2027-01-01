@@ -37,6 +37,13 @@ class DiscoveryBrowserTests(unittest.TestCase):
             browser = p.chromium.launch()
             page = browser.new_page(viewport={"width": 1280, "height": 900})
             page.on("pageerror", lambda error: page_errors.append(str(error)))
+            page.add_init_script("""
+                localStorage.setItem("ar-passport-v1", JSON.stringify({
+                    profiles: { me: { id: "me", name: "Test profile", topSize: "L", bottomSize: "16", dressSize: "18", shoe: "10" } },
+                    passes: {}, bought: {}, likes: {}
+                }));
+                localStorage.setItem("ar-profile", "me");
+            """)
 
             def worker(route):
                 request = route.request
@@ -58,6 +65,8 @@ class DiscoveryBrowserTests(unittest.TestCase):
 
             page.goto(self.base + "/radar.html", wait_until="domcontentloaded")
             page.wait_for_function("document.querySelector('#count').textContent.includes('finds')", timeout=20000)
+            self.assertFalse(page.locator("#fitFilter").is_disabled())
+            self.assertIn("Test profile", page.locator("#fitStatus").inner_text())
             page.locator("#toggleView").click()
             self.assertTrue(page.locator("#cards").is_visible())
             page.locator("#search").fill("Coach")
