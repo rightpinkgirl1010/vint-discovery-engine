@@ -25,5 +25,6 @@ function matches(item,query){if(!item||!item.id||EXCLUDED.test([item.title,item.
 function checkNewMatches(listings){const seen=new Set(state.seen),fresh=(Array.isArray(listings)?listings:[]).filter(x=>!seen.has(String(x.id))&&state.hunts.some(h=>matches(x,h)));fresh.forEach(x=>{seen.add(String(x.id));snapshot(x)});state.seen=[...seen].slice(-5000);if(fresh.length)save();return fresh}
 function isHidden(id){return ["No","Passed"].includes(status(id))}
 function getState(){return JSON.parse(JSON.stringify(state))}
-window.AtticRadarTrunk={who,setWho,switchWho,status,setStatus,clearStatus,list,count,exportObject,importObject,csv,addHunt,removeHunt,hunts,checkNewMatches,isHidden,getState};
+function refresh(){state=read();return getState()}
+window.AtticRadarTrunk={who,setWho,switchWho,status,setStatus,clearStatus,list,count,exportObject,importObject,csv,addHunt,removeHunt,hunts,checkNewMatches,isHidden,getState,refresh};
 })();
