@@ -111,7 +111,8 @@ jobs:
           node --check source_intelligence.js
           node --check collector_workbench.js
           node --check passport.js
-          node --test tests/test_passport_fit.mjs
+          node --test tests/test_passport_fit.mjs tests/test_attic_radar_trunk.mjs
           node --check radar.js
           node --check face-off.js
           node --check price-watch.js
+          node --check attic_radar_trunk.js
