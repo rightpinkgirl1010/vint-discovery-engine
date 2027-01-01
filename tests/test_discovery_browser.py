@@ -83,6 +83,17 @@ class DiscoveryBrowserTests(unittest.TestCase):
             self.assertEqual(page.locator("#tracked").inner_text(), "0")
             self.assertIn("asking prices", page.locator(".intro").inner_text().lower())
 
+            page.set_viewport_size({"width": 390, "height": 844})
+            for route, ready in [
+                ("/radar.html", "document.querySelector('#count').textContent.includes('finds')"),
+                ("/face-off.html", "document.querySelector('#pair').textContent !== 'Loading finds…'"),
+                ("/price-watch.html", "document.querySelector('#tracked').textContent !== '—'"),
+            ]:
+                page.goto(self.base + route, wait_until="domcontentloaded")
+                page.wait_for_function(ready, timeout=20000)
+                width_ok = page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+                self.assertTrue(width_ok, route + " overflows a 390px viewport")
+
             browser.close()
         self.assertEqual(page_errors, [], "Browser JavaScript errors: " + "; ".join(page_errors))
 
