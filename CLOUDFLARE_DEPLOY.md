@@ -73,6 +73,21 @@ npx --yes wrangler@4.45.0 deploy
 
 The final deploy attaches the optional R2 binding. Without this binding, `GET /pins/Outfits/example.jpg` correctly returns 404.
 
+## Personal trunk sync
+
+The repository now includes a `/api/trunk` route. It uses the same 12+ character family code as Fit Passport and stores a separate Me/Sister trunk, timestamped status changes, saved hunts, and seen-listing IDs in the existing `ATTIC_KV` namespace. The code is committed to `main`; the currently deployed Worker must be updated before the route is available.
+
+After deploying the latest `worker.js`, test with a disposable family code (do not use your real family code in a smoke test):
+
+```powershell
+$api = "https://attic-radar-api.attic-radar-feedback.workers.dev"
+$code = "attic-radar-smoke-2027"
+$body = @{ code = $code; doc = @{ changes = @{ Me = @{ "smoke-item" = @{ status = "Wanted"; t = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() } }; Sister = @{} }; items = @{}; hunts = @{ Me = @(); Sister = @() }; huntUpdated = @{ Me = 0; Sister = 0 }; seen = @{ Me = @(); Sister = @() } } } | ConvertTo-Json -Depth 8
+Invoke-RestMethod -Method Post -Uri "$api/api/trunk" -ContentType "application/json" -Body $body
+```
+
+The family code is a bearer secret: anyone who knows it can access the corresponding shared trunk and Fit Passport data. KV is eventually consistent, so concurrent writes are merged by per-item timestamps but are not transactional.
+
 ## Smoke tests
 
 ```powershell
