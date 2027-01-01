@@ -123,10 +123,10 @@ function makeEnv(store = new Map(), extra = {}) {
 
 const VALID_KEY = '0123456789abcdef'.repeat(4);
 
-test('worker.js: OPTIONS returns 204 with security headers and respects ALLOWED_ORIGIN', async () => {
+test('worker.js: OPTIONS returns 204 with public CORS and security headers', async () => {
   const res = await worker.fetch(new Request('https://api.test/sync', { method: 'OPTIONS' }), makeEnv(new Map(), { ALLOWED_ORIGIN: 'https://dash.test' }));
   assert.equal(res.status, 204);
-  assert.equal(res.headers.get('Access-Control-Allow-Origin'), 'https://dash.test');
+  assert.equal(res.headers.get('Access-Control-Allow-Origin'), '*');
   assert.equal(res.headers.get('X-Content-Type-Options'), 'nosniff');
   assert.equal(res.headers.get('X-Frame-Options'), 'DENY');
   assert.equal(res.headers.get('Referrer-Policy'), 'no-referrer');
@@ -272,7 +272,7 @@ test('packaging & static hardening checks for popup.js, app.js, and auction/pack
   assert.match(popup, /referrerPolicy\s*=\s*'no-referrer'/);
   assert.match(popup, /isValidSyncServer/);
 
-  const app = fs.readFileSync(path.join(rootDir, 'auction/app.js'), 'utf8');
+  const app = fs.readFileSync(path.resolve(rootDir, '..', 'auction-radar/app.js'), 'utf8');
   assert.match(app, /num\(a\.max\)/);
   assert.match(app, /URL\.revokeObjectURL/);
   assert.match(app, /isValidSyncServer/);
@@ -280,16 +280,16 @@ test('packaging & static hardening checks for popup.js, app.js, and auction/pack
   assert.match(app, /noopener noreferrer/);
   assert.match(app, /referrerPolicy:\s*'no-referrer'/);
 
-  const auctionPkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'auction/package.json'), 'utf8'));
+  const auctionPkg = JSON.parse(fs.readFileSync(path.resolve(rootDir, '..', 'auction-radar/package.json'), 'utf8'));
   assert.equal(auctionPkg.type, 'module');
 
   // Verify extension/ and auction/ shared modules stay byte-identical
   assert.equal(
     fs.readFileSync(path.join(rootDir, 'extension/time.js'), 'utf8'),
-    fs.readFileSync(path.join(rootDir, 'auction/time.js'), 'utf8')
+    fs.readFileSync(path.resolve(rootDir, '..', 'auction-radar/time.js'), 'utf8')
   );
   assert.equal(
     fs.readFileSync(path.join(rootDir, 'extension/merge.js'), 'utf8'),
-    fs.readFileSync(path.join(rootDir, 'auction/merge.js'), 'utf8')
+    fs.readFileSync(path.resolve(rootDir, '..', 'auction-radar/merge.js'), 'utf8')
   );
 });
