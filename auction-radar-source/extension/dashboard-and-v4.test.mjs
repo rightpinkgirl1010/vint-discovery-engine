@@ -47,7 +47,7 @@ test('extension/dashboard.js integrates chrome.storage.local, onChanged, ownerCo
 
 test('extension/popup.js Open Saved Items always opens real dashboard page and uses color tag', () => {
   const popup = fs.readFileSync(path.join(__dirname, 'popup.js'), 'utf8');
-  assert.match(popup, /chrome\.tabs\.create\(\{\s*url:\s*chrome\.runtime\.getURL\('dashboard\.html'\)\s*\}\)/);
+  assert.match(popup, /chrome\.tabs\.create\(\{\s*url:\s*'https:\/\/rightpinkgirl1010\.github\.io\/vint-discovery-engine\/auction-radar\/'\s*\}\)/);
   assert.match(popup, /Saved locally .* instant dashboard ready/);
   assert.match(popup, /resolveOwnerColor/);
   assert.ok(!popup.includes('ownerLabel'));
@@ -101,12 +101,12 @@ test('worker.js validates optional ownerColor field without breaking legacy item
   assert.equal((await post({ 'https://e.test/bad': { url: 'https://e.test/bad', updated: 4, ownerColor: 'red;position:fixed' } })).status, 400);
 });
 
-test('manifest.json is bumped to 0.4.0 with minimal matches and shared categories.js matches', () => {
+test('manifest.json is bumped to 0.5.0 with minimal matches and shared categories.js matches', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, 'manifest.json'), 'utf8'));
-  assert.equal(manifest.version, '0.4.0');
+  assert.equal(manifest.version, '0.5.0');
   assert.ok(!manifest.content_scripts[0].matches.includes('<all_urls>'));
   assert.equal(
     fs.readFileSync(path.join(rootDir, 'extension/categories.js'), 'utf8'),
-    fs.readFileSync(path.join(rootDir, 'auction/categories.js'), 'utf8')
+    fs.readFileSync(path.resolve(rootDir, '..', 'auction-radar/categories.js'), 'utf8')
   );
 });
