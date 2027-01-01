@@ -82,7 +82,7 @@ async function trunk(q,e){
  for(const person of ["Me","Sister"]){
   for(const [id,change] of Object.entries(incoming.changes?.[person]||{})){
    if(!id||id.length>200||!change||typeof change!=="object"||!Number.isFinite(Number(change.t)))continue;
-   if(change.status!==null&&!["Wanted","Watching","Bought","Passed","No"].includes(change.status))continue;
+   if(change.status!==null&&!["Wanted","Watching","Claimed","Bought","Passed","No"].includes(change.status))continue;
    if(!merged.changes[person][id]||Number(change.t)>Number(merged.changes[person][id].t||0))merged.changes[person][id]={status:change.status,t:Number(change.t)};
   }
   const huntTime=Number(incoming.huntUpdated?.[person])||0;
