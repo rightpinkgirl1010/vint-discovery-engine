@@ -6,7 +6,7 @@ if(params.get("q")) $("#search").value=params.get("q").slice(0,80);
 let historyRows=[],drops=[],mode="drops";
 const safeUrl=u=>{try{const x=new URL(String(u||""),location.href);return /^https?:$/.test(x.protocol)?x.href:""}catch{return""}};
 const price=v=>{const n=Number(v);return Number.isFinite(n)&&n>0?"$"+n.toFixed(2):"Price unknown"};
-function category(x){const t=((x.title||"")+" "+(x.category||"")).toLowerCase();if(/\b(bag|purse|tote|satchel|handbag|clutch|hobo)\b/.test(t))return"bags";if(/\b(shoe|boot|heel|sneaker|loafer|sandal|pump|mule)\b/.test(t))return"shoes";if(/\b(jacket|coat|jean|shirt|dress|skirt|sweater|hoodie|pant|blouse|cardigan|top)\b/.test(t))return"clothes";return"other"}
+function category(x){const t=((x.title||"")+" "+(x.category||"")).toLowerCase();if(/\b(bag|bags|purse|purses|tote|totes|satchel|satchels|handbag|handbags|clutch|clutches|hobo)\b/.test(t))return"bags";if(/\b(shoe|shoes|boot|boots|heel|heels|sneaker|sneakers|loafer|loafers|sandal|sandals|pump|pumps|mule|mules)\b/.test(t))return"shoes";if(/\b(clothing|apparel|jacket|jackets|coat|coats|jean|jeans|shirt|shirts|dress|dresses|skirt|skirts|sweater|sweaters|hoodie|hoodies|pant|pants|blouse|blouses|cardigan|cardigans|top|tops)\b/.test(t))return"clothes";return"other"}
 function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n}
 function matches(x){const q=$("#search").value.trim().toLowerCase(),cat=$("#category").value;return(!q||[x.title,x.brand,x.source].join(" ").toLowerCase().includes(q))&&(!cat||category(x)===cat)}
 function makeLink(url,label){const u=safeUrl(url);if(!u)return null;const a=el("a","linkbtn",label);a.href=u;a.target="_blank";a.rel="noopener noreferrer";return a}
