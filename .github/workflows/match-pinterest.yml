@@ -69,10 +69,12 @@ jobs:
           except Exception as exc:
               print(f"Shared feedback endpoint unavailable during backlog check: {str(exc)[:160]}")
 
-          # Re-run even with no unprocessed photos when shared feedback exists:
-          # collector.py re-scores cached matches without downloading images again.
+          scheduled = os.environ.get("EVENT_NAME") == "schedule"
+          # Skip hourly scheduled runs when no unprocessed photos remain, even if shared feedback exists.
           should_run = manual or (
-              has_references and (int(pending or 0) > 0 or has_shared_feedback)
+              has_references and (
+                  int(pending or 0) > 0 if scheduled else (int(pending or 0) > 0 or has_shared_feedback)
+              )
           )
 
           should_run_value = "true" if should_run else "false"
