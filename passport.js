@@ -157,7 +157,7 @@
     var t = e.target, row = t.closest("[data-id]"), id = row && row.dataset.id;
     if (t.matches("[data-pass]") && t.value && listings[id]) put("passes", who() + "|" + id, Object.assign(item(listings[id]), {reason:t.value, item:id, who:who()}));
     if (t.matches("[data-how]")) put("bought", id, Object.assign({}, doc.bought[id], {fit:t.value}));
-    if (t.id === "arWho") { localStorage.setItem(ME, t.value); draw(); decorate(true); }
+    if (t.id === "arWho") { localStorage.setItem(ME, t.value); var selected=me(); if(window.AtticRadarTrunk&&selected)window.AtticRadarTrunk.setWho(selected.name==="Sister"?"Sister":"Me"); draw(); decorate(true); }
   });
   /* Re-order grids so passed and similar items sink, keeping Show more at the end. */
   function sink() {
@@ -212,6 +212,7 @@
         return true;
       }).catch(function () { return false; });
   }
-  window.ArPassport = {penalty:penalty, fit:fit, profile:function(){doc=read();var p=me();return p?Object.assign({},p):null;}, refresh:function(){doc=read();return true;}, syncForDiscovery:syncForDiscovery, sizeRank:sizeRank, extractSize:extractSize, sizeComparison:sizeComparison, apparelField:apparelField};
+  function selectProfile(name){doc=read();var p=live(doc.profiles).filter(function(x){return String(x.name||"").toLowerCase()===String(name||"").toLowerCase();})[0];if(!p)return false;localStorage.setItem(ME,p.id);if(window.AtticRadarTrunk)window.AtticRadarTrunk.setWho(p.name==="Sister"?"Sister":"Me");return true;}
+  window.ArPassport = {penalty:penalty, fit:fit, profile:function(){doc=read();var p=me();return p?Object.assign({},p):null;}, selectProfile:selectProfile, refresh:function(){doc=read();return true;}, syncForDiscovery:syncForDiscovery, sizeRank:sizeRank, extractSize:extractSize, sizeComparison:sizeComparison, apparelField:apparelField};
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
