@@ -493,6 +493,92 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .feedback-btn{border:1px solid var(--line);background:#f5f1e9;border-radius:6px;padding:7px 11px;font:700 10px 'DM Sans';color:var(--ink);cursor:pointer}
 .feedback-btn[aria-pressed="true"]{background:var(--olive-dark);border-color:var(--olive-dark);color:#fff}
 @media(max-width:640px){.compare-grid{grid-template-columns:1fr}.compare-dim{grid-template-columns:1fr;gap:5px}}
+
+
+/* Attic Radar — editorial dashboard refresh (visual-only; existing views, data and handlers stay intact) */
+:root{
+ --paper:#f4f1e9;--panel:#fffdf8;--ink:#29271f;--muted:#777467;
+ --line:#ded8ca;--olive:#77785e;--olive-dark:#4f583e;
+ --gold:#b18b55;--shadow:0 12px 32px rgba(45,39,27,.07)
+}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-size:14px;letter-spacing:-.01em}
+.app{grid-template-columns:248px minmax(0,1fr)}
+.sidebar{background:#eae6dc;border-right:1px solid #dcd6c9;padding:30px 18px 22px;gap:30px}
+.brand{padding:0 8px}.brand-mark{width:42px;height:42px;border-color:#a9a58f;background:#f7f4ec}
+.brand-name{font-size:27px;letter-spacing:-.055em}
+.nav{gap:6px}
+.nav button,.nav-link{display:flex;align-items:center;min-height:42px;padding:10px 13px;border-radius:9px;font-size:12px;transition:background .18s,color .18s,transform .18s}
+.nav button.active{background:#d9ddcf;color:#343b2c;box-shadow:inset 3px 0 var(--olive-dark)}
+.nav button:hover,.nav-link:hover{transform:translateX(2px);background:#e1ded3}
+main{max-width:1780px;padding:34px clamp(24px,4vw,70px) 64px}
+.topbar{align-items:center;border-bottom:1px solid var(--line);padding-bottom:21px;margin-bottom:28px}
+.topbar h1{font-size:clamp(36px,4vw,54px);line-height:1;letter-spacing:-.06em}
+.search{min-width:min(340px,32vw);height:43px;border-radius:9px;background:var(--panel);box-shadow:0 2px 8px #302b1d08}
+.search input{font-size:12px}
+.pill-btn{height:42px;border-radius:9px;padding:0 16px;transition:all .18s}
+.pill-btn:hover{background:var(--olive-dark);border-color:var(--olive-dark);color:white}
+.intro{min-height:245px;padding:clamp(28px,4vw,52px);border-radius:12px;border:1px solid #ddd5c5;background:linear-gradient(112deg,#e6e1d4 0%,#f5f0e6 58%,#e5dfd1 100%);box-shadow:var(--shadow)}
+.intro h2{font-size:clamp(32px,3.7vw,48px);max-width:700px;line-height:1.05;letter-spacing:-.045em}
+.intro p{font-size:13px;line-height:1.75}
+.intro-meta{border-left:1px solid #d0c8b8;padding-left:22px;line-height:1.8}
+.stats{gap:12px;margin:20px 0 34px}
+.stat{border-radius:10px;padding:16px 17px;box-shadow:0 2px 10px #302b1d05;transition:transform .2s,box-shadow .2s}
+.stat:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.stat-label{font-size:9px;letter-spacing:.14em}
+.stat-value{font-size:31px;letter-spacing:-.04em}
+.section-head{margin:38px 0 16px}
+.section-title{font-size:27px;letter-spacing:-.035em}
+.section-sub{font-size:12px;line-height:1.6}
+.filters{gap:8px;padding:4px 0 18px}
+.filter,.topic-chip{border-radius:7px;padding:9px 14px;font-size:11px;transition:all .16s}
+.filter:hover{border-color:#a9aa91;color:var(--olive-dark)}
+.filter.active,.topic-chip.active{background:var(--olive-dark);border-color:var(--olive-dark)}
+.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.card{border-radius:10px;box-shadow:0 4px 16px #302b1d08;transition:transform .2s,box-shadow .2s,border-color .2s}
+.card:hover{transform:translateY(-4px);box-shadow:0 16px 34px #302b1d15;border-color:#cfc6b4}
+.photo{height:clamp(230px,22vw,315px);flex-basis:clamp(230px,22vw,315px);background:#eeeae0}
+.photo img{object-fit:contain}
+.tag{border-radius:6px;padding:6px 9px;box-shadow:0 2px 8px #0000000c}
+.save{width:35px;height:35px;border-radius:8px;box-shadow:0 2px 8px #0000000c}
+.card-body{padding:16px 17px 17px}
+.card h3{font-size:18px;line-height:1.3;letter-spacing:-.02em}
+.description{font-size:11px;line-height:1.65}
+.card-chip{border-radius:5px;padding:5px 8px}
+.card-bottom{margin-top:14px}
+.price{font-size:22px}
+.sale-link,.text-btn{font-size:11px}
+.panel,.capability-panel{border-radius:10px;padding:20px;box-shadow:0 3px 14px #302b1d05}
+.source-card,.source-item,.research-row{border-radius:9px;transition:border-color .18s,background .18s}
+.source-card{padding:16px;min-height:126px}
+.source-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.source-card b{font-size:16px}
+.source-card span,.source-card small{font-size:10px;line-height:1.55}
+.source-list{gap:10px}
+.source-item{padding:13px 14px}
+.source-top{font-size:12px}
+.source-message{font-size:10px;line-height:1.6}
+.notice{border-radius:9px;font-size:11px;line-height:1.7}
+.empty{border-radius:10px;padding:38px 22px;line-height:1.9}
+.market-tools input,.market-tools select,.select{min-height:42px;border-radius:8px;font-size:12px}
+.market-links-all{gap:9px}
+.market-link{border-radius:8px;padding:11px 13px;line-height:1.45;transition:all .16s}
+.market-link:hover{transform:translateY(-1px)}
+.footer{font-size:10px}
+@media(max-width:1250px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){
+ .app{display:block}.sidebar{position:relative;height:auto;min-height:0;padding:14px 16px;gap:12px}
+ .brand{padding:0}.side-label,.side-bottom{display:none}
+ .nav{display:flex;overflow-x:auto;scrollbar-width:thin}
+ .nav button,.nav-link{white-space:nowrap;padding:8px 10px;font-size:10px;min-height:36px}
+ main{padding:20px 14px 32px}.topbar{align-items:flex-start;flex-direction:column}
+ .top-actions{width:100%}.search{flex:1;min-width:0}
+ .intro{padding:21px;align-items:flex-start;flex-direction:column}.intro-meta{text-align:left;border-left:0;padding-left:0}
+ .grid{grid-template-columns:1fr}.photo{height:285px;flex-basis:285px}
+ .lower{grid-template-columns:1fr}.footer{flex-direction:column}
+}
+
 </style><link rel="stylesheet" href="attic_radar_ui_v2.css"><link rel="stylesheet" href="notifications_hub.css"><link rel="stylesheet" href="plan_b_cockpit.css"></head>
 <body><div class="app">
 <aside class="sidebar"><div class="brand"><div class="brand-mark">A</div><div><div class="brand-name">Attic Radar</div><div class="brand-sub">The art of finding</div></div></div>
