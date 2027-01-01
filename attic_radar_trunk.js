@@ -3,15 +3,15 @@
 const KEY="arx",STATUSES=["Wanted","Watching","Bought","Passed","No"],EXCLUDED=/\b(?:sean(?:\s+john)?|akademiks|mystery(?:\s+bundle)?)\b/i;
 const defaults=()=>({who:"Me",p:{Me:{},Sister:{}},items:{},hunts:{Me:[],Sister:[]},seen:{Me:[],Sister:[]},changes:{Me:{},Sister:{}},huntUpdated:{Me:0,Sister:0}});
 function read(){try{const raw=JSON.parse(localStorage.getItem(KEY)||"{}"),base=defaults(),hunts=Array.isArray(raw.hunts)?{Me:raw.hunts,Sister:[]}:{Me:Array.isArray(raw.hunts&&raw.hunts.Me)?raw.hunts.Me:[],Sister:Array.isArray(raw.hunts&&raw.hunts.Sister)?raw.hunts.Sister:[]},seen=Array.isArray(raw.seen)?{Me:raw.seen,Sister:[]}:{Me:Array.isArray(raw.seen&&raw.seen.Me)?raw.seen.Me:[],Sister:Array.isArray(raw.seen&&raw.seen.Sister)?raw.seen.Sister:[]};return {...base,...raw,p:{Me:{...(raw.p&&raw.p.Me||{})},Sister:{...(raw.p&&raw.p.Sister||{})}},items:{...(raw.items||{})},hunts,seen,changes:{Me:{...(raw.changes&&raw.changes.Me||{})},Sister:{...(raw.changes&&raw.changes.Sister||{})}},huntUpdated:{Me:Number(raw.huntUpdated&&raw.huntUpdated.Me)||0,Sister:Number(raw.huntUpdated&&raw.huntUpdated.Sister)||0}}}catch{return defaults()}}
-let state=read(),syncTimer=null,syncMessage="Set the same family code in Fit Passport on both devices to sync trunks.";
+let state=read(),syncTimer=null,syncPromise=null,syncMessage="Set the same family code in Fit Passport on both devices to sync trunks.";
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
 function who(){return state.who==="Sister"?"Sister":"Me"}
 function setWho(value){state.who=value==="Sister"?"Sister":"Me";save();scheduleSync();return who()}
 function switchWho(){return setWho(who()==="Me"?"Sister":"Me")}
 function snapshot(item){if(!item||!item.id)return;state.items[String(item.id)]={id:String(item.id),title:String(item.title||"Untitled find"),price:item.price??"",url:String(item.url||item.link||item.source_url||""),image:String(item.image||item.photo||""),platform:String(item.platform||item.source||""),brand:String(item.brand||""),category:String(item.category||""),description:String(item.description||""),address:String(item.address||""),city:String(item.city||""),state:String(item.state||""),event_date:String(item.event_date||item.start_date||item.date||""),end_date:String(item.end_date||item.endDate||""),latitude:item.latitude??item.lat??null,longitude:item.longitude??item.lon??item.lng??null,_t:Date.now()}}
 function status(id){return state.p[who()][String(id)]||""}
-function setStatus(item,value){const id=String(typeof item==="object"?item.id:item||"");if(!id||!STATUSES.includes(value))return false;if(typeof item==="object")snapshot(item);state.p[who()][id]=value;state.changes[who()][id]={status:value,t:Date.now()};save();scheduleSync();return true}
-function clearStatus(id){const key=String(id);delete state.p[who()][key];state.changes[who()][key]={status:null,t:Date.now()};save();scheduleSync()}
+function setStatus(item,value){const id=String(typeof item==="object"?item.id:item||"");if(!id||DANGEROUS.has(id)||!STATUSES.includes(value))return false;if(typeof item==="object"&&EXCLUDED.test([item.title,item.brand,item.description].filter(Boolean).join(" ")))return false;if(typeof item==="object")snapshot(item);state.p[who()][id]=value;state.changes[who()][id]={status:value,t:Date.now()};save();scheduleSync();return true}
+function clearStatus(id){const key=String(id);if(!key||DANGEROUS.has(key))return;delete state.p[who()][key];state.changes[who()][key]={status:null,t:Date.now()};save();scheduleSync()}
 function getItem(id,live){return (Array.isArray(live)?live.find(x=>String(x.id)===String(id)):null)||state.items[String(id)]||null}
 function list(live){return Object.keys(state.p[who()]).filter(id=>state.p[who()][id]&&state.p[who()][id]!=="No").map(id=>({item:getItem(id,live),status:state.p[who()][id]})).filter(x=>x.item)}
 function count(){return Object.values(state.p[who()]).filter(v=>v&&v!=="No").length}
@@ -47,19 +47,24 @@ function mergeRemote(remote){
   if(remoteHuntTime>Number(state.huntUpdated[person]||0)){state.hunts[person]=(Array.isArray(remote.hunts&&remote.hunts[person])?remote.hunts[person]:[]).map(normalizeHunt).slice(-100);state.huntUpdated[person]=remoteHuntTime}
   state.seen[person]=[...new Set([...(state.seen[person]||[]),...(Array.isArray(remote.seen&&remote.seen[person])?remote.seen[person].map(String):[])])].slice(-5000);
  }
- for(const [id,item] of Object.entries(remote.items||{})){if(item&&typeof item==="object"&&Number(item._t||0)>Number(state.items[id]?._t||0))state.items[id]=item}
+ for(const [id,item] of Object.entries(remote.items||{})){if(!DANGEROUS.has(id)&&item&&typeof item==="object"&&Number(item._t||0)>Number(state.items[id]?._t||0))state.items[id]=item}
 }
 async function syncNow(){
  if(syncTimer){clearTimeout(syncTimer);syncTimer=null}
- const code=familyCode(),api=String(window.ATTIC_RADAR_API_URL||"").replace(/\/+$/,"");
- if(!code){syncMessage="Add the same family code in Fit Passport on both devices. Trunk remains local until then.";return false}
- if(code.length<12){syncMessage="Family code must be at least 12 characters.";return false}
- if(!api){syncMessage="Sync service is not configured on this page.";return false}
- try{
-  const response=await fetch(api+"/api/trunk",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code,doc:{changes:state.changes,items:state.items,hunts:state.hunts,huntUpdated:state.huntUpdated,seen:state.seen}})});
-  const data=await response.json();if(!response.ok||!data.ok)throw Error(data.error||"HTTP "+response.status);
-  mergeRemote(data.doc||{});save();syncMessage="Trunk synced "+new Date().toLocaleTimeString();return true;
- }catch(error){syncMessage="Sync unavailable; your local trunk is safe. "+String(error.message||"");return false}
+ if(syncPromise)return syncPromise;
+ syncPromise=(async()=>{
+  const code=familyCode(),api=String(window.ATTIC_RADAR_API_URL||"").replace(/\\/+$/,"");
+  if(!code){syncMessage="Add the same family code in Fit Passport on both devices to sync trunks.";return false}
+  if(code.length<12){syncMessage="Family code must be at least 12 characters.";return false}
+  if(!api){syncMessage="Sync service is not configured on this page.";return false}
+  try{
+   const response=await fetch(api+"/api/trunk",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code,doc:{changes:state.changes,items:state.items,hunts:state.hunts,huntUpdated:state.huntUpdated,seen:state.seen}})});
+   let data;try{data=await response.json()}catch{throw Error("The sync service returned an unreadable response.")}
+   if(!response.ok||!data.ok)throw Error(data.error||"HTTP "+response.status);
+   mergeRemote(data.doc||{});save();syncMessage="Trunk synced "+new Date().toLocaleTimeString();return true;
+  }catch(error){syncMessage="Sync unavailable; your local trunk is safe. "+String(error.message||"");return false}
+ })();
+ try{return await syncPromise}finally{syncPromise=null}
 }
 function scheduleSync(){if(!familyCode())return;if(syncTimer)clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow(),900)}
 function syncStatus(){return syncMessage}
