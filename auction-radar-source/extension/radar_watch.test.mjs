@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isExcludedWatchTerm, normalizeWatchTerm, scanWatch } from './radar_watch.js';
+import { isExcludedWatchTerm, normalizeWatchTerm, scanWatch, scanPriceDrops } from './radar_watch.js';
 
 test('watch terms normalize whitespace and reject excluded search terms', () => {
   assert.equal(normalizeWatchTerm('  Coach   Soho  '), 'Coach Soho');
@@ -45,4 +45,21 @@ test('later scans notify only unseen matching listings once', () => {
 test('Baby Phat remains eligible for saved-search alerts', () => {
   const result = scanWatch([{ id: 'bp-1', title: 'Baby Phat shoulder bag' }], 'Baby Phat', [], false);
   assert.deepEqual(result.seen, ['bp-1']);
+});
+
+test('price-drop alerts baseline existing events and notify on new matching drops once', () => {
+  const baseline = [{
+    id: 'bag-1', title: 'Coach Soho bag', old_price: '100.00', new_price: '80.00',
+    drop_percent: 20, detected_at: '2026-12-31T10:00:00Z', currency: 'USD'
+  }];
+  const first = scanPriceDrops(baseline, 'Coach Soho', [], false);
+  assert.deepEqual(first.fresh, []);
+  const updated = [...baseline, {
+    id: 'bag-2', title: 'Vintage Coach Soho shoulder bag', old_price: '90.00', new_price: '60.00',
+    drop_percent: 33.3, detected_at: '2026-12-31T11:00:00Z', currency: 'USD'
+  }];
+  const second = scanPriceDrops(updated, 'Coach Soho', first.seen, true);
+  assert.deepEqual(second.fresh.map(x => x.id), ['bag-2']);
+  const third = scanPriceDrops(updated, 'Coach Soho', second.seen, true);
+  assert.deepEqual(third.fresh, []);
 });
