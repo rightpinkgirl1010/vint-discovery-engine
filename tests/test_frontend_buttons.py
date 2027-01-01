@@ -850,7 +850,7 @@ export async function runTransaction(_db, callback) {
                 timeout=15000,
             )
             self.assertIn("Frederick fixture estate sale", self.page.locator("#eventList").inner_text())
-            self.assertEqual(self.page.locator("#radius").input_value(), "75")
+            self.assertEqual(self.page.locator("#radius").input_value(), "50")
 
             self.page.locator("#radius").select_option("10")
             self.page.locator("#kind").select_option("estate")
