@@ -15,6 +15,15 @@ class DiscoveryExperiencePageTests(unittest.TestCase):
         self.assertIn('id="exportSaved"', html)
         self.assertIn("URL.createObjectURL", js)
 
+    def test_visual_radar_has_dynamic_near_frederick_mode(self):
+        html = (ROOT / "radar.html").read_text(encoding="utf-8")
+        js = (ROOT / "radar.js").read_text(encoding="utf-8")
+        self.assertIn('id="modeNear"', html)
+        self.assertIn('id="saleRadius"', html)
+        self.assertIn('data/geocoded_sales.json', js)
+        self.assertIn("geocoded public sales within", js)
+        self.assertIn("saleDirection", js)
+
     def test_price_watch_uses_observed_history_and_drop_feed(self):
         html = (ROOT / "price-watch.html").read_text(encoding="utf-8")
         js = (ROOT / "price-watch.js").read_text(encoding="utf-8")
