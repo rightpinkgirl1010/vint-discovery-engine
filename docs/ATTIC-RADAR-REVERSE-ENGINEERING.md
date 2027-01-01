@@ -60,7 +60,7 @@ The prototype is a useful interaction reference, not a production-ready data lay
 | Historical newspaper leads | `location/public_sources.py`, `map.html`, `tests/test_public_sources.py` | Implemented through Library of Congress page-level OCR; leads remain unverified and separate from confirmed sales |
 | Source/feed health | Source intelligence and collection status UI | Implemented |
 | Visual Radar | `radar.html`, `radar.js` | Added; radar/list, search, category/price/fit filters, clear filters, swipe right to Wanted, swipe left to hide with Undo, shared saves, and Notion-ready CSV export |
-| Personal trunk | `attic_radar_trunk.js` | Added; separate Me/Sister Wanted, Watching, Bought, Passed and Not for me statuses; JSON file share/import, CSV export, structured per-person hunts (query, brand, category, max price, fit mode), and new-match notices when Radar opens |
+| Personal trunk | `attic_radar_trunk.js`, `worker.js`, `radar.js` | Separate Me/Sister statuses, JSON share/import, CSV export, structured hunts, and new-match notices. Family-code auto-sync is committed to `main`; Worker deployment and live two-device verification are still pending |
 | Near Frederick | `radar.html`, `radar.js`, `data/geocoded_sales.json` | Added; dynamic upcoming-sale radar with 10–100 mile radius, distance and compass direction from downtown Frederick; full Sale Map remains available |
 | Price Watch | `price-watch.html`, `price-watch.js` | Added; displays observed price drops and tracked price histories |
 | Face-Off | `face-off.html`, `face-off.js` | Added; local preference learning, shared winner saves |
@@ -127,7 +127,7 @@ The goal is to reuse ideas and only reuse code when the license and technical fi
 
 ### Explicitly incomplete
 
-- Personal trunks do not yet auto-sync between devices. Fit Passport family-code sync is separate and runs while the site is open.
+- Personal trunk auto-sync code is now committed to `main` and reuses the opt-in Fit Passport family code. It is not live until the updated `attic-radar-api` Worker is deployed and two-device sync is verified. Fit Passport and trunk sync both require the same family code; anyone who knows it can read the shared profiles and trunk.
 - Discord notifications need a server-side Worker secret and authenticated endpoint. A webhook must never be stored in browser local storage.
 - A true arbitrary-photo or pasted-link search flow with crop-region selection is not yet built. Existing visual matching uses collected listings and Pinterest references.
 - Goodwill/marketplace automation is limited to authorized APIs, feeds, and manual search links. No anti-bot bypass or restricted scraping.
@@ -161,7 +161,10 @@ The prototype stores a Discord webhook directly in browser local storage and sen
 
 These are product patterns, not code copied from the services:
 
-| Reference | Observed pattern | Attic Radar implication |
+| Reference | Observed pattern | Attic Radar implication |\n| [Gem](https://apps.apple.com/us/app/gem-search-vintage/id1459900557) | Unified secondhand search, saved searches, image search, and size/location/decade filters | Keep one inventory view but expose useful structured filters and saved-hunt alerts. |
+| [Beni](https://shopbeni.com/) | Import Pinterest boards and camera-roll folders, then search resale inventory against those references; browser extension saves | Improve pin ingestion and arbitrary-image search without copying its service or scraping restricted marketplaces. |
+| [Sellpy](https://www.sellpy.com/blog/sellpy-shopping-guide-6-hacks) | Granular measurements, saved-search alerts, price-drop favourites, and similar-item discovery | Add evidence-aware measurements and clear alerts; do not promise a fit from a label alone. |
+| [Outfind](https://play.google.com/store/apps/details?id=app.outfind) | Private wardrobe, duplicate avoidance, price tracking, and back-in-stock alerts | Future closet should identify possible duplicates and track watched listing changes while keeping personal wardrobe data private. |
 |---|---|---|
 | [Depop saved searches](https://depophelp.zendesk.com/hc/en-gb/articles/360019648117-Saved-Searches) | Save searches with size, brand, and price; weekly alerts; saved searches cannot be edited | Next alert upgrade: structured, editable size/category/brand/maximum-price filters instead of phrase-only searches |
 | [eBay saved searches](https://www.ebay.com/help/buying/finding-items-managing-purchases/save-search?id=4051&ra=true) | Saved searches can be edited with price, color, and listing-type filters; new-listing alerts | Preserve editable searches and let one search combine text with hard filters |
@@ -178,7 +181,7 @@ These are product patterns, not code copied from the services:
 5. Add Discord alerts through a server-side Worker secret and authenticated notification endpoint. Do not store webhook URLs in browser local storage.
 6. Build a true user-photo or pasted-link visual search flow with object-region cropping and text refinements. Current visual matching ranks the collected inventory against existing Pinterest references; it does not yet accept arbitrary new photos as live queries.
 7. Expand Goodwill and marketplace coverage only through official APIs, feeds, or permitted manual search links. Do not bypass anti-bot controls or scrape restricted pages.
-8. Trunk sharing currently uses JSON file export/import. Fit Passport profiles sync through the family-code Worker while a page is open, but the personal trunk itself does not yet sync automatically between devices.
+8. Personal trunk family-code sync is implemented in repository code through `/api/trunk`, with timestamped status updates and hunt-list updates. The production Worker must be redeployed before it is active; JSON export/import remains the backup.
 9. The reverse-Pinterest branch has been reviewed; its exact-reference filter and documentation are already on `main`. The Frederick newspaper OCR feature is also merged into `main`.
 
 
