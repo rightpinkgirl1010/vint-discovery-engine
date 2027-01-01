@@ -13,11 +13,11 @@ from decimal import Decimal, InvalidOperation
 from typing import Any
 
 EXCLUDED = re.compile(
-    r"\\b(?:sean(?:\\s+john)?|akademiks|mystery|surprise\\s+(?:box|bag|bundle|lot)|"
-    r"grab[\\s-]?bag|blind\\s+(?:box|bag|bundle|lot)|unknown\\s+(?:bundle|lot|bag|box))\\b",
+    r"\b(?:sean(?:\s+john)?|akademiks|mystery|surprise\s+(?:box|bag|bundle|lot)|"
+    r"grab[\s-]?bag|blind\s+(?:box|bag|bundle|lot)|unknown\s+(?:bundle|lot|bag|box))\b",
     re.I,
 )
-PRICE_RE = re.compile(r"(?<![A-Za-z])(?:\\$\\s*)?([0-9][0-9,]*(?:\\.[0-9]{1,2})?)(?![0-9])")
+PRICE_RE = re.compile(r"(?<![A-Za-z])(?:\$\s*)?([0-9][0-9,]*(?:\.[0-9]{1,2})?)(?![0-9])")
 MAX_SNAPSHOTS = 60
 MAX_DROP_EVENTS = 500
 DROP_RETENTION_DAYS = 30
