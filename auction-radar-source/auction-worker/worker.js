@@ -30,6 +30,9 @@ const buildHeaders = (isJson = true) => ({
   'Access-Control-Max-Age': '86400',
   'Cache-Control': 'no-store',
   'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'no-referrer',
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
   ...(isJson ? { 'Content-Type': 'application/json; charset=utf-8' } : {})
 });
 
