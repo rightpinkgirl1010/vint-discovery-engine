@@ -59,7 +59,9 @@ The prototype is a useful interaction reference, not a production-ready data lay
 | Property context | Collector, public parcel/Census context | Implemented with privacy limits |
 | Historical newspaper leads | `location/public_sources.py`, `map.html`, `tests/test_public_sources.py` | Implemented through Library of Congress page-level OCR; leads remain unverified and separate from confirmed sales |
 | Source/feed health | Source intelligence and collection status UI | Implemented |
-| Visual Radar | `radar.html`, `radar.js` | Added; reads live `data/listings.json`, supports radar/list, search, category/price filters, Fit Passport-aware fit filtering, clear filters, local hide/undo, shared saves, and Notion-ready CSV export |
+| Visual Radar | `radar.html`, `radar.js` | Added; radar/list, search, category/price/fit filters, clear filters, swipe right to Wanted, swipe left to hide with Undo, shared saves, and Notion-ready CSV export |
+| Personal trunk | `attic_radar_trunk.js` | Added; separate Me/Sister Wanted, Watching, Bought, Passed and Not for me statuses; JSON file share/import, CSV export, saved hunts, and new-match notices when Radar opens |
+| Near Frederick | `radar.html`, `radar.js`, `data/geocoded_sales.json` | Added; dynamic upcoming-sale radar with 10–100 mile radius, distance and compass direction from downtown Frederick; full Sale Map remains available |
 | Price Watch | `price-watch.html`, `price-watch.js` | Added; displays observed price drops and tracked price histories |
 | Face-Off | `face-off.html`, `face-off.js` | Added; local preference learning, shared winner saves |
 
