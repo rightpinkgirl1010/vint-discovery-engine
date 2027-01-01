@@ -31,10 +31,10 @@ class PhaseThreeOperationsTests(unittest.TestCase):
 
     def test_operational_assets_are_copied_in_all_collection_checkpoints(self):
         workflow = self.read(".github/workflows/collect.yml")
-        self.assertEqual(workflow.count("deal_intel.js source_intelligence.js collector_workbench.js phase3_operations.css radar.js face-off.js price-watch.js; do"), 4)
+        self.assertEqual(workflow.count("deal_intel.js source_intelligence.js collector_workbench.js phase3_operations.css radar.js face-off.js price-watch.js attic_radar_trunk.js; do"), 4)
         self.assertEqual(workflow.count("cp -r index.html map.html privacy.html radar.html face-off.html price-watch.html"), 4)
         self.assertEqual(workflow.count("marketplace_hunt_studio.js marketplace_hunt_studio.css"), 4)
-        for path in ('"source_intelligence.js"', '"collector_workbench.js"', '"phase3_operations.css"', '"radar.js"', '"face-off.js"', '"price-watch.js"'):
+        for path in ('"source_intelligence.js"', '"collector_workbench.js"', '"phase3_operations.css"', '"radar.js"', '"face-off.js"', '"price-watch.js"', '"attic_radar_trunk.js"'):
             self.assertIn(path, workflow)
 
     def test_ci_checks_new_modules_and_docs_preserve_manual_vs_automated_distinction(self):
