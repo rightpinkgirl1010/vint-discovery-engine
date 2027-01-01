@@ -12,6 +12,8 @@ class DiscoveryExperiencePageTests(unittest.TestCase):
         self.assertIn("AtticRadarSharedFavorites.connect()", js)
         self.assertIn("backend.setSaved", js)
         self.assertIn('src="radar.js"', html)
+        self.assertIn('id="exportSaved"', html)
+        self.assertIn("URL.createObjectURL", js)
 
     def test_face_off_uses_live_data_and_shared_saves(self):
         html = (ROOT / "face-off.html").read_text(encoding="utf-8")
