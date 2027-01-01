@@ -119,8 +119,6 @@ jobs:
           python3 - <<'PY'
           import json, pathlib, shutil
           for name in ("price_history.json", "price_drops.json"):
-              committed = pathlib.Path("${{ runner.temp }}/committed-" + name.replace(".json", "-" + name))
-              # Use explicit fallback names from the committed snapshot step.
               committed = pathlib.Path("${{ runner.temp }}/committed-price-history.json" if name == "price_history.json" else "${{ runner.temp }}/committed-price-drops.json")
               current = pathlib.Path("data") / name
               def stamp(path):
