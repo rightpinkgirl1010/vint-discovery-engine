@@ -63,6 +63,36 @@ class DiscoveryBrowserTests(unittest.TestCase):
 
             page.route("https://attic-radar-api.attic-radar-feedback.workers.dev/**", worker)
 
+            fixture_listings = [
+                {
+                    "id": f"browser-coach-{i}",
+                    "title": f"Vintage Coach shoulder bag {i}",
+                    "brand": "Coach",
+                    "price": str(80 + i),
+                    "category": "handbag",
+                    "active": True,
+                    "platform": "Fixture",
+                    "url": f"https://example.com/coach/{i}",
+                    "image": "https://example.com/coach.jpg",
+                    "description": "Vintage leather shoulder bag",
+                    "sim": 0.9 - i * 0.01,
+                }
+                for i in range(4)
+            ]
+            fixture_listings.append({
+                "id": "browser-excluded-akademiks",
+                "title": "Excluded Akademiks jeans",
+                "brand": "Akademiks",
+                "price": "20",
+                "category": "clothing",
+                "active": True,
+                "platform": "Fixture",
+                "url": "https://example.com/excluded",
+                "image": "https://example.com/excluded.jpg",
+            })
+            page.route("**/data/listings.json*", lambda route: route.fulfill(json={"listings": fixture_listings}))
+            page.route("**/data/geocoded_sales.json*", lambda route: route.fulfill(json={"events": []}))
+
             page.goto(self.base + "/radar.html", wait_until="domcontentloaded")
             page.wait_for_function("document.querySelector('#count').textContent.includes('finds')", timeout=20000)
             self.assertFalse(page.locator("#fitFilter").is_disabled())
