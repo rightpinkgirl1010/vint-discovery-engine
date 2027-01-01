@@ -859,10 +859,12 @@ export async function runTransaction(_db, callback) {
             self.assertRegex(self.page.locator("#mapStatus").inner_text(), r"\b0\s+mapped\s+events?\b")
 
             self.page.locator("#fiveYearView").click()
-            self.assertEqual(self.page.locator("#dateFrom").input_value(), date.today().replace(year=date.today().year - 5).isoformat() if (date.today().month, date.today().day) != (2, 29) else date(date.today().year - 5, 3, 1).isoformat())
+            five_year_start = self.page.evaluate("document.getElementById('dateFrom')?.value || ''")
+            expected_five_year_start = date.today().replace(year=date.today().year - 5).isoformat() if (date.today().month, date.today().day) != (2, 29) else date(date.today().year - 5, 3, 1).isoformat()
+            self.assertEqual(five_year_start, expected_five_year_start)
             self.page.locator("#todayView").click()
-            start = self.page.locator("#dateFrom").input_value()
-            through = self.page.locator("#dateTo").input_value()
+            start = self.page.evaluate("document.getElementById('dateFrom')?.value || ''")
+            through = self.page.evaluate("document.getElementById('dateTo')?.value || ''")
             self.assertLessEqual(start, through)
             self.assertRegex(self.page.locator("#mapStatus").inner_text(), r"\b1\s+dated\s+events?\b")
 
