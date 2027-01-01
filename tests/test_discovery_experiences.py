@@ -15,6 +15,12 @@ class DiscoveryExperiencePageTests(unittest.TestCase):
         self.assertIn('id="exportSaved"', html)
         self.assertIn("URL.createObjectURL", js)
 
+    def test_visual_radar_uses_faceoff_preferences_for_personalized_ranking(self):
+        js = (ROOT / "radar.js").read_text(encoding="utf-8")
+        self.assertIn("attic-radar-faceoff-v1", js)
+        self.assertIn("your Face-Off taste", js)
+        self.assertIn("Math.min(.08", js)
+
     def test_visual_radar_has_dynamic_near_frederick_mode(self):
         html = (ROOT / "radar.html").read_text(encoding="utf-8")
         js = (ROOT / "radar.js").read_text(encoding="utf-8")
