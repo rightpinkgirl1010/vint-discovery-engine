@@ -53,7 +53,7 @@ The prototype is a useful interaction reference, not a production-ready data lay
 | Marketplace search links | `marketplace_hunt_studio.js` and dashboard links | Manual search destinations; not automated scraping |
 | Goodwill discovery | ShopGoodwill search destinations | Manual search; not a live Goodwill feed |
 | Pinterest visual matching | `matching.py`, `vision.py`, `archetype_matcher.py` | Implemented; confidence and evidence are heuristic/model scores |
-| Reverse Pinterest search | `docs/REVERSE-VISUAL-SEARCH.md` and matching workflow | Existing capability/research; review branch additions separately |
+| Reverse Pinterest search | `index.html`, `docs/REVERSE-VISUAL-SEARCH.md`, `tests/test_reverse_pinterest_search.py` | Implemented: each reference can filter to exact, already-qualified matches; the old branch adds no missing search engine code |
 | Model recognition | `model_recognition.py`, `model_recognition.js`, data library | Implemented conservatively from text aliases |
 | Estate-photo discovery | `estate_visual_discovery.py`, visual discovery UI | Implemented |
 | Property context | Collector, public parcel/Census context | Implemented with privacy limits |
@@ -62,6 +62,9 @@ The prototype is a useful interaction reference, not a production-ready data lay
 | Visual Radar | `radar.html`, `radar.js` | Added; reads live `data/listings.json`, shared saves, and exports a Notion-ready CSV |
 | Price Watch | `price-watch.html`, `price-watch.js` | Added; displays observed price drops and tracked price histories |
 | Face-Off | `face-off.html`, `face-off.js` | Added; local preference learning, shared winner saves |
+
+
+The inspected `feat/reverse-pinterest-visual-search` branch is 4 commits ahead and 184 behind `main`. Its changed files are documentation, homepage UI/tests, and the exact-reference filter already present on `main`; it does not contain a separate reverse-image search engine to merge. The current feature searches collected, qualified matches only and does not search external marketplaces from a Pinterest URL.
 
 ## Open-source research and reuse policy
 
