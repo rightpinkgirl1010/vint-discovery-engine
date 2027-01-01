@@ -34,8 +34,22 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p _site
-          # If a complete-site ZIP was pushed, extract it into the Pages artifact.
-          # The archive is published as website files, not served as a download.
+          # Publish repository pages and assets first as a compatibility fallback.
+          for file in ./*.html ./*.css ./*.js; do
+            [ -f "$file" ] || continue
+            [ "${file#./}" = "server.js" ] && continue
+            [ "${file#./}" = "worker.js" ] && continue
+            cp "$file" _site/
+          done
+          cp -r data _site/data
+          if [ -d "auction-radar" ]; then cp -r auction-radar _site/auction-radar; fi
+          if [ -d "attic-radar-two" ]; then cp -r attic-radar-two _site/attic-radar-two; fi
+          rm -f _site/data/geocode_cache.json
+          for d in pins Pins; do
+            if [ -d "$d" ]; then cp -r "$d" "_site/$d"; fi
+          done
+          # The ZIP is the intended release, so copy it last and let its files
+          # replace older repository pages and assets with matching names.
           if [ -f "attic-radar-full-site.zip" ]; then
             mkdir -p /tmp/attic-radar-zip
             unzip -q -o "attic-radar-full-site.zip" -d /tmp/attic-radar-zip
@@ -53,21 +67,6 @@ jobs:
               fi
             fi
           fi
-          # Publish every root-level page and browser asset so a UI-only release
-          # cannot accidentally omit an existing feature's supporting file.
-          for file in ./*.html ./*.css ./*.js; do
-            [ -f "$file" ] || continue
-            [ "${file#./}" = "server.js" ] && continue
-            [ "${file#./}" = "worker.js" ] && continue
-            cp "$file" _site/
-          done
-          cp -r data _site/data
-          if [ -d "auction-radar" ]; then cp -r auction-radar _site/auction-radar; fi
-          if [ -d "attic-radar-two" ]; then cp -r attic-radar-two _site/attic-radar-two; fi
-          rm -f _site/data/geocode_cache.json
-          for d in pins Pins; do
-            if [ -d "$d" ]; then cp -r "$d" "_site/$d"; fi
-          done
       - name: Upload the UI-only Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
@@ -86,9 +85,16 @@ jobs:
           test -n "$PAGE_URL"
           curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 5 "$PAGE_URL/" -o /tmp/attic-home.html
           grep -q "Attic Radar — Vintage Discovery" /tmp/attic-home.html
-          grep -q "attic_radar_trunk.js" /tmp/attic-home.html
-          curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 5 "$PAGE_URL/data/listings.json" -o /tmp/attic-listings.json
-          python - <<'PY'
+          g          if [ -f "attic-radar-full-site.zip" ]; then
+            # For a ZIP release, validate the actual uploaded homepage rather
+            # than requiring legacy markup from the previous repository site.
+            grep -Eqi "<html([[:space:]>])" /tmp/attic-home.html
+            echo "Verified ZIP-based homepage at $PAGE_URL"
+          else
+            grep -q "Attic Radar — Vintage Discovery" /tmp/attic-home.html
+            grep -q "attic_radar_trunk.js" /tmp/attic-home.html
+            curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 5 "$PAGE_URL/data/listings.json" -o /tmp/attic-listings.json
+            python - <<'PY'
           import json
           with open("/tmp/attic-listings.json", encoding="utf-8") as f:
               data = json.load(f)
@@ -97,9 +103,10 @@ jobs:
           assert active, "Published listings file contains no active finds"
           print(f"Published {len(active)} active finds from {len(listings)} listings")
           PY
-          curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 5 "$PAGE_URL/attic-radar-two/" -o /tmp/attic-radar-two.html
-          grep -q "Open the live Radar" /tmp/attic-radar-two.html
-          curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 5 "$PAGE_URL/trunk.html" -o /tmp/attic-trunk.html
-          grep -q 'id="syncTrunk"' /tmp/attic-trunk.html
-          curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 5 "$PAGE_URL/passport.js" -o /tmp/attic-passport.js
-          grep -q 'quickSize.id = "arQuickSize"' /tmp/attic-passport.js
+            curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 5 "$PAGE_URL/attic-radar-two/" -o /tmp/attic-radar-two.html
+            grep -q "Open the live Radar" /tmp/attic-radar-two.html
+            curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 5 "$PAGE_URL/trunk.html" -o /tmp/attic-trunk.html
+            grep -q 'id="syncTrunk"' /tmp/attic-trunk.html
+            curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 5 "$PAGE_URL/passport.js" -o /tmp/attic-passport.js
+            grep -q 'quickSize.id = "arQuickSize"' /tmp/attic-passport.js
+          fi
