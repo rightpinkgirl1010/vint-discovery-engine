@@ -26,5 +26,5 @@ function checkNewMatches(listings){const seen=new Set(state.seen[who()]||[]),fre
 function isHidden(id){return ["No","Passed"].includes(status(id))}
 function getState(){return JSON.parse(JSON.stringify(state))}
 function refresh(){state=read();return getState()}
-window.AtticRadarTrunk={who,setWho,switchWho,status,setStatus,clearStatus,list,count,exportObject,importObject,csv,addHunt,removeHunt,hunts,checkNewMatches,isHidden,getState,refresh};
+window.AtticRadarTrunk={who,setWho,switchWho,status,setStatus,clearStatus,list,count,getItem,exportObject,importObject,csv,addHunt,removeHunt,hunts,checkNewMatches,isHidden,getState,refresh};
 })();
