@@ -7,6 +7,9 @@ test('watch terms normalize whitespace and reject excluded search terms', () => 
   assert.equal(normalizeWatchTerm('Sean John'), '');
   assert.equal(normalizeWatchTerm('Akademiks jacket'), '');
   assert.equal(normalizeWatchTerm('mystery bundle'), '');
+  assert.equal(normalizeWatchTerm('mystery bag'), '');
+  assert.equal(normalizeWatchTerm('grab bag'), '');
+  assert.equal(normalizeWatchTerm('surprise lot'), '');
   assert.equal(isExcludedWatchTerm('Sean'), true);
   assert.equal(isExcludedWatchTerm('Baby Phat purse'), false);
 });
@@ -30,6 +33,7 @@ test('later scans notify only unseen matching listings once', () => {
     ...baseline,
     { id: 'new-1', title: 'Vintage Coach Soho shoulder bag' },
     { id: 'bad-2', title: 'Akademiks Coach Soho bag' },
+    { id: 'bad-3', title: 'Coach Soho mystery bag' },
     { id: 'other', title: 'Brighton leather purse' }
   ];
   const second = scanWatch(updated, 'Coach Soho', first.seen, true);
