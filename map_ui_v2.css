@@ -512,3 +512,26 @@ body.embed-mode .layout > section.panel .map {
   background: linear-gradient(135deg, #fcf5f2 0%, #f4e6df 100%);
   border-left-color: var(--v2-withheld);
 }
+
+/* Header navigation links */
+.top-links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Keyboard focus and reduced motion */
+:focus-visible {
+  outline: 2px solid #2f412f;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
